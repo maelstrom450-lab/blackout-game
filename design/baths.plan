@@ -1,0 +1,42 @@
+# Each valve drains a pool, and the way on is at the bottom of it.
+zone Sunken Baths
+ranks 3 3
+size 42 34
+room 2 26 9 6 Changing rooms
+hall 11 28 3 2
+room 14 24 14 8 Warm pool
+fill ~ 16 26 10 4
+hall 28 27 3 2
+room 31 23 9 9 Steam rooms
+fill # 35 23 1 3
+fill # 35 28 1 4
+hall 34 20 2 3
+room 31 11 9 9 Boiler room
+fill o 33 14 3 3
+hall 28 14 3 2
+room 14 11 14 9 Cold pool
+gate 1 17 11 8 9 15 15
+hall 11 14 3 2
+room 2 11 9 10 Pump room
+fill x 6 15 2 1
+hall 5 8 2 3
+room 2 2 26 6 The deep bath
+gate 2 9 2 12 6 24 5
+hall 5 21 2 5
+short S 5 23 2 1 5 22
+put @ 4 29
+put K1 38 13
+put K2 3 13
+put W 27 7
+put L 26 2
+put C 27 19
+enemy a 17 25 grunt 3 2
+enemy b 24 30 regular 3 1
+enemy c 33 25 grunt 3 2
+enemy d 38 27 regular 3 1
+enemy e 33 18 regular 3 1
+enemy f 20 15 grunt 3 3 wakes 1
+enemy g 26 12 regular 3 1
+enemy h 8 19 grunt 3 2
+enemy i 4 5 grunt 3 2
+enemy B 24 5 boss 3 1

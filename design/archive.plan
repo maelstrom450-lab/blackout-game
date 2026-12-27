@@ -1,0 +1,73 @@
+# A drowned library laid out like a cross. Two seals close the north door, one held in each wing. Take them in either order.
+zone Sunken Archive
+ranks 6 9
+size 41 41
+room 17 34 7 5 Vestibule
+hall 19 28 3 6
+room 13 13 15 15 Reading room
+corner 13 13 15 15 4
+fill o 19 19 3 3
+fill = 16 17 1 7
+fill = 24 17 1 7
+hall 10 19 3 3
+room 2 14 8 13 Map room
+fill # 4 16 1 4
+fill # 4 21 1 4
+fill # 7 16 1 3
+fill # 7 22 1 3
+hall 5 11 2 3
+room 2 3 8 8 Binding room
+fill = 4 6 4 1
+hall 28 19 3 3
+room 31 14 8 13 Flooded stacks
+fill ~ 31 20 8 7
+fill # 33 16 4 1
+fill # 33 18 4 1
+fill # 33 22 4 1
+fill # 33 24 4 1
+hall 34 11 2 3
+room 31 3 8 8 Cold store
+fill ~ 35 5 4 4
+hall 5 27 2 3
+room 2 30 11 8 Reading cells
+fill # 5 33 1 3
+fill # 9 33 1 3
+hall 13 35 4 2
+hall 34 27 2 3
+room 28 30 11 8 Drawer hall
+fill # 31 32 6 1
+fill # 31 35 6 1
+hall 24 35 4 2
+hall 19 10 3 3
+room 12 1 17 9 The Rotunda
+corner 12 1 17 9 3
+fill # 16 4 1 2
+fill # 24 4 1 2
+gate 1 19 12 3 1
+gate 2 19 10 3 1
+short S 14 35 1 2 13 35
+short S 26 35 1 2 27 35
+put @ 20 36
+put K1 3 4
+put K2 37 4
+put H 3 36
+put V 37 36
+put R 20 14 9 15 38 15 11 31 29 31
+put C 2 26 32 10 12 37
+put L 8 10
+name K1 The Binder
+name K2 Keeper Sool
+enemy a 20 30 grunt 6 1
+enemy b 15 25 regular 6 1
+enemy c 25 15 grunt 6 2
+enemy d 8 20 grunt 7 2
+enemy e 3 24 regular 7 1
+enemy f 3 16 regular 7 1
+enemy g 7 8 regular 7 1
+enemy h 32 20 regular 7 1
+enemy i 38 24 grunt 7 2
+enemy j 35 15 regular 7 1
+enemy k 33 7 elite 8 1
+enemy l 7 31 regular 8 1
+enemy m 34 33 regular 8 2
+enemy B 20 3 boss 9 1

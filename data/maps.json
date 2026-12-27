@@ -1,0 +1,342 @@
+{
+  "home": "station",
+  "respawn_low": 300, "respawn_high": 900,
+  "use_reach": 2.5, "early_ranks": 1,
+  "relays": {"count": 5, "stays_lit": 900, "xp_share": 0.08, "credits_per_rank": 60, "apart": 9.0},
+  "caches": {"count": 3, "refill": 900, "apart": 10.0, "need_base": 6, "need_per_rank": 2.0, "chance_even": 0.6, "chance_per_point": 0.03, "endurance": 20},
+  "vaults": {"refill": 2700, "xp_share": 0.06, "credits_per_rank": 80, "holder_health": 1.25,
+    "holders": ["Old Marrow", "Sister Vane", "Mister Ash", "Corrigan", "Hollow Bess", "Tick", "Nine Coats", "The Bursar", "Lull", "Patch", "Auntie Rust", "Quill", "Brother Low", "Sable", "Dunmore", "The Tenant"]},
+  "glowcaps": {"refill": 300},
+  "landmarks": {"xp_share": 0.04, "least": 10, "most": 247500, "credits_per_rank": 15, "reach": 2.5, "apart": 12.0},
+  "maps": {
+    "station": {
+      "name": "Lantern Ward", "text": "The last lit district. Nobody fights in these streets.", "lit": true, "sun": 0.6, "safe": true, "plan": "town", "look": "town", "subway": {"side": "s", "to": "HARBOR LOOP", "train": [0.6, 23.0]}, "pit": "1d4f8a", "floor": "68707a", "wall": "747b88", "light": "b8c4e4",
+      "surface": {"floor": "paving", "wet": 0.6, "wall": "panels"},
+      "signs": [{"at": [8, 20], "text": "THEATRE", "color": "pink"}, {"at": [23.6, 20], "text": "LANTERN STATION", "color": "amber"}, {"at": [49, 11], "text": "TICKETS", "color": "cyan"}, {"at": [45, 20], "text": "CLINIC", "color": "green"}, {"at": [54, 20], "text": "CELLAR", "color": "red"}, {"at": [68, 13], "text": "GLASSHOUSE", "color": "green"}, {"at": [68, 20], "text": "MAIL DEPOT", "color": "amber"}, {"at": [10, 33], "text": "SCRAP", "color": "amber"}, {"at": [8.4, 42], "text": "WORKSHOP", "color": "amber"}, {"at": [14.4, 42], "text": "BLADES", "color": "cyan"}, {"at": [24, 42], "text": "FRESH MEAT", "color": "red"}, {"at": [49, 34], "text": "LIBRARY", "color": "violet"}, {"at": [45, 42], "text": "READING ROOM", "color": "white"}, {"at": [54, 42], "text": "GYM", "color": "red"}, {"at": [73, 42], "text": "KEYS", "color": "amber"}, {"at": [10, 52], "text": "CHAPEL", "color": "white"}, {"at": [10, 63], "text": "MORGUE", "color": "white"}, {"at": [18, 55.4], "text": "MORGUE", "color": "white", "face": "e"}, {"at": [23.5, 52], "text": "BATHS", "color": "cyan"}, {"at": [32, 52], "text": "PAWN", "color": "amber"}, {"at": [49, 54], "text": "NIGHT MARKET", "color": "pink"}, {"at": [28, 63], "text": "SUNKEN BATHS", "color": "cyan"}, {"at": [44.5, 63], "text": "ENGINEER", "color": "amber"}, {"at": [54, 63], "text": "STAGE DOOR", "color": "pink"}, {"at": [68, 55], "text": "HIGH VOLTAGE", "color": "red"}, {"at": [73.5, 63], "text": "WATCH POST", "color": "green"}, {"at": [3, 20], "text": "BARGAIN MILE", "color": "pink"}, {"at": [27.4, 45], "text": "DREAMS", "color": "violet"}, {"at": [76.4, 44.6], "text": "ACADEMY", "color": "cyan"}, {"at": [36.4, 4], "text": "LONG ROAD", "color": "amber", "face": "e"}],
+      "landmarks": ["Platform end", "Pond island", "Behind the scrapyard", "Clinic alley", "Chapel wall", "Stage door alley"], "beacon_shares": [0.02, 0.04, 0.02, 0.02, 0.02, 0.02], "pay_rank": 1,
+      "npcs": {
+        "q": {"at": "g1", "name": "Captain Ilse Varn", "where": "the station", "role": "quests", "color": "c05868"},
+        "t": {"at": "n3", "name": "Locker clerk", "role": "storage", "color": "7fb0d8"},
+        "w": {"at": "n4", "name": "Transit board", "role": "transit", "color": "a080e0"},
+        "m": {"at": "g2", "name": "Doctor Quill", "where": "the clinic", "role": "quests", "color": "78c8a0"},
+        "s": {"at": "g9", "name": "Quartermaster Ode", "role": "shop", "color": "e0b050"},
+        "c": {"at": "n1", "name": "Broker Sable", "role": "contracts", "color": "90a4b8"},
+        "l": {"at": "n2", "name": "The Loom", "role": "loom", "color": "58e0c8"},
+        "k": {"at": "g4", "name": "Tinker Brask", "where": "the workshop", "role": "smith", "color": "d8784a"},
+        "pim": {"at": "g3", "name": "Pim, courier", "where": "the station", "role": "quests", "color": "58a8e8"},
+        "orrin": {"at": "g5", "name": "Sergeant Orrin", "where": "the drill yard", "role": "quests", "color": "b0584a"},
+        "wren": {"at": "g6", "name": "Wren Hobb", "where": "the cutler", "role": "quests", "color": "c8ccd8"},
+        "fenn": {"at": "g7", "name": "Fenn", "where": "the locksmith", "role": "quests", "color": "b8a050"},
+        "teodor": {"at": "g8", "name": "Old Teodor", "where": "the reading room", "role": "quests", "color": "8090c8"},
+        "maren": {"at": "g10", "name": "Sister Maren", "where": "the chapel", "role": "quests", "color": "e0d8f0"},
+        "dov": {"at": "g11", "name": "Dov Salt", "where": "the bathhouse", "role": "quests", "color": "58b0c0"},
+        "vesper": {"at": "g12", "name": "Vesper Kline", "where": "the stage door", "role": "quests", "color": "d060a8"},
+        "hob": {"at": "g13", "name": "Hob Tarrow", "where": "the watch post", "role": "quests", "color": "8ca060"},
+        "maud": {"at": "g14", "name": "Maud Iwu", "where": "the engineer's", "role": "quests", "color": "e09040"},
+        "p": {"at": "g16", "name": "Warden Oma Teel", "where": "the Cold Rift", "role": "descent", "color": "e8e0c8"},
+        "fizz": {"at": "n6", "name": "Auntie Fizz", "where": "the north end of Lamp Street", "role": "quests", "color": "e0486a"},
+        "ines": {"at": "n7", "name": "Ines Vale", "where": "the alley by the Bathhouse", "role": "quests", "color": "d88ac0"}
+      },
+      "exits": [
+        {"at": "s10", "to": "crypt"}, {"at": "s11", "to": "baths"}, {"at": "s12", "to": "theatre"}, {"at": "s14", "to": "substation", "needs": "lockwork"},
+        {"at": "s3", "to": "maildepot"}, {"at": "s4", "to": "scrapyard"}, {"at": "s13", "to": "glasshouse"},
+        {"at": "w1", "to": "drains"}, {"at": "w2", "to": "dimblocks"}, {"at": "w3", "to": "foundry"}, {"at": "w4", "to": "wing_1", "next": true, "name": "The Cold Rift"}, {"at": "n5", "to": "yard"}, {"at": "w5", "to": "bargainmile"}, {"at": "w6", "to": "dreamden"}, {"at": "w7", "to": "academy"}, {"at": "w8", "to": "longroad"},
+        {"at": "w9", "to": "archive"}, {"at": "w10", "to": "undercity"}, {"at": "w11", "to": "reactor"}, {"at": "w12", "to": "docks"}, {"at": "w13", "to": "vault"}, {"at": "w14", "to": "spire"}, {"at": "w15", "to": "threshold"},
+        {"at": "s1", "to": "tickethall"}, {"at": "s5", "to": "oldgym"}, {"at": "s6", "to": "butchershall"},
+        {"at": "s2", "name": "Clinic cellar"},
+        {"at": "s7", "name": "Pawnshop"}, {"at": "s8", "name": "Branch library"}, {"at": "s9", "name": "Night market"}
+      ]
+    },
+    "longroad": {
+      "name": "The Long Road", "text": "The old highway out of town. Stay in the lamplight.", "ranks": [5, 9], "least_rank": 5, "inside": true, "errand": "road", "lit": true, "sun": 0.5, "plan": "longroad", "look": "road",
+      "floor": "46563c", "wall": "56583e", "light": "8fa8e0", "pit": "1d4f8a", "surface": {"floor": "grass", "size": 1.4, "wall": "grass", "wall_size": 1.4, "grime": 0.9},
+      "landmarks": ["The toll field scarecrow", "Behind the big screen", "The drowned bus", "The first windmill", "The quiet orchard", "Harrow lookout"], "beacon_shares": [0.02, 0.02, 0.02, 0.02, 0.02, 0.02],
+      "signs": [{"at": [23, 30.6], "text": "TOLL HOUSE", "color": "amber"}, {"at": [29, 11.6], "text": "STARLITE", "color": "pink"}, {"at": [47, 11.6], "text": "SLEEP-E-Z", "color": "cyan"}, {"at": [92, 11.6], "text": "LAST CUP", "color": "red"}],
+      "safe_tiles": [[1, 36, 17, 3], [18, 31, 10, 8], [41, 11, 12, 12], [63, 42, 12, 11], [85, 11, 12, 12], [110, 10, 9, 14]],
+      "camps": [{"at": [23, 36], "stretch": -1}, {"at": [47, 19], "stretch": 0}, {"at": [69, 46], "stretch": 1}, {"at": [91, 18], "stretch": 2}, {"at": [113, 18], "stretch": 3}],
+      "stretches": [
+        {"after": "feature", "tiles": [[28, 36, 18, 3], [43, 23, 3, 13]], "text": "One by one, the lamps come on, all the way to the motel"},
+        {"after": "no_vacancy", "tiles": [[53, 20, 17, 3], [67, 23, 3, 19]], "text": "The lamps come on, all the way to Windfall Farm"},
+        {"after": "windfall", "tiles": [[75, 43, 17, 3], [89, 23, 3, 20]], "text": "The lamps come on, all the way to the Last Cup"},
+        {"after": "high_beams", "tiles": [[97, 19, 13, 3]], "text": "The lamps come on, all the way to the dam"},
+        {"after": "all_at_once", "tiles": [[28, 13, 2, 23]], "text": "Every lamp on the Long Road is burning"}
+      ],
+      "named": {"r1": {"stretch": 0}, "r2": {"stretch": 1}, "r3": {"stretch": 2}, "r4": {"stretch": 3}, "r5": {"stretch": 3}},
+      "npcs": {
+        "bea": {"at": "n1", "name": "Bea Wick", "where": "the Toll House", "role": "quests", "color": "e0a040"},
+        "june": {"at": "n2", "name": "June Alder", "where": "the Toll House", "role": "quests", "color": "5f8fd0"},
+        "doss": {"at": "n3", "name": "Mr. Doss", "where": "the motel camp", "role": "quests", "color": "a04858"},
+        "pell": {"at": "n4", "name": "Pell", "where": "the motel camp", "role": "quests", "color": "58b0a0"},
+        "odile": {"at": "n5", "name": "Odile Marsh", "where": "the farm camp", "role": "quests", "color": "8aa04a"},
+        "ott": {"at": "n6", "name": "Little Ott", "where": "the farm camp", "role": "quests", "color": "d89058"},
+        "dot": {"at": "n7", "name": "Dot", "where": "the Last Cup", "role": "quests", "color": "e06a7a"},
+        "roadshop": {"at": "n8", "name": "Tailgate Sale", "where": "the Last Cup", "role": "shop", "color": "7fc9b0"},
+        "tam": {"at": "n9", "name": "Old Tam Wick", "where": "the camp below the dam", "role": "quests", "color": "c8b080"}
+      },
+      "exits": [{"at": "w1", "to": "drivein"}, {"at": "w2", "to": "motel"}, {"at": "w3", "to": "farm"}, {"at": "w4", "to": "mile19"}, {"at": "w5", "to": "dam"}]
+    },
+    "drivein": {
+      "name": "Starlite Drive-In", "text": "The last show never ended. Nobody in the cars has blinked since.", "ranks": [5, 6], "least_rank": 5, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.45, "plan": "drivein", "look": "drivein",
+      "floor": "565660", "wall": "5a5468", "light": "b8b0f0", "surface": {"floor": "concrete", "size": 1.6, "wet": 0.5, "grime": 0.8, "wall": "planks", "cap": "7a7090", "litter": [["paper", "d8c8a0", 9], ["scrap", "6a6470", 16]]},
+      "landmarks": ["Row one, best seats"], "beacon_shares": [0.03], "signs": [{"at": [30, 39], "text": "STARLITE", "color": "pink"}, {"at": [34, 30], "text": "POPCORN", "color": "amber"}],
+      "boss": "The Leading Man", "boss_group": {"look": "leading man", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}}
+    },
+    "motel": {
+      "name": "Sleep-E-Z Motel", "text": "The sign says NO VACANCY. Nobody has checked out for eleven years.", "ranks": [6, 7], "least_rank": 5, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.4, "plan": "motel", "look": "motel", "pit": "2a4a58",
+      "floor": "54545c", "wall": "8a6a72", "light": "f0b0c0", "surface": {"floor": "concrete", "size": 1.6, "wet": 0.8, "grime": 0.7, "wall": "planks", "cap": "b08088", "lamps": ["ff5a8a", "58d8e8"], "lamp_power": 1.4, "litter": [["paper", "c8b8b0", 12], ["scrap", "6a6068", 16]]},
+      "stairs_hidden": ["R"], "landmarks": ["The ice machine"], "beacon_shares": [0.03], "signs": [{"at": [27, 9.6], "text": "NO VACANCY", "color": "red"}, {"at": [10, 28.6], "text": "OFFICE", "color": "amber"}, {"at": [31, 20], "text": "POOL CLOSED", "color": "cyan"}],
+      "boss": "The Night Clerk", "boss_group": {"look": "night clerk", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}},
+      "locks": {"1": {"mark": "wing", "shut": "Rooms 9 to 11. The keys hang in the office", "opened": "You have the keys to every room, and the far wing opens"}}
+    },
+    "farm": {
+      "name": "Windfall Farm", "text": "The machines went on farming by themselves. They never learned the difference between wheat and visitors.", "ranks": [7, 8], "least_rank": 6, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.55, "corn": true, "plan": "farm", "look": "farm",
+      "floor": "5a4c38", "wall": "5c4a38", "light": "c8c8f0", "surface": {"floor": "grass", "size": 1.4, "grime": 0.8, "wall": "planks", "cap": "7c6448", "litter": [["leaves", "b09a50", 6], ["scrap", "7a6a50", 20]]},
+      "landmarks": ["The still windmill"], "beacon_shares": [0.03], "boss": "Old Thresher", "boss_group": {"look": "thresher", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}}
+    },
+    "mile19": {
+      "name": "Mile Nineteen", "text": "A truck stop with a new owner, a hundred headlights, and no manners.", "ranks": [8, 9], "least_rank": 7, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.4, "plan": "mile19", "look": "mile19",
+      "floor": "50525a", "wall": "5c6470", "light": "ffe0b0", "surface": {"floor": "concrete", "size": 1.8, "wet": 0.7, "grime": 0.9, "wall": "panels", "cap": "7a8494", "lamps": ["ffb03a", "ff4a3a"], "lamp_power": 1.5, "litter": [["scrap", "7a7068", 9], ["rubble", "4a4c50", 14]]},
+      "landmarks": ["Last exit"], "beacon_shares": [0.03], "signs": [{"at": [12, 5.6], "text": "REPAIRS", "color": "amber"}, {"at": [54, 5.6], "text": "PAINT", "color": "pink"}, {"at": [10, 31.6], "text": "WEIGH IN", "color": "green"}],
+      "boss": "Headlight Hattie", "boss_group": {"look": "hattie", "style": "melee"}, "named": {"a": {"style": "melee"}}
+    },
+    "dam": {
+      "name": "Harrow Dam", "text": "Nobody has let the water through since the Blackout. Something up here likes it dark.", "ranks": [9, 10], "least_rank": 8, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.5, "plan": "dam", "look": "dam", "pit": "10283c",
+      "floor": "646a70", "wall": "707880", "light": "a8c8f0", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.6, "grime": 0.7, "wall": "concrete", "cap": "8a949c", "lamps": ["9fd8ff"], "lamp_power": 0.8, "litter": [["rubble", "7a8088", 14], ["leaves", "6a6458", 14]]},
+      "landmarks": ["The last logbook"], "beacon_shares": [0.03], "boss": "The Moth", "boss_group": {"look": "moth", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}},
+      "locks": {"1": {"mark": "sluice", "shut": "The deck is locked down until all three sluice wheels are open", "opened": "Water roars through the dam. The floodlights come on, and the deck opens"}}
+    },
+    "yard": {
+      "name": "Training Yard", "look": "training", "floor": "4a4e56", "wall": "5a626e", "light": "ffe2b8", "surface": {"floor": "concrete", "size": 1.5, "wet": 0.5, "grime": 0.7, "wall": "panels", "cap": "7c8694", "lamps": ["ffb45a", "4fd8ff"], "litter": [["scrap", "8a7a68", 14], ["rubble", "5a5e66", 14]]}, "text": "Groups keep coming at your rank.", "waves": true, "ally": [-17, 17], "transit": false,
+      "half_size": 20, "safe_zone": [-20, 12, 8, 8], "spawn": [-15, 15], "exit": [-18.5, 13.5],
+      "low": [[-9, 11, 3, 1], [-8, 5, 1, 3], [-15, 6, 3, 1], [-3, 8, 3, 1], [-2, 0, 1, 3], [3, 4, 3, 1], [6, -3, 1, 3], [-12, -2, 3, 1], [-7, -8, 3, 1], [1, -8, 1, 3], [10, 9, 1, 3], [12, 1, 3, 1], [11, -11, 3, 1], [4, 13, 3, 1], [-15, -13, 1, 3], [-3, -15, 3, 1]],
+      "tall": [[-4, 14, 1, 4], [2, 8, 2, 2], [-11, -9, 2, 2], [8, -8, 2, 2], [14, 5, 2, 2], [-17, 0, 2, 2], [4, -15, 1, 4], [-5, -4, 2, 2]]
+    },
+    "shaft": {
+      "name": "The Shaft", "look": "shaft", "floor": "3c464a", "wall": "4c5a60", "light": "a8dcd8", "sun": 0.45, "surface": {"floor": "plate", "wet": 0.5, "grime": 0.7, "wall": "panels", "cap": "728890", "lamps": ["ff8a3c", "6fe0d0"], "litter": [["rubble", "5a6468", 12]]}, "text": "One boss after another, each harder than the last. Step out to begin, and rest here between fights. Dying costs nothing.", "shaft": true, "least_rank": 6, "lit": true, "mods": {"xp": 0.25},
+      "half_size": 15, "safe_zone": [-14, 6, 8, 8], "spawn": [-10, 10], "exit": [-12.5, 12.5],
+      "low": [[-3, 5, 3, 1], [5, -6, 1, 3], [-8, -6, 3, 1], [7, 6, 3, 1]],
+      "tall": [[-1, -1, 2, 2], [-10, -1, 2, 2], [8, 0, 2, 2], [0, -11, 2, 2]]
+    },
+    "drains": {
+      "name": "The Drains", "landmarks": ["The dry cistern"], "beacon_first": 2, "ranks": [0, 3], "respawn": [180, 420], "text": "Flooded tunnels under the station, full of strays and scavengers.", "look": "pipes", "floor": "3f4a47", "wall": "4d5a55", "light": "9fe0c0", "surface": {"floor": "concrete", "wet": 0.9, "grime": 0.7, "wall": "bricks", "cap": "6d7b74", "lamps": ["7fe8c0", "ffb45a"], "litter": [["rubble", "5c625c", 9], ["scrap", "7a5a3c", 16]]},
+      "rows": [
+        "############################",
+        "#@...#.......#......#......#",
+        "#....#..a..~~#..b...#..c...#",
+        "#....#....~~~#.~~...#~~....#",
+        "#..........~~~~~~~~~~~~....#",
+        "#....#.......#......#..~~..#",
+        "####.#####.#####.######~####",
+        "#........#..........#..~~..#",
+        "#..a.....#....b.....#...c~.#",
+        "#..~~~...#..........#...~~.#",
+        "#..~==...#...==.....#..==~.#",
+        "#..~~....~~~~~~~~~..~~~~~~.#",
+        "#........#......~~~.#......#",
+        "#..b.....#....c..~~.#...d..#",
+        "####.#########.##########.##",
+        "#.......#..........#.......#",
+        "#...c...#....d.....#...e...#",
+        "#.......#.~~~~.....#.......#",
+        "#....~~~~~~~==.............#",
+        "#....~~.#..........#..~~...#",
+        "######.###############.#####",
+        "#.....~~.#.........#.~~....#",
+        "#...d..~.#.=.....=.#.~.f...#",
+        "#........#..~~B~~..#.......#",
+        "#........#..~~~~~..#.......#",
+        "#..==......=.....=.#....==.#",
+        "#....f...#.........#...e...#",
+        "############################"
+      ],
+      "spawns": {
+        "a": {"tier": "stray", "rank": 0, "count": 1},
+        "b": {"tier": "stray", "rank": 0, "count": 2},
+        "c": {"tier": "grunt", "rank": 1, "count": 1},
+        "d": {"tier": "grunt", "rank": 1, "count": 2},
+        "e": {"tier": "regular", "rank": 1, "count": 1},
+        "f": {"tier": "regular", "rank": 1, "count": 1},
+        "B": {"tier": "boss", "rank": 3, "count": 1, "name": "Sump Warden"}
+      }
+    },
+    "exchange1": {
+      "name": "Dead Exchange: Switch Hall", "text": "A telephone exchange nobody hung up on. The glass in its lines glows, and Professor Crumb makes rings of it.", "ranks": [3, 5], "errand": "exchange", "lift": 1, "plan": "exchange1", "look": "exchange", "subway": {"side": "n", "to": "LANTERN STATION"}, "respawn": [600, 720],
+      "safe_tiles": [[2, 42, 56, 4], [7, 39, 10, 3], [3, 16, 10, 9]], "pit": "14181c", "floor": "5a5650", "wall": "6a5c4c", "light": "ffd8a0",
+      "surface": {"floor": "tiles", "size": 1.4, "wet": 0.25, "grime": 0.65, "wall": "tiles", "wall_size": 0.7, "cap": "8a7860", "lamps": ["ffb45a", "58e0ff", "ffd08a"], "litter": [["paper", "c8bca0", 9], ["scrap", "a0703c", 8]]},
+      "signs": [{"at": [12, 39], "text": "PROF. CRUMB  SCIENCE!", "color": "green"}],
+      "boss": "Dial Tone", "boss_group": {"look": "dial tone"}, "landmarks": ["The last call home"],
+      "npcs": {"lift": {"at": "n1", "name": "Service lift", "role": "lift", "color": "9fe0b0"}, "crumb": {"at": "n2", "name": "Professor Crumb", "where": "his hut on the Dead Exchange platform", "role": "glass", "color": "8dff6a"}}
+    },
+    "exchange2": {
+      "name": "Dead Exchange: Cold Racks", "text": "Every call the city ever made, on tape and on ice.", "ranks": [6, 8], "errand": "exchange", "lift": 2, "plan": "exchange2", "look": "coldracks", "respawn": [600, 720],
+      "safe_tiles": [[3, 30, 10, 9]], "floor": "4c5a66", "wall": "56697a", "light": "a8e4ff",
+      "surface": {"floor": "plate", "wet": 0.6, "grime": 0.3, "wall": "panels", "cap": "7894a8", "lamps": ["58e0ff", "a8d8ff", "5fd08a"], "litter": [["paper", "9ab4c4", 14], ["rubble", "d8f0ff", 9]]},
+      "boss": "Cold Storage", "boss_group": {"look": "cold storage"}, "landmarks": ["The call nobody answered"],
+      "npcs": {"lift": {"at": "n1", "name": "Service lift", "role": "lift", "color": "9fe0b0"}}
+    },
+    "exchange3": {
+      "name": "Dead Exchange: The Core", "text": "Every line in the city meets here. Something is still listening.", "ranks": [10, 12], "errand": "exchange", "lift": 3, "plan": "exchange3", "look": "glasscore", "respawn": [600, 720],
+      "safe_tiles": [[2, 22, 9, 9]], "pit": "8a5cff", "floor": "3c3850", "wall": "504868", "light": "c8b0ff",
+      "surface": {"floor": "concrete", "wet": 0.45, "grime": 0.4, "wall": "panels", "cap": "7a6ca0", "lamps": ["b48cff", "58e0ff", "ff7ad0"], "litter": [["rubble", "b48cff", 9], ["scrap", "4a4660", 10]]},
+      "boss": "The Backup", "boss_group": {"look": "the backup"}, "landmarks": ["The first line ever laid"],
+      "npcs": {"lift": {"at": "n1", "name": "Service lift", "role": "lift", "color": "9fe0b0"}}
+    },
+    "foundry": {"name": "Cold Foundry", "landmarks": ["Wall of gloves"], "beacon_first": 2, "ranks": [3, 5], "plan": "foundry", "look": "foundry", "pit": "ff6a1c", "boss": "Foreman Null", "text": "The furnaces are out, but the crew stayed.", "floor": "4a423c", "wall": "5c4a40", "light": "ffb080", "surface": {"floor": "plate", "grime": 0.7, "wall": "panels", "cap": "7a6454", "lamps": ["ff8a3c", "ffb45a"], "litter": [["scrap", "8a7a68", 7], ["rubble", "3a3230", 9]]}},
+    "archive": {"name": "Sunken Archive", "landmarks": ["The unread shelf"], "ranks": [6, 9], "plan": "archive", "look": "archive", "pit": "1b3f8a", "boss": "The Last Curator", "text": "Everything the city knew, and those who guard it.", "floor": "3c4252", "wall": "4c5670", "light": "a8c0ff", "surface": {"floor": "tiles", "size": 1.0, "wet": 0.6, "wall": "bricks", "cap": "646e88", "lamps": ["7fa8ff", "ffd08a"], "litter": [["paper", "cfc8b0", 4]]}},
+    "threshold": {"name": "The Threshold", "unpromoted": true, "after_wing": "wing_3", "leave_gear": true, "safe_room": 4, "trader": {"name": "Sexton Pell", "color": "c9a86a", "tier_max": 4, "markup": 1.0}, "no_magic": true, "keeper": {"sheet": "keeper", "skill": 50, "knows": ["curse", "slow", "mend"], "wards": ["plating", "overclock", "barrier", "sharpen"], "machines": 1.0}, "landmarks": ["The first step", "Names on the wall", "The empty chair"], "ranks": [13, 13], "generate": {"seed": 97, "size": 26, "boss": "The Gatekeeper"}, "text": "The way to becoming a Paragon, past the Gatekeeper.", "look": "threshold", "floor": "4a4a52", "wall": "62626e", "light": "fff0d0", "surface": {"floor": "paving", "size": 1.3, "grime": 0.3, "wall": "concrete", "cap": "8c8c94", "lamps": ["ffe2a8"], "litter": [["rubble", "7a7a74", 14]]}},
+    "wing_1": {
+      "name": "Cold Site 1: Cleanroom Nine", "text": "A chip plant that nobody told to stop. The machines can't leave a stain alone.", "theme": "Make a mess, and the machines leave you to clean it", "after_quest": "one_surge", "wing": 1, "ranks": [4, 5],
+      "plan": "cleanroom", "errand": "cleanroom", "look": "cleanroom", "boss": "The Sterilizer", "boss_group": {"look": "sterilizer"},
+      "floor": "c4d0d4", "wall": "a4b6be", "light": "e4f6ff", "sun": 0.75, "surface": {"floor": "tiles", "size": 1.0, "wet": 0.2, "grime": 0.12, "wall": "panels"},
+      "landmarks": ["Forty clean suits", "The shift that never ended", "One muddy boot"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until all three lines are lost"}},
+      "named": {"c": {"look": "burner"}, "e": {"look": "burner"}, "g": {"look": "burner"}, "H": {"look": "burner"}, "h": {"name": "Hauler", "look": "hauler"}},
+      "site": {"gate": "1", "room": [15, 2, 14, 11], "porch": [21, 13, 2, 1], "door": [21, 17], "hall": [2, 27, 12, 12], "first_win": 19500, "score": "Lines lost",
+        "jobs": ["Etching Floor: drain the acid tanks", "Loading Dock: get the Hauler to hit the main pipe", "Dead Servers: lead what follows you to the intake"],
+        "lost": ["The Etching Floor is written off", "The Loading Dock is written off", "The Dead Servers are written off"],
+        "ready": "All three lines are lost. The door to the Sterilizer is open"}
+    },
+    "wing_2": {
+      "name": "Cold Site 2: The Showroom", "text": "Bodyguards for sale, all sizes. They only move when you are not looking.", "theme": "Keep your eyes on them", "wing": 2, "ranks": [5, 7],
+      "plan": "showroom", "errand": "showroom", "look": "showroom", "boss": "The Closer", "boss_group": {"look": "closer"},
+      "floor": "6a5664", "wall": "7a5870", "light": "ffd8ec", "sun": 0.6, "surface": {"floor": "tiles", "size": 1.0, "wet": 0.45, "grime": 0.05, "wall": "panels"},
+      "landmarks": ["A price tag without a number", "Tomorrow's model", "The returned one"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until your client rating is three: finish all three demonstrations"}},
+      "site": {"gate": "1", "room": [15, 2, 13, 11], "porch": [20, 13, 3, 1], "door": [21, 17], "first_win": 28000, "score": "Client rating",
+        "jobs": ["The Boardroom: kick the dummy and beat its bodyguards", "The Night Suite: sit through three blackouts", "The Control Room: find the Demonstrator in the crowd"],
+        "lost": ["The Boardroom demonstration is over", "The Night Suite demonstration is over", "The crowd demonstration is over"],
+        "ready": "Client rating three. Take the elevator to the Closer, alone"}
+    },
+    "wing_3": {
+      "name": "Cold Site 3: Payroll", "text": "Three people work here. The vats keep the numbers up.", "theme": "Find the original among the copies", "wing": 3, "ranks": [6, 7],
+      "plan": "payroll", "errand": "payroll", "look": "payroll", "boss": "Your Replacement", "boss_group": {"look": "replacement", "style": "melee"},
+      "floor": "8a9088", "wall": "9aa49c", "light": "e8ffe0", "sun": 0.6, "surface": {"floor": "tiles", "size": 1.0, "wet": 0.05, "grime": 0.35, "wall": "panels"},
+      "landmarks": ["Employee of the month, every month", "A birthday cake for four hundred", "Your own personnel file"],
+      "locks": {"1": {"mark": "personnel", "shut": "Locked. You need the Security job: beat the original Pike"}, "2": {"mark": "override", "shut": "Locked until you hold all three jobs"}},
+      "site": {"gate": "2", "room": [13, 1, 18, 8], "porch": [21, 9, 2, 1], "door": [21, 12], "first_win": 38500, "score": "Jobs taken",
+        "jobs": ["Accounts: find the original Dolores", "Security: find the original Pike", "Management: get to the original Aldous"],
+        "lost": ["You are Accounts now. The other Doloreses are glad to be rid of it", "You are Security now. Doors open for you", "You are Management now. People have to listen"],
+        "ready": "You hold all three jobs. The door to Your Replacement is open"}
+    },
+    "wing_4": {"name": "Cold Site 4: The Hush", "wing": 4, "theme": "You see 3 m less far", "mods": {"sight": -3.0}, "landmarks": ["The stopped clock", "Cotton in the vents", "A single shoe"], "ranks": [13, 14], "generate": {"seed": 229, "size": 28, "boss": "The Listener"}, "text": "Sound does not carry here. Neither does light.", "look": "hush", "floor": "35353f", "wall": "454552", "light": "9090c0", "surface": {"floor": "tiles", "size": 2.0, "grime": 0.4, "wall": "concrete", "cap": "5c5c70", "lamps": ["8f8fe0"], "lamp_power": 1.1, "litter": [["petals", "d0d0dc", 9]]}},
+    "wing_5": {"name": "Cold Site 5: House of Names", "wing": 5, "theme": "Tougher variants are everywhere", "mods": {"variants": 10.0}, "landmarks": ["The guest book", "Portrait, face removed", "Your own coat"], "ranks": [17, 18], "generate": {"seed": 233, "size": 30, "boss": "The Hostess"}, "text": "Everyone down here is somebody.", "look": "house", "floor": "4a3a46", "wall": "5e4a58", "light": "ffb0e0", "surface": {"floor": "planks", "grime": 0.3, "wall": "panels", "cap": "7a5c70", "rug": "7a2a48", "lamps": ["ffb070", "ff7fc0"], "litter": [["petals", "c85a7a", 8]]}},
+    "wing_6": {"name": "Cold Site 6: The Bottom", "wing": 6, "theme": "Fast, and full of variants", "mods": {"speed": 1.1, "tempo": 1.08, "variants": 4.0}, "landmarks": ["The last stair", "Footprints going down", "A light switch"], "ranks": [21, 22], "generate": {"seed": 239, "size": 32, "boss": "What Turned It Off"}, "text": "There was somebody at the switch.", "look": "bottom", "floor": "303236", "wall": "42454c", "light": "e0e8ff", "surface": {"floor": "concrete", "wet": 0.7, "grime": 0.7, "wall": "concrete", "cap": "5a5e66", "lamps": ["e0e8ff"], "lamp_power": 1.0, "litter": [["rubble", "5c6068", 7]]}},
+    "undercity": {"name": "Undercity Blocks", "landmarks": ["The cold wash"], "ranks": [9, 12], "plan": "undercity", "look": "street", "boss": "Mother Ash", "text": "Whole streets that never got their power back.", "floor": "47433f", "wall": "565049", "light": "ffe0a0", "surface": {"floor": "paving", "wet": 0.7, "wall": "bricks", "cap": "6f675e", "lamps": ["ff4fa0", "3fe0ff", "ffb03a"], "lamp_power": 2.0, "litter": [["paper", "b8b09c", 7], ["rubble", "5c564e", 10]]}},
+    "reactor": {"name": "Reactor Ring", "landmarks": ["Control desk nine"], "beacon_first": 1, "ranks": [12, 15], "generate": {"seed": 41, "size": 32, "boss": "Core Tender Six"}, "text": "Still warm. Nobody knows why.", "look": "reactor", "floor": "3c4a3c", "wall": "4c584c", "light": "b8ff90", "surface": {"floor": "plate", "wet": 0.4, "wall": "panels", "cap": "5c6c5c", "lamps": ["a8ff70", "ffd84a"], "litter": [["scrap", "7a8a70", 10]]}},
+    "docks": {"name": "Skyhook Docks", "landmarks": ["Departure board"], "beacon_first": 2, "ranks": [15, 18], "generate": {"seed": 53, "size": 34, "boss": "Harbormaster Rook"}, "text": "The lift to orbit stopped halfway.", "look": "docks", "floor": "404a55", "wall": "566270", "light": "90d8ff", "surface": {"floor": "plate", "size": 1.5, "wet": 0.8, "wall": "panels", "cap": "66788a", "lamps": ["70d0ff", "ff9a4a"], "litter": [["scrap", "8a98a4", 11], ["paper", "a8b4bc", 14]]}},
+    "vault": {"name": "The Quiet Vault", "landmarks": ["Tally marks"], "beacon_first": 2, "ranks": [18, 21], "generate": {"seed": 67, "size": 34, "boss": "Warden of Nothing"}, "text": "Sealed from the inside.", "look": "vault", "floor": "463c50", "wall": "5c4a70", "light": "d0a0ff", "surface": {"floor": "tiles", "size": 1.5, "wet": 0.4, "grime": 0.25, "wall": "concrete", "cap": "7a6490", "lamps": ["c08aff", "ffd070"], "litter": [["paper", "b8a878", 10]]}},
+    "spire": {"name": "Signal Spire", "landmarks": ["View of the city"], "beacon_first": 2, "ranks": [21, 24], "generate": {"seed": 71, "size": 36, "boss": "The First Dark"}, "text": "Where the lights went out first.", "look": "spire", "floor": "50383c", "wall": "704850", "light": "ff90a0", "surface": {"floor": "plate", "grime": 0.4, "wall": "panels", "cap": "8c6068", "lamps": ["ff5a6c", "ffb0a0"], "litter": [["scrap", "5a4a50", 9]]}},
+    "dimblocks": {
+      "name": "The Dim Blocks", "text": "Four dark districts without power. Wake enough nodes and the Grid surges: good pay, and a hard fight.", "ranks": [2, 5], "least_rank": 2, "errand": "surge", "plan": "dimblocks", "look": "blocks", "floor": "46474c", "wall": "565560", "light": "c8d4ff", "surface": {"floor": "paving", "wet": 0.5, "wall": "bricks", "cap": "6e6e7a", "lamps": ["9fb4ff"], "lamp_power": 1.2, "litter": [["paper", "b8b4a8", 9], ["rubble", "5a5a5e", 12]]},
+      "safe_tiles": [[2, 31, 76, 4], [38, 2, 4, 62]],
+      "districts": [
+        {"name": "Corner shops", "rank": 2, "at": [2, 2, 36, 29], "kind": "tiles", "floor": "5a5246", "wall": "7a5a4c", "lamps": ["ffb870", "ff8fa0"]}, {"name": "Print works", "rank": 3, "at": [2, 35, 36, 29], "kind": "concrete", "floor": "3e5250", "wall": "4c6866", "lamps": ["8fe8dc"]},
+        {"name": "School", "rank": 4, "at": [42, 2, 36, 29], "kind": "planks", "floor": "7c5c38", "wall": "7c7452", "lamps": ["ffe8a8"]}, {"name": "Bank", "rank": 5, "at": [42, 35, 36, 29], "kind": "tiles", "floor": "6e6256", "wall": "8e8070", "lamps": ["ffe0a0"]}
+      ],
+      "landmarks": ["The last open shop", "Unread headlines", "Top of the class", "The night deposit"],
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "exits": [{"at": "w1", "to": "canalblocks"}]
+    },
+    "canalblocks": {
+      "name": "The Canal Blocks", "text": "Like the Dim Blocks, but for higher ranks, with a flooded canal through the middle. Bigger groups, better pay.", "ranks": [7, 10], "least_rank": 6, "errand": "surge", "plan": "canalblocks", "folk": "dimblocks", "look": "canal", "pit": "17405e", "floor": "43484c", "wall": "525a62", "light": "b8d8ff", "surface": {"floor": "paving", "wet": 0.8, "wall": "bricks", "cap": "6a7680", "lamps": ["7fc0ff", "ffb45a"], "lamp_power": 1.3, "litter": [["leaves", "6a7a50", 8], ["paper", "a8a89c", 14]]},
+      "safe_tiles": [[2, 28, 76, 2], [2, 34, 76, 2], [12, 28, 3, 8], [39, 28, 3, 8], [66, 28, 3, 8]],
+      "districts": [
+        {"name": "Laundry", "rank": 7, "at": [2, 2, 34, 26], "kind": "tiles", "floor": "47535a"}, {"name": "Tram barn", "rank": 8, "at": [38, 2, 40, 26], "kind": "plate", "floor": "4a4741"},
+        {"name": "Brewery", "rank": 9, "at": [2, 36, 42, 28], "kind": "concrete", "floor": "50443a"}, {"name": "Grand Hotel", "rank": 10, "at": [46, 36, 32, 28], "kind": "tiles", "floor": "54363e", "wall": "744450", "lamps": ["ffc078"]}
+      ],
+      "landmarks": ["The last warm dryer", "Route nine, out of service", "A very good year", "Ring for service"],
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}}
+    },
+    "bargainmile": {
+      "name": "Bargain Mile", "text": "A dead shopping street, caved in twice. Nine stores, and each one still has something Auntie Fizz wants.", "ranks": [4, 7], "least_rank": 4, "errand": "heist", "closed": true, "plan": "bargainmile", "look": "mall", "respawn": [300, 360],
+      "floor": "7c7c88", "wall": "7e7688", "light": "ffdcea", "surface": {"floor": "tiles", "size": 1.2, "wet": 0.55, "grime": 0.35, "wall": "tiles", "wall_size": 0.6, "cap": "8a8294", "lamps": ["ff5aa8", "4fd8ff", "ffb45a"], "lamp_power": 1.6, "litter": [["paper", "d0c4b0", 7], ["scrap", "7a7078", 12], ["rubble", "5c5a62", 14]]},
+      "landmarks": ["The last bus out", "Buy one, get one", "Level B, row nine", "Everything must go", "Lost children wait here", "The founder's portrait"], "beacon_xp": [6000, 6500, 7000, 7500, 8000, 10000],
+      "signs": [{"at": [12, 22], "text": "PET WORLD", "color": "amber"}, {"at": [24, 22], "text": "SPIN CITY", "color": "cyan"}, {"at": [10, 29], "text": "CORNER 24H", "color": "red"}, {"at": [39, 22], "text": "GREEN THUMB", "color": "green"}, {"at": [51, 22], "text": "HEADCASE", "color": "pink"}, {"at": [41, 29], "text": "DEEP END", "color": "cyan"}, {"at": [64, 22], "text": "NUTS+BOLTS", "color": "amber"}, {"at": [77, 22], "text": "HEEL VETS", "color": "red"}, {"at": [73, 29], "text": "PILLBOX", "color": "violet"}, {"at": [82, 25], "text": "HARLANS", "color": "red", "face": "e"}],
+      "locks": {"1": {"shut": "The vault. Its dial is in the back office", "opened": "The dial clicks home, and the vault swings open"}, "2": {"shut": "No handle on this side", "opened": "The way out of the vault is open"}},
+      "named": {
+        "a": {"folk": "corner"}, "b": {"folk": "pet", "style": "melee"}, "n": {"folk": "garden"}, "o": {"folk": "garden"}, "p": {"folk": "pool"}, "q": {"folk": "pool"}, "r": {"folk": "salon", "style": "melee"},
+        "w": {"folk": "hardware", "style": "melee"}, "z": {"folk": "vet", "style": "melee"}, "aa": {"folk": "vet", "style": "melee"}, "ad": {"folk": "pharmacy"}, "ae": {"folk": "pharmacy"},
+        "af": {"folk": "store"}, "ag": {"folk": "store"}, "ah": {"folk": "store"}, "ai": {"folk": "store"}, "aj": {"folk": "store"}}
+    },
+    "tickethall": {
+      "name": "Ticket Hall", "text": "The last train left years ago. People are still in line.", "ranks": [0, 0], "inside": true, "errand": "bell", "lit": true, "sun": 0.4, "plan": "tickethall", "landmarks": ["The last ticket sold"], "beacon_shares": [0.04], "look": "tickets", "floor": "5d5648", "wall": "6f6552", "light": "ffe0a8", "surface": {"floor": "tiles", "wet": 0.2, "grime": 0.7, "wall": "bricks", "cap": "8c8068", "lamps": ["ffd08a"], "litter": [["paper", "d8ccb0", 4]]},
+      "named": {"B": {"name": "The Inspector", "look": "inspector", "style": "melee"}, "b": {"style": "melee"}, "a": {"style": "melee"}},
+      "locks": {"1": {"kind": "bell", "mark": "bell", "shut": "Serve everyone in line first", "opened": "Nobody left in line. The door to the back unlocks"}}
+    },
+    "oldgym": {
+      "name": "Old Gym", "text": "Closed for years, but the regulars still train here.", "ranks": [1, 1], "inside": true, "errand": "bouts", "lit": true, "sun": 0.4, "plan": "oldgym", "landmarks": ["Locker forty-one"], "beacon_shares": [0.04], "look": "gym", "floor": "5a4b3a", "wall": "5c6470", "light": "fff0d0", "surface": {"floor": "planks", "grime": 0.4, "wall": "bricks", "cap": "768090", "lamps": ["ffe8c0"], "litter": [["paper", "b8b0a0", 12]]},
+      "boss": "Marrow", "boss_group": {"look": "marrow", "style": "melee"}, "corner": [38, 27],
+      "locks": {
+        "1": {"kind": "bout", "name": "Dunn", "group": {"look": "dunn", "style": "melee"}, "shut": "Beat Dunn first", "opened": ""},
+        "2": {"kind": "bout", "name": "Nell", "group": {"look": "nell", "style": "melee"}, "shut": "Beat Nell first", "opened": ""}
+      }
+    },
+    "butchershall": {
+      "name": "Butcher's Hall", "text": "The power is off. Something still keeps the knives sharp.", "ranks": [2, 2], "inside": true, "errand": "butcher", "plan": "butchershall", "landmarks": ["The back of the cold room"], "beacon_shares": [0.04], "look": "butcher", "floor": "545a5c", "wall": "707a7c", "light": "cfe6f0", "surface": {"floor": "tiles", "size": 0.6, "wet": 0.6, "grime": 0.7, "wall": "tiles", "wall_size": 0.35, "cap": "8c9a9c", "lamps": ["ff5a4a"], "lamp_power": 0.7, "litter": [["scrap", "6a5a50", 16]]}, "veils": true,
+      "lit_rooms": [[13, 12, 16, 12], [12, 2, 14, 7], [32, 12, 10, 12], [12, 27, 14, 6]], "crews": ["c", "e", "g"]
+    },
+    "maildepot": {
+      "name": "Mail Depot", "text": "Nothing has been delivered in years. Someone still sorts it.", "ranks": [1, 1], "inside": true, "errand": "thief", "lit": true, "sun": 0.35, "plan": "maildepot", "landmarks": ["Return to sender"], "beacon_shares": [0.04], "look": "depot", "floor": "54504a", "wall": "65605a", "light": "ffe6b8", "surface": {"floor": "concrete", "grime": 0.5, "wall": "bricks", "cap": "80786c", "lamps": ["ffe0a0"], "litter": [["paper", "e0d8c0", 3]]}
+    },
+    "scrapyard": {
+      "name": "Scrapyard", "text": "Everything the ward threw out, and what moved in after.", "ranks": [1, 1], "inside": true, "errand": "dig", "plan": "scrapyard", "landmarks": ["The honest scale"], "beacon_shares": [0.04], "look": "yard", "floor": "4c443a", "wall": "5e5144", "light": "ffc890", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.6, "grime": 0.9, "wall": "plate", "cap": "786854", "lamps": ["ffb45a"], "litter": [["scrap", "8a6a4a", 3], ["rubble", "5a5046", 5]]},
+      "named": {"B": {"name": "Old Rust", "look": "hound", "count": 1}},
+      "locks": {"1": {"kind": "switch", "lifts": true, "name": "Pull the crane lever", "shut": "A wreck blocks the gate. The crane could lift it", "opened": "The crane groans, and a wreck swings off the back gate"}}
+    },
+    "glasshouse": {
+      "name": "Glasshouse", "text": "The plants are doing well. Somebody sees to that.", "ranks": [3, 3], "inside": true, "errand": "hunter", "lit": true, "sun": 0.4, "plan": "glasshouse", "landmarks": ["A potted lemon tree"], "beacon_shares": [0.04], "look": "glass", "floor": "46504a", "wall": "7f9c98", "light": "b8d8ff", "surface": {"floor": "paving", "wet": 0.5, "wall": "bricks", "cap": "a8c4bc", "lamps": ["b8f0c0"], "litter": [["leaves", "7a9a50", 4]]}
+    },
+    "crypt": {
+      "name": "The Morgue", "text": "Someone down here has been singing for eleven years, and the drawers sing along.", "ranks": [3, 3], "inside": true, "plan": "crypt", "look": "crypt", "floor": "6a7c7a", "wall": "7f9894", "light": "c0f0e4", "surface": {"floor": "tiles", "size": 0.9, "wet": 0.3, "grime": 0.6, "wall": "tiles", "wall_size": 0.8, "cap": "a4b8b4", "lamps": ["b0ffe8", "d8f4ff"], "lamp_power": 1.1, "litter": [["paper", "dce4e0", 16], ["rubble", "8c9c98", 6]]},
+      "boss": "The Precentor", "boss_group": {"hex": "curse"}, "landmarks": ["Under the bell"], "beacon_first": 1,
+      "locks": {
+        "1": {"kind": "seal", "name": "North Cantor", "group": {"count": 2, "tier": "grunt", "hex": "curse"}, "shut": "Sealed until the North Cantor is beaten", "opened": "The north choir falls silent, and one of the two seals breaks"},
+        "2": {"kind": "seal", "name": "South Cantor", "group": {"count": 2, "tier": "grunt", "hex": "slow"}, "shut": "Sealed until the South Cantor is beaten", "opened": "The south choir falls silent, and one of the two seals breaks"}
+      }
+    },
+    "baths": {
+      "name": "Sunken Baths", "text": "Three pools, two valves, and something doing laps.", "ranks": [3, 3], "inside": true, "plan": "baths", "look": "baths", "pit": "ff6a1c", "floor": "4a5a60", "wall": "6a7c80", "light": "9fe8f0", "surface": {"floor": "tiles", "size": 0.5, "wet": 0.9, "grime": 0.5, "wall": "tiles", "wall_size": 0.35, "cap": "86a0a4", "lamps": ["7fe8f0"], "litter": [["rubble", "8a9a9c", 13]]},
+      "boss": "The Lifeguard", "work": "Turn on the hot water", "landmarks": ["Lane one"], "beacon_first": 1,
+      "locks": {
+        "1": {"kind": "switch", "wet": true, "name": "Drain the cold pool", "shut": "Too deep. A valve somewhere drains it", "opened": "The cold pool drains, and something at the bottom stands up"},
+        "2": {"kind": "switch", "wet": true, "name": "Drain the deep bath", "shut": "Too deep. A valve somewhere drains it", "opened": "The deep bath drains with a roar"}
+      }
+    },
+    "theatre": {
+      "name": "Shuttered Theatre", "text": "The run was never canceled. Neither was the cast.", "ranks": [3, 3], "inside": true, "plan": "theatre", "look": "theatre", "floor": "4a3a3c", "wall": "5e4648", "light": "ffb0a0", "surface": {"floor": "planks", "grime": 0.5, "wall": "panels", "cap": "7a5c5e", "rug": "6a1f2c", "lamps": ["ff8a70", "ffd08a"], "litter": [["paper", "d0b8a0", 7], ["petals", "a83a48", 9]]},
+      "boss": "The Understudy", "landmarks": ["Center stage"], "beacon_first": 1,
+      "locks": {"1": {"name": "The Dresser"}, "2": {"name": "The Stagehand"}},
+      "acts": [
+        {"below": 0.66, "text": "Act two: the Tragedy", "detail": "The mask changes. It calls the chorus and casts Slow", "hex": "slow", "calls": [["grunt", 3, 2]]},
+        {"below": 0.33, "text": "Act three: the Fury", "detail": "The last mask comes off. It moves and swings faster", "tempo": 1.25, "speed": 1.15}
+      ]
+    },
+    "substation": {
+      "name": "Dead Substation", "text": "It could light the whole ward. That is why it doesn't.", "ranks": [4, 4], "inside": true, "plan": "substation", "look": "substation", "pit": "58b8ff", "floor": "42464c", "wall": "525a62", "light": "a0c8ff", "surface": {"floor": "plate", "wet": 0.5, "wall": "concrete", "cap": "6e7c88", "lamps": ["6fc0ff", "ffd84a"], "litter": [["scrap", "7a828a", 9]]},
+      "boss": "The Night Engineer", "work": "Restart the main breaker", "landmarks": ["Cable end nine"],
+      "locks": {
+        "1": {"kind": "switch", "name": "Throw the first breaker", "shut": "No power to this door. Find the first breaker", "opened": "A door grinds open somewhere above"},
+        "2": {"kind": "switch", "power": 900, "name": "Throw the second breaker", "shut": "No power to this door. Find the second breaker", "opened": "The lights come on, and the main hall unlocks"}
+      }
+    },
+    "dreamden": {
+      "name": "The Dream Den", "text": "They sleep here for money. Somebody sells what they dream.", "ranks": [5, 5], "least_rank": 5, "inside": true, "errand": "den", "lit": true, "sun": 0.3, "plan": "dreamden", "look": "den", "landmarks": ["The hook with Milo's coat"], "beacon_shares": [0.04],
+      "signs": [{"at": [26, 33], "text": "DREAM DEN", "color": "pink"}, {"at": [42.5, 31], "text": "BAR", "color": "cyan"}, {"at": [9.5, 32], "text": "CHANGE", "color": "white"}, {"at": [11.5, 9], "text": "CHEAP SEATS", "color": "amber"}, {"at": [39.5, 9], "text": "PRIVATE PODS", "color": "violet"}, {"at": [63, 9], "text": "LOUNGE", "color": "cyan"}, {"at": [90.5, 9], "text": "THE MIX", "color": "green"}, {"at": [59, 30], "text": "OVERFLOW", "color": "amber"}, {"at": [86, 26], "text": "REVERIE", "color": "pink"}],
+      "floor": "4a4256", "wall": "5c4a72", "light": "e8b8ff", "pit": "2a1c44", "surface": {"floor": "tiles", "size": 1.5, "wet": 0.7, "grime": 0.4, "wall": "panels", "cap": "7a5f98", "lamps": ["ff5ac8", "58e0e8", "9a6cff"], "lamp_power": 1.4, "litter": [["paper", "a890b8", 14], ["scrap", "6a5a78", 16]]},
+      "boss": "Madam Reverie", "boss_group": {"look": "reverie", "style": "melee"},
+      "named": {"a": {"style": "melee"}, "e": {"style": "melee"}, "g": {"style": "melee"}, "j": {"style": "melee"}},
+      "locks": {"1": {"name": "Head Bouncer", "group": {"tier": "elite", "style": "melee"}}}
+    },
+    "academy": {
+      "name": "The Academy", "text": "They trained the city's police here. The ones who failed came back.", "ranks": [7, 12], "least_rank": 7, "errand": "academy", "lit": true, "sun": 0.4, "plan": "academy", "look": "academy", "landmarks": ["The class photo"], "beacon_xp": [8000],
+      "signs": [{"at": [35, 18], "text": "POLICE ACADEMY", "color": "white"}, {"at": [37, 3], "text": "RIOT HALL", "color": "red"}, {"at": [56, 3], "text": "CANTEEN", "color": "amber"}, {"at": [57, 24], "text": "KENNELS", "color": "amber"}, {"at": [56, 17], "text": "LOCKERS", "color": "cyan"}, {"at": [9, 5.4], "text": "BANK", "color": "green", "face": "e"}, {"at": [9, 14.4], "text": "BAR", "color": "pink", "face": "e"}, {"at": [9, 23.6], "text": "MOTEL", "color": "violet", "face": "e"}, {"at": [15.6, 13], "text": "DINER", "color": "red"}, {"at": [15.6, 22], "text": "SHOP", "color": "cyan"}, {"at": [97, 3], "text": "BALCONY", "color": "cyan"}, {"at": [78, 18], "text": "CRIME SCENE", "color": "amber"}, {"at": [79, 3], "text": "CLASSROOMS", "color": "white"}, {"at": [116, 18], "text": "DORMS", "color": "green"}, {"at": [119, 3], "text": "RADIO", "color": "red"}, {"at": [90.5, 36], "text": "COMMANDANT", "color": "amber"}, {"at": [58, 56], "text": "RECOVERY", "color": "green"}, {"at": [59, 46], "text": "OPERATING", "color": "white"}, {"at": [38.5, 58], "text": "TRIAGE", "color": "red"}, {"at": [82, 58], "text": "SUPPLY", "color": "cyan"}],
+      "floor": "5a6068", "wall": "66727e", "light": "d8e8ff", "pit": "1c2838", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.3, "grime": 0.6, "wall": "panels", "cap": "8494a4", "lamps": ["8fd0ff", "ffd28a"], "litter": [["paper", "c8c4b0", 12], ["scrap", "6a7078", 14], ["rubble", "5c6066", 16]]},
+      "boss": "Top of the Class", "boss_group": {"look": "top", "style": "melee"}, "stairs_from_below": ["Z"],
+      "acts": [{"below": 0.66, "text": "Classmates!", "detail": "Two classmates come to help", "calls": [["grunt", 10, 2]]}, {"below": 0.33, "text": "Never failed a test!", "detail": "Two more classmates, and faster swings", "tempo": 1.15, "calls": [["grunt", 10, 2]]}],
+      "locks": {
+        "1": {"mark": "desk", "shut": "Enroll at the desk machine in the Atrium first", "opened": "WELCOME, RECRUIT. The doors on this floor unlock"},
+        "2": {"mark": "podium", "shut": "Only for graduates. Pass three courses, then go to the podium in the Atrium", "opened": "CONGRATULATIONS, GRADUATE. The way down to the basement opens"}
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "from_rank": 13, "after_wing": "wing_3", "paragon_after": "gatekeeper", "arch_from_wing": 4, "giver": "q",
+  "signatures": ["breach", "aftershock", "quicken", "arc_field", "rend"],
+  "paragon_text": "Start over as a Private who can learn the skills of every class. Everything costs more than it costs a specialist, and stops at 90. You lose your rank, stats and quests. You keep your credits, your storage and everything you have discovered. From Lieutenant Colonel on you also learn one signature move of another class. You get the Lanternbrand, a weapon that grows with every beacon you light.",
+  "paths": {
+    "juggernaut": {"origin": "bruiser", "name": "Juggernaut", "text": "The biggest hits with a two-handed weapon. A third of your Gear Mastery is added to your weapon value, and your finisher hits everyone around you. New moves: Breach, a leap into the middle of a group, and Rend, a wound that keeps bleeding.",
+      "needs": {"muscle": 75, "reflex": 60}, "caps": {"muscle": 135, "reflex": 105, "signal": 45, "health": 700}, "skills": ["rend", "breach"], "mods": {"mastery_weapon": 0.3334, "mastery_armor": 0.25, "cast_share": 0.8, "finisher_arc": 360}},
+    "vanguard": {"origin": "bruiser", "name": "Vanguard", "text": "Protects the whole group. A third of your Gear Mastery is added to your armor value, shields parry half again as much, and Warcry reaches further. Rally makes everyone near you stronger, and Taunt makes enemies come for you.",
+      "needs": {"reflex": 75, "muscle": 60}, "caps": {"reflex": 135, "muscle": 105, "wits": 45, "mastery": 135, "health": 600, "charge": 400}, "skills": ["rally", "warcry", "taunt", "shielding"], "mods": {"shield_share": 1.5, "mastery_armor": 0.3334, "mastery_weapon": 0.25, "cast_share": 0.8, "shout_reach": 1.4}, "style": "shield"},
+    "blademaster": {"origin": "operator", "name": "Blademaster", "text": "Swaps the shield for a second blade. You swing 35% faster, and Dual Wield helps you hit. New moves: Aftershock, which makes each hit land again, Quicken, which speeds you up, and Rend, a wound that keeps bleeding.",
+      "needs": {"muscle": 60, "reflex": 60}, "caps": {"muscle": 105, "reflex": 105, "wits": 75, "signal": 60, "melee": 105, "defense": 105, "health": 800}, "skills": ["dual_wield", "rend", "aftershock", "quicken"], "mods": {"dual": 1.35, "cast_share": 1.05}},
+    "saboteur": {"origin": "operator", "name": "Saboteur", "text": "Weakens enemies first, then strikes. The only Operator who can use a pistol: you learn Pistol Shot, and it is ready again sooner. You also learn Slow, Curse and Quicken, and you hit 25% harder from behind.",
+      "needs": {"wits": 60, "signal": 60}, "caps": {"wits": 105, "signal": 105, "reflex": 75, "muscle": 60, "blades": 75, "guns": 105, "caster": 105, "core": 105, "charge": 800}, "skills": ["blast", "slow", "curse", "quicken"], "mods": {"cast_share": 1.05, "blast_cooldown": 0.75, "back_damage": 1.25, "blast_cost_share": 0.4}},
+    "dronemaster": {"origin": "breaker", "name": "Dronemaster", "text": "Everything for the drone. Your drone and everything else you cast are stronger, and Patchwork lets the drone heal you both in a fight.",
+      "needs": {"wits": 75, "signal": 60}, "caps": {"wits": 135, "signal": 105, "reflex": 45, "blades": 60, "drone": 135, "blast": 105, "health": 400, "charge": 600}, "skills": ["patchwork"], "style": "drone", "mods": {"cast_share": 1.1}},
+    "stormcaller": {"origin": "breaker", "name": "Stormcaller", "text": "One shot for a whole room. Your Pistol Shot bursts half again as far, does full damage to everyone it hits and is ready sooner. You also learn Flash, and Arc Field, which shocks whatever gets close.",
+      "needs": {"signal": 75, "wits": 60}, "caps": {"signal": 135, "wits": 105, "muscle": 45, "blades": 60, "blast": 135}, "skills": ["flash", "arc_field"], "mods": {"cast_share": 1.1, "blast_radius": 1.5, "blast_splash": 1.0, "blast_cooldown": 0.85}}
+  }
+}

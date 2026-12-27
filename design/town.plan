@@ -1,0 +1,123 @@
+# Lit streets are safe. Every dark building is the way into a dungeon of its own, a short walk from the person who sends you there.
+open
+export
+scale 17
+zone Lantern Ward
+ranks 0 5
+size 80 66
+fill : 2 2 76 62
+fill , 2 20 76 3
+fill , 2 42 76 3
+fill , 37 2 4 62
+fill , 18 2 2 62
+fill , 58 2 2 62
+house 3 3 15 17 b Shuttered Theatre
+fill , 17 16 1 2
+house 20 3 17 17 + Lantern Station
+fill T 21 4 15 2
+fill , 27 19 3 1
+fill , 36 11 1 2
+fill = 24 8 2 1
+fill = 31 8 2 1
+fill x 21 18 2 1
+house 41 3 17 8 b Ticket Hall
+fill , 41 6 1 2
+house 41 12 8 8 + Clinic
+fill , 41 15 1 2
+house 50 12 8 8 b Clinic cellar
+fill , 57 15 1 2
+house 60 3 17 10 b Glasshouse maze
+fill , 60 9 1 2
+house 60 14 17 6 b Mail depot
+fill , 60 16 1 2
+house 3 23 15 10 b Scrapyard
+fill , 17 27 1 2
+house 3 34 7 8 + Workshop
+fill , 6 41 1 1
+house 11 34 7 8 + Cutler
+fill , 17 37 1 2
+fill , 20 23 17 11
+label 20 24 Market square
+fill = 23 25 3 1
+fill = 29 25 3 1
+fill = 23 31 3 1
+fill = 29 31 3 1
+house 20 35 17 7 b Butcher's Hall
+fill , 28 41 2 1
+house 41 23 17 11 b Branch library
+fill , 41 28 1 2
+house 41 35 8 7 + Reading room
+fill , 41 38 1 2
+house 50 35 8 7 b Old gym
+fill , 57 38 1 2
+label 60 24 Canal park
+fill o 62 25 12 6
+fill : 67 27 2 2
+fill ~ 69 28 5 1
+fill , 60 34 8 8
+label 60 35 Drill yard
+fill x 65 39 1 1
+house 69 34 8 8 + Locksmith
+fill , 69 37 1 2
+house 3 45 15 7 + Chapel
+fill , 17 48 1 2
+fill = 9 47 4 1
+fill = 9 49 4 1
+house 3 53 15 10 b Morgue
+fill , 17 57 1 2
+house 20 45 7 7 + Bathhouse
+fill , 23 45 1 1
+house 28 45 9 7 b Pawnshop
+fill , 36 48 1 2
+house 20 53 17 10 b Sunken baths
+fill , 36 57 1 2
+house 41 45 17 9 b Night market
+fill , 41 48 1 2
+house 41 55 7 8 + Engineer
+fill , 41 58 1 2
+house 50 55 8 8 + Stage door
+fill , 57 58 1 2
+house 60 45 17 10 b Dead substation
+fill , 60 49 1 2
+house 60 56 8 7 b Row house
+house 70 56 7 7 + Watch post
+fill , 70 59 1 2
+put @ 28 15
+quest 1 31 12 41 6
+quest 2 45 15 57 15
+quest 3 24 15 60 16
+quest 4 6 37 17 27
+quest 5 63 37 57 38
+quest 6 14 37 28 41
+quest 7 73 37 36 48
+quest 8 45 38 41 28
+quest 9 24 28 41 48
+quest 10 6 48 17 57
+quest 11 23 48 36 57
+quest 12 53 58 17 16
+quest 13 73 59 60 9
+quest 14 44 58 60 49
+quest 15 33 9 3 43
+quest 16 29 23 76 21
+way 3 43 Stairs to the Drains
+way 76 21 Gate to the Dim Blocks
+way 38 61 South gate, Cold Foundry
+way 27 25 The Cold Rift
+way 3 21 Bargain Mile
+way 27 50 The Dream Den
+way 76 43 The Academy
+way 39 3 The Long Road
+way 18 61 Sunken Archive
+way 58 61 Undercity Blocks
+way 59 3 Reactor Ring
+way 18 3 Skyhook Docks
+way 3 63 The Quiet Vault
+way 75 2 Signal Spire
+way 75 32 The Threshold
+mark red_cap r d0384c Red Glowcap, for health
+mark blue_cap b 3f7fe0 Blue Glowcap, for Charge
+paint : 34443a Grass
+put red_cap 44 11 63 13 22 34 34 34 12 33 46 34 61 24 64 32 9 52 47 54
+put blue_cap 54 11 73 13 75 28 54 34 31 52 66 55
+put N 30 28 33 28 22 9 27 9 62 40 6 20 25 43
+put L 35 17 67 27 3 33 49 14 9 52 49 60

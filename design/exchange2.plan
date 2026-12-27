@@ -1,0 +1,68 @@
+# Fight, take the glass. The guardian at the end drops a circuit band.
+zone Dead Exchange 2: Cold Racks
+ranks 6 8
+named Master Sergeant to Sergeant Major
+size 82 40
+scale 18
+mark glass G 2fb8c8 Ghostglass: click to take it
+mark L B 1f7f98 Dead beacon
+mark C C 7a6428 Cache
+paint = 8a6a3c Tape shelves and beds
+paint x a07a45 Pumps and chillers
+name B Cold Storage, the guardian
+room 3 30 10 9 Lift lobby
+hall 13 33 3 2
+room 16 8 28 30 Cold Racks
+fill # 19 11 1 10
+fill # 19 24 1 11
+fill # 23 11 1 13
+fill # 23 27 1 8
+fill # 27 11 1 6
+fill # 27 20 1 15
+fill # 30 8 1 12
+fill # 34 11 1 12
+fill # 34 26 1 9
+fill # 38 11 1 6
+fill # 38 20 1 15
+fill # 41 11 1 11
+fill # 41 25 1 10
+hall 13 13 3 2
+room 3 8 10 12 Pump room
+fill x 5 11 2 2
+fill x 9 11 2 2
+fill x 5 16 2 2
+hall 7 20 2 10
+hall 44 12 3 2
+room 47 5 14 12 Tape library
+fill = 50 7 1 7
+fill = 54 7 1 7
+fill = 58 7 1 5
+hall 53 17 2 9
+room 47 26 14 12 Chiller hall
+fill x 50 28 2 3
+fill x 56 28 2 3
+fill x 50 34 2 2
+hall 44 30 3 2
+hall 61 14 3 2
+room 64 11 15 19 Frozen vault
+fill x 67 15 2 2
+fill x 74 15 2 2
+fill x 67 24 2 2
+fill x 74 24 2 2
+hall 61 27 3 2
+put @ 7 35
+put N 5 32
+put glass 4 18 59 6 54 36 11 18 17 9 17 37 21 22 25 25 25 13 32 9 32 36 36 14 39 28 43 22 48 6 60 16 48 27
+put L 4 9
+put C 12 9 59 27
+enemy a 8 14 grunt 6 2
+enemy b 21 14 grunt 6 2
+enemy c 21 31 grunt 6 2
+enemy d 25 18 regular 6 1
+enemy f 32 18 grunt 7 2
+enemy g 36 31 regular 7 1
+enemy h 39 18 regular 7 1
+enemy i 52 11 regular 7 2
+enemy j 54 32 grunt 7 2
+enemy k 54 21 elite 7 1
+enemy B 71 20 boss 8 1

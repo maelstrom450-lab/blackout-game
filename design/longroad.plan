@@ -1,0 +1,164 @@
+# The old highway out of town. Lamps keep a stretch of it safe. Each big job done lights the next stretch.
+zone The Long Road
+ranks 5 9
+named Staff Sergeant to Second Lieutenant
+size 122 62
+open
+export
+scale 12
+mark mail m e8e0c8 Mailbox (side job)
+mark straw s d8b050 Scarecrow (side job)
+mark urn u c08a5a Coffee urn (side job)
+mark note N 5f6a76 Note to read
+mark fire F ff9a3c Campfire
+mark L B 1f7f98 Dead beacon (six)
+mark C C 7a6428 Cache
+paint , 565b62 The road
+paint : 2f4a34 Tall grass
+paint = 8a6a3c Guard rails and fences
+paint x a07a45 Wrecks
+paint ~ 1f6f78 Creek, shallow
+paint o 1d4f8a Pond
+room 1 33 10 9 Town gate
+room 10 20 26 31 Toll fields
+room 22 11 14 10
+room 36 28 12 24
+room 40 11 22 25 Motel strip
+room 62 11 20 22 Windfall fields
+room 60 30 24 24
+room 84 34 22 18 Mile Nineteen
+room 84 11 20 24
+room 104 9 16 27 Harrow hills
+fill : 11 21 8 9
+fill : 11 42 14 8
+fill : 26 24 9 8
+fill : 27 42 8 7
+fill : 23 12 5 6
+fill : 37 41 10 10
+fill : 48 25 13 9
+fill : 53 12 8 6
+fill : 63 12 9 9
+fill : 74 20 8 11
+fill : 61 32 5 9
+fill : 75 48 8 5
+fill : 73 32 10 7
+fill : 85 47 20 4
+fill : 94 25 9 8
+fill : 98 12 6 5
+fill : 105 25 14 9
+fill # 11 30 5 3
+fill # 20 21 5 4
+fill # 14 45 4 3
+fill # 31 45 5 6
+fill # 34 11 6 9
+fill # 36 28 4 4
+fill # 48 28 4 3
+fill # 55 32 5 4
+fill # 44 46 4 6
+fill # 57 14 3 3
+fill # 73 13 4 3
+fill # 79 24 3 4
+fill # 60 46 3 8
+fill # 82 34 3 6
+fill # 97 33 9 3
+fill # 100 24 3 4
+fill # 84 49 5 3
+fill # 108 28 4 3
+fill # 104 9 4 5
+fill # 116 31 4 5
+fill o 14 22 4 3
+fill o 39 44 3 3
+fill o 55 26 4 3
+fill o 78 14 3 4
+fill o 98 45 5 3
+fill ~ 31 20 2 16
+fill ~ 31 39 2 6
+fill ~ 71 24 2 8
+fill x 24 40 2 1
+fill x 37 34 2 1
+fill x 51 23 2 1
+fill x 66 26 1 2
+fill x 78 41 2 1
+fill x 93 36 1 2
+fill x 100 16 2 1
+fill x 86 30 2 1
+fill x 107 17 2 1
+fill = 19 40 4 1
+fill = 34 40 5 1
+fill = 41 28 1 4
+fill = 58 24 4 1
+fill = 71 28 1 3
+fill = 78 47 5 1
+fill = 87 31 1 4
+fill = 99 23 4 1
+fill = 106 23 3 1
+fill , 1 36 27 3
+fill , 28 36 18 3
+fill , 43 23 3 13
+fill , 41 20 12 3
+fill , 53 20 17 3
+fill , 67 23 3 20
+fill , 63 43 12 3
+fill , 75 43 17 3
+fill , 89 24 3 19
+fill , 85 19 12 3
+fill , 97 19 14 3
+fill , 110 19 8 3
+fill , 28 13 2 23
+fill b 19 31 4 2
+fill b 86 12 8 2
+fill b 48 13 5 1
+fill b 117 10 2 2
+fill b 64 51 3 2
+label 2 34 Gate to the ward
+label 19 32 The Toll House
+label 42 15 Motel camp
+label 64 48 Windfall camp
+label 86 15 Last Cup diner
+label 111 12 Tam's camp
+label 24 11 To the drive-in
+put @ 2 37
+way 29 13 Starlite Drive-In
+way 47 12 Sleep-E-Z Motel
+way 68 52 Windfall Farm
+way 95 12 Mile Nineteen
+way 114 11 Harrow Dam
+put N 21 34 25 33 44 16 50 17 66 48 72 48 89 16 94 16 113 16 116 15
+put fire 23 33 48 17 69 48 92 16 115 18
+put mail 12 28 24 18 34 33 26 47 42 34
+put straw 64 18 76 28 62 36 80 50
+put urn 95 28 103 14 104 42 87 45
+put note 5 36 27 14 45 14 70 47 86 17 111 13
+put L 12 49 33 13 38 42 61 13 82 52 111 33
+put C 17 27 29 48 40 50 60 34 81 30 64 40 96 49 102 22 105 31 118 13
+enemy a1 15 34 stray 5 2
+enemy a2 25 29 grunt 5 2
+enemy a3 18 43 grunt 5 2
+enemy a4 33 28 regular 5 1
+enemy a5 28 44 grunt 5 2
+enemy a6 13 26 regular 5 1
+enemy r1 36 37 grunt 5 2
+enemy b1 40 41 regular 6 1
+enemy b2 38 48 grunt 6 2
+enemy b3 52 30 regular 6 1
+enemy r2 58 21 grunt 6 2
+enemy b5 47 34 grunt 6 2
+enemy b6 60 28 elite 6 1
+enemy c1 66 15 grunt 7 2
+enemy c2 77 22 regular 7 1
+enemy c3 63 26 regular 7 1
+enemy c4 74 35 grunt 7 2
+enemy c5 63 33 regular 7 1
+enemy r3 80 45 regular 7 1
+enemy c7 78 29 elite 7 1
+enemy d1 96 38 regular 8 1
+enemy d2 103 38 grunt 8 2
+enemy d3 94 47 elite 8 1
+enemy d4 86 38 regular 8 1
+enemy d5 97 29 grunt 8 2
+enemy r5 101 20 regular 8 1
+enemy e1 108 14 regular 9 1
+enemy e2 107 26 grunt 9 2
+enemy e3 115 28 elite 9 1
+enemy r4 105 20 regular 9 1
+enemy e5 113 34 regular 9 1

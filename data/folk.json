@@ -1,0 +1,223 @@
+{
+  "roles": {"stray": "weak", "grunt": "weak", "regular": "regular", "elite": "elite"},
+  "bodies": {
+    "person": {},
+    "robe": {},
+    "mannequin": {"weapon": "Smooth hands"},
+    "brute": {"speed": 0.95, "tempo": 0.92, "health": 1.08},
+    "beast": {"speed": 1.08, "tempo": 1.08, "health": 0.93, "weapon": "Teeth"},
+    "crawler": {"speed": 1.05, "tempo": 1.08, "health": 0.93, "weapon": "Legs"},
+    "machine": {"speed": 0.93, "tempo": 0.92, "health": 1.08, "weapon": "Steel arm"},
+    "wisp": {"speed": 1.05, "tempo": 1.05, "health": 0.95, "weapon": "Live current"}
+  },
+  "contracts": {
+    "Freight Terminal": "maildepot", "Pump House": "drains", "Sealed Ward": "ward", "Transit Loop": "tickethall", "Cooling Towers": "reactor", "Tenement Row": "undercity",
+    "Signal Box": "substation", "Waste Plant": "scrapyard", "Old Embassy": "vault", "Flooded Mall": "baths", "Data Vault": "archive", "Prison Annex": "wing_4"
+  },
+  "sets": {
+    "dimblocks": [["skulk", 10], ["husk", 16], ["arc_husk", 21], ["sump_titan", 99]]
+  },
+  "places": {
+    "tickethall": {
+      "weak": {"name": "Commuter", "body": "person", "color": "8a8474", "prop": "case"},
+      "regular": {"name": "Ticket Collector", "body": "person", "color": "3f5f8c", "prop": "cap"},
+      "elite": {"name": "Platform Guard", "body": "brute", "color": "2f4468", "prop": "cap"}
+    },
+    "bargainmile": {
+      "weak": {"name": "Mile Looter", "body": "person", "color": "8a6a8c", "prop": "hood"},
+      "regular": {"name": "Mall Cop", "body": "brute", "color": "4a6a9a", "prop": "badge"},
+      "elite": {"name": "Shift Boss", "body": "brute", "color": "a03044", "prop": "collar"},
+      "corner": {"name": "Sugar Fiend", "body": "person", "color": "d9a520", "prop": "cap"},
+      "pet": {"name": "Unsold Dog", "body": "beast", "color": "b8763a"},
+      "garden": {"name": "Root Cutter", "body": "person", "color": "6fa83a", "prop": "hat"},
+      "pool": {"name": "Chlorine Kid", "body": "person", "color": "3fa8d8", "prop": "mask"},
+      "salon": {"name": "Practice Head", "body": "mannequin", "color": "e8a8d0"},
+      "hardware": {"name": "Shelf Stacker", "body": "machine", "color": "8a94a0"},
+      "vet": {"name": "Stitched Stray", "body": "crawler", "color": "c86a4a"},
+      "pharmacy": {"name": "Pill Counter", "body": "person", "color": "8a7cf0", "prop": "collar"},
+      "store": {"name": "Loss Prevention", "body": "brute", "color": "5a3a48", "prop": "badge"}
+    },
+    "longroad": {
+      "weak": {"name": "Road Dog", "body": "beast", "color": "7a7468"},
+      "regular": {"name": "Hitchhiker", "body": "person", "color": "a8923c", "prop": "hood"},
+      "elite": {"name": "Wrecker", "body": "brute", "color": "a85a30", "prop": "belt"}
+    },
+    "drivein": {
+      "weak": {"name": "Moviegoer", "body": "person", "color": "a07ab8", "prop": "cap"},
+      "regular": {"name": "Usher", "body": "person", "color": "a82c40", "prop": "badge"},
+      "elite": {"name": "Understudy", "body": "robe", "color": "d8c8e8", "prop": "mask"}
+    },
+    "motel": {
+      "weak": {"name": "Overnight Guest", "body": "person", "color": "b8a890", "prop": "towel"},
+      "regular": {"name": "Chambermaid", "body": "person", "color": "4a8890", "prop": "apron"},
+      "elite": {"name": "House Detective", "body": "brute", "color": "6a5040", "prop": "hat"}
+    },
+    "farm": {
+      "weak": {"name": "Corn Rat", "body": "crawler", "color": "a08848"},
+      "regular": {"name": "Farmhand", "body": "machine", "color": "a84830"},
+      "elite": {"name": "Baler", "body": "machine", "color": "4a7a3a"}
+    },
+    "mile19": {
+      "weak": {"name": "High Beam", "body": "person", "color": "d8a030", "prop": "mask"},
+      "regular": {"name": "Grease Fist", "body": "brute", "color": "50607a", "prop": "gloves"},
+      "elite": {"name": "Road Captain", "body": "brute", "color": "b83028", "prop": "helmet"}
+    },
+    "dam": {
+      "weak": {"name": "Lamp Louse", "body": "crawler", "color": "9a98a8"},
+      "regular": {"name": "Dimmed One", "body": "robe", "color": "4a5468"},
+      "elite": {"name": "Moth Keeper", "body": "robe", "color": "8a7a60", "prop": "hood"}
+    },
+    "exchange1": {
+      "weak": {"name": "Dead Caller", "body": "person", "color": "a08860", "prop": "case"},
+      "regular": {"name": "Lineman", "body": "brute", "color": "d8884a", "prop": "helmet"},
+      "elite": {"name": "Foreman of Lines", "body": "brute", "color": "a8642c", "prop": "helmet"}
+    },
+    "exchange2": {
+      "weak": {"name": "Tape Crawler", "body": "crawler", "color": "7a94a8"},
+      "regular": {"name": "Frozen Archivist", "body": "person", "color": "8fc4e0", "prop": "mask"},
+      "elite": {"name": "Chiller Unit", "body": "machine", "color": "58a8c8"}
+    },
+    "exchange3": {
+      "weak": {"name": "Stray Signal", "body": "wisp", "color": "b48cff"},
+      "regular": {"name": "Glass Listener", "body": "robe", "color": "7a5cc8"},
+      "elite": {"name": "Repeater", "body": "mannequin", "color": "c8b8ff"}
+    },
+    "dreamden": {
+      "weak": {"name": "Pod Tech", "body": "person", "color": "7f9fd8", "prop": "mask"},
+      "regular": {"name": "Bouncer", "body": "brute", "color": "8a3f9a", "prop": "collar"},
+      "elite": {"name": "Head Bouncer", "body": "brute", "color": "b02f7a", "prop": "collar"},
+      "sleeper": {"name": "Sleeper", "body": "robe", "color": "c8d4e8"}
+    },
+    "academy": {
+      "weak": {"name": "Washout", "body": "person", "color": "7a8a5a", "prop": "cap"},
+      "regular": {"name": "Riot Shield", "body": "brute", "color": "3f5a80", "prop": "helmet"},
+      "elite": {"name": "Riot Captain", "body": "brute", "color": "c89a2c", "prop": "helmet"}
+    },
+    "drains": {
+      "weak": {"name": "Pipe Gnawer", "body": "beast", "color": "6f6a58"},
+      "regular": {"name": "Drain Wader", "body": "person", "color": "5d8a4a", "prop": "tank"},
+      "elite": {"name": "Valve Keeper", "body": "brute", "color": "3f7a68", "prop": "tank"}
+    },
+    "maildepot": {
+      "weak": {"name": "Night Sorter", "body": "person", "color": "4f7fb0", "prop": "sack"},
+      "regular": {"name": "Parcel Loader", "body": "machine", "color": "c08a3a"},
+      "elite": {"name": "Shift Manager", "body": "brute", "color": "2f5a90", "prop": "cap"}
+    },
+    "scrapyard": {
+      "weak": {"name": "Scrap Picker", "body": "person", "color": "a0703c", "prop": "sack"},
+      "regular": {"name": "Junk Walker", "body": "machine", "color": "9a5a38"},
+      "elite": {"name": "Compactor", "body": "machine", "color": "b0382c"}
+    },
+    "oldgym": {
+      "weak": {"name": "Shadow Boxer", "body": "person", "color": "d8c8a8", "prop": "gloves"},
+      "regular": {"name": "Weightlifter", "body": "brute", "color": "c85a3c", "prop": "belt"},
+      "elite": {"name": "Old Champion", "body": "brute", "color": "d8b040", "prop": "belt"}
+    },
+    "butchershall": {
+      "weak": {"name": "Meat Porter", "body": "person", "color": "c8c0b4", "prop": "apron"},
+      "regular": {"name": "Hook Hand", "body": "brute", "color": "a8b4b8", "prop": "apron"},
+      "elite": {"name": "Cold Cutter", "body": "brute", "color": "80a8b8", "prop": "apron"}
+    },
+    "crypt": {
+      "weak": {"name": "Chorister", "body": "robe", "color": "e8e4f0"},
+      "regular": {"name": "Pallbearer", "body": "person", "color": "2c2a36", "prop": "hat"},
+      "elite": {"name": "Bell Ringer", "body": "brute", "color": "6a5a88", "prop": "hood"}
+    },
+    "baths": {
+      "weak": {"name": "Pale Bather", "body": "person", "color": "a8d8e0", "prop": "towel"},
+      "regular": {"name": "Pool Attendant", "body": "person", "color": "e8e8e0", "prop": "cap"},
+      "elite": {"name": "Deep Diver", "body": "brute", "color": "c8a040", "prop": "helmet"}
+    },
+    "theatre": {
+      "weak": {"name": "Unpaid Extra", "body": "person", "color": "a84860", "prop": "mask"},
+      "regular": {"name": "Leading Man", "body": "robe", "color": "7a1f38", "prop": "mask"},
+      "elite": {"name": "Theatre Critic", "body": "person", "color": "1c1a20", "prop": "hat"}
+    },
+    "substation": {
+      "weak": {"name": "Stray Spark", "body": "wisp", "color": "8fd0ff"},
+      "regular": {"name": "Line Rigger", "body": "person", "color": "e0a020", "prop": "helmet"},
+      "elite": {"name": "Transformer", "body": "machine", "color": "4a7ab8"}
+    },
+    "foundry": {
+      "weak": {"name": "Stoker", "body": "person", "color": "7a4a34", "prop": "apron"},
+      "regular": {"name": "Press Operator", "body": "brute", "color": "b06030", "prop": "helmet"},
+      "elite": {"name": "Ladle Crane", "body": "machine", "color": "d06a20"}
+    },
+    "archive": {
+      "weak": {"name": "Paper Mite", "body": "crawler", "color": "d8ccb0"},
+      "regular": {"name": "Archive Guard", "body": "person", "color": "4a5a8a", "prop": "collar"},
+      "elite": {"name": "Head Librarian", "body": "robe", "color": "2c3a68"}
+    },
+    "undercity": {
+      "weak": {"name": "Squatter", "body": "person", "color": "8a7a60", "prop": "hood"},
+      "regular": {"name": "Block Captain", "body": "person", "color": "a04838", "prop": "badge"},
+      "elite": {"name": "Ash Walker", "body": "robe", "color": "4a4442"}
+    },
+    "reactor": {
+      "weak": {"name": "Glow Worker", "body": "person", "color": "a8e060", "prop": "tank"},
+      "regular": {"name": "Rod Handler", "body": "person", "color": "d8c830", "prop": "helmet"},
+      "elite": {"name": "Containment Rig", "body": "machine", "color": "78b040"}
+    },
+    "docks": {
+      "weak": {"name": "Stevedore", "body": "person", "color": "5a7a90", "prop": "sack"},
+      "regular": {"name": "Cargo Lifter", "body": "machine", "color": "5890b0"},
+      "elite": {"name": "Customs Officer", "body": "person", "color": "2c4a68", "prop": "cap"}
+    },
+    "vault": {
+      "weak": {"name": "Night Clerk", "body": "person", "color": "6a5a80", "prop": "case"},
+      "regular": {"name": "Vault Guard", "body": "brute", "color": "584878", "prop": "badge"},
+      "elite": {"name": "Auditor", "body": "robe", "color": "30244a"}
+    },
+    "spire": {
+      "weak": {"name": "Loose Signal", "body": "wisp", "color": "ff90a8"},
+      "regular": {"name": "Relay Monk", "body": "robe", "color": "a03848"},
+      "elite": {"name": "Antenna Beast", "body": "crawler", "color": "c04858"}
+    },
+    "wing_1": {
+      "weak": {"name": "Scrubber Drone", "body": "crawler", "color": "c8d8dc"},
+      "regular": {"name": "Burner Drone", "body": "machine", "color": "d08a4a"},
+      "elite": {"name": "Hazard Officer", "body": "brute", "color": "e0c020", "prop": "mask"}
+    },
+    "ward": {
+      "weak": {"name": "Walking Patient", "body": "robe", "color": "c8e0dc"},
+      "regular": {"name": "Orderly", "body": "person", "color": "70b0a8", "prop": "apron"},
+      "elite": {"name": "Night Surgeon", "body": "person", "color": "e8f0f0", "prop": "mask"}
+    },
+    "wing_2": {
+      "weak": {"name": "Display Model", "body": "mannequin", "color": "e8d8cc"},
+      "regular": {"name": "Repo Man", "body": "brute", "color": "4a4458", "prop": "badge"},
+      "elite": {"name": "Demonstrator", "body": "person", "color": "d84a9a", "prop": "collar"}
+    },
+    "wing_3": {
+      "weak": {"name": "Temp", "body": "person", "color": "a8b0a0", "prop": "case"},
+      "regular": {"name": "Account Manager", "body": "person", "color": "5a6a7a", "prop": "collar"},
+      "elite": {"name": "Department Head", "body": "brute", "color": "3a4454", "prop": "collar"}
+    },
+    "wing_4": {
+      "weak": {"name": "Hushed One", "body": "robe", "color": "6a6a88"},
+      "regular": {"name": "Padded Man", "body": "brute", "color": "50506c", "prop": "hood"},
+      "elite": {"name": "Silencer", "body": "crawler", "color": "383850"}
+    },
+    "wing_5": {
+      "weak": {"name": "Uninvited Guest", "body": "person", "color": "b87898", "prop": "mask"},
+      "regular": {"name": "Footman", "body": "person", "color": "4a2c40", "prop": "hat"},
+      "elite": {"name": "Family Portrait", "body": "robe", "color": "c8a060", "prop": "mask"}
+    },
+    "wing_6": {
+      "weak": {"name": "Faller", "body": "crawler", "color": "8890a0"},
+      "regular": {"name": "Blind Climber", "body": "person", "color": "5a6070", "prop": "hood"},
+      "elite": {"name": "Switchman", "body": "machine", "color": "c8d0e0"}
+    },
+    "threshold": {
+      "weak": {"name": "Failed Novice", "body": "robe", "color": "d8d0b8"},
+      "regular": {"name": "Doorman", "body": "brute", "color": "606068", "prop": "hat"},
+      "elite": {"name": "Examiner", "body": "robe", "color": "f0e8d0"}
+    },
+    "dimblocks": {
+      "skulk": {"name": "Skulk", "body": "beast", "color": "8a9a6a", "high": "c0503a"},
+      "husk": {"name": "Husk", "body": "brute", "color": "9a8a78", "high": "4a3a34"},
+      "arc_husk": {"name": "Arc Husk", "body": "brute", "color": "b89ae0", "high": "7a2fc0"},
+      "sump_titan": {"name": "Sump Titan", "body": "machine", "color": "4a8a80", "high": "1f4048"}
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# A thief has Pim's mailbag. They're quicker than you over a short run, so drop shutters until there's nowhere left to run.
+zone Mail Depot
+ranks 1 1
+size 44 30
+mark thief T d01f2f The thief, with the bag
+mark lever Y e0c22e Shutter lever
+path ff7a7a First_run,_if_you_only_chase 20 12 30 12 30 9 28 9 28 4 37 4 37 14 30 14 30 20 28 20 28 25 15 25 15 20
+room 2 12 7 7 Counter
+hall 9 14 3 3
+room 12 8 20 14 Sorting hall
+fill = 15 11 14 1
+fill = 15 14 14 2
+fill = 15 18 14 1
+hall 14 6 2 2
+room 12 2 10 4 Bag room
+fill x 17 2 2 1
+hall 22 3 4 2
+fill d 24 3 1 2
+room 26 2 14 4 Pigeonholes
+fill x 32 2 3 1
+hall 28 6 2 2
+hall 37 6 2 3
+fill d 37 7 2 1
+room 35 9 7 12 Van yard
+fill x 39 11 2 3
+fill x 39 16 2 3
+hall 32 14 3 2
+fill d 33 14 1 2
+hall 37 21 2 3
+room 26 24 14 4 Loading dock
+fill x 32 27 3 1
+hall 28 22 2 2
+hall 22 25 4 2
+fill d 24 25 1 2
+room 12 24 10 4 Locker room
+fill x 18 27 3 1
+hall 14 22 2 2
+put @ 3 15
+put thief 20 12
+put lever 21 5 39 5 31 16 26 27
+put C 41 20
+stop 20 12
+enemy a 13 4 grunt 1 1
+enemy b 19 17 stray 1 2
+enemy c 35 4 grunt 1 1
+enemy d 40 9 stray 1 2
+enemy e 36 25 grunt 1 1
+enemy f 13 26 stray 1 2
+put L 39 26

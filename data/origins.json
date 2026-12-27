@@ -1,0 +1,55 @@
+{
+  "bruiser": {
+    "name": "Bruiser", "path": "vanguard", "dedicated_caster": false, "rank_health": 15, "rank_charge": 5, "mastery_share": 0.2, "cast_share": 0.75,
+    "text": "The toughest fighter up close. Uses a two-handed weapon, or one hand and a shield: raise one of them, not both. Learns to hit whole groups. No gun.",
+    "aptitudes": {"muscle": "main", "reflex": "main", "nerve": "fair", "wits": "poor", "signal": "poor", "health": "main", "charge": "poor",
+      "melee": "main", "finesse": "poor", "defense": "main", "recovery": "main", "rest": "main", "resistance": "fair", "immunity": "fair", "mend": "fair", "utility": "fair", "core": "poor", "guns": "poor", "caster": "poor"},
+    "start": {"two_hand": 4, "blades": 4, "finesse": 4, "bracing": 4, "plating": 4, "perception": 4, "lamp": 4},
+    "gear": ["greatblade", "vest"], "not_sold": ["weave"], "supplies": {"med_gel": 3},
+    "outfit": ["greatblade", "vest", "helmet", "bracers", "cloak", "boots"],
+    "outfits": {"shield": ["blade", "shield", "vest", "helmet", "bracers", "cloak", "boots"]},
+    "hotbar": ["rush", "sweep", "plating", "mend", "sharpen", "overclock", "", ""],
+    "styles": {
+      "shield": {"blades": 0.22, "shielding": 0.04, "bracing": 0.02, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.15, "reflex": 0.09, "nerve": 0.05, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
+    },
+    "build": {"two_hand": 0.23, "bracing": 0.02, "finesse": 0.005, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.16, "reflex": 0.10, "nerve": 0.03, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
+  },
+  "operator": {
+    "name": "Operator", "path": "blademaster", "dedicated_caster": false, "rank_health": 10, "rank_charge": 10,
+    "text": "Fights with a blade and a shield, and has every buff there is. Good at everything, best at nothing.",
+    "aptitudes": {"muscle": "fair", "reflex": "fair", "nerve": "fair", "wits": "fair", "signal": "fair", "health": "fair", "charge": "fair",
+      "melee": "fair", "defense": "fair", "utility": "fair", "core": "fair", "guns": "fair", "blast": "broad", "caster": "fair"},
+    "start": {"blades": 4, "finesse": 4, "bracing": 4, "plating": 4, "perception": 4, "lamp": 4},
+    "gear": ["blade", "shield", "vest"], "supplies": {"med_gel": 2},
+    "outfit": ["blade", "shield", "vest", "helmet", "bracers", "cloak", "boots"],
+    "hotbar": ["plating", "mend", "flash", "sharpen", "sunder", "toxin", "overclock", ""],
+    "build": {"blades": 0.35, "shielding": 0.05, "bracing": 0.02, "finesse": 0.02, "rest": 0.005, "mastery": 0.08, "muscle": 0.14, "reflex": 0.08, "wits": 0.04, "nerve": 0.05, "health": 0.06, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.05, "sharpen": 0.05, "overclock": 0.04, "mend": 0.02}
+  },
+  "paragon": {
+    "name": "Paragon", "dedicated_caster": false, "rank_health": 10, "rank_charge": 10, "cast_share": 0.95, "hidden": true,
+    "text": "Can learn what every other class knows, but pays more for it.",
+    "aptitudes": {"muscle": "broad", "reflex": "broad", "nerve": "broad", "wits": "broad", "signal": "broad", "health": "broad", "charge": "broad",
+      "melee": "broad", "defense": "broad", "utility": "broad", "core": "broad", "guns": "broad", "caster": "broad"},
+    "start": {"blades": 4, "two_hand": 4, "finesse": 4, "bracing": 4, "shielding": 4, "tactics": 4, "rest": 4, "blast": 4, "barrier": 4, "sweep": 4, "mastery": 4, "plating": 4, "resistance": 4, "immunity": 4, "recovery": 4, "perception": 4, "repair": 4, "recall": 4, "focus": 4, "drone": 4, "lamp": 4, "mend": 4, "overclock": 4},
+    "gear": ["lanternbrand", "gun", "vest"],
+    "outfit": ["blade", "gun", "vest", "helmet", "bracers", "cloak", "boots"],
+    "barrier_thin": 1.5, "hotbar": ["blast", "rush", "sweep", "barrier", "plating", "mend", "sharpen", "overclock"],
+    "build": {"blades": 0.33, "tactics": 0.03, "finesse": 0.02, "bracing": 0.03, "blast": 0.08, "barrier": 0.07, "mastery": 0.08, "sweep": 0.03, "muscle": 0.11, "reflex": 0.07, "nerve": 0.04, "signal": 0.04, "health": 0.06, "plating": 0.03, "sharpen": 0.03, "resistance": 0.02, "immunity": 0.02}
+  },
+  "breaker": {
+    "skill_text": {"blades": "Your chance to parry, your chance to hit, and which weapons you can use. Each point more than your enemy is 1.25% on both. With a knife it grows from Wits and Reflex. Standing your ground adds 10 to your parry"}, "standing_parry": 10,
+    "name": "Breaker", "path": "stormcaller", "dedicated_caster": true, "rank_health": 5, "rank_charge": 15, "cast_share": 1.05, "blast_cost_share": 0.4,
+    "text": "Stands still, parries, and heals while enemies wear themselves out. A pistol or a Drone does the killing: raise one of them, not both. Has the strongest buffs, and can cast them on friends.",
+    "aptitudes": {"muscle": "poor", "reflex": "poor", "nerve": "fair", "wits": "main", "signal": "main", "health": "poor", "charge": "main",
+      "guns": "main", "caster": "main", "core": "main", "mend": "fair", "melee": "fair", "finesse": "main", "rest": "poor", "resistance": "fair", "utility": "fair", "perception": "poor", "repair": "poor", "defense": "poor"},
+    "start": {"blades": 4, "finesse": 4, "focus": 4, "barrier": 4, "blast": 4, "drone": 4, "plating": 4, "perception": 4, "lamp": 4},
+    "gear": ["knife", "gun", "coat"], "supplies": {"med_gel": 3},
+    "outfit": ["knife", "gun", "coat", "hood", "gloves", "mantle", "shoes"], "not_sold": ["plate"], "never_learns": ["mastery"],
+    "hotbar": ["blast", "barrier", "plating", "mend", "sharpen", "overclock", "drone", ""],
+    "styles": {
+      "drone": {"blades": 0.33, "tactics": 0.05, "drone": 0.13, "barrier": 0.09, "focus": 0.03, "wits": 0.15, "nerve": 0.05, "reflex": 0.03, "signal": 0.05, "health": 0.10, "charge": 0.02, "resistance": 0.02, "recovery": 0.02, "plating": 0.05, "sharpen": 0.03, "overclock": 0.04, "mend": 0.03},
+      "both": {"blades": 0.33, "tactics": 0.05, "finesse": 0.02, "blast": 0.085, "drone": 0.085, "barrier": 0.07, "focus": 0.03, "signal": 0.11, "wits": 0.08, "nerve": 0.05, "reflex": 0.03, "health": 0.08, "charge": 0.02, "resistance": 0.02, "recovery": 0.02, "plating": 0.04, "overclock": 0.04, "mend": 0.03}
+    },
+    "build": {"blades": 0.33, "tactics": 0.05, "finesse": 0.03, "blast": 0.13, "barrier": 0.09, "focus": 0.03, "signal": 0.10, "wits": 0.10, "nerve": 0.05, "reflex": 0.03, "health": 0.10, "charge": 0.02, "resistance": 0.02, "recovery": 0.02, "plating": 0.05, "overclock": 0.04, "mend": 0.03}
+  }
+}

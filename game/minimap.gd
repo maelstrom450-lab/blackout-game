@@ -1,0 +1,234 @@
+class_name Minimap
+extends Control
+## The area around you, or the whole zone. Turned the same way as the camera. Unseen parts stay dark.
+
+const SCALE := 3.4  # pixels for a meter, to start with
+const CLOSEST := 9.0
+const FARTHEST := 1.4
+const FRIEND := Color("4dffa6")
+const COMPASS := {"N": Vector2(-1, 0), "E": Vector2(0, -1), "S": Vector2(1, 0), "W": Vector2(0, 1)}  # north is the top left of the screen
+
+var main: GameMain
+var whole := false
+var scale_now := SCALE  # as far as you zoomed, remembered on this computer
+
+
+func _init() -> void:
+	custom_minimum_size = Vector2(170, 170)
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+func _ready() -> void:
+	if whole:
+		return
+	var file := ConfigFile.new()
+	file.load(Sounds.settings)
+	var kept: Variant = file.get_value("view", "minimap", SCALE)
+	if kept is float and is_finite(kept):
+		scale_now = clampf(kept, FARTHEST, CLOSEST)
+	var keys := VBoxContainer.new()
+	keys.add_theme_constant_override("separation", 2)
+	add_child(keys)
+	for way: Array in [["+", 1.25, "Closer"], ["-", 0.8, "Farther"]]:
+		var b := Ui.button(keys, way[0], func() -> void: zoom_by(way[1]))
+		b.custom_minimum_size = Vector2(22, 22)
+		b.tooltip_text = "%s (the mouse wheel does this too)" % way[2]
+	keys.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if whole or not event is InputEventMouseButton or not event.pressed:
+		return
+	if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		zoom_by(1.25)
+		accept_event()
+	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		zoom_by(0.8)
+		accept_event()
+
+
+func zoom_by(factor: float) -> void:
+	scale_now = clampf(scale_now * factor, FARTHEST, CLOSEST)
+	var file := ConfigFile.new()
+	file.load(Sounds.settings)
+	file.set_value("view", "minimap", scale_now)
+	file.save(Sounds.settings)
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.055, 0.92))
+	var p := main.player()
+	var arena := main.sim.arena
+	var half := arena.half
+	var zoom := minf(size.x, size.y) / (half * 2.0 * sqrt(2.0)) if whole else scale_now
+	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
+	draw_set_transform_matrix(Transform2D(deg_to_rad(45), size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, Vector2.ZERO if whole else -p.pos))
+	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
+	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
+	for r in arena.safe_too:
+		draw_rect(r, Color("1f4a39"))
+	for r in arena.greens:
+		draw_rect(r, Color("2c4a34"))
+	for r in arena.veils:
+		draw_rect(r, Color("6e3a42"))
+	for r in arena.interiors:
+		draw_rect(r, Color("8a5c30"))
+	for r in arena.water:
+		draw_rect(r, Color("1c4a4c"))
+	for r in arena.low:
+		draw_rect(r, Color("3f4c58"))
+	for r in arena.tall:
+		draw_rect(r, Color("39434e") if arena.interiors else Color("70808e"))
+	for r in arena.pits:
+		draw_rect(r, Color(str(arena.data.get("pit", "1d4f8a"))).darkened(0.35))
+	for r in arena.solid_ground:
+		draw_rect(r, Color("0a0d11"))
+	for g in arena.gates:
+		if not g.open:
+			draw_rect(g.rect, RoomBuilder.gate_color(g.key))
+	if arena.data.has("ranks"):
+		var seen: Dictionary = p.explored.get(arena.map_id, {})
+		var wide := ceili(half * 2 / Explore.SQUARE)
+		for id in wide * wide:
+			if not seen.has(id):
+				@warning_ignore("integer_division")
+				draw_rect(Rect2(Vector2(id % wide, id / wide) * Explore.SQUARE - Vector2(half, half), Vector2(4.05, 4.05)), Color("0a0d11"))
+		var states := Explore.states(main.sim)
+		for r in arena.relays:
+			if seen.has(Explore.square(arena, r.pos)):
+				var on: bool = Explore.has_power(main.sim) or (states.has(r.index) and states[r.index].lit)
+				draw_rect(Rect2(r.pos - Vector2(0.7, 0.7), Vector2(1.4, 1.4)), Color("8dffb0") if on else Color("d07a3a"))
+		for c in arena.caches:
+			if seen.has(Explore.square(arena, c.pos)) and int(main.sim.caches.get(c.key, 0)) <= main.sim.tick:
+				draw_rect(Rect2(c.pos - Vector2(0.7, 0.5), Vector2(1.4, 1.0)), Color("e0c060"))
+		for c in Glowcaps.all(arena):
+			if seen.has(Explore.square(arena, c.pos)) and Glowcaps.is_ripe(main.sim, c):
+				draw_circle(c.pos, 0.7, Color("ff5468") if c.kind == "red_cap" else Color("4f9dff"))
+		if arena.marks.has("glass"):
+			for g in Exchange.spots(main.sim, p):
+				if seen.has(Explore.square(arena, g.pos)):
+					draw_colored_polygon(PackedVector2Array([g.pos + Vector2(-0.8, 0), g.pos + Vector2(0, -1.1), g.pos + Vector2(0.8, 0), g.pos + Vector2(0, 1.1)]), Color(str(g.color)))
+		if arena.vault and seen.has(Explore.square(arena, arena.vault.pos)) and int(main.sim.caches.get(arena.vault.key, 0)) <= main.sim.tick:
+			draw_rect(Rect2(arena.vault.pos - Vector2(1.1, 0.9), Vector2(2.2, 1.8)), Color("ffc94a"))
+		for s in arena.switches:
+			if seen.has(Explore.square(arena, s.pos)) and not Gates.is_open(arena, s.key):
+				draw_rect(Rect2(s.pos - Vector2(0.7, 0.7), Vector2(1.4, 1.4)), Color("ffb13c"))
+		for l: Dictionary in arena.marks.get("lever", []):
+			if seen.has(Explore.square(arena, l.pos)) and not Thief.lever_shutter(arena, l).down:
+				draw_rect(Rect2(l.pos - Vector2(0.7, 0.7), Vector2(1.4, 1.4)), Color("ffb13c"))
+		for l: Dictionary in arena.marks.get("light", []) + arena.marks.get("bell", []):
+			if seen.has(Explore.square(arena, l.pos)):
+				var on: bool = l.kind == "light" and main.sim.place.get("lit", {}).has(l.index)
+				draw_rect(Rect2(l.pos - Vector2(0.6, 0.6), Vector2(1.2, 1.2)), Color("5dff9a") if on else Color("ffb13c"))
+		if main.sim.place.has("nodes"):
+			var nodes := Surge.spots(arena)
+			for i in nodes.size():
+				if seen.has(Explore.square(arena, nodes[i].pos)):
+					draw_circle(nodes[i].pos, 1.2, ErrandView.node_color(main, i))
+		for s in arena.shutters:
+			if arena.data.has("closed"):  # orange is loud, green is quiet, faint is open
+				if seen.has(Explore.square(arena, s.pos)):
+					draw_rect(s.rect, Color(HeistView.QUIET if s.quiet else HeistView.LOUD, 1.0 if s.down else 0.3))
+			elif not s.down and seen.has(Explore.square(arena, s.pos)):
+				draw_rect(s.rect, Color("d8a02c", 0.5))
+		for pile: Dictionary in main.sim.place.get("piles", []):
+			if seen.has(Explore.square(arena, pile.pos)) and not Digs.is_dug(main.sim, pile):
+				draw_circle(pile.pos, 0.8, Color("b08a5a"))
+	for s in Errands.spots(main.sim) + (Road.spots(main.sim, p) if Errands.kind(main.sim) == "road" else ([] as Array[Dictionary])):
+		if not arena.data.has("ranks") or p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
+			draw_circle(s.pos, 0.9, Color(str(s.color)) if s.on or arena.data.has("way_out") or arena.map_id == "longroad" else Color("4a535e"))
+	for s in arena.stairs:  # three steps
+		if p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)) and not Stairs.unknown(main.sim, p, s):
+			for i in 3:
+				draw_rect(Rect2(s.pos + Vector2(-1.0, -0.9 + i * 0.7), Vector2(0.8 + i * 0.6, 0.45)), StairsView.SHUT if Stairs.shut(main.sim, p, s) else StairsView.LIGHT)
+	for l in arena.landmarks:
+		if p.found.has(l.key):
+			draw_circle(l.pos, 0.7, Color("6fe0ff"))
+	for e in arena.exits:
+		draw_circle(e.pos, 1.1 * big, Color("9d82ff"))
+	for n in arena.npcs:
+		draw_circle(n.pos, 0.8 * big, Color(str(n.color)))
+	for pile in main.sim.loot:
+		draw_circle(pile.pos, 0.6 * big, Color("ffd966"))
+	for a in main.sim.actors:
+		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sim.can_see(p, a):
+			draw_circle(a.pos, 0.8 * big, Color("63d69a") if a.team == 0 else Color("ff6a4d"))
+	for s in Notes.spots(main.sim):
+		if not Notes.has(p, arena.map_id, s.note) and p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
+			draw_rect(Rect2(s.pos - Vector2(0.6, 0.8), Vector2(1.2, 1.6)), Color("f4f0dc"))
+	for a in _friends(p):  # your group: bigger than anyone else, and turned the way they face
+		draw_circle(a.pos, 1.5 * big, Color.BLACK)
+		draw_circle(a.pos, 1.2 * big, FRIEND if a.alive else Color("8a96a0"))
+		draw_line(a.pos, a.pos + a.facing * 2.6 * big, FRIEND, 0.5 * big)
+	draw_circle(p.pos, 0.9 * big, Color.WHITE)
+	draw_line(p.pos, p.pos + p.facing * 2.4 * big, Color.WHITE, 0.4 * big)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if whole:
+		_written.clear()
+		for n in arena.npcs:
+			_name(n.pos, n.name, zoom, Color(str(n.color)).lightened(0.4))
+		for d in arena.districts:
+			_name(d.rect.get_center(), "%s, %s" % [d.name, GameData.rank_names[d.rank]], zoom, Color("c8d4ff"))
+		for e in arena.exits:
+			_name(e.pos, e.get("name", GameData.maps[e.to].name), zoom, Color("cbbcff"))
+		for a in _friends(p):
+			_name(a.pos, a.display_name, zoom, FRIEND)
+	else:
+		for a in _friends(p):
+			_point(a.pos, zoom, FRIEND, false)
+	# An arrow at the edge, or a ring around the spot, shows where your quests lead next.
+	var next := Quests.lead(main.sim, p)
+	if next:
+		_point(next.pos, zoom, Color("ffd23f"))
+	for spot in Strikes.last_spots(main.sim, p):
+		_point(spot, zoom, Color("ff8a5c"))
+	if Remains.here(main.sim, p):
+		_point(Remains.spot(p), zoom, Color("bfe6ff"))
+	draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), Color("39454f"), false, 1.0)
+	for letter: String in COMPASS:
+		var at := size / 2.0 + (COMPASS[letter] as Vector2).rotated(deg_to_rad(45)) * size * 0.72
+		draw_string(ThemeDB.fallback_font, at.clamp(Vector2(6, 14), size - Vector2(14, 6)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9aa3ad"))
+
+
+func _friends(p: SimActor) -> Array[SimActor]:
+	return main.sim.actors.filter(func(a: SimActor) -> bool: return a.is_player and a.id != p.id)
+
+
+## A ring around a spot, or an arrow at the edge towards it.
+func _point(at: Vector2, zoom: float, color: Color, ring := true) -> void:
+	var off := ((at - (Vector2.ZERO if whole else main.player().pos)) * zoom).rotated(deg_to_rad(45))
+	var edge := size / 2.0 - Vector2(12, 12)
+	var over := maxf(absf(off.x) / edge.x, absf(off.y) / edge.y)
+	if over <= 1.0:
+		if not ring:
+			return
+		draw_arc(size / 2.0 + off, 7.0, 0, TAU, 24, color, 2.0)
+	else:
+		var way := off.normalized()
+		var tip := size / 2.0 + off / over
+		draw_colored_polygon(PackedVector2Array([tip + way * 8.0, tip + way.orthogonal() * 6.0 - way * 5.0, tip - way.orthogonal() * 6.0 - way * 5.0]), color)
+
+
+var _written: Array[Rect2] = []  # where names stand already
+
+
+func _name(at: Vector2, text: String, zoom: float, color: Color) -> void:
+	var font := ThemeDB.fallback_font
+	var dot := size / 2.0 + (at * zoom).rotated(deg_to_rad(45))
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+	var spot := Vector2.ZERO
+	# Above its dot, or below, or to a side: wherever nothing is written yet.
+	for way: Vector2 in [Vector2(-0.5, -6), Vector2(-0.5, 16), Vector2(0, 4), Vector2(-1, 4), Vector2(-0.5, -19), Vector2(-0.5, 29), Vector2(-0.15, -13), Vector2(-0.85, 23)]:
+		spot = dot + Vector2(wide.x * way.x + (8.0 if way.x == 0.0 else -8.0 if way.x == -1.0 else 0.0), way.y)
+		spot.x = clampf(spot.x, 4.0, size.x - wide.x - 4.0)
+		var room := Rect2(spot - Vector2(1, 11), Vector2(wide.x + 2, 13))
+		if not _written.any(func(r: Rect2) -> bool: return r.intersects(room)):
+			_written.append(room)
+			break
+	draw_string_outline(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 4, Color.BLACK)
+	draw_string(font, spot, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, color)

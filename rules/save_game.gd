@@ -1,0 +1,290 @@
+class_name SaveGame
+extends RefCounted
+## Turns a character into plain data and back, and keeps one file per character.
+
+const VERSION := 12
+const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
+
+static var folder := "user://characters"
+
+
+static func pack_actor(a: SimActor) -> Dictionary:
+	var d := {"version": VERSION, "origin": a.origin, "arch": a.arch, "signature": a.signature, "name": a.display_name, "face": a.face.duplicate(), "skills": a.skills.duplicate(), "attributes": a.attributes.duplicate(),
+		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
+		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
+	for key in NUMBERS:
+		d[key] = a.get(key)
+	for slot: String in a.worn:
+		d.worn[slot] = (a.worn[slot] as Item).to_dict()
+	for slot: String in a.spare:
+		d.spare[slot] = (a.spare[slot] as Item).to_dict()
+	if not a.left.is_empty():
+		d.left = {"worn": {}, "spare": {}, "pack": a.left.pack.map(func(i: Item) -> Dictionary: return i.to_dict())}
+		for part: String in ["worn", "spare"]:
+			for slot: String in a.left[part]:
+				d.left[part][slot] = (a.left[part][slot] as Item).to_dict()
+	for b in a.buffs:
+		d.buffs.append({"routine": b.routine, "power": b.power, "ticks_left": b.ticks_left, "heal": b.heal_per_second, "blocks": b.blocks})
+	return d
+
+
+static func _squares(a: SimActor) -> Dictionary:
+	var out := {}
+	for map: String in a.explored:
+		out[map] = (a.explored[map] as Dictionary).keys()
+	return out
+
+
+## Unknown items or skills are skipped, so an older save still loads after data changes.
+static func unpack_actor(d: Dictionary) -> SimActor:
+	var a := ActorFactory.player(d.origin)
+	a.display_name = d.name
+	a.face = Looks.tidy(d.get("face"), a.origin)
+	if GameData.paths.has(d.get("arch", "")):
+		a.arch = d.arch
+	a.signature = d.get("signature", "")
+	for key in NUMBERS:
+		a.set(key, int(d.get(key, a.get(key))))
+	for s: String in d.skills:
+		if GameData.skills.has(s):
+			a.skills[s] = int(d.skills[s])
+	for s: String in d.attributes:
+		if a.attributes.has(s):
+			a.attributes[s] = int(d.attributes[s])
+	if d.get("body", {}):
+		a.body = {"map": d.body.map, "x": d.body.x, "y": d.body.y, "total": int(d.body.total), "free": int(d.body.free)}
+	for kind: String in d.get("known_kinds", []):
+		a.known_kinds[kind] = true
+	for map: String in d.get("strikes", {}):
+		if GameData.maps.has(map):
+			a.strikes[map] = {}
+			for key: String in d.strikes[map]:
+				a.strikes[map][key] = int(d.strikes[map][key])
+	for key: String in d.get("found", []):
+		a.found[key] = true
+	for key: String in d.get("keys", []):
+		if GameData.maps.has(key.get_slice(" ", 0)):
+			a.keys[key] = true
+	for id: String in d.get("opened", []):
+		a.opened[id] = true
+	for map: String in d.get("wings", []):
+		if GameData.maps.has(map):
+			a.wings[map] = true
+	for id: String in d.get("perks", {}):
+		if GameData.descent.perks.has(id):
+			a.perks[id] = int(d.perks[id])
+	for map: String in d.get("explored", {}):
+		if int(d.version) < 2 and GameData.plans.has(map):
+			continue  # these zones were rebuilt by hand since
+		a.explored[map] = {}
+		for square: float in d.explored[map]:
+			a.explored[map][int(square)] = true
+	for q: String in d.get("quests", {}):
+		if GameData.quests.has(q):
+			a.quests[q] = int(d.quests[q])
+	a.tracked = d.get("tracked", "") if GameData.quests.has(d.get("tracked", "")) else ""
+	for q: String in d.get("quests_done", {}):
+		a.quests_done[q] = int(d.quests_done[q])
+	if int(d.version) < 3 and not a.knows("recall"):
+		a.skills.recall = int(GameData.quest_rules.new_skill)  # everyone had it before it became a skill
+	# Moves added to an arch class since this save was made.
+	for s: String in GameData.paths.get(a.arch, {}).get("skills", []):
+		if not a.knows(s):
+			a.skills[s] = int(GameData.quest_rules.new_skill)
+	# Focus came later: some classes start with it, and one quest teaches it.
+	if int(d.version) < 6 and not a.knows("focus") and (GameData.origins[a.origin].start.has("focus") or a.quests_done.has("hot_water")):
+		a.skills.focus = int(GameData.quest_rules.new_skill)
+	# The drone became something these classes start with.
+	if int(d.version) < 7 and GameData.origins[a.origin].start.has("drone"):
+		a.skills.drone = maxi(a.stat_base("drone"), int(GameData.origins[a.origin].start.drone))
+	# Resistance used to do the work of both, so whoever trained it keeps both.
+	if int(d.version) < 8 and a.knows("resistance") and not a.knows("immunity") and a.origin != "breaker":
+		a.skills.immunity = a.stat_base("resistance")
+	a.mend_as_regen = d.get("mend_as_regen", false)
+	a.fight_back = d.get("fight_back", a.fight_back)
+	a.credits += _gone(d)
+	a.worn = _items(d.worn)
+	a.spare = _items(d.spare)
+	a.pack.clear()
+	for i: Dictionary in d.pack:
+		if Item.known(i):
+			Item.put(a.pack, Item.from_dict(i))
+	for i: Dictionary in d.get("storage", []):
+		if Item.known(i):
+			Item.put(a.storage, Item.from_dict(i))
+	# Saved inside the last lab: a loaded game starts at home, so what waited at the door comes back.
+	if d.has("left"):
+		var waiting: Array[Item] = []
+		for i: Dictionary in d.left.pack:
+			if Item.known(i):
+				waiting.append(Item.from_dict(i))
+		a.left = {"worn": _items(d.left.worn), "spare": _items(d.left.spare), "pack": waiting}
+		Locker.give_back(a)
+	for saved: Dictionary in d.get("buffs", []):
+		if GameData.routines.has(saved.routine):
+			var b := Buff.make(saved.routine, 0, int(saved.power))
+			b.ticks_left = int(saved.ticks_left)
+			b.heal_per_second = float(saved.heal)
+			b.blocks.assign(saved.get("blocks", []))
+			a.buffs.append(b)
+	if int(d.version) < 10 and d.skills.has("armor"):
+		_to_mastery(a, int(d.skills.armor))
+	if int(d.version) < 11:
+		_catch_up(a)
+	if int(d.version) < 9:
+		_split_weapons(a)
+	if int(d.version) < 5:
+		_respec(a)
+	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
+	a.xp_free = Rules.whole_xp(a.xp_free)
+	a.touch()
+	a.hp = clampf(float(d.hp), 1.0, a.health_max)
+	a.charge = clampf(float(d.charge), 0.0, a.charge_max)
+	a.endurance = clampf(float(d.endurance), 0.0, a.endurance_max)
+	return a
+
+
+## The Armor skill became Gear Mastery. Whoever has learned from Wren Hobb keeps the points in it.
+## Anyone else gets back what they spent on top of the points they began with, and can still learn it.
+static func _to_mastery(a: SimActor, points: int) -> void:
+	if a.origin == "paragon" or a.quests_done.has("edge_work") and not "mastery" in GameData.origins[a.origin].get("never_learns", []):
+		a.skills.mastery = maxi(points, int(GameData.quest_rules.new_skill))
+		return
+	var began: int = {"bruiser": 7, "operator": 5, "breaker": 4}[a.origin]
+	for n in range(began, points):
+		a.xp_free += Rules.skill_cost(n, int(a.aptitude("mastery").d)) * 10
+
+
+## Skills that a class now starts with, or that a quest it has finished now teaches.
+static func _catch_up(a: SimActor) -> void:
+	var start: Dictionary = GameData.origins[a.origin].start
+	for s: String in ["shielding", "tactics", "rest", "finesse", "bracing", "dual_wield"]:
+		if start.has(s) and not a.knows(s):
+			a.skills[s] = int(start[s])
+	for id: String in a.quests_done:
+		if GameData.quests.has(id):
+			for s in Quests._new_skills(a, GameData.quests[id].reward):
+				a.skills[s] = int(GameData.quest_rules.new_skill)
+	if a.arch:
+		Paths.take(a, a.arch, int(GameData.quest_rules.new_skill))
+	if a.signature == "bracing":
+		a.signature = ""  # every Paragon starts with it now, so another move may be borrowed
+
+
+## One skill once covered every weapon. Whoever may use two-handers now keeps it for both kinds.
+## Others get the one-handed weapon of the same tier.
+static func _split_weapons(a: SimActor) -> void:
+	if a.knows("two_hand"):
+		a.skills.two_hand = a.stat_base("blades")
+		return
+	for held: Dictionary in [a.worn, a.spare]:
+		for item: Item in held.values():
+			if item.family == "greatblade":
+				item.family = "blade"
+
+
+## Skills and stats changed price, so everything goes back to where it started and all XP is free to spend.
+## Gear the class can no longer reach goes to storage. The rest stays on.
+static func _respec(a: SimActor) -> void:
+	var start: Dictionary = GameData.origins[a.origin].start
+	if a.origin == "operator" and a.arch != "saboteur":
+		a.skills.erase("blast")  # only a Saboteur shoots now
+	for s: String in start:
+		if not a.knows(s):
+			a.skills[s] = int(start[s])
+	for s: String in a.skills:
+		a.skills[s] = int(start.get(s, mini(a.skills[s], int(GameData.quest_rules.new_skill))))
+	for s: String in a.attributes:
+		a.attributes[s] = int(GameData.num("attribute_start"))
+	a.base_health = int(GameData.num("pool_start"))
+	a.base_charge = int(GameData.num("pool_start"))
+	a.xp_free = a.xp_total + int(GameData.num("starting_xp")) * 10
+	for held: Dictionary in [a.worn, a.spare]:
+		for slot: String in held.keys():
+			var item: Item = held[slot]
+			if not a.could_use(item):
+				a.storage.append(item)
+				held.erase(slot)
+
+
+## Gear that no longer exists, and what the shop would have paid for it.
+const GONE := {"vital_loop": 120}
+
+
+static func _gone(d: Dictionary) -> int:
+	var all: Array = d.worn.values() + d.spare.values() + d.pack + d.get("storage", [])
+	if d.has("left"):
+		all += d.left.worn.values() + d.left.spare.values() + d.left.pack
+	var sum := 0
+	for i: Dictionary in all:
+		sum += int(GONE.get(i.family, 0))
+	return sum
+
+
+static func _items(from: Dictionary) -> Dictionary:
+	var out := {}
+	for slot: String in from:
+		if Item.known(from[slot]) and slot in GameData.gear.slots:
+			out[slot] = Item.from_dict(from[slot])
+	return out
+
+
+## Writes to a second file first and keeps the previous save, so a crash can't lose both.
+static func write(id: String, data: Dictionary) -> bool:
+	DirAccess.make_dir_recursive_absolute(folder)
+	var path := "%s/%s.json" % [folder, id]
+	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	if file.get_error() != OK or not _parse(path + ".new").has("actor"):
+		return false
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, path + ".old")
+	return DirAccess.rename_absolute(path + ".new", path) == OK
+
+
+## The save, or the one before it if this one can't be read. Empty if neither can.
+static func read(id: String) -> Dictionary:
+	var path := "%s/%s.json" % [folder, id]
+	var data := _parse(path)
+	return data if data.has("actor") else _parse(path + ".old")
+
+
+static func _parse(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+		return {}
+	return json.data if json.data is Dictionary else {}
+
+
+## Every readable character, most recently played first.
+static func list() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not DirAccess.dir_exists_absolute(folder):
+		return out
+	var ids := {}
+	for file in DirAccess.get_files_at(folder):
+		ids[file.get_slice(".", 0)] = true
+	for id: String in ids:
+		var data := read(id)
+		if data.has("actor"):
+			out.append({"id": id, "data": data})
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x.data.get("time", 0)) > float(y.data.get("time", 0)))
+	return out
+
+
+## Takes a character off the list. The files move to a "deleted" folder, in case it was a mistake.
+static func remove(id: String) -> void:
+	DirAccess.make_dir_recursive_absolute(folder + "/deleted")
+	for end: String in [".json", ".json.old"]:
+		var file := id + end
+		if FileAccess.file_exists("%s/%s" % [folder, file]):
+			DirAccess.rename_absolute("%s/%s" % [folder, file], "%s/deleted/%s" % [folder, file])
+
+
+static func new_id() -> String:
+	return "%d_%04d" % [int(Time.get_unix_time_from_system()), randi() % 10000]

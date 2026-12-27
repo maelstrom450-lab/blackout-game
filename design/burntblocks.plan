@@ -1,0 +1,111 @@
+# Husks, Captain to Major General. The quarter that burned when the Grid died. The exchange sits in the middle, and the streets run all around it.
+open
+draft
+scale 17
+zone The Burnt Blocks
+ranks 13 16
+size 80 66
+mark R13 13 4f9a5a Node, enemies rank 11-13
+mark R14 14 3f7fc0 Node, enemies rank 12-14
+mark R15 15 b8762a Node, enemies rank 13-15
+mark R16 16 b83a3a Node, enemies rank 14-16
+mark N V d98a1f Vault, where you spend your points
+mark L B 3aa0b8 Dead beacon
+fill , 24 2 4 62
+fill , 28 22 50 3
+fill , 28 41 50 3
+fill , 76 22 2 22
+house 2 2 22 62 . Rank 13: Ash Row
+fill . 23 11 1 3
+fill . 23 40 1 3
+fill # 3 15 8 1
+fill # 3 28 8 1
+fill # 3 41 8 1
+fill # 3 52 8 1
+fill # 12 3 1 4
+fill # 12 10 1 8
+fill # 12 21 1 9
+fill # 12 33 1 10
+fill # 12 46 1 8
+fill # 12 57 1 6
+fill x 16 8 3 2
+fill x 19 22 2 4
+fill x 15 36 3 2
+fill x 19 50 2 4
+fill = 14 15 5 1
+fill = 17 29 5 1
+fill = 14 44 5 1
+fill = 17 57 4 1
+put R13 6 6 8 12 5 21 9 25 6 33 9 38 5 47 8 59 17 5 20 17 15 25 20 33 16 47 20 60
+put L 3 62
+house 28 2 50 20 . Rank 14: Department store
+fill . 28 9 1 3
+fill . 38 21 3 1
+fill . 63 21 3 1
+fill = 34 7 6 1
+fill = 44 7 6 1
+fill = 54 7 6 1
+fill = 64 7 5 1
+fill = 39 15 6 1
+fill = 49 15 6 1
+fill = 59 15 6 1
+fill # 36 10 1 5
+fill # 66 10 1 5
+fill # 71 3 1 5
+fill # 71 11 1 10
+fill x 42 10 3 3
+fill x 57 11 4 2
+put R14 31 5 52 5 62 5 74 5 32 12 40 12 49 10 54 13 63 11 74 13 34 18 47 18 58 18 69 18
+put L 76 20
+house 28 44 50 20 . Rank 15: Hospital
+fill . 28 52 1 3
+fill . 34 44 3 1
+fill . 66 44 3 1
+fill # 40 45 1 6
+fill # 52 45 1 6
+fill # 64 45 1 6
+fill # 29 51 48 1
+fill # 29 55 48 1
+fill . 33 51 3 1
+fill . 45 51 3 1
+fill . 57 51 3 1
+fill . 69 51 3 1
+fill . 33 55 3 1
+fill . 45 55 3 1
+fill . 57 55 3 1
+fill . 69 55 3 1
+fill # 40 56 1 7
+fill # 64 56 1 7
+fill = 31 47 1 2
+fill = 38 47 1 2
+fill = 43 47 1 2
+fill = 49 47 1 2
+fill = 55 47 1 2
+fill = 61 47 1 2
+fill = 74 47 1 2
+fill = 50 58 4 1
+put R15 33 49 46 48 58 48 71 48 31 53 43 53 55 53 67 53 75 53 34 59 44 60 52 61 60 58 70 59
+put L 76 62
+house 28 25 48 16 . Rank 16: Telephone exchange
+fill . 28 32 1 3
+fill . 75 32 1 3
+fill . 51 25 3 1
+fill . 51 40 3 1
+fill # 34 28 1 4
+fill # 34 35 1 3
+fill # 40 28 1 4
+fill # 40 35 1 3
+fill # 46 28 1 4
+fill # 46 35 1 3
+fill # 49 30 7 1
+fill # 49 36 7 1
+fill # 60 28 1 4
+fill # 60 35 1 3
+fill # 66 28 1 4
+fill # 66 35 1 3
+fill = 50 33 1 1
+fill = 54 33 1 1
+put R16 31 28 31 38 37 28 37 33 37 38 43 30 43 36 52 33 57 28 57 38 63 31 63 37 70 28 71 37
+put L 74 26
+put @ 25 3
+put N 77 33

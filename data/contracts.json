@@ -1,0 +1,34 @@
+{
+  "from_rank": 8,
+  "offers": 3,
+  "sizes": [22, 26, 28, 32],
+  "levels": [
+    {"name": "Routine", "color": "7fc98a", "help": 1, "harm": 0, "xp_share": 0.05, "credits_per_rank": 40, "chips": 1, "special": 0},
+    {"name": "Risky", "color": "6fb0ff", "help": 2, "harm": 1, "xp_share": 0.08, "credits_per_rank": 70, "chips": 1, "special": 0},
+    {"name": "Hazardous", "color": "c58bff", "help": 2, "harm": 2, "xp_share": 0.11, "credits_per_rank": 110, "chips": 2, "special": 1},
+    {"name": "Suicidal", "color": "ff7a5a", "help": 3, "harm": 3, "xp_share": 0.15, "credits_per_rank": 170, "chips": 2, "special": 2}
+  ],
+  "goals": {
+    "clear": {"text": "Beat every enemy", "share": 0.9},
+    "boss": {"text": "Beat the boss"},
+    "relays": {"text": "Switch on every relay"}
+  },
+  "help": {
+    "lit": {"text": "The place is lit"},
+    "pay": {"text": "Double credits", "credits": 2.0},
+    "learn": {"text": "Kills pay 20% more XP", "xp": 1.2},
+    "finds": {"text": "Special gear is three times as common", "special": 3.0},
+    "calm": {"text": "You heal in a fight as fast as when you rest", "rest": 1},
+    "lonely": {"text": "Enemies don't call for help", "no_help": 1}
+  },
+  "harm": {
+    "tough": {"text": "Enemies have 20% more health", "health": 1.2},
+    "fast": {"text": "Enemies swing 12% faster", "tempo": 1.12},
+    "keen": {"text": "Enemies run 12% faster", "speed": 1.12},
+    "hexers": {"text": "Every group has someone who casts Slow or Curse", "hexers": 1},
+    "named": {"text": "Far more enemies are tougher variants", "variants": 8.0},
+    "smog": {"text": "You see 3 m less", "sight": -3.0}
+  },
+  "names": ["Freight Terminal", "Pump House", "Sealed Ward", "Transit Loop", "Cooling Towers", "Tenement Row", "Signal Box", "Waste Plant", "Old Embassy", "Flooded Mall", "Data Vault", "Prison Annex"],
+  "bosses": ["Overseer Hask", "Sister Volt", "The Tollkeeper", "Doc Marrow", "Big Tuesday", "Cinder Jack", "Auntie Rust", "The Landlord"]
+}

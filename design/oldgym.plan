@@ -1,0 +1,48 @@
+# Three bouts in three different rooms. Each fighter has one trick to learn. Lose, and you wake up on the bench and try again.
+zone Old Gym
+ranks 1 1
+size 42 31
+name B Bout 3: Marrow rests in his corner. Keep him out of it
+mark K1 1 e0c22e Bout 1: Dunn swings slow and wide, step out
+mark K2 2 4fa3ff Bout 2: Nell guards, then opens up, so wait
+mark bench z 2fa866 Bench where you wake up
+mark C C 7a6428 Cache
+room 2 20 8 8 Front desk
+fill = 6 21 1 3
+hall 10 23 3 2
+room 13 18 12 10 Weights hall
+fill = 15 20 1 3
+fill = 21 20 1 3
+fill x 13 27 3 1
+hall 17 15 2 3
+room 12 6 12 9 Sparring room
+fill = 14 8 1 1
+fill = 21 8 1 1
+fill = 14 12 1 1
+fill = 21 12 1 1
+hall 9 11 3 2
+room 2 9 7 7 Laundry
+fill x 4 9 3 1
+gate 1 24 9 2 2 30 10
+room 26 4 14 9 Ball court
+fill = 26 4 1 4
+fill = 39 6 1 4
+gate 2 32 13 2 2 33 16
+room 28 15 12 4 Changing room
+fill # 31 17 3 1
+hall 36 19 2 2
+room 27 21 13 8 The big ring
+fill = 29 21 6 1
+fill = 29 28 8 1
+short S 25 24 2 2 27 24
+put @ 4 25
+put K1 17 9
+put K2 33 7
+put bench 13 14 27 11 28 27
+put C 2 15
+enemy a 18 25 stray 1 2
+enemy b 23 19 grunt 1 1
+enemy c 4 12 grunt 1 1
+enemy d 29 16 stray 1 2
+enemy B 34 25 boss 1 1
+put L 2 9

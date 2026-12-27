@@ -1,0 +1,62 @@
+# Hob's lamp is in the orchid house, and so is something that hunts by sound and sight. Don't fight it. Listen, hide, slip past.
+zone Glasshouse
+ranks 3 3
+size 44 34
+mark hunter H ff2020 The Gardener, far too strong for you
+mark lamp * ffd23f Hob's lamp
+path ff7a7a Its_round,_before_you_take_the_lamp 17 19 17 10 28 10 28 14 33 14 33 18 37 18 37 24 30 24 30 26 17 26 17 20
+path ffb13c Where_it_goes_when_the_lamp_is_gone 33 14 33 8 40 8 40 17
+room 2 27 7 5 Potting shed
+hall 9 28 3 2
+room 12 23 14 9 Palm house
+fill : 13 23 3 2
+fill : 20 23 4 2
+fill : 14 30 4 2
+fill : 21 28 4 3
+fill # 19 24 1 1
+fill # 19 29 1 2
+fill # 15 28 1 1
+hall 4 21 2 6
+room 2 8 12 13 Seedling rows
+fill = 4 10 8 1
+fill = 4 13 8 1
+fill = 4 16 8 1
+fill : 7 13 2 1
+fill : 2 8 2 1
+fill : 12 19 2 2
+hall 14 13 2 2
+hall 5 5 2 3
+room 4 2 33 3 North gallery
+fill v 9 2 2 3
+fill v 26 2 2 3
+fill : 15 2 2 1
+fill : 31 4 2 1
+hall 22 5 2 4
+room 16 9 13 11 Lily court
+fill ~ 18 11 9 7
+fill : 21 13 3 3
+fill : 26 18 3 2
+hall 17 20 2 3
+hall 29 13 3 2
+room 32 7 10 13 Orchid house
+fill = 34 9 2 8
+fill # 38 10 2 6
+fill : 40 17 2 2
+fill : 36 12 2 2
+short S 34 5 2 2 34 7
+hall 37 20 2 4
+room 30 24 12 6 Boiler walk
+fill # 32 26 3 2
+fill # 37 26 3 2
+fill v 35 24 2 2
+fill v 35 28 2 2
+fill : 40 28 2 2
+fill : 30 28 2 2
+hall 26 26 4 2
+put @ 3 30
+put hunter 28 12
+put lamp 41 8
+put C 2 20
+stop 41 8
+stop 3 30
+put L 36 3

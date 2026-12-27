@@ -1,0 +1,70 @@
+# A truck stop run by a car gang. They stole the glass from the road lamps for their headlights. Take four globes back.
+zone Mile Nineteen
+ranks 8 9
+named Sergeant Major to Second Lieutenant
+size 66 50
+open
+export
+scale 20
+mark globe g fff0b0 Lamp globe (four)
+mark note N 5f6a76 Note to read
+mark L B 1f7f98 Dead beacon
+mark C C 7a6428 Cache
+paint T b9c2cc Parked trucks
+paint x a07a45 Cars and engine parts
+paint = 8a6a3c Workbenches and barriers
+room 4 6 58 36 The truck stop
+fill # 4 6 16 10
+hall 5 7 14 8
+hall 12 15 3 1
+label 6 8 Workshop
+fill = 7 10 5 1
+fill = 14 10 4 1
+fill # 46 6 16 11
+hall 47 7 14 9
+hall 52 16 3 1
+label 48 8 Paint shop
+fill = 50 11 7 1
+fill # 4 32 12 10
+hall 5 33 10 8
+hall 15 36 1 3
+label 6 34 Weigh office
+fill = 8 36 4 1
+fill T 24 8 3 8
+fill T 32 8 3 8
+fill T 40 8 3 8
+fill T 50 22 9 3
+fill T 50 29 9 3
+fill T 21 33 8 3
+fill x 8 20 2 1
+fill x 8 26 2 1
+fill x 14 23 2 1
+fill x 44 36 2 1
+fill x 44 21 1 2
+fill x 21 22 1 2
+fill = 27 20 12 1
+fill = 27 29 12 1
+fill = 26 23 1 4
+fill = 39 23 1 4
+label 29 24 The ring
+hall 32 42 6 6
+label 33 45 Entrance
+put @ 35 45
+put globe 7 13 59 14 57 27 7 39
+put note 39 40 17 9
+put L 60 40
+put C 28 11 47 34
+enemy a 39 38 grunt 8 2
+enemy b 25 39 regular 8 1
+enemy c 12 38 grunt 8 2
+enemy d 11 30 regular 8 1
+enemy e 17 19 grunt 8 2
+enemy f 9 9 regular 8 1
+enemy g 29 17 grunt 8 2
+enemy h 37 15 regular 8 1
+enemy i 45 18 regular 8 1
+enemy j 54 9 regular 8 1
+enemy k 46 26 grunt 8 2
+enemy l 55 36 regular 8 1
+enemy m 60 20 elite 9 1
+enemy B 33 25 boss 9 1

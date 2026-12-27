@@ -1,0 +1,15 @@
+{
+  "points_per_wing": 2,
+  "most_levels": 3,
+  "shaft": {"health": 1.1, "tempo": 1.015, "tempo_most": 1.4, "back": 3, "credits_per_rank": 25, "xp_share": 0.01, "special_every": 5},
+  "perks": {
+    "health": {"name": "Thick Blood", "text": "+%d%% health", "per": 0.03},
+    "charge": {"name": "Deep Cells", "text": "+%d%% Charge", "per": 0.05},
+    "weapon": {"name": "Heavy Hands", "text": "+%d%% weapon value", "per": 0.02},
+    "armor": {"name": "Old Scars", "text": "+%d%% armor value", "per": 0.03},
+    "regen": {"name": "Light Sleeper", "text": "+%d%% healing over time", "per": 0.1},
+    "blast": {"name": "Steady Aim", "text": "+%d%% Pistol Shot damage", "per": 0.03},
+    "xp": {"name": "Quick Study", "text": "+%d%% XP from kills", "per": 0.04},
+    "credits": {"name": "Deep Pockets", "text": "+%d%% credits found", "per": 0.1}
+  }
+}

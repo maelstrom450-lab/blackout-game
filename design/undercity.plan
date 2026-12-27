@@ -1,0 +1,66 @@
+# Open streets around city blocks, not rooms joined by doors. You can walk around most fights or cut through the houses.
+zone Undercity Blocks
+ranks 9 12
+size 42 36
+hall 2 2 38 32
+label 3 33 South street
+label 24 3 North street
+label 26 18 Tram street
+label 17 21 The alley
+fill # 6 6 10 9
+room 7 7 8 7 Tenement 41
+fill . 10 14 2 1
+fill . 15 8 1 2
+fill # 11 7 1 4
+fill # 20 6 8 9
+room 21 7 6 7 Laundry
+fill . 23 6 2 1
+fill # 32 6 8 9
+room 33 7 6 7 Clinic
+fill . 32 11 1 2
+fill # 6 19 10 10
+room 7 20 8 8 Market hall
+fill . 6 25 1 2
+fill . 10 19 2 1
+fill = 9 22 4 1
+fill = 9 25 4 1
+fill # 20 19 20 10
+room 21 20 18 8 The courtyard
+fill = 26 22 2 1
+fill = 32 25 2 1
+fill # 29 22 2 1
+fill # 29 25 2 1
+fill T 21 16 10 2
+fill x 2 21 3 1
+fill x 3 13 3 1
+fill x 28 9 3 1
+fill x 17 4 1 2
+fill x 22 30 1 2
+fill x 30 32 1 2
+fill x 35 15 1 2
+fill x 16 26 1 1
+fill # 17 26 3 1
+gate 1 20 23 1 2
+short S 16 26 1 1 16 25
+put @ 3 31
+put K1 37 9
+put H 37 31
+put V 13 9
+put R 4 4 38 3 26 13 13 27 18 11
+put C 8 8 33 33 38 17
+put L 21 12
+name K1 Doctor Fell
+enemy a 9 31 grunt 9 2
+enemy b 4 24 regular 9 1
+enemy c 13 23 grunt 9 3
+enemy d 4 16 regular 10 1
+enemy e 11 12 regular 10 1
+enemy f 13 3 grunt 10 2
+enemy g 17 16 regular 10 1
+enemy h 24 9 regular 10 2
+enemy i 28 4 grunt 11 2
+enemy j 33 17 regular 11 1
+enemy k 30 12 regular 11 1
+enemy l 18 22 elite 11 1
+enemy m 26 31 regular 10 1
+enemy B 35 23 boss 12 1

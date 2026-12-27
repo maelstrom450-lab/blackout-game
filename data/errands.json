@@ -1,0 +1,190 @@
+{
+  "road": {"finds": {
+    "mail": {"do": "Empty the mailbox"},
+    "straw": {"do": "Pull the scarecrow down", "traps": [[1, "regular", 7, 1], [3, "regular", 7, 1]], "trap_text": "That was no scarecrow"},
+    "urn": {"do": "Pick up the coffee urn", "traps": [[2, "grunt", 8, 2]], "trap_text": "Somebody was guarding that coffee"}
+  }},
+  "chores": {
+    "drivein": {"wakes": "The Leading Man steps down from the screen", "steps": [
+      {"mark": "reel", "do": "Take the film reel", "got": "You have a film reel", "note": "Find the film reels", "guards": ["grunt", 5, 1]},
+      {"mark": "projector", "do": "Start the show", "got": "The projector rattles to life", "note": "Load the projector in the booth behind the snack bar"}]},
+    "motel": {"wakes": "The Night Clerk: \"Nobody checks out. Nobody.\"", "steps": [
+      {"mark": "board", "do": "Take all the room keys", "got": "You take every key off the board", "note": "Get the room keys from the office", "opens": "1"},
+      {"mark": "bed", "do": "Search the room", "got": "You search the room", "note": "Search the rooms Tam Wick paid for", "guards": ["regular", 6, 1]}]},
+    "farm": {"wakes": "The barn doors shake. Old Thresher is awake", "steps": [
+      {"mark": "turbine", "do": "Release the brake", "got": "The blades start to turn", "note": "Release the brakes on the wind turbines", "guards": ["regular", 7, 1]}]},
+    "mile19": {"wakes": "Headlight Hattie: \"Those are MY lights!\"", "steps": [
+      {"mark": "globe", "do": "Take the lamp globe", "got": "You have a lamp globe", "note": "Take back the lamp globes", "guards": ["regular", 8, 1]}]},
+    "dam": {"waits": true, "wakes": "Every light on the dam comes on at once. The Moth comes down to eat", "steps": [
+      {"mark": "wheel", "do": "Turn the sluice wheel", "got": "The sluice opens", "note": "Open the sluice wheels along the dam", "opens": "1", "guards": ["regular", 9, 1]}]}
+  },
+  "looks": {
+    "leading man": {"weapon": "Stage sword", "health": 0.65,
+      "wide": {"wind_up": 1.0, "radius": 3.8, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5}},
+    "night clerk": {"weapon": "Key ring", "health": 0.85,
+      "corner": {"mark": "desk", "speed": 0.75, "below": 0.7, "step": 0.35, "seconds": 3.0, "heals": 0.04, "again": 4.0,
+        "says": {"limp": "%s hurries back to his desk to sign himself in. Stand in his way", "blocked": "You block %s, and he can't sign in", "rest": "%s signs himself in again, and heals"}}},
+    "thresher": {"weapon": "Reaper blades", "speed": 0.8, "tempo": 0.8, "health": 0.75,
+      "charge": {"wind_up": 1.1, "nearest": 2.4, "room": 5.0, "backs_for": 1.6, "gives_up": 5.0, "far": 18.0, "speed": 12.0, "wide": 1.4, "damage": 1.4, "every": 4.0, "open": 2.4}},
+    "hattie": {"weapon": "Tire iron", "health": 0.7, "tempo": 1.15,
+      "guard": {"holds": 2.5, "opens": 6.0, "lets_through": 0.25}},
+    "moth": {"weapon": "Wing blades", "health": 0.9,
+      "wide": {"wind_up": 1.0, "radius": 4.4, "arc": 150, "starts_at": 0.85, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5},
+      "corner": {"mark": "flood", "speed": 0.8, "below": 0.8, "step": 0.2, "seconds": 3.0, "heals": 0.04, "again": 4.0,
+        "says": {"limp": "%s flies for a floodlight to eat. Stand in its way", "blocked": "You block %s, and it goes hungry", "rest": "%s drinks the light out of the lamp, and heals"}}},    "hound": {"weapon": "Teeth", "speed": 1.15, "tempo": 1.2, "health": 0.8},
+    "burner": {"weapon": "Burner",
+      "wide": {"wind_up": 0.9, "radius": 3.4, "arc": 60, "starts_at": 0.85, "damage": 1.1, "every": 5.0, "open_miss": 1.4, "open_hit": 0.5}},
+    "hauler": {"weapon": "Fork arms", "speed": 0.8, "tempo": 0.8, "health": 2.2,
+      "charge": {"wind_up": 1.1, "nearest": 2.4, "room": 5.0, "backs_for": 1.6, "gives_up": 5.0, "far": 18.0, "speed": 13.0, "wide": 1.3, "damage": 1.5, "every": 3.5, "open": 2.4}},
+    "sterilizer": {"weapon": "Scrub arms", "health": 1.0,
+      "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 110, "starts_at": 0.75, "damage": 1.4, "every": 6.0, "open_miss": 1.6, "open_hit": 0.5},
+      "corner": {"mark": "purge", "speed": 0.75, "below": 0.75, "step": 0.25, "seconds": 3.0, "heals": 0.04, "again": 3.0,
+        "says": {"limp": "%s is heading for a stain to heal. Stand in its way", "blocked": "You block %s, and it can't heal", "rest": "%s reaches the stain, and heals"}}},
+    "closer": {"weapon": "Fountain pen", "health": 1.0,
+      "wide": {"wind_up": 1.0, "radius": 3.8, "arc": 120, "starts_at": 0.75, "damage": 1.3, "every": 6.0, "open_miss": 1.6, "open_hit": 0.5},
+      "corner": {"mark": "plinth", "speed": 0.75, "below": 0.7, "step": 0.3, "seconds": 3.0, "heals": 0.04, "again": 3.0,
+        "says": {"limp": "%s backs off to a stand to heal. Stand in his way", "blocked": "You block %s, and he can't heal", "rest": "%s straightens his tie, and heals"}}},
+    "dolores": {"weapon": "Stapler"}, "dolores original": {"weapon": "Stapler"},
+    "pike": {"weapon": "Baton"}, "pike original": {"weapon": "Baton"},
+    "aldous": {"weapon": "Briefcase", "health": 0.9}, "aldous original": {"weapon": "Briefcase", "health": 0.9},
+    "replacement": {"weapon": "Borrowed hands", "health": 0.55},
+    "replacement bruiser": {"weapon": "Your axe",
+      "wide": {"wind_up": 1.0, "radius": 3.8, "arc": 170, "starts_at": 0.75, "damage": 1.4, "every": 5.0, "open_miss": 1.5, "open_hit": 0.5}},
+    "replacement operator": {"weapon": "Your blade",
+      "guard": {"holds": 2.0, "opens": 5.0, "lets_through": 0.3}},
+    "replacement breaker": {"weapon": "Your blade",
+      "charge": {"wind_up": 0.9, "nearest": 4.0, "far": 12.0, "speed": 14.0, "wide": 1.2, "damage": 1.2, "every": 6.0, "open": 1.6}},
+    "replacement paragon": {"weapon": "Your blade",
+      "wide": {"wind_up": 0.9, "radius": 3.6, "arc": 120, "starts_at": 0.75, "damage": 1.3, "every": 5.0, "open_miss": 1.5, "open_hit": 0.5}},
+    "nightmare": {"weapon": "Your own hands", "health": 0.9,
+      "charge": {"wind_up": 0.9, "nearest": 4.0, "far": 12.0, "speed": 13.0, "wide": 1.2, "damage": 1.1, "every": 7.0, "open": 2.0}},
+    "reverie": {"weapon": "Cable whip", "health": 0.75,
+      "wide": {"wind_up": 1.0, "radius": 4.2, "arc": 130, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.6, "open_hit": 0.5}},
+    "dial tone": {"weapon": "Lead receiver"}, "cold storage": {"weapon": "Frozen fists"}, "the backup": {"weapon": "Glass hands"},
+    "target dummy": {"weapon": "Baton"},
+    "lieutenant": {"weapon": "Baton"},
+    "runner": {"weapon": "Bare hands"},
+    "top": {"weapon": "Riot baton", "health": 2.5,
+      "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 150, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.6, "open_hit": 0.5}},
+    "thief": {"weapon": "Letter knife"},
+    "gardener": {"weapon": "Shears"},
+    "inspector": {"weapon": "Ticket punch", "health": 1.1, "tempo": 0.8,
+      "wide": {"wind_up": 1.3, "radius": 3.2, "arc": 170, "starts_at": 0.7, "damage": 1.2, "every": 5.0, "open_miss": 1.8, "open_hit": 0.6}},
+    "dunn": {"weapon": "Long pole", "plain": false,
+      "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 200, "starts_at": 0.65, "damage": 1.9, "every": 0.5, "open_miss": 1.8, "open_hit": 0.7}},
+    "nell": {"weapon": "Fists and shield", "tempo": 1.7,
+      "guard": {"holds": 3.0, "opens": 3.0, "lets_through": 0.1}},
+    "marrow": {"weapon": "Old hammer", "health": 0.8,
+      "corner": {"below": 0.65, "speed": 0.5, "seconds": 4.0, "heals": 0.05, "again": 12.0}},
+    "manager": {"weapon": "Fire axe", "health": 1.5,
+      "wide": {"wind_up": 1.0, "radius": 3.8, "arc": 150, "starts_at": 0.85, "damage": 1.4, "every": 6.0, "open_miss": 1.6, "open_hit": 0.5}},
+    "butcher": {"weapon": "Cleaver", "health": 1.4,
+      "wide": {"wind_up": 0.9, "radius": 3.0, "arc": 150, "starts_at": 0.7, "damage": 1.3, "every": 6.0, "open_miss": 1.4, "open_hit": 0.5}}
+  },
+  "cleanroom": {
+    "small": 4.0, "coolant": 14.0, "acid": 20.0, "valve_again": 60, "valve_calls": 28.0, "acid_calls": 16.0, "sees_spill": 9.0, "holds_on": 3.0, "scrubs": 1.0, "busy": 5.0,
+    "acid_burns": 0.03, "pipe_reach": 2.6, "pipe_hits": 2, "hauler_back": 20,
+    "pulls": 4, "trail_most": 3, "trail_every": 6.0, "fan": 5.0, "fan_again": 9.0, "fan_reach": 9.0, "spreads_in": 120
+  },
+  "payroll": {
+    "rooms": [[2, 23, 11, 12], [31, 23, 11, 12], [14, 11, 16, 10]], "ranks": [6, 6, 6], "table": [21, 31],
+    "again": 16.0, "cut": 2.5, "thin": 0.55, "meeting": 45, "talks": 5.0, "shield": 10.0, "shield_every": 14.0, "keeps_off": 7.0, "moves_every": 15.0,
+    "returns": 0.6, "down": 3.0, "limp": 0.65, "slow_arm": 0.7, "lost_every": 5.0, "lost_for": 1.6,
+    "clues": [
+      ["She has a barcode on her neck", "She wears a scarf, high up on her neck"],
+      ["Says: \"No badge, no entry\"", "Says: \"No entry without a badge\""],
+      ["Rolls up his sleeves", "Holds a shield up and looks for someone else to do this"]],
+    "lines": [["Next, please", "Next, please"], ["No badge, no entry", "No entry without a badge"], ["Let's circle back", "Handle it, would you?"]],
+    "comes_back": ["It gets back up, but it limps", "It gets back up. One arm is slow now", "It gets back up, and has no idea where it is"]
+  },
+  "showroom": {
+    "sees": 24.0, "view": 60, "camera_sees": 16.0, "camera_view": 40, "creeps": 0.6, "creeps_from": 14.0, "grabs": 1.7,
+    "rooms": [[2, 24, 9, 12], [2, 11, 11, 11], [32, 24, 9, 12], [13, 25, 17, 10]],
+    "model_rank": 5, "host_rank": 6, "statue_rank": 6, "statue_hits": 0.9, "statue_waits": 4.0, "round": 12.0, "dark": 5.0, "walks_out": 8.0,
+    "asks": ["Kick the dummy: starts the demonstration with five bodyguards", "Start the Night Suite: three blackouts, five seconds each", "Start the crowd: find the Demonstrator among the guests"],
+    "says": ["Five bodyguards and a Demonstrator now protect the dummy. Beat them all", "The lights will go out three times. Keep moving while it is dark", "One of these guests is the Demonstrator. Find it and beat it"]
+  },
+  "surge": {
+    "helper_below": 4, "needed_base": 2, "needed_each": [4, 6], "best": 5, "last_node": 3, "group_share": 0.6667, "ranks_above": 5,
+    "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0012, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014}, "guard_xp": 0.5, "guard_drops": 0.6, "streak_share": 0.06, "rest": [10, 20], "refill": 45, "strays": 22,
+    "guards": {"2": 3, "3": 3, "4": 3, "5": 3, "7": 3, "8": 3, "9": 3, "10": 3},
+    "tiers": {"2": ["grunt"], "3": ["grunt", "grunt", "regular"], "4": ["grunt", "regular"], "5": ["grunt", "regular"],
+      "7": ["grunt", "grunt", "grunt", "regular"], "8": ["grunt", "grunt", "regular"], "9": ["grunt", "grunt", "regular"], "10": ["grunt", "grunt", "regular"]},
+    "amps_kill": 1.0, "amps_node": 2
+  },
+  "dig": {
+    "seconds": 3.0, "refill": 900,
+    "hound": {"name": "Scrap hound", "tier": "grunt", "rank": 1, "count": 1},
+    "spare_credits": 12, "junk_credits": [15, 40], "junk_good_chance": 0.35
+  },
+  "heist": {
+    "pry": 4.0, "take": 2.0, "dial": 6.0, "loud": 24.0, "loud_walk": 45.0, "loud_most": 4, "dial_loud": 60.0, "dial_walk": 90.0, "dial_most": 6,
+    "shuts_after": 300, "shuts_clear": 14.0, "refill": 330,
+    "manager": {"name": "The Floor Manager", "tier": "elite", "rank": 7, "back": [960, 1200]},
+    "stores": [
+      {"name": "the corner store", "folk": "corner", "mark": "one", "room": [4, 29, 10, 10], "part": "jolt_syrup"},
+      {"name": "the pet shop", "folk": "pet", "mark": "two", "room": [5, 10, 11, 11], "part": "glowfish_drops"},
+      {"name": "the garden center", "folk": "garden", "mark": "three", "room": [32, 7, 12, 14], "part": "nightbloom_feed"},
+      {"name": "the pool supply store", "folk": "pool", "mark": "four", "room": [33, 29, 11, 13], "part": "blue_shock"},
+      {"name": "the salon", "folk": "salon", "mark": "five", "room": [47, 11, 9, 10], "part": "mirror_gel"},
+      {"name": "the hardware store", "folk": "hardware", "mark": "six", "room": [58, 9, 9, 12], "part": "cold_solvent"},
+      {"name": "the vet clinic", "folk": "vet", "mark": "seven", "room": [71, 9, 9, 12], "part": "hound_calm"},
+      {"name": "the pharmacy", "folk": "pharmacy", "mark": "eight", "room": [66, 29, 10, 10], "part": "white_label"},
+      {"name": "the vault", "folk": "", "mark": "nine", "room": [82, 8, 16, 33], "part": "founders_reserve"}
+    ]
+  },
+  "den": {
+    "first": 12.0, "every": [25, 35], "near": 16.0, "fuse": 10.0, "calm": 90.0, "charge": 0.15, "reach": 2.6, "shock": 0.08, "shock_reach": 3.0,
+    "wakes": 3, "wakes_reach": 7.0, "awake_most": 5, "sleeper_rank": 4, "refill": 60.0,
+    "rooms": [{"name": "Cheap Seats", "area": [2, 9, 19, 20]}, {"name": "Private Pods", "area": [30, 9, 19, 18]}, {"name": "Lounge", "area": [54, 9, 18, 18]}, {"name": "Overflow", "area": [55, 30, 20, 10]}, {"name": "owner's suite", "area": [82, 26, 15, 15]}],
+    "past": [82, 19, 16, 23], "cable_on": 2.0, "cable_off": 2.5, "cable_hurts": 0.12,
+    "dream_in": [42, 49], "dream_room": [40, 45, 16, 9], "nightmare_rank": 5,
+    "sip_every": 8.0, "sip": 0.008, "calls": [0.66, 0.33], "unplug": 1.5
+  },
+  "academy": {
+    "needed": 3, "street": [2, 3, 19, 30], "hall": [23, 3, 24, 12],
+    "fake_rank": 8, "fake_wakes": 3.5, "fake_back": 360,
+    "line": 0.6, "line_reach": 3.0, "cannon_stun": 2.0, "soaked": 45, "cannon_again": 45.0,
+    "lieutenant_rank": 9, "lieutenants": ["Lieutenant Cross", "Lieutenant Banner", "Lieutenant Ruiz"],
+    "traits": [["Muddy boots", "Clean boots"], ["Left-handed", "Right-handed"], ["Smells of cigars", "Smells of soap"]],
+    "clues": [["The prints on the carpet are muddy", "Not one print on the carpet: clean boots"], ["The drawer was forced by someone left-handed", "The drawer was forced by someone right-handed"], ["There is cigar ash on the window sill", "The whole room smells of soap"]],
+    "runner_rank": 8, "run": 7.2, "slowest": 4.2, "tires": 0.92, "sees": 9.0, "touch": 1.5,
+    "radio_after": 14, "radio_every": 40.0, "radio_most": 2, "radio_rank": 7, "radio_back": 900,
+    "hound_rank": 8, "hound_reach": 22.0, "hound_waits": 6.0,
+    "sip_every": 6.0, "sip": 0.01, "unplug": 1.5, "lift_to": [31, 31],
+    "hints": ["Mock Street: clear the street, dummies included, then ring the bell at its east end", "Riot Hall: beat the line and its captain. Side by side they take less, so soak them with the water cannon upstairs", "Crime Scene, upstairs: find two of the three clues, then accuse the lieutenant they fit", "Pursuit: catch the Runner near the Locker Room. Don't chase, cut them off"]
+  },
+  "thief": {
+    "name": "The mail thief", "tier": "regular", "rank": 1, "health": 1.3,
+    "run": 6.5, "tired": 3.6, "breath": 5.0, "rest": 2.5,
+    "starts_at": 14.0, "sees_at": 10.0, "keeps_clear": 3, "cornered_at": 5.0, "lets_go_at": 8.0,
+    "smoke_below": 0.5, "smoke_time": 3.0, "smoke_radius": 4.0, "smoke_stun": 0.7, "yields_below": 0.25,
+    "letter_every": 2.5, "letter_time": 25.0
+  },
+  "hunter": {
+    "name": "The Gardener",
+    "walk": 2.6, "hurry": 3.6, "chase": 5.7,
+    "sight": 13.0, "sight_angle": 50.0, "spot_near": 0.4, "spot_far": 1.5, "startled": 0.8, "forgets_in": 3.0,
+    "noise": [2.5, 7.0, 12.0], "glass": 2.5, "water": 2.2, "through_walls": 0.6,
+    "hide_after": 0.5, "saw_you_hide": 1.0, "finds_you_at": 1.3, "feels_you_at": 1.6,
+    "catch": 1.3, "loses_you_after": 2.5, "search": 4.0, "listen": 2.0, "pause": 1.2
+  },
+  "bell": {
+    "wait": 1.0,
+    "lines": [
+      [{"name": "First in line", "tier": "stray", "rank": 0}],
+      [{"name": "Season ticket holder", "tier": "grunt", "rank": 0}],
+      [{"name": "Lost traveler", "tier": "stray", "rank": 0}, {"name": "Lost traveler", "tier": "stray", "rank": 0}]
+    ]
+  },
+  "bouts": {
+    "fighters": [
+      {"look": "dunn", "health": 1.8, "room": "the sparring room", "hint": "Dunn swings slowly and very wide. Step out of it, then hit back", "beaten": "The ball court is open"},
+      {"look": "nell", "health": 1.4, "room": "the ball court", "hint": "Nell raises her guard, then drops it to attack. Wait for that, or get behind her", "beaten": "The big ring is open"},
+      {"look": "marrow", "health": 1.3, "room": "the big ring", "hint": "Marrow goes to his corner to heal. Stand in his way", "beaten": "That's all three. Go back to Sergeant Orrin"}
+    ]
+  },
+  "butcher": {
+    "name": "The Butcher", "tier": "regular", "rank": 2, "sound_every": 2.6, "lit_notice": 20.0
+  }
+}

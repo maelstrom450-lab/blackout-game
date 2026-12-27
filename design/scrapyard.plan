@@ -1,0 +1,47 @@
+# Dig 5 good bearings out of 12 piles. Look and listen first: some piles glint, some growl.
+zone Scrapyard
+ranks 1 1
+size 40 32
+mark K1 K1 e0c22e Crane lever, lifts the wreck off the back gate
+mark good o 3aa0b8 Pile with a bearing (glints)
+mark hound ! c0307a Pile with a hound (growls)
+mark junk $ 7a6428 Pile with parts to sell
+room 3 24 8 6 Gate
+hall 11 26 3 2
+room 14 20 12 10 Front yard
+fill x 17 23 2 2
+fill x 21 26 3 1
+hall 6 20 2 4
+room 2 9 11 11 Wreck row
+fill x 4 12 2 4
+fill x 8 12 2 4
+hall 13 14 4 2
+room 17 9 10 8 Crusher
+fill # 20 12 4 2
+hall 19 17 2 3
+hall 26 24 4 2
+room 30 18 8 12 Tyre stacks
+fill # 32 21 2 2
+fill # 35 24 2 2
+hall 33 15 2 3
+room 30 4 8 11 Car stacks
+fill x 32 6 1 6
+fill x 35 6 1 6
+hall 27 11 3 2
+gate 1 20 7 2 2 20 5
+room 10 2 16 5 Back yard
+fill x 17 3 1 2
+short S 11 7 2 2 11 6
+put @ 4 28
+put K1 36 28
+put good 15 28 3 10 25 10 36 5 12 2 15 5 24 3
+put hound 11 18 31 28 37 13
+put junk 24 21 18 16
+enemy a 21 21 stray 1 2
+enemy b 7 17 grunt 1 1
+enemy c 10 10 stray 1 2
+enemy d 24 15 grunt 1 1
+enemy e 35 20 grunt 1 1
+enemy f 31 5 stray 1 2
+enemy B 14 3 elite 1 1
+put L 2 19

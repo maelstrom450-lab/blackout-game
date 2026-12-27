@@ -1,0 +1,587 @@
+{
+  "new_skill": 4, "basics": ["repair", "recall"],
+  "out_leveled": 6,
+  "order": ["first_light", "clean_filters",
+    "lost_mail", "good_bearings", "three_bouts_bruiser", "three_bouts_operator", "three_bouts_breaker", "old_eyes",
+    "edge_work", "light_fingers", "sump_warden",
+    "two_choirs", "hot_water", "last_act_bruiser", "last_act_operator", "last_act_breaker", "keepers_lamp", "foundry_clear", "foundry_find",
+    "lights_on", "fair_price", "roar", "bright_idea", "heavy_air", "one_surge",
+    "foundry_boss", "sweet_dreams", "long_road", "feature", "road_mail", "night_work", "nine_shops",
+    "archive_clear", "archive_find", "clean_hands", "thick_skin", "slow_water",
+    "no_vacancy", "lost_bags", "cracks", "bad_words", "last_class",
+    "windfall", "straw_men", "high_beams", "last_cup",
+    "archive_boss",
+    "all_at_once", "home_by_dark",
+    "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
+    "undercity_boss",
+    "reactor_clear", "reactor_find",
+    "gatekeeper",
+    "reactor_boss",
+    "docks_clear", "docks_find", "docks_boss",
+    "vault_clear", "vault_find", "vault_boss",
+    "spire_clear", "spire_find", "spire_boss"],
+  "quests": {
+    "first_light": {
+      "giver": "q",
+      "name": "First light",
+      "text": "The old Ticket Hall is right across Lamp Street, and I need it back. The people inside still think they are waiting for a train. Ring the bell on the counter to call up the next in line, and only ring it when you're ready to fight. When the line is empty, the back office unlocks: beat the Inspector in there. There's a helmet in the lost property bag. Put it on.",
+      "rank": 0,
+      "goal": {"kind": "kill", "map": "tickethall", "count": 1, "tier": "regular", "item": "The Inspector", "text": "Empty the line, then beat the Inspector"},
+      "reward": {"xp_share": 0.4, "credits": 40}
+      },
+    "clean_filters": {
+      "giver": "m",
+      "name": "Clean filters",
+      "text": "My clinic runs on clean water filters, and the strays in the Drains chew them out of the pipes. Beat strays until you have four, and I'll teach you Mend, so you can close your own wounds. Until then, pick the red Glowcaps behind the houses. Ode sells Empty Vials in the market, and a Glowcap in a vial makes a Med Gel.",
+      "rank": 0,
+      "goal": {"kind": "collect", "map": "drains", "count": 4, "item": "Water filter", "chance": 0.7},
+      "reward": {"xp_share": 0.4, "credits": 30, "skill": "mend"}
+      },
+    "edge_work": {
+      "giver": "wren",
+      "name": "Edge work",
+      "text": "You swing that thing like a broom. I can teach you to get more out of your gear, but the Butcher has my honing steel. He's somewhere in Butcher's Hall, and he keeps it pitch dark. Cast Lamp to see, and follow the sound of his knife. He's in one of the cold rooms. Beat him and bring me the steel.",
+      "rank": 2,
+      "goal": {"kind": "butcher", "map": "butchershall", "count": 1, "item": "Honing steel", "text": "Find and beat the Butcher"},
+      "reward": {"xp_share": 0.12, "credits": 60, "skill": "sharpen", "also": ["mastery"]}
+      },
+    "sump_warden": {
+      "giver": "q",
+      "name": "The Sump Warden",
+      "text": "The strays in the Drains have a leader now: the Sump Warden, deep in the tunnels. Beat it, before it leads them up here.",
+      "rank": 2,
+      "after": "edge_work",
+      "goal": {"kind": "kill", "map": "drains", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.23, "credits": 120, "item": {"family": "ring", "tier": 0, "mods": {"health": 8}}}
+      },
+    "two_choirs": {
+      "giver": "maren", "name": "Two choirs", "rank": 3,
+      "text": "There is singing in the morgue next to my chapel, and people who listen too long stop thinking for themselves. Two choirs keep the door to their leader sealed. Silence both, then beat the Precentor behind it. I will teach you Resistance, so nobody gets into your head.",
+      "goal": {"kind": "kill", "map": "crypt", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.14, "credits": 160, "skill": "resistance"}
+    },
+    "hot_water": {
+      "giver": "dov", "name": "Hot water", "rank": 3,
+      "text": "My baths flooded and the boilers went cold. Two valves in there drain the pools that block your way. The third turns the hot water back on, but something they call the Lifeguard swims laps around it. Get my hot water running, and I'll teach you to recover faster: health, endurance and Charge.",
+      "goal": {"kind": "switch", "map": "baths", "count": 1, "text": "Turn on the hot water"},
+      "reward": {"xp_share": 0.12, "credits": 160, "skill": "recovery", "also": ["focus", "rest"]}
+    },
+    "last_act_bruiser": {
+      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["bruiser"],
+      "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Taunt, darling: how to make a whole room look at you.",
+      "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.14, "credits": 180, "skill": "taunt"}
+    },
+    "last_act_operator": {
+      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["operator"],
+      "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Sunder, darling: how to split somebody's armor like a cheap costume.",
+      "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.14, "credits": 180, "skill": "sunder"}
+    },
+    "last_act_breaker": {
+      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["breaker"],
+      "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Curse, darling: the one line nobody in this trade says out loud.",
+      "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.14, "credits": 180, "skill": "curse"}
+    },
+    "lights_on": {
+      "giver": "maud", "name": "Lights on", "rank": 4,
+      "text": "The substation isn't broken. Somebody keeps switching it off. Throw the two breakers to get the doors open, then restart the main one in the big hall. Do that, and I'll teach you Overclock: how to run hotter than you're rated for.",
+      "goal": {"kind": "switch", "map": "substation", "count": 1, "text": "Restart the main breaker"},
+      "reward": {"xp_share": 0.15, "credits": 220, "skill": "overclock"}
+    },
+    "one_surge": {
+      "giver": "p", "name": "One surge", "rank": 4,
+      "text": "That tear in the air behind me leads to the Cold Sites. Time runs wrong on the other side. Right now it is asleep: it feeds on the power of the Dim Blocks. Go out by the south gate and wake the power nodes there. Wake enough of them and the Grid surges. Be there when it does, and the rift opens for you, for good. It always takes you to the site you are due for. Start with the nodes for your own rank: their guards are your size.",
+      "goal": {"kind": "surge", "map": "dimblocks", "count": 1, "text": "Be there for one surge"},
+      "reward": {"xp_share": 0.15, "credits": 250}
+    },
+    "sweet_dreams": {
+      "giver": "ines", "name": "Sweet dreams", "rank": 5,
+      "text": "My brother Milo went into the Dream Den, down the alley, for one night. That was in spring. They keep him asleep and sell what he dreams. His pod is upstairs, at the very back, behind a locked door and a woman who calls herself Madam Reverie. There are three ways past that door, so find the one that suits you. Wake him up for me. He built himself a collar that keeps your Charge coming back while you fight, and he won't need it anymore.",
+      "goal": {"kind": "wake", "map": "dreamden", "count": 1, "item": "Milo", "text": "Wake Milo, upstairs at the back"},
+      "reward": {"xp_share": 0.15, "credits": 250, "item": {"family": "dreamer_collar", "tier": 0, "mods": {}}}
+    },
+    "last_class": {
+      "giver": "orrin", "name": "The last class", "rank": 7,
+      "text": "I taught at the Academy, before the city closed it. The ones who failed came back and moved in. They call themselves the Washouts. In the basement there's a crate of prototypes we never handed out: Deadman Tags. Hang one around your neck and your body keeps mending, even in the middle of a fight. The basement door only opens for graduates, so enroll at the desk and pass three of my four courses, in any order. Take friends. It's no place to go alone at your rank.",
+      "goal": {"kind": "tag", "map": "academy", "count": 1, "item": "Deadman Tag", "text": "Graduate, and take a Deadman Tag from the basement"},
+      "reward": {"xp_share": 0.2, "credits": 500}
+    },
+    "nine_shops": {
+      "giver": "fizz", "name": "Nine little shops", "rank": 6,
+      "text": "Hush, come closer. I cook a thing called Scab. Take one, and for a while you're stronger at nearly everything. It needs nine ingredients from nine stores, and all nine are down the road in Bargain Mile. Each store has one on its shelf, and the crew inside may carry more. The ninth is in the vault, and the man who guards it has an axe. Fill this cooler with one of each, bring it back, and I'll make you two. If you lose the cooler, drop the job and ask me again.",
+      "goal": {"kind": "cooler", "map": "bargainmile", "count": 9, "item": "Cooler", "text": "Fill the cooler with all nine ingredients"},
+      "gives": "cooler",
+      "reward": {"xp": 10000, "credits": 0, "item": {"family": "scab", "tier": 0, "count": 2, "mods": {}}}
+    },
+    "another_batch": {
+      "giver": "fizz", "name": "Another batch", "rank": 6, "after": "nine_shops", "repeat": true, "always": true,
+      "text": "Want more Scab? Same deal as before: fill the cooler with one of each ingredient from the nine stores, and I'll make you two.",
+      "goal": {"kind": "cooler", "map": "bargainmile", "count": 9, "item": "Cooler", "text": "Fill the cooler with all nine ingredients"},
+      "gives": "cooler",
+      "reward": {"xp": 0, "credits": 0, "item": {"family": "scab", "tier": 0, "count": 2, "mods": {}}}
+    },
+    "light_fingers": {
+      "giver": "fenn", "name": "Light fingers", "rank": 2,
+      "text": "Lots of people have tried to pick the locks in the Drains. All they did was bend their pins, and now the strays carry those around. Bring me four bent pins, and I'll show you what they did wrong. Then you can open locked caches yourself.",
+      "goal": {"kind": "collect", "map": "drains", "count": 4, "item": "Bent pin", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 40, "skill": "lockwork"}
+    },
+    "lost_mail": {
+      "giver": "pim", "name": "Lost mail", "rank": 1,
+      "text": "Somebody stole my mailbag and is hiding with it in the Mail Depot! They're faster than me, and probably faster than you. So don't just chase them. Drop the shutters to close off their ways around until they're cornered. Get my bag back, and I'll teach you Recall. It takes you home from anywhere!",
+      "goal": {"kind": "thief", "map": "maildepot", "count": 1, "item": "Mailbag", "text": "Corner the thief and get the mailbag back"},
+      "reward": {"xp_share": 0.2, "credits": 50, "skill": "recall"}
+    },
+    "old_eyes": {
+      "giver": "teodor", "name": "Old eyes", "rank": 1,
+      "text": "My reading lenses went down a drain, and the strays have been collecting them. Bring me three. In return I will teach you Identify, so you can see who somebody really is: their strength, their skills and what they carry.",
+      "goal": {"kind": "collect", "map": "drains", "count": 3, "item": "Reading lens", "chance": 0.5},
+      "reward": {"xp_share": 0.1, "credits": 20, "move": "identify"}
+    },
+    "good_bearings": {
+      "giver": "k", "name": "Good bearings", "rank": 1,
+      "text": "I need five good bearings, and there's a whole Scrapyard full of junk to dig through. Look at a pile before you dig: a good one glints. If it growls, there's something alive in there. Bring me five, and I'll teach you to repair your own gear.",
+      "goal": {"kind": "dig", "map": "scrapyard", "count": 5, "item": "Bearing", "text": "Dig up 5 good bearings"},
+      "reward": {"xp_share": 0.2, "credits": 60, "skill": "repair"}
+    },
+    "keepers_lamp": {
+      "giver": "hob", "name": "The keeper's lamp", "rank": 3,
+      "text": "I left my lamp in the Glasshouse, and I left in a hurry. The Gardener still walks around in there. You can't hurt it, so don't try. Move quietly, stay off the broken glass, and if it comes your way, stand still in the ferns until it has passed. Bring me my lamp, and I'll teach you to sneak properly.",
+      "goal": {"kind": "fetch", "map": "glasshouse", "count": 1, "item": "Lamp", "text": "Carry Hob's lamp out of the Glasshouse"},
+      "reward": {"xp_share": 0.12, "credits": 160, "skill": "sneak"}
+    },
+    "fair_price": {
+      "giver": "m", "name": "A fair price", "rank": 4,
+      "text": "Ode charges me double for everything. The foundry's crew carry the old pay ledgers, and those show what things really cost. Bring me five, and I'll teach you to haggle: better prices when you buy and when you sell.",
+      "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Pay ledger", "chance": 0.5},
+      "reward": {"xp_share": 0.07, "credits": 200, "skill": "haggle"}
+    },
+    "three_bouts_bruiser": {
+      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["bruiser"],
+      "text": "You fight one enemy at a time, like you're waiting for a bus. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Sweep, so you can hit a whole group at once.",
+      "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
+      "reward": {"xp_share": 0.2, "credits": 50, "skill": "sweep"}
+    },
+    "three_bouts_operator": {
+      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["operator"],
+      "text": "Good hands, no manners. Keep it that way. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Flash, so you can blind everyone around you.",
+      "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
+      "reward": {"xp_share": 0.2, "credits": 50, "skill": "flash"}
+    },
+    "three_bouts_breaker": {
+      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["breaker"],
+      "text": "You'd rather not be hit, and that's the right instinct. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Slow, so your enemies are always late.",
+      "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
+      "reward": {"xp_share": 0.2, "credits": 50, "skill": "slow"}
+    },
+    "roar": {
+      "giver": "orrin", "name": "Louder than the furnaces", "rank": 4, "only": ["bruiser"],
+      "text": "Half of a fight is making them flinch. The other half is your shield. The foundry's crew carry signal horns, the loud kind. Bring me five, and I'll teach you Warcry and how to use a shield.",
+      "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Signal horn", "chance": 0.5},
+      "reward": {"xp_share": 0.08, "credits": 150, "skill": "warcry", "also": ["shielding"]}
+    },
+    "bright_idea": {
+      "giver": "orrin", "name": "Bright idea", "rank": 4, "only": ["operator"],
+      "text": "They live in the dark, so light hurts them. The foundry's crew carry flash powder, and your Flash can use it. Bring me five, and I'll teach you how to block with that shield. Right now you just carry it.",
+      "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Flash powder", "chance": 0.5},
+      "reward": {"xp_share": 0.08, "credits": 220, "skill": "shielding"}
+    },
+    "cracks": {
+      "giver": "orrin", "name": "Where the cracks are", "rank": 7, "only": ["bruiser", "operator"],
+      "text": "Every plate has a weak spot. The guards in the archive wear ones that have already split there. Bring me five of those split plates, and I'll teach you Sunder: a hit that cracks armor.",
+      "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Split plate", "chance": 0.5},
+      "reward": {"xp_share": 0.15, "credits": 400, "skill": "sunder"}
+    },
+    "clean_hands": {
+      "giver": "m", "name": "Clean hands", "rank": 6, "only": ["breaker"],
+      "text": "Whatever they put on you, it can be washed off. I need five vials of archive ink to prove it. Bring them, and I'll teach you Dispel, which takes bad effects off you and your friends.",
+      "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Ink vial", "chance": 0.5},
+      "reward": {"xp_share": 0.15, "credits": 350, "skill": "purge"}
+    },
+    "thick_skin": {
+      "giver": "m", "name": "Thick skin", "rank": 6, "only": ["bruiser", "operator"],
+      "text": "Resistance makes some hexes miss you completely. The ones that get through still hurt. The archive's guards sew something into their collars against that. Bring me five, and I'll teach you Immunity: whatever still lands on you lands softer.",
+      "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Lined collar", "chance": 0.5},
+      "reward": {"xp_share": 0.08, "credits": 350, "skill": "immunity"}
+    },
+    "heavy_air": {
+      "giver": "teodor", "name": "Heavy air", "rank": 4, "only": ["breaker"],
+      "text": "Some of the foundry's crew carry field emitters that drag at your legs until you can hardly move. I would like to know how they work. Bring me five. While I take them apart, I will teach you Tactics: how to read a fight before it starts.",
+      "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Field emitter", "chance": 0.5},
+      "reward": {"xp_share": 0.08, "credits": 220, "skill": "tactics"}
+    },
+    "bad_words": {
+      "giver": "teodor", "name": "Bad words", "rank": 7, "after": "heavy_air", "only": ["breaker"],
+      "text": "There is a book in the archive that nobody should read aloud, and somebody has been tearing pages out of it. Take five torn pages off the people in there and bring them to me. Do not read them.",
+      "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Torn page", "chance": 0.5},
+      "reward": {"xp_share": 0.15, "credits": 300}
+    },
+    "slow_water": {
+      "giver": "m", "name": "Something in the water", "rank": 6, "only": ["operator"],
+      "text": "Something grows in the wet corners of the archive, and its spores are poison. The people in there carry the sacs. Bring me five, and I'll teach you Toxin, so you can use it on somebody else.",
+      "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Spore sac", "chance": 0.5},
+      "reward": {"xp_share": 0.15, "credits": 350, "skill": "toxin"}
+    },
+    "look_at_me": {
+      "giver": "orrin", "name": "Look at me", "rank": 9, "only": ["bruiser"],
+      "text": "Somebody in the Undercity Blocks is handing out badges, the way an army does. Take five off the people who wear them. I want to know who they fight for.",
+      "goal": {"kind": "collect", "map": "undercity", "count": 5, "item": "Block badge", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 500}
+    },
+    "one_good_cut": {
+      "giver": "orrin", "name": "One good cut", "rank": 10, "only": ["bruiser", "operator"],
+      "text": "You swing plenty. Now learn where to swing. Beat fifteen enemies in the Undercity Blocks, and I'll teach you Precision, for more critical hits.",
+      "goal": {"kind": "kill", "map": "undercity", "count": 15},
+      "reward": {"xp_share": 0.2, "credits": 600, "skill": "precision"}
+    },
+    "gatekeeper": {
+      "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_3",
+      "text": "This one is only for people who want to become a Paragon: to start over and learn every class's skills. For that you must beat the Gatekeeper, past the Threshold. Everything you wear and carry stays at the door, so bring credits: a trader inside sells new gear. Your buffs end at his door too. He won't attack until you do. Go before you choose what you become, because afterwards it is too late.",
+      "goal": {"kind": "kill", "map": "threshold", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.2, "credits": 1500}
+    },
+    "foundry_clear": {
+      "giver": "q",
+      "name": "Cold hands",
+      "text": "The foundry shut down years ago, but its crew never went home. Beat twelve of them.",
+      "rank": 3,
+      "after": "sump_warden",
+      "goal": {"kind": "kill", "map": "foundry", "count": 12},
+      "reward": {"xp_share": 0.09, "credits": 240}
+      },
+    "foundry_find": {
+      "giver": "maud",
+      "name": "Coils for the generator",
+      "text": "The ward's generator is running out of copper coils, and the foundry's crew carry them. Bring me eight, and the lights stay on.",
+      "rank": 3,
+      "goal": {"kind": "collect", "map": "foundry", "count": 8, "item": "Copper coil", "chance": 0.55},
+      "reward": {"xp_share": 0.09, "credits": 240}
+      },
+    "foundry_boss": {
+      "giver": "q",
+      "name": "Foreman Null",
+      "text": "Foreman Null still runs the crew in the foundry. As long as he does, they keep coming back. Beat him.",
+      "rank": 5,
+      "after": "foundry_clear",
+      "goal": {"kind": "kill", "map": "foundry", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 480, "item": {"family": "belt", "tier": 1, "mods": {"endurance": 10}}}
+      },
+    "archive_clear": {
+      "giver": "q",
+      "name": "Quiet, please",
+      "text": "The guards in the archive attack anyone who comes in to read. Beat twelve of them.",
+      "rank": 6,
+      "after": "foundry_boss",
+      "goal": {"kind": "kill", "map": "archive", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 420}
+      },
+    "archive_find": {
+      "giver": "m",
+      "name": "Lost pages",
+      "text": "Old medical records are stored on memory cores, and the archive's guards carry those around. Bring me eight. Some of my patients need them.",
+      "rank": 6,
+      "goal": {"kind": "collect", "map": "archive", "count": 8, "item": "Memory core", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 420}
+      },
+    "archive_boss": {
+      "giver": "q",
+      "name": "The Last Curator",
+      "text": "The Last Curator has the only index to the archive, and won't share it. Without it nobody finds anything down there. Beat the Curator.",
+      "rank": 8,
+      "after": "archive_clear",
+      "goal": {"kind": "kill", "map": "archive", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 840, "item": {"family": "pendant", "tier": 1, "mods": {"charge": 15, "resistance": 2}}}
+      },
+    "undercity_clear": {
+      "giver": "q",
+      "name": "Street sweeping",
+      "text": "Families used to live in the Undercity Blocks. Beat twelve of whoever moved in, so they can come back.",
+      "rank": 9,
+      "after": "archive_boss",
+      "goal": {"kind": "kill", "map": "undercity", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 600}
+      },
+    "undercity_find": {
+      "giver": "m",
+      "name": "Keys to the block",
+      "text": "People want to go back home to the Undercity Blocks, but the gangs there took their house keys. Bring me eight.",
+      "rank": 9,
+      "goal": {"kind": "collect", "map": "undercity", "count": 8, "item": "House key", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 600}
+      },
+    "undercity_boss": {
+      "giver": "q",
+      "name": "Mother Ash",
+      "text": "Mother Ash rules the Undercity Blocks. She burned the last three patrols I sent. Don't be the fourth: go in prepared, and beat her.",
+      "rank": 11,
+      "after": "undercity_clear",
+      "goal": {"kind": "kill", "map": "undercity", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 1200, "item": {"family": "ring", "tier": 2, "mods": {"blades": 3, "parry": 3}}}
+      },
+    "reactor_clear": {
+      "giver": "q",
+      "name": "Shift change",
+      "text": "Somebody is running the reactor again, and they aren't doing it for us. Beat twelve of them.",
+      "rank": 12,
+      "after": "undercity_boss",
+      "goal": {"kind": "kill", "map": "reactor", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 780}
+      },
+    "reactor_find": {
+      "giver": "m",
+      "name": "Spare rods",
+      "text": "Without its control rods the reactor could go at any time, and the crew are carrying them off. Bring me eight, before I need more beds.",
+      "rank": 12,
+      "goal": {"kind": "collect", "map": "reactor", "count": 8, "item": "Control rod", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 780}
+      },
+    "reactor_boss": {
+      "giver": "q",
+      "name": "Core Tender Six",
+      "text": "Six Core Tenders used to look after the reactor. Five are dead, and the sixth won't let anyone near it. Beat Core Tender Six.",
+      "rank": 14,
+      "after": "reactor_clear",
+      "goal": {"kind": "kill", "map": "reactor", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 1560, "item": {"family": "belt", "tier": 2, "mods": {"endurance": 10, "health": 25}}}
+      },
+    "docks_clear": {
+      "giver": "q",
+      "name": "No more cargo",
+      "text": "Nothing should be leaving on the lift at the Skyhook Docks, but somebody is loading it. Beat twelve of them.",
+      "rank": 15,
+      "after": "reactor_boss",
+      "goal": {"kind": "kill", "map": "docks", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 960}
+      },
+    "docks_find": {
+      "giver": "m",
+      "name": "Paper trail",
+      "text": "Every crate that leaves the docks carries a shipping seal, and it says where the crate is going. My missing medicine left that way. Bring me eight seals.",
+      "rank": 15,
+      "goal": {"kind": "collect", "map": "docks", "count": 8, "item": "Shipping seal", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 960}
+      },
+    "docks_boss": {
+      "giver": "q",
+      "name": "Harbormaster Rook",
+      "text": "Harbormaster Rook sells people tickets to a place that doesn't exist. Nobody who bought one has come back. Beat Rook.",
+      "rank": 17,
+      "after": "docks_clear",
+      "goal": {"kind": "kill", "map": "docks", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 1920, "item": {"family": "cloak", "tier": 3, "mods": {"perception": 5, "parry": 5}}}
+      },
+    "vault_clear": {
+      "giver": "q",
+      "name": "Open doors",
+      "text": "The Quiet Vault was sealed from the inside, so somebody is still in there. Beat twelve of whoever it is.",
+      "rank": 18,
+      "after": "docks_boss",
+      "goal": {"kind": "kill", "map": "vault", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 1140}
+      },
+    "vault_find": {
+      "giver": "m",
+      "name": "Four letters short",
+      "text": "The guards in the Quiet Vault carry its ciphers. With eight of them we could read what was locked away in there. Bring them to me.",
+      "rank": 18,
+      "goal": {"kind": "collect", "map": "vault", "count": 8, "item": "Vault cipher", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 1140}
+      },
+    "vault_boss": {
+      "giver": "q",
+      "name": "Warden of Nothing",
+      "text": "The Warden of Nothing guards an empty room, and nobody has ever got past. I want to know why. Beat the Warden.",
+      "rank": 20,
+      "after": "vault_clear",
+      "goal": {"kind": "kill", "map": "vault", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 2280, "item": {"family": "pendant", "tier": 4, "mods": {"resistance": 6, "health": 30}}}
+      },
+    "spire_clear": {
+      "giver": "q",
+      "name": "Static",
+      "text": "There is a signal coming from the Spire, and the people there do what it says. Beat twelve of them.",
+      "rank": 21,
+      "after": "vault_boss",
+      "goal": {"kind": "kill", "map": "spire", "count": 12},
+      "reward": {"xp_share": 0.2, "credits": 1320}
+      },
+    "spire_find": {
+      "giver": "m",
+      "name": "Listening in",
+      "text": "Pieces of whatever sends the signal have broken off, and the people in the Spire carry them. Bring me eight signal shards, and I might be able to block it.",
+      "rank": 21,
+      "goal": {"kind": "collect", "map": "spire", "count": 8, "item": "Signal shard", "chance": 0.55},
+      "reward": {"xp_share": 0.2, "credits": 1320}
+      },
+    "spire_boss": {
+      "giver": "q",
+      "name": "The First Dark",
+      "text": "The Signal Spire is where the lights went out first, and what did it is still up there. Beat the First Dark.",
+      "rank": 23,
+      "after": "spire_clear",
+      "goal": {"kind": "kill", "map": "spire", "count": 1, "tier": "boss"},
+      "reward": {"xp_share": 0.25, "credits": 2640, "item": {"family": "ring", "tier": 5, "mods": {"nerve": 6, "muscle": 6, "signal": 6}}}
+      },
+    "long_road": {
+      "giver": "q", "to": "bea", "name": "The Long Road", "rank": 5,
+      "text": "From up here I can see the old highway. There used to be a string of lamps along it, all the way to the hills. Every night this week there has been one less. When the last one goes, the next lights out there are ours. Go out through the east gate, stay on the lit road, and talk to Bea Wick at the Toll House. Her family has kept those lamps burning since the Blackout.",
+      "goal": {"kind": "deliver", "map": "longroad", "count": 0, "text": "Talk to Bea Wick at the Toll House, on the Long Road east of town"},
+      "reward": {"xp_share": 0.03, "credits": 80}
+    },
+    "feature": {
+      "giver": "bea", "name": "One night only", "rank": 5, "after": "long_road",
+      "text": "My grandfather Tam lights the lamps. He went out nine days ago with his ladder, and he didn't come back. Since then they go out one after another, and I can't start the line again from here. It needs a proper jolt: something with a big bulb and its own generator. The old Starlite Drive-In has both, in the projector. But the generator only runs while a film is showing. Find the three reels, start the show, and deal with whatever is still on that screen.",
+      "goal": {"kind": "kill", "map": "drivein", "count": 1, "tier": "boss", "text": "Find three film reels, start the projector and beat the Leading Man"},
+      "reward": {"xp_share": 0.16, "credits": 280, "item": {"family": "belt", "tier": 1, "mods": {"health": 12, "endurance": 12}}}
+    },
+    "no_vacancy": {
+      "giver": "doss", "name": "No vacancy", "rank": 6, "after": "feature",
+      "text": "You lit the road! I haven't seen my own shoes after sunset in a week. The old man? Tam Wick, yes. He paid for three rooms at the Sleep-E-Z, wrote all night with the curtains shut, and then he was gone. The Night Clerk won't let anyone in, and he won't let anyone out. I have been waiting eleven years for my suitcase. Take the keys from the office, search the rooms Tam paid for, and settle the bill with the clerk.",
+      "goal": {"kind": "kill", "map": "motel", "count": 1, "tier": "boss", "text": "Get the room keys, search Tam's three rooms and beat the Night Clerk"},
+      "reward": {"xp_share": 0.17, "credits": 380}
+    },
+    "windfall": {
+      "giver": "odile", "name": "Windfall", "rank": 7, "after": "no_vacancy",
+      "text": "So you read Tam's ledger. Then you know what I know. He put out most of those lamps himself. Something comes to the light and eats it, one lamp a night, never two. He thought if the road went dark, it would starve. It didn't starve. It started looking at your town instead. If you want light out here, you need more power than it can swallow, and I have three wind turbines standing still. Release the brakes. The noise will wake Old Thresher. That's my harvester. It stopped taking orders a long time ago.",
+      "goal": {"kind": "kill", "map": "farm", "count": 1, "tier": "boss", "text": "Release the brakes on three wind turbines and beat Old Thresher"},
+      "reward": {"xp_share": 0.18, "credits": 480}
+    },
+    "high_beams": {
+      "giver": "dot", "name": "High beams", "rank": 8, "after": "windfall",
+      "text": "Power's back, coffee's hot, and there's still no light past my parking lot. You know why? No glass. The High Beams took the globes off the last mile of lamps and bolted them to their cars. Hattie runs that crew. She says the Moth can't catch a light that does ninety. It caught four of her drivers last week. Get four globes back from Mile Nineteen, and tell Hattie the road is open.",
+      "goal": {"kind": "kill", "map": "mile19", "count": 1, "tier": "boss", "text": "Take back four lamp globes and beat Headlight Hattie"},
+      "reward": {"xp_share": 0.18, "credits": 600, "item": {"family": "ring", "tier": 1, "mods": {"parry": 2, "health": 15}}}
+    },
+    "all_at_once": {
+      "giver": "tam", "name": "All at once", "rank": 9, "after": "high_beams",
+      "text": "Turn that lamp down. No, wait. Leave it. If you got this far with a lit road behind you, I was wrong. I tried to starve it. I should have choked it. It can eat one lamp. It can't eat all of them. Three sluice wheels are shut up on the dam. Open them, and the turbines will light every lamp from here to your town in the same second. It will come, and it will be hungry. When it goes for a floodlight, stand in its way.",
+      "goal": {"kind": "kill", "map": "dam", "count": 1, "tier": "boss", "text": "Open three sluice wheels, then beat the Moth"},
+      "reward": {"xp_share": 0.24, "credits": 900, "item": {"family": "lamplighter_belt", "tier": 2, "mods": {"health": 25, "charge": 25, "perception": 4}}}
+    },
+    "home_by_dark": {
+      "giver": "tam", "to": "bea", "name": "Home by dark", "rank": 9, "after": "all_at_once",
+      "text": "Look at that. All the way to the ward. I haven't seen it like this in eleven years. Somebody has to stay and mind the wheels, and my knees won't do that road twice. Tell Bea I'm all right. Tell her the ladder is hers now. And show her the plate that fell off the thing. It isn't an animal. It has a number on it: MOTH, unit seven.",
+      "goal": {"kind": "deliver", "map": "longroad", "count": 0, "text": "Tell Bea Wick at the Toll House that Tam is alive"},
+      "reward": {"xp_share": 0.05, "credits": 250}
+    },
+    "road_mail": {
+      "giver": "june", "name": "Eleven years late", "rank": 5,
+      "text": "I'm the post. I was the post, and I still have the bag, so I'm the post. There are five mailboxes in the fields between here and the motel, and nobody has emptied them since the Blackout. I've got the legs for the road, but not for what's in the grass. Bring me what's in them. People are still waiting for some of those.",
+      "goal": {"kind": "mail", "map": "longroad", "count": 5, "item": "Mailbox", "text": "Empty five mailboxes on the Long Road, near the Toll House"},
+      "reward": {"xp_share": 0.08, "credits": 200}
+    },
+    "night_work": {
+      "giver": "bea", "name": "What the dark brings", "rank": 5, "after": "long_road",
+      "text": "They used to keep away from the lamps. Now they sit right at the edge of the light and wait for the next one to go. Get rid of a dozen of them, anywhere along the road, so people dare to walk it again.",
+      "goal": {"kind": "kill", "map": "longroad", "count": 12},
+      "reward": {"xp_share": 0.1, "credits": 220}
+    },
+    "lost_bags": {
+      "giver": "pell", "name": "Lost luggage", "rank": 6,
+      "text": "Our bus broke down here on the night of the Blackout. We left the bags and ran. I went back for them once. There were people in the fields wearing my clothes. I don't want the clothes back. But there are papers in those suitcases, and photographs. Eight of them, if you can.",
+      "goal": {"kind": "collect", "map": "longroad", "count": 8, "item": "Suitcase", "chance": 0.5},
+      "reward": {"xp_share": 0.12, "credits": 300}
+    },
+    "straw_men": {
+      "giver": "ott", "name": "Straw men", "rank": 7,
+      "text": "Odile put up four scarecrows. I counted. Then I counted again at night, and I don't think they're all hers. They turn around when you're not looking! I'm not scared. I just want somebody bigger to pull them down.",
+      "goal": {"kind": "straw", "map": "longroad", "count": 4, "item": "Scarecrow", "text": "Pull down four scarecrows in the fields around Windfall Farm"},
+      "reward": {"xp_share": 0.1, "credits": 340}
+    },
+    "last_cup": {
+      "giver": "dot", "name": "The last cup", "rank": 8,
+      "text": "This is the last place on the road that serves coffee, and I'm down to one urn. The High Beams used the other four for target practice, somewhere out in the fields. Bring them back, dents and all, and you never pay for a cup here again.",
+      "goal": {"kind": "urn", "map": "longroad", "count": 4, "item": "Coffee urn", "text": "Find four coffee urns in the fields around the Last Cup"},
+      "reward": {"xp_share": 0.1, "credits": 420}
+    },
+    "road_again": {
+      "giver": "bea", "name": "Standing order: the Long Road", "rank": 6, "after": "night_work",
+      "text": "They come back, and so do we. Beat fifteen of the things along the road. You can do this as often as you like.",
+      "goal": {"kind": "kill", "map": "longroad", "count": 15},
+      "reward": {"xp_share": 0.05, "credits": 160},
+      "repeat": true
+    },
+    "drains_again": {
+      "giver": "q",
+      "name": "Standing order: the Drains",
+      "text": "The Drains have filled up again. Beat fifteen enemies there. You can do this as often as you like.",
+      "rank": 0,
+      "after": "first_light",
+      "goal": {"kind": "kill", "map": "drains", "count": 15},
+      "reward": {"xp_share": 0.05, "credits": 40},
+      "repeat": true
+      },
+    "foundry_again": {
+      "giver": "q",
+      "name": "Standing order: the foundry",
+      "text": "The foundry has filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 3,
+      "after": "foundry_clear",
+      "goal": {"kind": "kill", "map": "foundry", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 105},
+      "repeat": true
+      },
+    "archive_again": {
+      "giver": "q",
+      "name": "Standing order: the archive",
+      "text": "The archive has filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 6,
+      "after": "archive_clear",
+      "goal": {"kind": "kill", "map": "archive", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 180},
+      "repeat": true
+      },
+    "undercity_again": {
+      "giver": "q",
+      "name": "Standing order: the undercity",
+      "text": "The Undercity Blocks have filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 9,
+      "after": "undercity_clear",
+      "goal": {"kind": "kill", "map": "undercity", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 255},
+      "repeat": true
+      },
+    "reactor_again": {
+      "giver": "q",
+      "name": "Standing order: the reactor",
+      "text": "The reactor has filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 12,
+      "after": "reactor_clear",
+      "goal": {"kind": "kill", "map": "reactor", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 330},
+      "repeat": true
+      },
+    "docks_again": {
+      "giver": "q",
+      "name": "Standing order: the docks",
+      "text": "The docks have filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 15,
+      "after": "docks_clear",
+      "goal": {"kind": "kill", "map": "docks", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 405},
+      "repeat": true
+      },
+    "vault_again": {
+      "giver": "q",
+      "name": "Standing order: the vault",
+      "text": "The Quiet Vault has filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 18,
+      "after": "vault_clear",
+      "goal": {"kind": "kill", "map": "vault", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 480},
+      "repeat": true
+      },
+    "spire_again": {
+      "giver": "q",
+      "name": "Standing order: the spire",
+      "text": "The Spire has filled up again. Beat twenty enemies there. You can do this as often as you like.",
+      "rank": 21,
+      "after": "spire_clear",
+      "goal": {"kind": "kill", "map": "spire", "count": 20},
+      "reward": {"xp_share": 0.04, "credits": 555},
+      "repeat": true
+      }
+  }
+}

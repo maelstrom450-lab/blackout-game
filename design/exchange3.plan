@@ -1,0 +1,66 @@
+# Fight, take the glass. The guardian at the core drops a core band.
+zone Dead Exchange 3: The Core
+ranks 10 12
+named First Lieutenant to Major
+size 67 57
+scale 18
+mark glass G 2fb8c8 Ghostglass: click to take it
+mark L B 1f7f98 Dead beacon
+mark C C 7a6428 Cache
+paint o 27c4d8 The core, solid glass
+paint = 8a6a3c Consoles and shelves
+paint x a07a45 Fallen pillars
+name B The Backup, the guardian
+room 14 8 36 36 The ring
+fill # 19 13 26 26
+room 23 17 18 18 The core
+fill o 30 24 4 4
+fill x 26 20 2 1
+fill x 36 20 2 1
+fill x 26 31 2 1
+fill x 36 31 2 1
+hall 31 35 2 4
+hall 31 13 2 4
+fill x 22 10 1 2
+fill x 41 10 1 2
+fill x 16 20 2 1
+fill x 16 32 2 1
+fill x 47 18 2 1
+fill x 47 33 2 1
+fill x 23 41 1 2
+fill x 41 41 1 2
+room 2 22 9 9 Lift lobby
+hall 11 25 3 2
+room 23 1 18 6 Glass garden
+hall 31 7 2 1
+room 53 4 12 11 North racks
+hall 50 10 3 2
+fill = 57 7 4 1
+room 53 38 12 13 Hall of voices
+hall 50 40 3 2
+fill = 57 43 4 1
+room 22 47 20 8 Cable roots
+hall 31 44 2 3
+fill x 26 50 3 1
+fill x 35 50 3 1
+room 2 38 9 13 South racks
+hall 11 40 3 2
+fill = 5 44 3 1
+put @ 6 26
+put N 4 24
+put glass 32 2 32 53 63 49 55 13 25 5 39 5 45 9 15 17 48 28 15 37 27 40 47 42 23 53 40 53 64 40 9 39
+put L 55 49
+put C 24 48 63 6
+enemy a 18 15 regular 10 1
+enemy b 28 10 grunt 10 2
+enemy c 44 12 regular 10 2
+enemy d 46 24 regular 11 1
+enemy e 46 38 grunt 10 2
+enemy f 27 42 regular 11 2
+enemy g 16 35 grunt 10 2
+enemy i 35 4 regular 11 2
+enemy j 58 10 elite 11 1
+enemy l 58 46 elite 11 1
+enemy m 32 49 regular 11 2
+enemy n 7 47 elite 11 1
+enemy B 32 30 boss 12 1

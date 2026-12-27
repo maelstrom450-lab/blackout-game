@@ -1,0 +1,69 @@
+# Every wing refills from its vat until you beat the original. Take all three jobs and you are called in for your review.
+zone Payroll
+ranks 6 7
+size 44 42
+mark note N 5f6a76 Note to read
+mark vat V 8dff6a Vat, where the next clone comes from
+mark acc a 7fb0d8 Accounts clone
+mark sec s d94f3d Security clone
+mark man m c9a86a Management clone
+mark tank T 58e0c8 Nutrient tank, F breaks it
+mark budget $ e0c22e Vat budget, for Accounts
+mark intercom I e04fc0 Intercom: call the meeting
+mark deskjob J 9aa3ad Notice board
+mark nameplate H ffffff Review room bell
+mark lastvat W ff2d6f The last vat
+room 18 36 8 5 Reception
+hall 21 34 2 2
+room 15 23 14 11 Open plan
+hall 13 28 2 2
+room 2 23 11 12 Accounts
+hall 5 21 2 2
+room 2 12 9 9 Ledger room
+hall 29 28 2 2
+room 31 23 11 12 Security
+hall 37 21 2 2
+room 33 12 9 9 Armoury
+hall 21 21 2 2
+room 14 11 16 10 Management
+gate 1 12 15 1 2
+hall 11 15 1 2
+hall 13 15 1 2
+hall 30 15 1 2
+gate 1 31 15 1 2
+hall 32 15 1 2
+hall 21 10 2 1
+gate 2 21 9 2 1
+room 13 1 18 8 Performance review
+fill = 4 26 2 1
+fill = 8 26 2 1
+fill = 4 31 2 1
+fill = 8 31 2 1
+fill = 18 26 3 1
+fill = 23 30 3 1
+fill = 34 27 1 3
+fill = 38 29 1 3
+fill = 18 15 2 1
+fill = 24 17 2 1
+fill x 34 13 2 1
+fill x 3 13 2 1
+put @ 21 39
+put note 23 38 15 31 28 25 19 23 28 29 18 12
+put K1 26 24
+put K2 21 12
+put vat 2 12 41 12 29 20
+put acc 4 24 10 24 3 29 7 29 11 32 4 34
+put sec 33 24 40 25 36 32 41 32
+put man 16 13 20 13 24 13 28 13
+put tank 12 23 31 34 14 20
+put budget 6 17
+put intercom 11 28 32 28
+put lastvat 21 2
+put R 17 33 27 33 9 13 40 20 28 12
+put C 15 24 2 20 33 20
+put V 41 34
+put H 36 18
+put L 8 19 34 15 15 12
+enemy a 18 29 regular 6 1
+enemy b 25 27 regular 6 1
+enemy B 21 5 boss 7 1
