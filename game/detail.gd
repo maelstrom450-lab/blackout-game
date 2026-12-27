@@ -4,8 +4,8 @@ extends RefCounted
 ## Hundreds of parts end up in a few meshes, so they cost next to nothing to draw. Nothing here blocks or changes play.
 
 const STYLES := {
-	"street": ["town", "mall", "blocks", "canal", "yard", "tickets", "gym", "depot", "butcher", "drivein", "motel", "mile19"],
-	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam"],
+	"street": ["town", "mall", "blocks", "canal", "burnt", "yard", "tickets", "gym", "depot", "butcher", "drivein", "motel", "mile19"],
+	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam", "live"],
 	"clean": ["cleanroom", "showroom", "payroll", "spire", "vault", "archive", "den", "coldracks", "glasscore", "crypt"],
 	"old": ["baths", "theatre", "threshold", "house", "glass", "hush"],
 }

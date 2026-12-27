@@ -245,6 +245,28 @@
         {"name": "Brewery", "rank": 9, "at": [2, 36, 42, 28], "kind": "concrete", "floor": "50443a"}, {"name": "Grand Hotel", "rank": 10, "at": [46, 36, 32, 28], "kind": "tiles", "floor": "54363e", "wall": "744450", "lamps": ["ffc078"]}
       ],
       "landmarks": ["The last warm dryer", "Route nine, out of service", "A very good year", "Ring for service"],
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "exits": [{"at": "w1", "to": "burntblocks"}]
+    },
+    "burntblocks": {
+      "name": "The Burnt Blocks", "text": "The quarter that burned the night the Grid died. Husks walk it now, looking for whoever left the stove on.", "ranks": [13, 16], "least_rank": 12, "errand": "surge", "plan": "burntblocks", "folk": "dimblocks", "look": "burnt", "floor": "3e3a38", "wall": "4c4442", "light": "ffc8a0", "surface": {"floor": "paving", "wet": 0.15, "grime": 0.9, "wall": "bricks", "cap": "5c5250", "lamps": ["ff7a3a", "ffb070"], "lamp_power": 1.4, "litter": [["rubble", "2c2826", 7], ["scrap", "4a4240", 11], ["paper", "6a625c", 16]]},
+      "safe_tiles": [[24, 2, 4, 62], [28, 22, 50, 3], [28, 41, 50, 3], [76, 22, 2, 22]],
+      "districts": [
+        {"name": "Ash Row", "rank": 13, "at": [2, 2, 22, 62], "kind": "planks", "floor": "443a34", "wall": "5a4a42", "lamps": ["ff7a3a"]}, {"name": "Department store", "rank": 14, "at": [28, 2, 50, 20], "kind": "tiles", "floor": "5c5450", "wall": "7a6458", "lamps": ["ffb878", "ff8a9a"]},
+        {"name": "Hospital", "rank": 15, "at": [28, 44, 50, 20], "kind": "tiles", "floor": "5a6864", "wall": "7c8a84", "lamps": ["b8f0dc", "ff7a5a"]}, {"name": "Telephone exchange", "rank": 16, "at": [28, 25, 48, 16], "kind": "plate", "floor": "4c443a", "wall": "66543e", "lamps": ["ffc45a"]}
+      ],
+      "landmarks": ["A door with no house", "Everything must go, and did", "Visiting hours are over", "The last call out"],
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "exits": [{"at": "w1", "to": "liveblocks"}]
+    },
+    "liveblocks": {
+      "name": "The Live Blocks", "text": "The one quarter that never lost power, because something down here kept it for itself. Everything hums. Do not touch the hum.", "ranks": [19, 24], "least_rank": 18, "errand": "surge", "plan": "liveblocks", "folk": "dimblocks", "look": "live", "pit": "123c4a", "floor": "3a4048", "wall": "4a525e", "light": "c8c0ff", "surface": {"floor": "paving", "wet": 0.6, "wall": "panels", "cap": "626c7c", "lamps": ["b08aff", "6fe0ff"], "lamp_power": 1.7, "litter": [["scrap", "6a7280", 11], ["paper", "9a9cb0", 16]]},
+      "safe_tiles": [[2, 3, 38, 4], [36, 3, 4, 33], [36, 32, 42, 4], [48, 32, 4, 32]],
+      "districts": [
+        {"name": "Broadcast house", "rank": 19, "at": [2, 7, 34, 26], "kind": "planks", "floor": "584a5c", "wall": "66587a", "lamps": ["ff6fa8", "c08aff"]}, {"name": "Switching yard", "rank": 20, "at": [40, 2, 38, 30], "kind": "plate", "floor": "464c58", "wall": "566274", "lamps": ["8fb8ff"]},
+        {"name": "Turbine hall", "rank": 21, "at": [2, 36, 46, 28], "kind": "plate", "floor": "50493c", "wall": "6c6450", "lamps": ["ffd070"]}, {"name": "The Sump", "rank": 24, "at": [52, 36, 26, 28], "kind": "concrete", "floor": "3c4a48", "wall": "485c58", "lamps": ["4fffd0"]}
+      ],
+      "landmarks": ["Still on the air", "Mind the wires", "Do not stop the wheel", "The high-water mark"],
       "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}}
     },
     "bargainmile": {

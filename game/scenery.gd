@@ -122,7 +122,12 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 				_wall_pipes(parent, r, arena.half)
 		"archive":
 			_wall_row(parent, arena, 0.5, _books)
-		"blocks":
+		"blocks", "burnt":
+			_district_signs(parent, arena)
+		"live":
+			_wall_row(parent, arena, 3.2, func(node: Node3D, at: Vector2, along: bool, _height: float) -> void:
+				if _district(arena, at + (Vector2(0, 0.5) if along else Vector2(0.5, 0))) == 24:
+					Ward._on_wall(node, at, along, 3.2, 0.04, 0.0, 0.34, Color("1f5a50")))  # where the water stood
 			_district_signs(parent, arena)
 		"canal":
 			_canal(parent, arena)

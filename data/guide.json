@@ -53,7 +53,7 @@
       ["What it is", "Beat everyone who belongs to a quest area and you get bonus XP: half of what they are worth together."],
       ["Take your time", "Whoever you have beaten stays counted, even if they come back, you die, or you quit and play on tomorrow."],
       ["Where you are", "The count is under To do. The log tells you at every 10 left and for each of the last 5, and the map puts a ring where the last 5 belong."],
-      ["Again", "A finished strike stays finished until everyone has left the area. Then it starts over. Areas far below your rank pay nothing. The Dim and Canal Blocks, Bargain Mile and the Cold Sites have rewards of their own instead."]
+      ["Again", "A finished strike stays finished until everyone has left the area. Then it starts over. Areas far below your rank pay nothing. The Dim, Canal, Burnt and Live Blocks, Bargain Mile and the Cold Sites have rewards of their own instead."]
     ]},
     {"name": "Dream Den and Academy", "text": [
       ["The Dream Den", "Ines Vale waits in the alley by the Bathhouse. Made for one Staff Sergeant. Her reward, the Dreamer's Collar, doubles the Charge you get back in a fight, whether you swing or stand your ground."],

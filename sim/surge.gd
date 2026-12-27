@@ -1,6 +1,6 @@
 class_name Surge
 extends RefCounted
-## The Dim Blocks and the Canal Blocks. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
+## The Dim, Canal, Burnt and Live Blocks. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
 ## When enough are awake the whole Grid surges: everyone is paid for their own best five, and it all starts over.
 
 
@@ -64,7 +64,8 @@ static func awake(sim: Simulation, by := 0) -> int:
 
 ## XP for a node, a share of the rank it is meant for.
 static func value(top: int) -> int:
-	return roundi((GameData.rank_xp[top + 1] - GameData.rank_xp[top]) * float(rules().node_share[str(top)]))
+	var rank := mini(top, GameData.rank_xp.size() - 2)  # the last rank has no next one, so it counts like the one before it
+	return roundi((GameData.rank_xp[rank + 1] - GameData.rank_xp[rank]) * float(rules().node_share[str(top)]))
 
 
 ## The ranks of someone's best five nodes, highest first.

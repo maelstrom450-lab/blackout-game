@@ -11,8 +11,11 @@ if (-not (Test-Path "$to\.git")) {
     & $git clone --quiet "https://github.com/$repo.git" $to
     if ($LASTEXITCODE) { "Can't fetch the repository."; exit 1 }
 }
-& $git -C $to pull --quiet --ff-only
-if ($LASTEXITCODE) { "The repository was changed elsewhere and doesn't fit. Nothing was sent."; exit 1 }
+# This folder only holds gathered copies, so it starts from what is on GitHub each time. Everything below is copied in again.
+& $git -C $to fetch --quiet origin
+if ($LASTEXITCODE) { "Can't reach the repository. Nothing was sent."; exit 1 }
+& $git -C $to reset --quiet --hard "@{u}"
+if ($LASTEXITCODE) { "The gathered copy could not be renewed. Nothing was sent."; exit 1 }
 foreach ($part in "addons", "data", "design", "game", "rules", "sim", "tests") {
     robocopy "$root\$part" "$to\$part" /MIR /NJH /NJS /NDL /NFL /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { "Couldn't copy $part."; exit 1 }

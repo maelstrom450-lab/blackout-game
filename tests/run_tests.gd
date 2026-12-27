@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests. Pass "-- --group=name" to run one group; tests/run_tests.ps1 runs all in parallel.
 
-const GROUPS: Array[String] = ["rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
+const GROUPS: Array[String] = ["rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_13", "surge_bruiser_14", "surge_bruiser_15", "surge_bruiser_16", "surge_bruiser_19", "surge_bruiser_20", "surge_bruiser_21", "surge_bruiser_24", "surge_operator_13", "surge_operator_14", "surge_operator_15", "surge_operator_16", "surge_operator_19", "surge_operator_20", "surge_operator_21", "surge_operator_24", "surge_breaker_13", "surge_breaker_14", "surge_breaker_15", "surge_breaker_16", "surge_breaker_19", "surge_breaker_20", "surge_breaker_21", "surge_breaker_24", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
 	"drone", "field_drone", "split_drone", "immunity", "threshold", "keeper_bruiser", "keeper_operator", "keeper_breaker", "keeper_drone", "lastlab", "templar", "weapons", "ranks_drone", "boss_drone", "ranks_bruiser", "ranks_operator", "ranks_breaker", "boss_bruiser", "boss_operator", "boss_breaker", "full_bruiser", "full_operator", "full_breaker",
 	"ranks_bruiser_late", "ranks_bruiser_top", "field_bruiser_tough", "boss_bruiser_2", "boss_bruiser_3", "ranks_operator_late", "ranks_operator_top", "field_operator_tough", "boss_operator_2", "boss_operator_3", "ranks_breaker_late", "field_breaker_tough", "boss_breaker_2", "boss_breaker_3", "ranks_drone_late", "field_drone_tough", "boss_drone_2", "boss_drone_3"]
 
@@ -713,7 +713,7 @@ func _test_strikes() -> void:
 			if there:
 				with.append(id)
 				_strike_run(id)
-	check(with.size() == 28 and not with.any(func(id: String) -> bool: return id in ["bargainmile", "dimblocks", "canalblocks", "threshold"] or id.begins_with("wing_")), "%d areas have strikes: %s" % [with.size(), ", ".join(with)])
+	check(with.size() == 28 and not with.any(func(id: String) -> bool: return id in ["bargainmile", "dimblocks", "canalblocks", "burntblocks", "liveblocks", "threshold"] or id.begins_with("wing_")), "%d areas have strikes: %s" % [with.size(), ", ".join(with)])
 	# In a group everyone near gets the kill, and everyone keeps their own count.
 	var sim := Simulation.new(4, true, false, "drains")
 	var a := sim.add(ActorFactory.typical("bruiser", 2), sim.arena.spawn)
@@ -975,7 +975,7 @@ func _test_explore() -> void:
 			continue
 		var arena := Arena.new(false, id)
 		open_gates(arena)
-		var many: int = {"dimblocks": 4, "canalblocks": 4, "threshold": 3, "bargainmile": 6, "longroad": 6}.get(id, 3 if id.begins_with("wing_") else 1)
+		var many: int = {"dimblocks": 4, "canalblocks": 4, "burntblocks": 4, "liveblocks": 4, "threshold": 3, "bargainmile": 6, "longroad": 6}.get(id, 3 if id.begins_with("wing_") else 1)
 		var fine := (arena.relays.size() == 5 or arena.data.has("inside") or arena.data.has("lift") or id == "academy" or many in [4, 6]) and arena.landmarks.size() == many
 		if arena.relays and many == 1:
 			print("  info  %-18s its beacon is %.0f m of walking from the way in" % [arena.data.name, _length(arena.find_way(arena.spawn, arena.landmarks[0].pos))])
@@ -6870,7 +6870,7 @@ func _delve_think(sim: Simulation, p: SimActor, state: Dictionary) -> void:
 func _grid_sim(origin: String, rank: int, dice: int) -> Simulation:
 	var sim := Simulation.new(dice, true, false, "station")
 	sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
-	sim.travel("canalblocks" if rank >= 7 else "dimblocks")
+	sim.travel("liveblocks" if rank >= 19 else "burntblocks" if rank >= 13 else "canalblocks" if rank >= 7 else "dimblocks")
 	return sim
 
 
@@ -6914,7 +6914,9 @@ func _grid_think(sim: Simulation, p: SimActor, state: Dictionary) -> void:
 		return
 	# A pistol Breaker past the first Blocks does best a district below its rank. So does a Bruiser alone, in the hardest of each.
 	var below := p.rank() > 7 if p.origin == "breaker" else p.origin == "bruiser" and p.rank() == int(sim.arena.districts[-1].rank)
-	var top := clampi(p.rank() - (1 if below and int(sim.place.crowd) == 1 else 0), sim.arena.districts[0].rank, sim.arena.districts[-1].rank)
+	var tops: Array = sim.arena.districts.map(func(d: Dictionary) -> int: return d.rank)
+	var most := p.rank() - (1 if below and int(sim.place.crowd) == 1 else 0)
+	var top: int = tops.filter(func(r: int) -> bool: return r <= most).reduce(func(a: int, b: int) -> int: return maxi(a, b), tops[0])
 	var goal := Vector2.INF
 	var all := Surge.spots(sim.arena)
 	for i in all.size():
@@ -7024,6 +7026,18 @@ func _test_surge() -> void:
 	check(far.arena.map_id == "canalblocks" and canal.size() == 56 and canal[0].rank == 7 and canal[-1].rank == 10 and far.living_enemies() == 168, "At Master Sergeant you walk across: 56 nodes of ranks 7 to 10, %d guards" % far.living_enemies())
 	check(canal.all(func(s: Dictionary) -> bool: return not far.arena.find_way(far.arena.spawn, s.pos).is_empty()) and not far.arena.walkable(far.arena._spot([25, 29]), far.arena._spot([25, 34]), false) and far.arena.walkable(far.arena._spot([13, 29]), far.arena._spot([13, 34]), false), "Every node can be reached, and the canal is crossed by the bridges")
 	check(far.actors.all(func(a: SimActor) -> bool: return a.team == 0 or (a.folk == "dimblocks skulk" and a.enemy_rank >= 5 and a.enemy_rank <= 10)), "Skulks from Staff Sergeant to First Lieutenant, with the same first kills as before")
+	# And the two quarters behind it.
+	for next: Array in [["canalblocks", "burntblocks", 12, [13, 14, 15, 16], ["husk"]], ["burntblocks", "liveblocks", 18, [19, 20, 21, 24], ["arc_husk", "sump_titan"]]]:
+		c.pos = far.arena.exits.filter(func(e: Dictionary) -> bool: return e.to == next[1])[0].pos
+		order(far, c, SimCommand.Type.TRAVEL, next[1])
+		check_quiet(far.arena.map_id == next[0], "%s let someone in too early" % next[1])
+		c.xp_total = int(GameData.rank_xp[next[2]]) * 10
+		order(far, c, SimCommand.Type.TRAVEL, next[1])
+		var nodes := Surge.spots(far.arena)
+		var tops: Array = nodes.map(func(s: Dictionary) -> int: return s.rank)
+		check(far.arena.map_id == next[1] and nodes.size() == 56 and next[3].all(func(top: int) -> bool: return tops.count(top) == 14) and far.living_enemies() == 168, "%s from %s: 14 nodes each for ranks %s" % [far.arena.data.name, GameData.rank_names[next[2]], str(next[3])])
+		check(nodes.all(func(s: Dictionary) -> bool: return not far.arena.find_way(far.arena.spawn, s.pos).is_empty() and not far.arena.is_safe(s.pos)) and far.arena.landmarks.all(func(m: Dictionary) -> bool: return not far.arena.find_way(far.arena.spawn, m.pos).is_empty()), "Every node and beacon there can be reached")
+		check(far.actors.all(func(a: SimActor) -> bool: return a.team == 0 or (a.folk.get_slice(" ", 1) in next[4] and a.enemy_rank >= int(next[3][0]) - 2 and a.enemy_rank <= int(next[3][3]))), "and only %s live there" % " and ".join(next[4]))
 	# Two people, one group, and every copy the same.
 	var home := Simulation.new(8, true, false, "station")
 	var host := home.add(ActorFactory.typical("bruiser", 4), Vector2.ZERO)
@@ -7141,9 +7155,14 @@ func _surge_run(origin: String, ranks: Array[int]) -> void:
 		var paid := 0
 		var amps := 0
 		var rested := 0
+		var repairs := 0
+		var broke := 0
 		for t in 20 * 1200:
 			# With badly worn gear, like anyone, off to the bench in town and back, which takes a minute. Else the weapon breaks.
-			if p.alive and p.combat_ticks == 0 and p.worn.values().any(func(item: Item) -> bool: return item.stage >= 3):
+			# A weapon about to break is reason enough to walk out of a fight.
+			if p.alive and ((p.combat_ticks == 0 and p.worn.values().any(func(item: Item) -> bool: return item.stage >= 3)) or not p.worn.has("main") or p.worn.main.stage >= 4):
+				repairs += 1
+				broke += 0 if p.worn.has("main") else 1
 				state.mended = t
 				p.pos = sim.arena.spawn
 				p.prev_pos = p.pos
@@ -7162,9 +7181,10 @@ func _surge_run(origin: String, ranks: Array[int]) -> void:
 					paid += int(str(e.text).get_slice("+", 1).get_slice(" ", 0).replace(",", ""))
 					amps += int(str(e.text).get_slice("+", 2))
 			sim.events.clear()
-		var width: float = GameData.rank_xp[rank + 1] - GameData.rank_xp[rank]
-		print("  info  %s rank %d: %d surges in 20 min, %.1f%% of a rank each, %.0f%% of a rank an hour (%.0f%% of that from surges), %d Amps a surge with kills, %d kills, %d deaths, %.0f%% resting" % [origin, rank, surges,
-			100.0 * paid / width / maxi(1, surges), 300.0 * (p.xp_total - start) / 10 / width, 1000.0 * paid / maxi(1, p.xp_total - start), roundi(p.amps / float(maxi(1, surges))), p.kills, p.deaths, 100.0 * rested / 24000])
+		var step := mini(rank, GameData.rank_xp.size() - 2)
+		var width: float = GameData.rank_xp[step + 1] - GameData.rank_xp[step]
+		print("  info  %s rank %d: %d surges in 20 min, %.1f%% of a rank each, %.0f%% of a rank an hour (%.0f%% of that from surges), %d Amps a surge with kills, %d kills, %d deaths, %.0f%% resting, %d repairs, %d broken" % [origin, rank, surges,
+			100.0 * paid / width / maxi(1, surges), 300.0 * (p.xp_total - start) / 10 / width, 1000.0 * paid / maxi(1, p.xp_total - start), roundi(p.amps / float(maxi(1, surges))), p.kills, p.deaths, 100.0 * rested / 24000, repairs, broke])
 		# The original needs as many nodes, and its fights take as long. On your own one surge can take most of half an hour.
 		var under_way := Surge.awake(sim, p.id) / float(sim.place.needed)
 		check(surges + under_way >= 0.5 and p.deaths <= 4, "%s at rank %d gets %d surges and %.0f%% of the next, with %d deaths" % [origin, rank, surges, under_way * 100, p.deaths])
@@ -7216,6 +7236,102 @@ func _test_surge_breaker_9() -> void:
 
 func _test_surge_breaker_10() -> void:
 	_surge_run("breaker", [10])
+
+
+func _test_surge_bruiser_13() -> void:
+	_surge_run("bruiser", [13])
+
+
+func _test_surge_bruiser_14() -> void:
+	_surge_run("bruiser", [14])
+
+
+func _test_surge_bruiser_15() -> void:
+	_surge_run("bruiser", [15])
+
+
+func _test_surge_bruiser_16() -> void:
+	_surge_run("bruiser", [16])
+
+
+func _test_surge_bruiser_19() -> void:
+	_surge_run("bruiser", [19])
+
+
+func _test_surge_bruiser_20() -> void:
+	_surge_run("bruiser", [20])
+
+
+func _test_surge_bruiser_21() -> void:
+	_surge_run("bruiser", [21])
+
+
+func _test_surge_bruiser_24() -> void:
+	_surge_run("bruiser", [24])
+
+
+func _test_surge_operator_13() -> void:
+	_surge_run("operator", [13])
+
+
+func _test_surge_operator_14() -> void:
+	_surge_run("operator", [14])
+
+
+func _test_surge_operator_15() -> void:
+	_surge_run("operator", [15])
+
+
+func _test_surge_operator_16() -> void:
+	_surge_run("operator", [16])
+
+
+func _test_surge_operator_19() -> void:
+	_surge_run("operator", [19])
+
+
+func _test_surge_operator_20() -> void:
+	_surge_run("operator", [20])
+
+
+func _test_surge_operator_21() -> void:
+	_surge_run("operator", [21])
+
+
+func _test_surge_operator_24() -> void:
+	_surge_run("operator", [24])
+
+
+func _test_surge_breaker_13() -> void:
+	_surge_run("breaker", [13])
+
+
+func _test_surge_breaker_14() -> void:
+	_surge_run("breaker", [14])
+
+
+func _test_surge_breaker_15() -> void:
+	_surge_run("breaker", [15])
+
+
+func _test_surge_breaker_16() -> void:
+	_surge_run("breaker", [16])
+
+
+func _test_surge_breaker_19() -> void:
+	_surge_run("breaker", [19])
+
+
+func _test_surge_breaker_20() -> void:
+	_surge_run("breaker", [20])
+
+
+func _test_surge_breaker_21() -> void:
+	_surge_run("breaker", [21])
+
+
+func _test_surge_breaker_24() -> void:
+	_surge_run("breaker", [24])
 
 
 func _test_surge_bruiser_2() -> void:

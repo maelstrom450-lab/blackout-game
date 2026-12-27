@@ -7,7 +7,7 @@ const HOME := "res://game/audio/"
 const SIDES := 3  # steps from the middle to one side
 const MOODS := {
 	"station": "street", "undercity": "street", "dimblocks": "street", "theatre": "hall", "yard": "street", "scrapyard": "works",
-	"drains": "tunnel", "shaft": "tunnel", "canalblocks": "tunnel", "baths": "tunnel", "crypt": "tunnel", "exchange1": "hall", "exchange2": "works", "exchange3": "tunnel",
+	"drains": "tunnel", "shaft": "tunnel", "canalblocks": "tunnel", "burntblocks": "street", "liveblocks": "works", "baths": "tunnel", "crypt": "tunnel", "exchange1": "hall", "exchange2": "works", "exchange3": "tunnel",
 	"longroad": "street", "drivein": "hall", "motel": "street", "farm": "works", "mile19": "works", "dam": "tunnel",
 	"foundry": "works", "docks": "works", "reactor": "works", "substation": "works", "maildepot": "works",
 	"wing_1": "lab", "wing_2": "hall", "wing_3": "lab", "glasshouse": "lab", "butchershall": "lab",

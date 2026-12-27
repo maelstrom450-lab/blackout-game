@@ -23,6 +23,14 @@ const DISTRICTS := {
 	3: {"top": ["fan", "cables", "tank", "hatch"], "foot": ["reel", "bundles", "reel", "inks"], "wall": ["frontpage", "frontpage", "meter", "duct"], "often": true},
 	4: {"top": ["cooler", "hatch", "books", "mast"], "foot": ["books", "satchel", "globe", "satchel"], "wall": ["blackboard", "lockers", "lockers", "drawing"], "often": true},
 	5: {"top": ["camera", "hatch", "camera", "cooler"], "foot": ["rope", "moneybag", "rope", "plant"], "wall": ["column", "deposit", "deposit", "column"], "often": true},
+	13: {"top": ["beams", "chimney", "beams", "stones"], "foot": ["ash", "ash", "tools", "bags", "ash"], "wall": ["scorched", "scorched", "crack"], "often": true},
+	14: {"top": ["beams", "cooler", "hatch", "beams"], "foot": ["dummy", "bags", "dummy", "ash", "box"], "wall": ["display", "display", "scorched", "poster"], "often": true},
+	15: {"top": ["fan", "beams", "cooler", "pipes"], "foot": ["drip", "ash", "drip", "case", "bin"], "wall": ["lightbox", "curtain", "curtain", "scorched"], "often": true},
+	16: {"top": ["cables", "insulator", "beams", "cables"], "foot": ["handset", "spool", "handset", "ash", "coil"], "wall": ["jacks", "jacks", "scorched", "breakers"], "often": true},
+	19: {"top": ["dish", "aerial", "cables", "strip"], "foot": ["speaker", "microphone", "spool", "microphone", "case"], "wall": ["onair", "foam", "foam", "wave"], "often": true},
+	20: {"top": ["insulator", "insulator", "cables", "insulator"], "foot": ["spool", "coil", "tools", "spool"], "wall": ["switchgear", "bolt", "breakers", "switchgear"], "often": true},
+	21: {"top": ["pipes", "valve", "tank", "fan"], "foot": ["tools", "bucket", "barrel", "tools"], "wall": ["dials", "dials", "gauge", "bolt"], "often": true},
+	24: {"top": ["pipes", "valve", "cables", "deadlamp"], "foot": ["bucket", "barrel", "coil"], "wall": ["outlet", "outlet", "crack"], "often": true},
 	10: {"top": ["cooler", "candles", "hatch"], "foot": ["suitcases", "palm", "suitcases"], "wall": ["door", "door", "sconce", "mirror"], "often": true},
 }
 const WOOD := Color("7d5535")
@@ -48,7 +56,7 @@ static func wall_color(arena: Arena, at: Vector2, usual: Color) -> Color:
 static func dress(parent: Node3D, arena: Arena) -> void:
 	var d := Detail.new()
 	match str(arena.data.get("look", "")):
-		"blocks", "canal":
+		"blocks", "canal", "burnt", "live":
 			for part in arena.districts:
 				_district_floor(d, parent, arena, part)
 		"reactor":
@@ -119,6 +127,27 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> bool:
 			if Scenery._district(arena, r.get_center()) != 10:
 				return false
 			_front_desk(row)
+		"burnt":
+			match Scenery._district(arena, r.get_center()):
+				13:
+					if crate:
+						Scenery._wrecks(parent, r)
+					else:
+						_fallen(row)
+				14: _counter(row)
+				15: _gurneys(row)
+				16: _switchboards(row)
+				_: return false
+		"live":
+			match Scenery._district(arena, r.get_center()):
+				19: _mixing_desk(row)
+				20:
+					if crate:
+						_batteries(row)
+					else:
+						_transformers(row)
+				21: _shaft(row)
+				_: return false
 		"substation":
 			if crate:
 				_batteries(row)
@@ -229,6 +258,90 @@ static func _front_desk(row: Row) -> void:
 				for x: float in [-0.28, 0.0, 0.28]:
 					row.box(k + x, -0.22, 1.04, Vector3(0.2, 0.28, 0.02), Color("2c1a14"))
 					row.box(k + x, -0.2, 1.1, Vector3(0.05, 0.12, 0.02), BRASS)
+
+
+## A wall that came down in the fire: broken bricks and black beams.
+static func _fallen(row: Row) -> void:
+	row.box(0, 0, 0, Vector3(row.long - 0.2, 0.34, row.wide * 0.7), Color("3a3230"))
+	for k in row.steps(0.55):
+		var pick := row.pick(k)
+		var side := (pick % 7 - 3) * 0.13
+		row.d.box(row.at(k, side, 0.46 + pick % 3 * 0.1), Vector3(0.5, 0.3, 0.38), [Color("6a463c"), Color("50403c"), Color("7a5244")][pick % 3] as Color, pick % 11 * 0.3, 0.2)
+	for k in row.steps(2.4):
+		row.d.box(row.at(k, 0, 0.82), Vector3(2.1, 0.16, 0.18), Color("1c1816"), row.pick(k) % 9 * 0.35, 0.0)
+		row.lit(k, 0.3, 0.42, Vector3(0.24, 0.05, 0.2), Color("ff6a24"), 1.3)
+
+
+## Glass counters. What was for sale has melted, mostly.
+static func _counter(row: Row) -> void:
+	row.box(0, 0, 0, Vector3(row.long - 0.2, 0.5, 1.2), Color("5a4238"))
+	row.box(0, 0, 0.5, Vector3(row.long - 0.3, 0.38, 1.06), Color("7f949c"))
+	row.box(0, 0, 0.88, Vector3(row.long - 0.15, 0.06, 1.26), Color("b8a078"))
+	for k in row.steps(1.1):
+		var pick := row.pick(k)
+		row.box(k, 0.54, 0.54, Vector3(0.05, 0.34, 0.04), Color("b8a078"))
+		if pick % 3 == 0:
+			row.box(k, -0.1, 0.94, Vector3(0.44, 0.34, 0.36), Color("3a3836"))
+			row.box(k, 0.09, 1.04, Vector3(0.34, 0.12, 0.03), Color("a8b89a"))
+		elif pick % 3 == 1:
+			for x: float in [-0.2, 0.05, 0.28]:
+				row.d.rod(row.at(k + x, 0.1, 1.03), 0.06, 0.18, [Color("c86a8a"), Color("d8b060"), Color("6a9ab0")][(pick / 3 + int(x * 10)) % 3] as Color)
+		else:
+			row.box(k, 0, 0.94, Vector3(0.6, 0.02, 0.5), Color("241f1d"))
+
+
+## Beds on wheels, still waiting for a room.
+static func _gurneys(row: Row) -> void:
+	for k in row.steps(2.0):
+		for x: float in [-0.7, 0.7]:
+			for side: float in [-0.32, 0.32]:
+				row.box(k + x, side, 0.0, Vector3(0.08, 0.55, 0.08), STEEL)
+		row.box(k, 0, 0.55, Vector3(1.8, 0.1, 0.86), Color("9aa8ac"))
+		row.box(k, 0, 0.65, Vector3(1.74, 0.16, 0.8), Color("d8e0dc") if row.pick(k) % 3 else Color("6a5a50"))
+		row.box(k - 0.62, 0, 0.8, Vector3(0.4, 0.1, 0.6), Color("eef4f0"))
+		row.box(k + 0.3, 0, 0.8, Vector3(0.9, 0.04, 0.84), Color("5a9a90") if row.pick(k) % 2 else Color("8a7ab0"))
+		for side: float in [-0.44, 0.44]:
+			row.box(k, side, 0.86, Vector3(1.1, 0.05, 0.05), STEEL)
+
+
+## Where the operators sat: a slope full of sockets, with cords hanging out.
+static func _switchboards(row: Row) -> void:
+	row.box(0, 0, 0, Vector3(row.long - 0.2, 0.7, 1.3), Color("5c3c28"))
+	row.box(0, -0.35, 0.7, Vector3(row.long - 0.3, 0.6, 0.4), Color("2c2622"))
+	row.box(0, 0.25, 0.7, Vector3(row.long - 0.2, 0.06, 0.8), Color("8a5c3a"))
+	for k in row.steps(0.3):
+		for up: float in [0.86, 1.02, 1.18]:
+			var pick := row.pick(k + up)
+			if pick % 5 == 0:
+				row.lit(k, -0.14, up, Vector3(0.09, 0.07, 0.03), Color("ffc45a"), 1.6)
+			else:
+				row.box(k, -0.14, up, Vector3(0.09, 0.07, 0.03), BRASS)
+		if row.pick(k) % 3 == 0:
+			row.box(k, 0.05, 0.76, Vector3(0.04, 0.04, 0.4), Color("a8443a"))
+
+
+## A desk with more sliders than anyone needs, all of them moving a little.
+static func _mixing_desk(row: Row) -> void:
+	row.box(0, 0, 0, Vector3(row.long - 0.3, 0.62, 1.1), Color("3a3240"))
+	row.box(0, 0.05, 0.62, Vector3(row.long - 0.2, 0.12, 1.3), Color("241f2a"))
+	row.box(0, -0.5, 0.74, Vector3(row.long - 0.3, 0.36, 0.14), Color("4a4054"))
+	for k in row.steps(0.24):
+		var pick := row.pick(k)
+		row.box(k, 0.15, 0.74, Vector3(0.03, 0.01, 0.7), Color("6a6078"))
+		row.box(k, (pick % 9 - 4) * 0.07 + 0.15, 0.75, Vector3(0.12, 0.06, 0.1), Color("e8e0ec"))
+		row.lit(k, -0.42, 0.8, Vector3(0.1, 0.05 + pick % 4 * 0.06, 0.03), Color("6fffa0") if pick % 4 < 3 else Color("ff5a6a"), 1.6)
+
+
+## The turbine shaft, turning since the lights went out everywhere else.
+static func _shaft(row: Row) -> void:
+	var lie := "x" if row.along else "z"
+	for k in row.steps(2.6):
+		row.box(k, 0, 0, Vector3(0.7, 0.62, 1.3), Color("5a5648"))
+		row.d.rod(row.at(k, 0, 0.66), 0.46, 0.5, Color("c8902c"), lie)
+		row.lit(k, 0.62, 0.3, Vector3(0.4, 0.06, 0.05), Color("ffd070"), 1.5)
+	row.d.rod(row.at(0, 0, 0.66), 0.26, row.long - 0.2, Color("a8b0b8"), lie)
+	for k in row.steps(1.3):
+		row.d.rod(row.at(k, 0, 0.66), 0.34, 0.12, Color("70787f"), lie)
 
 
 ## Transformers with cooling fins, and three insulators each.
@@ -402,6 +515,34 @@ static func _district_floor(d: Detail, parent: Node3D, arena: Arena, part: Dicti
 						_outline(d, at, Vector2(3.0, 3.0), 0.1, BRASS)
 						d.box(Vector3(at.x, 0.018, at.y), Vector3(1.5, 0.008, 1.5), Color("9a8ea0"), PI / 4.0)
 						d.box(Vector3(at.x, 0.024, at.y), Vector3(0.7, 0.008, 0.7), BRASS, PI / 4.0)
+				13, 16:  # still warm
+					if pick % 2 == 0 and _clear(arena, Rect2(at - Vector2(1.2, 1.2), Vector2(2.4, 2.4))):
+						for i in 7:
+							var out := Vector2.RIGHT.rotated(i * 0.9 + pick) * (0.25 + i * 0.13)
+							d.box(Vector3(at.x + out.x, 0.02, at.y + out.y), Vector3(0.7, 0.01, 0.5), Color("1a1614"), i * 1.3)
+							if i % 2 == 0:
+								d.lit(Vector3(at.x + out.x, 0.03, at.y + out.y), Vector3(0.2, 0.008, 0.05), Color("ff6420"), 0.9)
+				14:  # a shop carpet
+					if pick % 2 == 0 and _clear(arena, Rect2(at - Vector2(2.2, 1.3), Vector2(4.4, 2.6))):
+						d.box(Vector3(at.x, 0.012, at.y), Vector3(4.2, 0.01, 2.4), Color("6a3440"))
+						_outline(d, at, Vector2(3.8, 2.0), 0.08, Color("b09058"))
+				15:  # follow the line to your ward
+					if _clear(arena, Rect2(at - Vector2(4.4, 0.4), Vector2(8.8, 0.8))):
+						for i in 3:
+							d.box(Vector3(at.x, 0.016, at.y - 0.25 + i * 0.25), Vector3(8.6, 0.008, 0.12), [Color("c84a44"), Color("4a8ab8"), Color("d8b040")][i] as Color)
+				19:
+					if pick % 2 == 0 and _clear(arena, Rect2(at - Vector2(1.9, 1.3), Vector2(3.8, 2.6))):
+						d.box(Vector3(at.x, 0.012, at.y), Vector3(3.6, 0.01, 2.4), Color("3a2a54"))
+						_outline(d, at, Vector2(3.3, 2.1), 0.08, Color("b86ad0"))
+				20, 21:  # keep out of the box
+					if pick % 2 == 0 and _clear(arena, Rect2(at - Vector2(1.7, 1.7), Vector2(3.4, 3.4))):
+						for i in 12:
+							for side: float in [-1.5, 1.5]:
+								var stripe := Color("e0b030") if i % 2 else Color("1c1e22")
+								d.box(Vector3(at.x - 1.375 + i * 0.25, 0.016, at.y + side), Vector3(0.25, 0.008, 0.2), stripe)
+								d.box(Vector3(at.x + side, 0.016, at.y - 1.375 + i * 0.25), Vector3(0.2, 0.008, 0.25), stripe)
+						if part.rank == 20:
+							d.lit(Vector3(at.x, 0.02, at.y), Vector3(0.7, 0.01, 0.7), Color("7fa8ff"), 1.0)
 				10:
 					if _clear(arena, Rect2(at - Vector2(2.7, 1.8), Vector2(5.4, 3.6))):
 						RoomBuilder.box(parent, Rect2(at - Vector2(2.7, 1.8), Vector2(5.4, 3.6)), 0.0, 0.022, Color("b08a4a"))
@@ -453,6 +594,30 @@ static func thing(d: Detail, what: String, at: Vector3, pick: int, wall: Color) 
 			for x: float in [-0.45, 0.0, 0.45]:
 				_insulator(d, at + Vector3(x, 0.1, 0), 0.5)
 			d.box(at + Vector3(0, 0.66, 0), Vector3(1.2, 0.04, 0.05), Color("c88a50"))
+		"beams":  # what held the roof up
+			for i in 3:
+				d.box(at + Vector3(i * 0.22 - 0.22, 0.12 + i * 0.09, 0), Vector3(1.5 - i * 0.2, 0.14, 0.16), Color("221c1a").lightened(i * 0.03), turn + i * 0.7, 0.0)
+		"ash":
+			d.rod(at + Vector3(0, 0.05, 0), 0.44, 0.1, Color("6a6462"))
+			d.rod(at + Vector3(0.05, 0.13, 0), 0.27, 0.1, Color("827c78"))
+			if pick % 3 == 0:
+				d.lit(at + Vector3(0.08, 0.18, 0.04), Vector3(0.14, 0.04, 0.1), Color("ff6a24"), 1.5)
+		"dummy":  # a shop dummy that stood too close
+			d.rod(at + Vector3(0, 0.03, 0), 0.24, 0.06, STEEL)
+			d.rod(at + Vector3(0, 0.36, 0), 0.03, 0.62, STEEL)
+			d.box(at + Vector3(0, 0.9, 0), Vector3(0.4, 0.56, 0.24), Color("d0b4a0") if pick % 2 else Color("4a3c36"), turn)
+			d.rod(at + Vector3(0, 1.28, 0), 0.1, 0.24, Color("d0b4a0"))
+		"drip":  # nobody at the other end
+			d.box(at + Vector3(0, 0.05, 0), Vector3(0.44, 0.05, 0.06), STEEL, turn)
+			d.box(at + Vector3(0, 0.05, 0), Vector3(0.06, 0.05, 0.44), STEEL, turn)
+			d.rod(at + Vector3(0, 0.78, 0), 0.022, 1.46, STEEL)
+			d.box(at + Vector3(0, 1.48, 0), Vector3(0.4, 0.04, 0.04), STEEL, turn)
+			d.box(at + Vector3(0.13, 1.28, 0), Vector3(0.18, 0.3, 0.07), Color("c8e8d8"), turn)
+		"microphone":
+			d.rod(at + Vector3(0, 0.03, 0), 0.2, 0.05, DARK)
+			d.rod(at + Vector3(0, 0.66, 0), 0.025, 1.24, STEEL)
+			d.rod(at + Vector3(0, 1.36, 0), 0.09, 0.24, Color("d0d4dc"))
+			d.lit(at + Vector3(0, 1.22, 0), Vector3(0.12, 0.03, 0.12), Color("ff5a6a"), 1.6)
 		"spool":
 			for side: float in [-0.2, 0.2]:
 				d.rod(at + Vector3(0, 0.32, side), 0.32, 0.06, WOOD, "z")
@@ -599,6 +764,61 @@ static func hang(d: Detail, what: String, at: Vector2, along: bool, pick: int, w
 		else:
 			d.box(here, size, color)
 	match what:
+		"scorched":  # a window the fire came out of
+			put.call(0.72, 0.9, 0.8, 0.05, Color("0e0c0c"))
+			for i in 3:
+				put.call(1.2 + i * 0.12, 1.3 - i * 0.24, 0.13, 0.035, Color("1c1816").lightened(i * 0.03))
+			for x: float in [-0.48, 0.48]:
+				put.call(0.72, 0.09, 0.86, 0.08, Color("3a2c26"), x)
+			put.call(0.7, 0.9, 0.07, 0.08, Color("3a2c26"))
+			if pick % 3 == 0:
+				put.call(0.38, 0.6, 0.05, 0.07, Color("ff6420"), 0.0, 1.5)
+		"display":  # a shop window, and someone who never left it
+			put.call(0.72, 1.5, 1.16, 0.06, Color("b8a078"))
+			put.call(0.72, 1.36, 1.02, 0.07, Color("241c22"))
+			for x: float in [-0.34, 0.3]:
+				put.call(0.66, 0.24, 0.5, 0.14, [Color("a83a50"), Color("4a7a8a"), Color("b08a3a")][(pick + int(x * 9)) % 3] as Color, x)
+				put.call(1.02, 0.14, 0.18, 0.14, Color("d0b4a0"), x)
+			put.call(1.2, 1.2, 0.04, 0.09, Color("ffc890"), 0.0, 1.2)
+		"lightbox":  # an X-ray, still lit
+			put.call(0.95, 0.86, 0.66, 0.08, STEEL)
+			put.call(0.95, 0.74, 0.54, 0.09, Color("a8e8f0"), 0.0, 1.0)
+			put.call(0.95, 0.05, 0.42, 0.1, Color("24404a"))
+			for i in 4:
+				put.call(1.08 - i * 0.09, 0.34 - i * 0.02, 0.035, 0.1, Color("24404a"))
+		"curtain":  # around a bed
+			put.call(1.3, 1.5, 0.05, 0.3, STEEL)
+			for i in 7:
+				put.call(0.72, 0.2, 1.08 - (pick >> i) % 3 * 0.12, 0.2 + i % 2 * 0.08, Color("7ab0a4") if i % 2 else Color("8cc4b6"), i * 0.21 - 0.63)
+		"jacks":  # one wall of sockets for one part of town
+			put.call(0.72, 1.4, 1.2, 0.12, Color("5c3c28"))
+			put.call(0.78, 1.26, 0.94, 0.13, Color("241f1c"))
+			for i in 8:
+				for j in 5:
+					var on := (pick >> (i + j)) % 6 == 0
+					put.call(0.42 + j * 0.18, 0.06, 0.06, 0.15, Color("ffc45a") if on else BRASS, i * 0.15 - 0.525, 1.7 if on else 0.0)
+			for i in 3:
+				put.call(0.6 + i * 0.14, 0.5, 0.035, 0.19, [Color("a8443a"), Color("4a7a5a"), Color("c0a060")][i] as Color, (pick >> i) % 5 * 0.12 - 0.24)
+		"onair":
+			put.call(1.0, 1.1, 0.42, 0.1, Color("2a1c24"))
+			put.call(1.0, 0.98, 0.3, 0.11, Color("ff3a58"), 0.0, 1.5)
+			for i in 5:
+				put.call(1.0, 0.1, 0.17, 0.12, Color("fff0f0"), i * 0.18 - 0.36, 1.2)
+		"foam":  # nothing said in here gets out
+			for i in 5:
+				for j in 4:
+					put.call(0.24 + j * 0.3, 0.27, 0.27, 0.06 + (i + j) % 2 * 0.07, Color("4a4058") if (i + j) % 2 else Color("5c506c"), i * 0.3 - 0.6)
+		"dials":
+			put.call(0.76, 1.4, 1.0, 0.14, Color("7a705a"))
+			for i in 3:
+				put.call(0.94, 0.34, 0.34, 0.16, Color("e8e0c8"), i * 0.44 - 0.44)
+				put.call(0.97, 0.03, 0.16, 0.17, Color("b8342a"), i * 0.44 - 0.44 + (pick >> i) % 3 * 0.05 - 0.05)
+				put.call(0.5, 0.2, 0.1, 0.17, Color("ffd070") if (pick >> i) % 3 else Color("ff5a3a"), i * 0.44 - 0.44, 1.5)
+		"outlet":  # a pipe out of the wall, and what came out of it
+			put.call(0.86, 0.66, 0.66, 0.2, Color("6a706a"))
+			put.call(0.86, 0.46, 0.46, 0.22, Color("0c1412"))
+			put.call(0.36, 0.34, 0.66, 0.05, Color("2f8a70"))
+			put.call(0.12, 0.7, 0.2, 0.05, Color("38a084"))
 		"switchgear":
 			put.call(0.66, 1.3, 1.3, 0.3, Color("7a8890"))
 			for x: float in [-0.32, 0.32]:

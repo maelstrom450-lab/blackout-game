@@ -106,10 +106,12 @@
   },
   "surge": {
     "helper_below": 4, "needed_base": 2, "needed_each": [4, 6], "best": 5, "last_node": 3, "group_share": 0.6667, "ranks_above": 5,
-    "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0012, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014}, "guard_xp": 0.5, "guard_drops": 0.6, "streak_share": 0.06, "rest": [10, 20], "refill": 45, "strays": 22,
-    "guards": {"2": 3, "3": 3, "4": 3, "5": 3, "7": 3, "8": 3, "9": 3, "10": 3},
+    "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0012, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014, "13": 0.0025, "14": 0.0025, "15": 0.0025, "16": 0.0025, "19": 0.0022, "20": 0.0022, "21": 0.0022, "24": 0.0022}, "guard_xp": 0.5, "guard_drops": 0.6, "streak_share": 0.06, "rest": [10, 20], "refill": 45, "strays": 22,
+    "guards": {"2": 3, "3": 3, "4": 3, "5": 3, "7": 3, "8": 3, "9": 3, "10": 3, "13": 3, "14": 3, "15": 3, "16": 3, "19": 3, "20": 3, "21": 3, "24": 3},
     "tiers": {"2": ["grunt"], "3": ["grunt", "grunt", "regular"], "4": ["grunt", "regular"], "5": ["grunt", "regular"],
-      "7": ["grunt", "grunt", "grunt", "regular"], "8": ["grunt", "grunt", "regular"], "9": ["grunt", "grunt", "regular"], "10": ["grunt", "grunt", "regular"]},
+      "7": ["grunt", "grunt", "grunt", "regular"], "8": ["grunt", "grunt", "regular"], "9": ["grunt", "grunt", "regular"], "10": ["grunt", "grunt", "regular"],
+      "13": ["grunt"], "14": ["grunt"], "15": ["grunt"], "16": ["grunt"],
+      "19": ["grunt"], "20": ["grunt"], "21": ["grunt"], "24": ["grunt"]},
     "amps_kill": 1.0, "amps_node": 2
   },
   "dig": {

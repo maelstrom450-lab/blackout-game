@@ -7,6 +7,7 @@ const MOODS := {
 	"town": {"mist": 0.07, "air": "dust", "city": 1.0, "vents": 12},
 	"mall": {"mist": 0.12, "air": "dust", "city": 0.8, "vents": 8},
 	"blocks": {"mist": 0.08, "air": "rain", "city": 1.0, "vents": 12}, "canal": {"mist": 0.11, "air": "rain", "city": 1.0, "vents": 8},
+	"burnt": {"mist": 0.16, "air": "embers", "city": 0.6, "vents": 16}, "live": {"mist": 0.1, "air": "sparks", "city": 1.2, "vents": 10},
 	"docks": {"mist": 0.16, "air": "rain", "city": 0.8, "vents": 6}, "yard": {"mist": 0.11, "air": "rain", "city": 0.7, "vents": 6},
 	"spire": {"mist": 0.06, "air": "dust", "city": 1.3, "vents": 4},
 	"foundry": {"mist": 0.09, "air": "embers", "vents": 14}, "reactor": {"mist": 0.12, "air": "embers", "vents": 12}, "substation": {"mist": 0.08, "air": "sparks", "vents": 10},

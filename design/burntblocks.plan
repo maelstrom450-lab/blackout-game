@@ -1,6 +1,6 @@
 # Husks, Captain to Major General. The quarter that burned when the Grid died. The exchange sits in the middle, and the streets run all around it.
 open
-draft
+export
 scale 17
 zone The Burnt Blocks
 ranks 13 16
@@ -109,3 +109,4 @@ put R16 31 28 31 38 37 28 37 33 37 38 43 30 43 36 52 33 57 28 57 38 63 31 63 37 
 put L 74 26
 put @ 25 3
 put N 77 33
+way 26 62 To the Live Blocks

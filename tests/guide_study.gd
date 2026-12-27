@@ -3,17 +3,17 @@ extends "res://tests/run_tests.gd"
 ## godot --headless --path . -s res://tests/guide_study.gd -- bruiser guide 5      (class, guide or even, dice)
 
 const PLANS := {
-	"bruiser": [{"two_hand": 10}, {"muscle": 12, "reflex": 12}, {"two_hand": 15, "muscle": 15, "reflex": 15}, {"health": 80, "mend": 8, "mastery": 12, "plating": 8, "recovery": 8, "sweep": 10, "repair": 12},
-		{"two_hand": 24, "muscle": 18, "reflex": 18}, {"health": 110, "mend": 12, "mastery": 18, "resistance": 8}, {"two_hand": 30, "muscle": 22, "reflex": 22}, {"muscle": 24, "reflex": 24}],
-	"bruiser:lean": [{"two_hand": 10}, {"muscle": 12, "reflex": 12}, {"two_hand": 15, "muscle": 15, "reflex": 15}, {"health": 60, "mend": 8, "mastery": 12, "plating": 8, "recovery": 8, "sweep": 10, "repair": 12},
-		{"two_hand": 24, "muscle": 18, "reflex": 18}, {"health": 75, "mend": 12, "mastery": 18, "resistance": 8, "bracing": 10, "plating": 10, "sharpen": 8, "overclock": 8}, {"two_hand": 30, "muscle": 22, "reflex": 22}, {"muscle": 24, "reflex": 24}],
-	"operator:lean": [{"blades": 12}, {"muscle": 12, "reflex": 12}, {"muscle": 14, "reflex": 14}, {"health": 55, "mend": 8, "sharpen": 8, "plating": 8, "mastery": 10, "recovery": 8, "repair": 13},
-		{"blades": 20, "nerve": 14}, {"health": 65, "mend": 12, "sharpen": 14, "plating": 14, "mastery": 14, "resistance": 8, "overclock": 12, "shielding": 12, "bracing": 8}, {"blades": 24, "muscle": 20, "reflex": 20}],
-	"operator": [{"blades": 12}, {"muscle": 12, "reflex": 12}, {"muscle": 14, "reflex": 14}, {"health": 80, "mend": 8, "sharpen": 8, "plating": 8, "mastery": 10, "recovery": 8, "repair": 13},
-		{"blades": 20, "nerve": 14}, {"health": 100, "mend": 12, "sharpen": 14, "plating": 14, "mastery": 14, "resistance": 8}, {"blades": 24, "muscle": 20, "reflex": 20}],
-	"breaker": [{"blades": 12, "blast": 10, "barrier": 10, "plating": 8, "mend": 7}, {"wits": 15}, {"blades": 16, "blast": 15, "barrier": 14, "plating": 12, "mend": 9, "focus": 9, "repair": 14}, {"signal": 16},
+	"bruiser": [{"two_hand": 10}, {"muscle": 12, "reflex": 12}, {"two_hand": 15, "muscle": 17}, {"health": 80, "mend": 8, "mastery": 12, "plating": 8, "recovery": 8, "sweep": 10, "repair": 12},
+		{"two_hand": 24, "muscle": 20}, {"health": 110, "mend": 12, "mastery": 18, "resistance": 8}, {"two_hand": 30, "muscle": 24, "reflex": 17}, {"muscle": 24, "reflex": 24}],
+	"bruiser:lean": [{"two_hand": 10}, {"muscle": 12, "reflex": 12}, {"two_hand": 15, "muscle": 17}, {"health": 60, "mend": 8, "mastery": 12, "plating": 8, "recovery": 8, "sweep": 10, "repair": 12},
+		{"two_hand": 24, "muscle": 20}, {"health": 75, "mend": 12, "mastery": 18, "resistance": 8, "bracing": 10, "plating": 10, "sharpen": 8, "overclock": 8}, {"two_hand": 30, "muscle": 24, "reflex": 17}, {"muscle": 24, "reflex": 24}],
+	"operator:lean": [{"blades": 12}, {"muscle": 12, "reflex": 12}, {"blades": 13, "muscle": 16}, {"health": 55, "mend": 8, "sharpen": 8, "plating": 8, "mastery": 10, "recovery": 8, "repair": 13},
+		{"blades": 20, "nerve": 14}, {"health": 65, "mend": 12, "sharpen": 14, "plating": 14, "mastery": 14, "resistance": 8, "overclock": 12, "shielding": 12, "bracing": 8}, {"blades": 25, "muscle": 23, "reflex": 16}],
+	"operator": [{"blades": 12}, {"muscle": 12, "reflex": 12}, {"blades": 13, "muscle": 16}, {"health": 80, "mend": 8, "sharpen": 8, "plating": 8, "mastery": 10, "recovery": 8, "repair": 13},
+		{"blades": 20, "nerve": 14}, {"health": 100, "mend": 12, "sharpen": 14, "plating": 14, "mastery": 14, "resistance": 8}, {"blades": 25, "muscle": 23, "reflex": 16}],
+	"breaker": [{"blades": 12, "blast": 10, "barrier": 10, "plating": 8, "mend": 7}, {"blades": 15, "reflex": 12}, {"wits": 15}, {"blades": 16, "blast": 15, "barrier": 14, "plating": 12, "mend": 9, "focus": 9, "repair": 14}, {"signal": 16},
 		{"blades": 21, "blast": 19, "barrier": 18, "plating": 15, "mend": 12, "focus": 12, "resistance": 9, "recovery": 9, "overclock": 15, "tactics": 12, "health": 70}],
-	"breaker:drone": [{"blades": 12, "drone": 11, "barrier": 10, "plating": 8, "mend": 7}, {"wits": 15}, {"blades": 17, "drone": 15, "barrier": 14, "plating": 12, "mend": 9, "focus": 9, "repair": 14}, {"signal": 15},
+	"breaker:drone": [{"blades": 12, "drone": 11, "barrier": 10, "plating": 8, "mend": 7}, {"blades": 15, "reflex": 12}, {"wits": 15}, {"blades": 17, "drone": 15, "barrier": 14, "plating": 12, "mend": 9, "focus": 9, "repair": 14}, {"signal": 15},
 		{"blades": 22, "drone": 19, "barrier": 18, "plating": 15, "mend": 12, "focus": 12, "resistance": 9, "recovery": 9, "overclock": 15, "tactics": 12, "health": 70}],
 }
 
