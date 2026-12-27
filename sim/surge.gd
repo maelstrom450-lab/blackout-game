@@ -38,8 +38,8 @@ static func most_guards(top: int) -> int:
 	return int(rules().guards[str(top)])
 
 
-## Fills up a node's guards. One of them is a helper: the weakest kind, some ranks below the node. The others are of the
-## node's rank, one below or two below, with equal odds. Three full guards were too much for one person.
+## Fills up a node's guards. One of them is a helper: the weakest kind, some ranks below the node. The others are a
+## little below the node's rank, `below` in the rules says how far, with equal odds. Three full guards were too much for one person.
 static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> Array[int]:
 	var node: Dictionary = sim.place.nodes[i]
 	node.ids = node.ids.filter(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive)
@@ -47,7 +47,7 @@ static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> A
 	while node.ids.size() < most_guards(spot.rank) and fresh.size() < at_once:
 		var helps: bool = not int(node.get("helper", 0)) in node.ids
 		var tiers: Array = ["grunt"] if helps else rules().tiers[str(spot.rank)]
-		var below := mini(int(rules().helper_below), int(spot.rank) - int(sim.arena.districts[0].rank) + 2) if helps else sim.rng.randi_range(0, 2)
+		var below := mini(int(rules().helper_below), int(spot.rank) - int(sim.arena.districts[0].rank) + 2) if helps else sim.rng.randi_range(int(rules().below[str(spot.rank)][0]), int(rules().below[str(spot.rank)][1]))
 		var beside := Vector2.RIGHT.rotated(sim.rng.randf() * TAU) * 2.2
 		var id: int = sim._place_group(tiers[sim.rng.randi_range(0, tiers.size() - 1)], maxi(0, int(spot.rank) - below), 1, "melee", spot.pos + beside)[0]
 		sim.find(id).patrols = false

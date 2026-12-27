@@ -21,10 +21,12 @@ static func toxin(sim: Simulation, a: SimActor, t: SimActor) -> void:
 static func _poison(sim: Simulation, a: SimActor, t: SimActor) -> void:
 	var def: Dictionary = GameData.routines.toxin
 	var total := a.cast_power("toxin")
-	if sim.resists(a, t, "toxin"):
+	var lands := sim.resist_roll(a, t, "toxin")
+	if lands == Simulation.Lands.FAILS:
 		return
 	var immunity := t.skill_total("immunity")
-	var b := Buff.make("toxin", a.id, Rules.blast_power(total, immunity))
+	var left := Rules.blast_power(total, immunity)
+	var b := Buff.make("toxin", a.id, sim.dampened(a, t, left) if lands == Simulation.Lands.WEAK else left)
 	var old := t.find_buff("toxin")
 	if old:
 		b.stacks = mini(int(def.stacks), old.stacks + 1)

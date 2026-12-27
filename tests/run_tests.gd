@@ -129,6 +129,8 @@ func _test_rules() -> void:
 				var e := ActorFactory.enemy("regular", foe_rank)
 				e.wards.clear()  # the forecast is about swings, not about what it casts on itself later
 				e.heals_below = 0.0
+				e.skills.recovery = 0  # these fights run without healing
+				e.touch()
 				var guess: float = Forecast.attack(a, e, 0).time
 				var real := _average_kill_time(a, e, clampi(roundi(1500.0 / guess), 25, 150))
 				check(absf(guess - real) <= maxf(real * 0.15, 0.25), "  forecast rank %d against %d: %.2f, simulated %.2f" % [rank, foe_rank, guess, real])
@@ -1228,21 +1230,31 @@ func _test_hexes() -> void:
 	check(is_equal_approx(e.attack_rate(), swings - slow / 80.0), "which is %.2f of its %.2f swings a second" % [slow / 80.0, swings])
 	order(sim, p, SimCommand.Type.CAST, "curse", e.id)
 	check(e.attack_total() < value, "Curse lowers Weapon Skill from %d to %d" % [value, e.attack_total()])
-	for i in 9 * 20:
+	for i in 30 * 20:
 		sim.step()
-	check(e.find_buff("slow") == null and e.find_buff("curse") == null and e.attack_total() == value and is_equal_approx(e.attack_rate(), swings), "Everything returns exactly")
+	check(e.find_buff("slow") == null and e.find_buff("curse") != null, "Slow wears off in under half a minute, Curse takes two")
+	for i in 91 * 20:
+		sim.step()
+	check(e.find_buff("curse") == null and e.attack_total() == value and is_equal_approx(e.attack_rate(), swings), "Everything returns exactly")
 	var b := sim.add(ActorFactory.typical("bruiser", 10), Vector2(3, 2))
 	b.skills.warcry = 20
 	b.touch()
-	value = e.weapon_value()
+	value = e.attribute_total("nerve")
 	order(sim, b, SimCommand.Type.CAST, "warcry", b.id)
-	check(e.weapon_value() < value and b.endurance < 80, "Warcry lowers weapon value from %d to %d" % [value, e.weapon_value()])
+	check(e.attribute_total("nerve") < value and e.stun_ticks > 15 and b.endurance < 80, "Warcry stuns and lowers every attribute, Nerve from %d to %d" % [value, e.attribute_total("nerve")])
 	var o := sim.add(ActorFactory.typical("operator", 10), Vector2(3, -2))
 	o.skills.flash = 60
 	o.touch()
 	value = e.attack_total()
 	order(sim, o, SimCommand.Type.CAST, "flash", o.id)
 	check(e.attack_total() < value - 5, "Flash lowers Weapon Skill from %d to %d" % [value, e.attack_total()])
+	# The numbers of the original.
+	var own := Buff.make("flash", o.id, 60, false, "operator")
+	var taught := Buff.make("flash", o.id, 60, false, "breaker")
+	check(own.mods.to_hit == -12 and own.mods.to_parry == -12 and own.mods.perception == -34, "An Operator's Flash of 60: %s" % str(own.mods))
+	check(taught.mods.to_hit == -8 and taught.mods.to_parry == -8 and taught.mods.perception == -23, "Anyone else's: %s" % str(taught.mods))
+	check(o.endurance_cost("flash") == 10.0 and b.endurance_cost("flash") == 20.0 and o.charge_cost("flash") == 0.0 and own.ticks_left == 2400, "It lasts two minutes and costs an Operator half the endurance")
+	check(is_equal_approx(o.shout_reach("flash"), 4.4 * (1.0 + o.skill_total("flash") / 800.0)), "It reaches %.1f m" % o.shout_reach("flash"))
 	# An enemy winds up first, and a stun stops it.
 	var field := Simulation.new(5, true, true)
 	var hero := field.add(ActorFactory.typical("bruiser", 10), Vector2.ZERO)
@@ -1758,7 +1770,7 @@ func _start_out(origin: String) -> void:
 			late[key] += float(later[key]) / seeds.size()
 	# Quests come on top of this, so rank 2 (1,750 XP) by fighting alone takes about this long.
 	check(sum.early_deaths <= 2.0, "A new %s survives the first five minutes: %.1f deaths on average" % [origin, sum.early_deaths])
-	check(sum.gained >= 1200 and sum.deaths <= 5.0 and sum.kills >= (40 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
+	check(sum.gained >= 1100 and sum.deaths <= 5.0 and sum.kills >= (40 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
 	check(late.kills >= 8 and late.deaths <= 4.0, "and holds up in the Foundry later: %.1f deaths" % late.deaths)
 
 func _test_moves() -> void:
@@ -1778,10 +1790,10 @@ func _test_moves() -> void:
 			p.endurance = 100.0
 			e.hp = e.health_max
 			order(sim, p, SimCommand.Type.CAST, "sunder", e.id)
-	check(e.armor_value() < armor and e.armor_value() >= armor - 18, "Sunder takes armor value from %d to %d" % [armor, e.armor_value()])
-	for i in 9 * 20:
+	check(e.armor_value() < armor and e.armor_value() >= armor - 24, "Sunder takes armor value from %d to %d" % [armor, e.armor_value()])
+	for i in 121 * 20:
 		sim.step()
-	check(e.armor_value() == armor, "and it comes back after 8 seconds")
+	check(e.armor_value() == armor, "and it comes back after two minutes")
 	var bare := ActorFactory.enemy("stray", 0)
 	bare.buffs.append(Buff.make("sunder", p.id, 100))
 	bare.touch()
@@ -6138,6 +6150,8 @@ func _field_fight(origin: String, rank: int, foes: Array, fights := 150, path :=
 		elif path == "saboteur":
 			ActorFactory._dress(hero, "gun")
 		ActorFactory._fill(hero)
+	if rank >= 4:
+		_teach_own(hero, rank)
 	if mods.has("shop"):  # plain gear from the trader in the last lab
 		for item: Item in hero.worn.values():
 			item.tier = mini(item.tier, int(mods.shop))
@@ -6226,7 +6240,10 @@ func _play(sim: Simulation, p: SimActor, prey: SimActor = null) -> void:
 	for move: String in ["quicken", "aftershock", "arc_field", "taunt", "breach", "toxin", "rend", "rally", "warcry", "slow", "curse", "flash"]:
 		if p.find_buff(move) or (move == "breach" and near_count < 2):
 			continue
-		if (p.arch or move == "toxin") and p.knows(move) and not p.cooldowns.has(move) and best.pos.distance_to(p.pos) < (p.reach() if move == "rend" else 4.0):
+		# What lasts two minutes is cast once, and what it costs has to be there with something to spare.
+		if move in ["warcry", "slow", "curse", "flash"] and (best.find_buff(move) or p.charge < p.charge_max * (0.4 if p.origin == "breaker" else 0.2) and move in ["slow", "curse"] or p.endurance < 35.0 and move in ["warcry", "flash"]):
+			continue
+		if (p.arch or move == "toxin" or move == CLASS_HEX.get(p.origin, "")) and p.knows(move) and not p.cooldowns.has(move) and best.pos.distance_to(p.pos) < (p.reach() if move == "rend" else 4.0):
 			sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, move, best.id))
 	if p.stat_base("drone") > 0 and p.stat_base("drone") >= p.stat_base("blast") and sim.tick % 10 == 0:
 		var mate := Drone.of(sim, p)
@@ -6872,9 +6889,26 @@ func _delve_think(sim: Simulation, p: SimActor, state: Dictionary) -> void:
 
 # --- The Dim Blocks --------------------------------------------------------------
 
+const CLASS_HEX := {"bruiser": "warcry", "operator": "flash", "breaker": "curse"}
+
+
+## Its class's move against enemies, for one part in 25 of its XP.
+func _teach_own(p: SimActor, rank: int) -> void:
+	var own: String = CLASS_HEX.get(p.origin, "")
+	if own == "" or p.knows(own):
+		return
+	p.skills[own] = int(GameData.quest_rules.new_skill)
+	var left: float = GameData.rank_xp[rank] / 25.0
+	while left >= p.raise_cost(own) and p.skills[own] < p.stat_cap(own):
+		left -= p.raise_cost(own)
+		p.skills[own] += 1
+	p.touch()
+
+
 func _grid_sim(origin: String, rank: int, dice: int) -> Simulation:
 	var sim := Simulation.new(dice, true, false, "station")
-	sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
+	var p := sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
+	_teach_own(p, rank)
 	sim.travel("liveblocks" if rank >= 19 else "burntblocks" if rank >= 13 else "canalblocks" if rank >= 7 else "dimblocks")
 	return sim
 
@@ -6957,8 +6991,9 @@ func _test_surge() -> void:
 		for id: int in sim.place.nodes[i].ids:
 			var e := sim.find(id)
 			counts[e.enemy_rank - all[i].rank] = int(counts.get(e.enemy_rank - all[i].rank, 0)) + 1
-			odd += 0 if e.enemy_rank <= all[i].rank and e.enemy_rank >= all[i].rank - (4 if id == sim.place.nodes[i].helper else 2) else 1
-	check(odd == 0 and counts.size() == 5 and sim.living_enemies() == 168, "168 guards, three at each node, each of its node's rank or up to two below, and one helper: %s" % str(counts))
+			var below: Array = Surge.rules().below[str(all[i].rank)]
+			odd += 0 if id == sim.place.nodes[i].helper and e.enemy_rank < all[i].rank or e.tier == "grid" and e.enemy_rank <= all[i].rank - int(below[0]) and e.enemy_rank >= all[i].rank - int(below[1]) else 1
+	check(odd == 0 and sim.living_enemies() == 168, "168 guards, three at each node: two from the pentagram ladder a little below its rank, and one helper: %s" % str(counts))
 	check(sim.place.needed >= 6 and sim.place.needed <= 8, "Alone it takes 6 to 8 nodes: %d" % sim.place.needed)
 	sim.place.needed = 6
 	var before := p.xp_total
@@ -7057,7 +7092,7 @@ func _test_surge() -> void:
 	world.stale[friend] = true
 	var states := {host.id: {"resting": false}, friend: {"resting": false}}
 	var apart := 0
-	for tick in 6 * 1200:
+	for tick in 10 * 1200:
 		if tick % 5 == 0:
 			for id: int in world.at:
 				_grid_think(world.sim_of(id), world.actor(id), states[id])

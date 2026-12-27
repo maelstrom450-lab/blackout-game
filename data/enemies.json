@@ -5,12 +5,13 @@
     "stray": {"name": "Stray", "speed": 4.2, "wears": ["weapon"]},
     "grunt": {"name": "Grunt", "speed": 4.6, "wears": ["weapon", "vest"]},
     "regular": {"name": "Regular", "speed": 4.6, "wears": ["weapon", "vest", "helmet", "boots"]},
+    "grid": {"name": "Grid", "speed": 4.6, "wears": ["weapon", "vest", "helmet", "boots"]},
     "elite": {"name": "Elite", "speed": 5.0, "wears": ["weapon", "shield", "vest", "helmet", "bracers", "cloak", "boots"], "good_loot": 0.04},
     "boss": {"name": "Boss", "speed": 4.6, "slam": true, "size": 1.5, "wears": ["weapon", "shield", "vest", "helmet", "bracers", "cloak", "boots"], "good_loot": 0.4}
   },
   "boss_health": {"until_rank": 8, "times": 1.5}, "gunners_from": 3,
-  "hexers": {"from_rank": 4, "full_rank": 17, "chance_low": 0.12, "chance_high": 0.6, "both_from": 10, "both_chance": 0.3, "skill_share": 0.7},
-  "help": {"from_rank": 2, "below_health": 0.4, "chance": 0.5, "range": 14.0, "most": 2, "tiers": ["grunt", "regular", "elite"]},
+  "hexers": {"skill_share": 0.7},
+  "help": {"from_rank": 2, "below_health": 0.4, "chance": 0.5, "range": 14.0, "most": 2, "tiers": ["grunt", "regular", "grid", "elite"]},
   "leaves_alone": {"below_rank": 20, "times": 20, "plus": 500},
   "patrol": {"chance": 0.3, "range": 18.0},
   "variants": {

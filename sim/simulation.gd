@@ -1405,44 +1405,59 @@ func _cast_shout(a: SimActor, routine: String) -> void:
 		_reject(a, "%s is recharging" % GameData.stat_name(routine))
 	elif a.charge < cost:
 		_reject(a, "Not enough Charge for " + GameData.stat_name(routine))
-	elif a.endurance < float(def.get("endurance", 0.0)):
+	elif a.endurance < a.endurance_cost(routine):
 		_reject(a, "Not enough endurance for " + GameData.stat_name(routine))
 	else:
 		a.charge -= cost
-		a.endurance -= float(def.get("endurance", 0.0))
-		a.cooldowns[routine] = a.recharge(def.cooldown)
+		a.endurance -= a.endurance_cost(routine)
+		a.cooldowns[routine] = a.recharge(a.cooldown_of(routine))
 		a.acted_ticks = TICKS_PER_SECOND
-		var reach := float(def.radius) * a.path_mod("shout_reach", 1.0)
+		var reach := a.shout_reach(routine)
 		_emit("shout", {"actor": a.id, "radius": reach, "routine": routine})
 		for o in actors:
 			if o.alive and o.team != a.team and blocked_reason(a, o, reach) == "":
 				_weaken(a, o, routine)
 
 
-## Rolls against Resistance. True means nothing sticks. Either way the target knows who tried.
-func resists(a: SimActor, t: SimActor, routine: String) -> bool:
+## FULL lands as it should, WEAK with less than half its power, FAILS not at all.
+enum Lands { FULL, WEAK, FAILS }
+
+
+## Rolls against Resistance. As in the original, an enemy only dampens a player's Slow, Curse or Toxin, but can shake off a shout.
+## Either way the target knows who tried.
+func resist_roll(a: SimActor, t: SimActor, routine: String) -> Lands:
 	if t.buffs.any(func(b: Buff) -> bool: return routine in b.blocks):
 		_emit("kept_off", {"target": t.id, "text": "Dispel keeps %s off %s" % [GameData.stat_name(routine), t.display_name]})
 		_mark_combat(a, t)
 		_wake(t, a)
-		return true
+		return Lands.FAILS
 	var def: Dictionary = GameData.tuning.resist
 	if not def.ease.has(routine):
-		return false
+		return Lands.FULL
+	var shout: bool = GameData.routines[routine].kind == "shout"
+	var easy := float(def.ease[routine]) + (float(def.shout_edge) if shout and not t.is_player else 0.0)
 	var against := float(def.to_enemy if a.is_player and not t.is_player else def.to_player if t.is_player and not a.is_player else def.to_other)
-	var chance := Rules.land_percent(def.ease[routine], a.skill_total(routine), t.skill_total("resistance"), against, a.is_player)
+	var chance := Rules.land_percent(easy, a.skill_total(routine), t.skill_total("resistance"), against, a.is_player)
 	if rng.randf() * 100.0 < chance:
-		return false
+		return Lands.WEAK if t.is_player and not shout and t.skill_total("resistance") >= a.skill_total(routine) else Lands.FULL
+	if a.is_player and not t.is_player and not shout:
+		return Lands.WEAK
 	_mark_combat(a, t)
 	_emit("resisted", {"attacker": a.id, "target": t.id, "attacker_name": a.display_name, "target_name": t.display_name, "routine": routine,
-		"total": a.skill_total(routine), "resistance": t.skill_total("resistance"), "ease": def.ease[routine], "against": against, "chance": chance})
+		"total": a.skill_total(routine), "resistance": t.skill_total("resistance"), "ease": easy, "against": against, "chance": chance})
 	_wake(t, a)
-	return true
+	return Lands.FAILS
+
+
+## The power left of something that landed badly. Wits help the caster and the target.
+func dampened(a: SimActor, t: SimActor, power: int) -> int:
+	return maxi(1, floori((power - (power * (t.attribute_total("wits") - a.attribute_total("wits")) / 500.0 + t.skill_total("resistance") / 20.0)) / 2.0))
 
 
 ## Resistance decides whether it lands, and half of Immunity comes off its power. The strongest of a kind stays, and never adds up.
 func _weaken(a: SimActor, t: SimActor, routine: String) -> bool:
-	if resists(a, t, routine):
+	var lands := resist_roll(a, t, routine)
+	if lands == Lands.FAILS:
 		return false
 	_mark_combat(a, t)
 	var total := a.cast_power(routine)
@@ -1451,14 +1466,20 @@ func _weaken(a: SimActor, t: SimActor, routine: String) -> bool:
 		t.buffs.erase(old)
 		t.touch()
 	var immunity := t.skill_total("immunity")
-	var b := Buff.make(routine, a.id, Rules.blast_power(total, immunity))
+	var power := Rules.blast_power(total, immunity)
+	if lands == Lands.WEAK:
+		power = dampened(a, t, power)
+	var def: Dictionary = GameData.routines[routine]
+	var b := Buff.make(routine, a.id, power, false, a.origin if a.is_player else "enemy")
+	if def.has("stun"):
+		_stun(t, float(def.stun) + power * float(def.stun_per))
 	if old:
 		b.power = maxi(b.power, old.power)
 		b.mods = old.mods if old.power == b.power else b.mods
 	t.buffs.append(b)
 	t.touch()
 	_emit("weaken", {"attacker": a.id, "target": t.id, "attacker_name": a.display_name, "target_name": t.display_name, "routine": routine,
-		"total": total, "immunity": immunity, "power": b.power, "mods": b.mods, "seconds": GameData.routines[routine].duration})
+		"total": total, "immunity": immunity, "power": b.power, "mods": b.mods, "weak": lands == Lands.WEAK, "seconds": roundi(b.ticks_left * DT)})
 	_wake(t, a)
 	return true
 
@@ -1866,8 +1887,6 @@ func _place_group(tier: String, rank: int, count: int, style: String, spot: Vect
 		elif i == 0:
 			if Contracts.mod(self, "hexers", 0.0) > 0.0:
 				ActorFactory.teach_hex(e, "slow" if rng.randf() < 0.5 else "curse")
-			else:
-				ActorFactory.maybe_hex(e, rng)
 			e.patrols = count == 1 and rng.randf() < float(GameData.enemies.patrol.chance)
 			if tier == "elite" and arena.data.get("errand", "") == "cleanroom":
 				e.patrols = false  # a job needs this officer, so it has to be where the job is

@@ -1081,7 +1081,7 @@ func _update_keys(p: SimActor) -> void:
 			var def: Dictionary = GameData.routines[action]
 			var cost := main.sim.blast_cost(p) if action == "blast" else p.charge_cost(action)
 			about = "\n".join([main.action_name(action), Ui.fold(SkillText.about(p, action), 60), SkillText.now(p, action), SkillText.price(p, action)].filter(func(l: String) -> bool: return l != ""))
-			can = p.endurance >= float(def.endurance) if def.has("endurance") else p.charge >= cost
+			can = p.endurance >= p.endurance_cost(action) if def.has("endurance") else p.charge >= cost
 			wait = p.cooldowns[action] * Simulation.DT if p.cooldowns.has(action) else 0.0
 			if not p.can_use(action):
 				can = false

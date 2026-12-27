@@ -177,6 +177,8 @@ static func read_sheet(a: SimActor, sheet: Dictionary) -> void:
 		a.skills[skill] = int(sheet.knows[skill])
 	if sheet.has("shot"):
 		a.skills.blast = int(sheet.shot)
+	for hex: String in sheet.get("hexes", {}):
+		a.skills[hex] = int(sheet.hexes[hex])
 	a.buffs.clear()
 	a.wards.clear()
 	for routine: String in sheet.get("casts", {}):
@@ -233,20 +235,6 @@ static func pay(e: SimActor) -> float:
 static func teach_hex(e: SimActor, hex: String) -> void:
 	e.skills[hex] = maxi(1, roundi(e.skill_total("blades") * float(GameData.enemies.hexers.skill_share)) - e.linked_share(hex))
 	e.touch()
-
-
-## Slow and Curse start rare and are common in the late zones. Never two hexers in a group.
-static func maybe_hex(e: SimActor, rng: RandomNumberGenerator) -> void:
-	var h: Dictionary = GameData.enemies.hexers
-	if e.enemy_rank < int(h.from_rank):
-		return
-	var share := clampf(inverse_lerp(float(h.from_rank), float(h.full_rank), e.enemy_rank), 0.0, 1.0)
-	if rng.randf() >= lerpf(h.chance_low, h.chance_high, share):
-		return
-	var first := "slow" if rng.randf() < 0.5 else "curse"
-	teach_hex(e, first)
-	if e.enemy_rank >= int(h.both_from) and rng.randf() < float(h.both_chance):
-		teach_hex(e, "curse" if first == "slow" else "slow")
 
 
 ## The Gatekeeper: waits for your first move, then wards himself, Curses, and mends what you do to him.

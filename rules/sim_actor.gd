@@ -378,11 +378,28 @@ func dealt_share() -> float:
 	return 1.0 + skill_total("finesse") / GameData.num("finesse_per") / 100.0
 
 
-## Percent of plain swings that hit critically. Only trained fighters do this.
+## Percent of plain swings that hit critically. Drones never do.
 func crit_chance() -> float:
-	if origin == "":
+	if origin == "" and sheet.is_empty():
 		return 0.0
 	return float(weapon_data().crit) * (1.0 + attribute_total("nerve") * GameData.num("crit_per_nerve")) * (1.0 + skill_total("precision") / GameData.num("crit_precision_divisor"))
+
+
+## How far a shout carries. It grows a little with the skill.
+func shout_reach(routine: String) -> float:
+	return float(GameData.routines[routine].radius) * (1.0 + skill_total(routine) / 800.0) * path_mod("shout_reach", 1.0)
+
+
+## Endurance a move takes. A class pays less for what is its own.
+func endurance_cost(routine: String) -> float:
+	var def: Dictionary = GameData.routines[routine]
+	return float(def.get("endurance_" + origin, def.get("endurance", 0.0)))
+
+
+## Seconds before a move is ready again, before Signal shortens it.
+func cooldown_of(routine: String) -> float:
+	var def: Dictionary = GameData.routines[routine]
+	return float(def.get("cooldown", 0.0)) + skill_total(routine) * float(def.get("cooldown_per", 0.0))
 
 
 ## What a critical hit multiplies a swing by.
@@ -412,7 +429,7 @@ func fighting_skill() -> int:
 ## Your chance to hit: the weapon in hand, a second blade, and Tactics.
 func attack_total() -> int:
 	var second := floori(skill_total("dual_wield") * GameData.num("dual_hit_share")) if worn.has("off") and (worn.off as Item).is_weapon() else 0
-	return fighting_skill() + second + tactics_bonus()
+	return maxi(0, fighting_skill() + second + tactics_bonus() + buff_sum("to_hit"))
 
 
 ## A sixth of Tactics helps you hit and parry. A drone fights with its owner's.
@@ -440,7 +457,7 @@ func stands_ground() -> bool:
 ## Weapon skill turns blows aside as well as landing them. The Shield skill and Tactics add to that.
 func parry_total() -> int:
 	var braced := int(GameData.origins[origin].get("standing_parry", 0)) if stands_ground() else 0
-	return braced + floori(fighting_skill() * (1.0 + parry_bonus)) + tactics_bonus() + shield_bonus() + int(item_sum("parry"))
+	return maxi(0, braced + floori(fighting_skill() * (1.0 + parry_bonus)) + tactics_bonus() + shield_bonus() + int(item_sum("parry")) + buff_sum("to_parry"))
 
 
 ## The most Muscle can add to a swing. Each swing adds anything from nothing to this.

@@ -20,8 +20,11 @@ static func now(p: SimActor, skill: String) -> String:
 			return "Heals %d at once, or %d over %d s" % [roundi(used * float(def.heal_per_power) * extra), roundi(used * float(def.regen_per_power) * extra), def.duration]
 		"buff", "debuff", "shout", "rally", "strike", "taunt":
 			var power := p.cast_power(skill) if def.kind == "debuff" or def.kind != "buff" else mini(p.cast_power(skill), p.attribute_sum())
-			var b := Buff.make(skill, p.id, power, p.origin == "paragon")
+			var b := Buff.make(skill, p.id, power, p.origin == "paragon", p.origin)
+			lasts = span(b.ticks_left * Simulation.DT)
 			var parts: Array[String] = []
+			if def.has("stun"):
+				parts.append("stuns for %.1f s" % (float(def.stun) + power * float(def.stun_per)))
 			for key: String in b.mods:
 				parts.append(LogFormat.mod_text(key, b.mods[key]))
 			return ", ".join(parts) + " for " + lasts if parts else ""
@@ -69,13 +72,13 @@ static func price(p: SimActor, skill: String) -> String:
 	var parts: Array[String] = []
 	var cost := p.charge_cost(skill) if def.has("charge") else 0.0
 	if def.has("endurance"):
-		parts.append("%d endurance" % def.endurance)
+		parts.append("%d endurance" % p.endurance_cost(skill))
 	elif cost > 0.0:
 		parts.append("%.0f Charge" % cost)
 	if cost > 0.0 and skill != "recall":
 		parts.append("%.1f s to cast" % Spells.seconds(skill))
 	if def.has("cooldown") and skill != "recall":
-		parts.append("ready again after %.0f s" % float(def.cooldown))
+		parts.append("ready again after %.0f s" % p.cooldown_of(skill))
 	return ", ".join(parts)
 
 

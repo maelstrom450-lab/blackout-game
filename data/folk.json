@@ -1,5 +1,5 @@
 {
-  "roles": {"stray": "weak", "grunt": "weak", "regular": "regular", "elite": "elite"},
+  "roles": {"stray": "weak", "grunt": "weak", "regular": "regular", "grid": "regular", "elite": "elite"},
   "bodies": {
     "person": {},
     "robe": {},

@@ -96,7 +96,7 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			for key: String in e.mods:
 				parts.append(mod_text(key, e.mods[key]))
 			return ["%s's %s on %s: %s" % [e.attacker_name, GameData.stat_name(e.routine), e.target_name, ", ".join(parts)],
-				"Power: %d - half of Immunity %d = %d, for %d s" % [e.total, e.immunity, e.power, e.seconds], "you" if e.attacker == player_id else "enemy"]
+				"Power: %d - half of Immunity %d%s = %d, for %s" % [e.total, e.immunity, ", then less than half because of Resistance" if e.get("weak", false) else "", e.power, SkillText.span(e.seconds)], "you" if e.attacker == player_id else "enemy"]
 		"resisted":
 			var never: bool = e.chance <= 0.0
 			return ["%s shakes off %s's %s" % [e.target_name, e.attacker_name, GameData.stat_name(e.routine)],
@@ -203,7 +203,7 @@ static func mod_short(key: String, amount: int) -> String:
 
 
 static func mod_name(key: String) -> String:
-	return {"attributes": "to all attributes", "armor_value": "armor value", "weapon_value": "weapon value",
+	return {"attributes": "to all attributes", "armor_value": "armor value", "weapon_value": "weapon value", "to_hit": "to hit", "to_parry": "parry",
 		"light_radius": "m of light"}.get(key, GameData.bonus_name(key))
 
 

@@ -17,13 +17,15 @@ func is_bad() -> bool:
 
 
 ## A Paragon does a little of everything: their Plating and Sharpen are weaker, as in the original.
-static func make(routine_id: String, source: int, buff_power: int, by_paragon := false) -> Buff:
+## `who` is the class of whoever casts it, or "enemy". Flash is an Operator's own skill, so theirs is stronger.
+static func make(routine_id: String, source: int, buff_power: int, by_paragon := false, who := "") -> Buff:
 	var b := Buff.new()
 	var def: Dictionary = GameData.routines[routine_id]
 	b.routine = routine_id
 	b.source_id = source
 	b.power = buff_power
-	b.ticks_left = GameData.ticks(def.duration)
-	for key: String in def.mods:
-		b.mods[key] = Rules.buff_amount(buff_power, def.paragon[key] if by_paragon and def.has("paragon") else def.mods[key])
+	b.ticks_left = GameData.ticks(float(def.duration) + buff_power * float(def.get("duration_per", 0.0)))
+	var mods: Dictionary = def.get("mods_" + who, def.mods)
+	for key: String in mods:
+		b.mods[key] = Rules.buff_amount(buff_power, def.paragon[key] if by_paragon and def.has("paragon") else mods[key])
 	return b
