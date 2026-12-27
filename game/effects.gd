@@ -3,6 +3,70 @@ extends RefCounted
 ## Short-lived tracers and damage numbers.
 
 
+const SPIKE := Color("9ff2ff")
+const SPIKE_EDGE := Color("7a6bff")
+
+
+## A crooked line of light from the fingertips into a head. The ring shows how far it catches others.
+static func spike(parent: Node3D, from: Vector3, to: Vector3, reach: float) -> void:
+	var head := to + Vector3.UP * 1.55
+	bolt(parent, from, head, 1.0)
+	_pop(parent, from, 0.14, SPIKE, 0.12)
+	_pop(parent, head, 0.42, SPIKE_EDGE, 0.24)
+	arc(parent, Vector3(to.x, 0.1, to.z), Vector2.RIGHT, reach, 360.0, SPIKE_EDGE)
+	sparks(parent, head, 6, 0.8, SPIKE)
+	flicker(parent, head)
+
+
+## It jumps from the first one to those beside them.
+static func spike_on(parent: Node3D, from: Vector3, to: Vector3) -> void:
+	bolt(parent, from + Vector3.UP * 1.55, to + Vector3.UP * 1.55, 0.55)
+	flicker(parent, to + Vector3.UP * 1.55)
+
+
+## A lamp behind the eyes that goes on and off.
+static func flicker(parent: Node3D, at: Vector3) -> void:
+	for i in 3:
+		var t := parent.create_tween()
+		t.tween_interval(0.08 + i * 0.1)
+		t.tween_callback(func() -> void: _pop(parent, at, 0.2 - i * 0.04, SPIKE, 0.07))
+
+
+## Lightning that bends a few times on the way: a white core with a wider, colored edge.
+static func bolt(parent: Node3D, from: Vector3, to: Vector3, strength: float) -> void:
+	var long := from.distance_to(to)
+	if long < 0.2:
+		return
+	var way := (to - from) / long
+	var side := way.cross(Vector3.UP).normalized() if absf(way.y) < 0.95 else Vector3.RIGHT
+	var over := side.cross(way)
+	var points: Array[Vector3] = [from]
+	var bends := clampi(roundi(long / 0.7), 3, 12)
+	for i in range(1, bends):
+		var off := (0.24 if i % 2 else -0.24) * randf_range(0.4, 1.0) * strength
+		points.append(from + way * long * (i + randf_range(-0.25, 0.25)) / bends + side * off + over * randf_range(-0.14, 0.14) * strength)
+	points.append(to)
+	for layer: Array in [[0.13, SPIKE_EDGE, 0.55, 0.3], [0.05, Color("f2fdff"), 1.0, 0.24]]:
+		var tool := SurfaceTool.new()
+		for i in points.size() - 1:
+			var box := BoxMesh.new()
+			box.size = Vector3(layer[0], layer[0], points[i].distance_to(points[i + 1]) + float(layer[0]) * 0.6) * Vector3(strength, strength, 1.0)
+			var along := points[i + 1] - points[i]
+			tool.append_from(box, 0, Transform3D(Basis.looking_at(along, Vector3.UP if absf(along.normalized().y) < 0.95 else Vector3.RIGHT), (points[i] + points[i + 1]) / 2.0))
+		var m := MeshInstance3D.new()
+		m.mesh = tool.commit()
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(layer[1], layer[2])
+		m.material_override = mat
+		parent.add_child(m)
+		var t := m.create_tween()
+		t.tween_property(mat, "albedo_color:a", 0.0, layer[3]).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		t.tween_callback(m.queue_free)
+
+
 ## A muzzle flash, a bright tracer, and an explosive round that catches everyone within `reach`.
 static func pistol_shot(parent: Node3D, from: Vector3, to: Vector3, reach: float) -> void:
 	tracer(parent, from, to, Color("fff0b8"), false)
@@ -12,10 +76,10 @@ static func pistol_shot(parent: Node3D, from: Vector3, to: Vector3, reach: float
 	sparks(parent, to, 7, 1.5)
 
 
-static func sparks(parent: Node3D, at: Vector3, count: int, reach := 0.7) -> void:
+static func sparks(parent: Node3D, at: Vector3, count: int, reach := 0.7, color := Color("ffd98a")) -> void:
 	for i in count:
 		var way := Vector3(randf_range(-1, 1), randf_range(0.1, 0.9), randf_range(-1, 1)).normalized()
-		tracer(parent, at + way * reach * 0.25, at + way * randf_range(0.6, 1.0) * reach, Color("ffd98a"), false)
+		tracer(parent, at + way * reach * 0.25, at + way * randf_range(0.6, 1.0) * reach, color, false)
 
 
 ## A ball of light that swells and fades.

@@ -8,7 +8,7 @@ enum Show { CLASS, READY, ALL }
 const PAGES := {
 	"For you": {},
 	"Weapons": {"greatblade": "Two-handed weapons", "blade": "One-handed weapons", "knife": "Knives", "lanternbrand": "Lanternbrand"},
-	"Off hand": {"shield": "Shields", "gun": "Pistols"},
+	"Off hand": {"shield": "Shields", "gun": "Jacks"},
 	"Armor": {"vest": "Body", "helmet": "Head", "bracers": "Arms", "cloak": "Back", "boots": "Feet"},
 	"Weave armor": {"coat": "Body", "hood": "Head", "gloves": "Arms", "mantle": "Back", "shoes": "Feet"},
 	"Rings": {"muscle_ring": "Muscle", "reflex_ring": "Reflex", "wits_ring": "Wits", "nerve_ring": "Nerve", "signal_ring": "Signal", "union_ring": "All five attributes",
@@ -215,7 +215,7 @@ static func gains(item: Item) -> Array[String]:
 	if item.armor_value():
 		out.append("Armor %d" % item.armor_value())
 	if item.blast_value():
-		out.append("Pistol +%d" % item.blast_value())
+		out.append("Spike +%d" % item.blast_value())
 	if item.def().has("sizes"):
 		var what := "all five" if item.gem == "union" else GameData.stat_name(item.gem)
 		out.append("+%d %s" % [int(item.def()["all" if item.gem == "union" else "one"][item.tier]), what])

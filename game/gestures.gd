@@ -32,7 +32,13 @@ const MOVES := {
 	"block": {"long": 0.34, "keys": [
 		[0.15, {"off": Vector3(-0.08, 0.1, -0.5), "lean": -0.08, "sink": 0.08}],
 		[0.5, {"off": Vector3(-0.08, 0.1, -0.4), "lean": 0.1, "sink": 0.1}]]},
-	# With the pistol.
+	# Spike: two fingers at the ear while it loads, then straight at the one it is meant for.
+	"load": {"long": 0.5, "held": true, "keys": [[0.45, {"off": Vector3(-0.2, 0.44, -0.12), "twist": 0.15, "head": -0.12, "lean": -0.04, "sink": 0.03}]]},
+	"spike": {"long": 0.5, "keys": [
+		[0.05, {"off": Vector3(-0.1, 0.26, -0.68), "twist": -0.4, "lean": -0.12, "split": -0.3, "head": 0.04}],
+		[0.45, {"off": Vector3(-0.1, 0.27, -0.68), "twist": -0.4, "lean": -0.1, "split": -0.3, "head": 0.04}],
+		[0.62, {"off": Vector3(-0.14, 0.32, -0.54), "twist": -0.3, "lean": 0.02, "split": -0.2, "head": 0.1}]]},
+	# With a pistol.
 	"shot": {"long": 0.42, "keys": [
 		[0.04, {"off": Vector3(-0.12, 0.16, -0.52), "off_aim": Vector3(4, 0, 0)}],
 		[0.2, {"off": Vector3(-0.16, 0.32, -0.34), "off_aim": Vector3(48, 0, 0), "lean": 0.16, "twist": 0.2}],

@@ -5,10 +5,10 @@ extends VBoxContainer
 const POOLS := ["health", "charge"]
 ## The skills list, by what they are for. Every skill is in here once.
 const GROUPS := {
-	"Weapons": ["blades", "two_hand", "blast", "shielding", "dual_wield", "tactics", "finesse", "precision"],
+	"Weapons": ["blades", "two_hand", "shielding", "dual_wield", "tactics", "finesse", "precision"],
 	"Attacks and shouts": ["sweep", "rend", "sunder", "breach", "aftershock", "toxin", "warcry", "flash", "taunt", "rally"],
 	"Defense": ["mastery", "bracing", "barrier", "resistance", "immunity"],
-	"Spells": ["overclock", "plating", "sharpen", "quicken", "mend", "purge", "slow", "curse", "arc_field", "drone", "patchwork", "lamp"],
+	"Spells": ["blast", "overclock", "plating", "sharpen", "quicken", "mend", "purge", "slow", "curse", "arc_field", "drone", "patchwork", "lamp"],
 	"Recovery": ["recovery", "rest", "focus"],
 	"Utility": ["perception", "repair", "recall", "sneak", "lockwork", "haggle"]}
 
@@ -68,7 +68,7 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 1)
 	equipment.add_child(grid)
 	for entry: Array in [["Damage", "What one hit takes off, before their armor"], ["Armor", "Comes straight off every hit you take"], ["To hit", "The skill of the weapon in your hand, against their parry. Next to nothing with bare hands"], ["Parry", "The skill of the weapon in your hand, against their attack. Next to nothing with bare hands"],
-			["Swings", "How often you swing in a second"], ["Critical", "Chance for a much heavier hit"], ["Luck", "Better loot, small extras in a fight, and sometimes your life"], ["Pistol", "Sidearm, the power of your Pistol Shot"]]:
+			["Swings", "How often you swing in a second"], ["Critical", "Chance for a much heavier hit"], ["Luck", "Better loot, small extras in a fight, and sometimes your life"], ["Spike", "Its power, with what your jack adds"]]:
 		var what := Ui.label(grid, entry[0], 13, Ui.DIM)
 		what.custom_minimum_size.x = 52
 		what.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -187,7 +187,7 @@ func refresh() -> void:
 	update_button.disabled = _cost == 0
 	_reset.visible = _cost > 0
 	for entry: Array in [["Damage", "%d-%d" % [p.weapon_value(), p.swing_most()]], ["Armor", str(p.armor_value())], ["To hit", str(p.attack_total())], ["Parry", str(p.parry_total())],
-			["Swings", "%.2f a sec" % p.attack_rate()], ["Critical", "%.1f%%" % p.crit_chance()], ["Luck", str(p.luck)], ["Pistol", str(p.blast_total()) if p.has_gun() else ""]]:
+			["Swings", "%.2f a sec" % p.attack_rate()], ["Critical", "%.1f%%" % p.crit_chance()], ["Luck", str(p.luck)], ["Spike", str(p.blast_total()) if p.has_gun() else ""]]:
 		_fight[entry[0]][1].text = entry[1]
 		_fight[entry[0]][0].visible = entry[1] != ""
 		_fight[entry[0]][1].visible = entry[1] != ""

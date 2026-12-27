@@ -72,6 +72,21 @@ func bar(from: Vector3, to: Vector3, thick: float, color: Color, finish := "meta
 	return tube([[0.0, thick, thick], [from.distance_to(to), thin if thin >= 0.0 else thick, thin if thin >= 0.0 else thick]], color, finish, glow, Transform3D(Basis(side, up, side.cross(up)), from), 6, 2.0)
 
 
+## A cable along a path, one skin from end to end.
+func cord(path: Array[Vector3], thick: float, color: Color, finish := "leather", glow := 0.0) -> Sculpt:
+	var loops: Array[PackedVector3Array] = []
+	for i in path.size():
+		var way := (path[mini(i + 1, path.size() - 1)] - path[maxi(0, i - 1)]).normalized()
+		var x := way.cross(Vector3.BACK).normalized()
+		var z := x.cross(way)
+		var loop := PackedVector3Array()
+		for j in 5:
+			loop.append(path[i] + (x * sin(TAU * j / 5.0) + z * cos(TAU * j / 5.0)) * thick)
+		loops.append(loop)
+	_wrap(loops, color, finish, glow, false, true)
+	return self
+
+
 ## A ring lying flat, such as a collar or a halo.
 func hoop(radius: float, thick: float, at: Vector3, color: Color, finish := "metal", glow := 0.0, turn := Vector3.ZERO, sides := 14) -> Sculpt:
 	var place := Transform3D(Basis.from_euler(turn * PI / 180.0), at)

@@ -90,6 +90,6 @@ static func bonus_name(stat: String) -> String:
 	return "Weapon Skill" if stat == "blades" else stat_name(stat)
 
 
-## What using a skill is called, when that differs: the Sidearm skill fires a Pistol Shot.
+## What using a skill is called, when that differs from its name.
 static func move_name(stat: String) -> String:
 	return skills[stat].get("move", skills[stat].name) if skills.has(stat) else stat.capitalize()

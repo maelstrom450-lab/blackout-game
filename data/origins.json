@@ -1,7 +1,7 @@
 {
   "bruiser": {
     "name": "Bruiser", "path": "vanguard", "dedicated_caster": false, "rank_health": 15, "rank_charge": 5, "mastery_share": 0.2, "cast_share": 0.75,
-    "text": "The toughest fighter up close. Uses a two-handed weapon, or one hand and a shield: raise one of them, not both. Learns to hit whole groups. No gun.",
+    "text": "The toughest fighter up close. Uses a two-handed weapon, or one hand and a shield: raise one of them, not both. Learns to hit whole groups. Nothing for enemies far away.",
     "aptitudes": {"muscle": "main", "reflex": "main", "nerve": "fair", "wits": "poor", "signal": "poor", "health": "main", "charge": "poor",
       "melee": "main", "finesse": "poor", "defense": "main", "recovery": "main", "rest": "main", "resistance": "fair", "immunity": "fair", "mend": "fair", "utility": "fair", "core": "poor", "guns": "poor", "caster": "poor"},
     "start": {"two_hand": 4, "blades": 4, "finesse": 4, "bracing": 4, "plating": 4, "perception": 4, "lamp": 4},
@@ -39,7 +39,7 @@
   "breaker": {
     "skill_text": {"blades": "Your chance to parry, your chance to hit, and which weapons you can use. Each point more than your enemy is 1.25% on both. With a knife it grows from Wits and Reflex. Standing your ground adds 10 to your parry"}, "standing_parry": 10,
     "name": "Breaker", "path": "stormcaller", "dedicated_caster": true, "rank_health": 5, "rank_charge": 15, "cast_share": 1.05, "blast_cost_share": 0.4,
-    "text": "Stands still, parries, and heals while enemies wear themselves out. A pistol or a Drone does the killing: raise one of them, not both. Has the strongest buffs, and can cast them on friends.",
+    "text": "Stands still, parries, and heals while enemies wear themselves out. Spike, which breaks into heads from across the street, or a Drone does the killing: raise one of them, not both. Has the strongest buffs, and can cast them on friends.",
     "aptitudes": {"muscle": "poor", "reflex": "poor", "nerve": "fair", "wits": "main", "signal": "main", "health": "poor", "charge": "main",
       "guns": "main", "caster": "main", "core": "main", "mend": "fair", "melee": "fair", "finesse": "main", "rest": "poor", "resistance": "fair", "utility": "fair", "perception": "poor", "repair": "poor", "defense": "poor"},
     "start": {"blades": 4, "finesse": 4, "focus": 4, "barrier": 4, "blast": 4, "drone": 4, "plating": 4, "perception": 4, "lamp": 4},

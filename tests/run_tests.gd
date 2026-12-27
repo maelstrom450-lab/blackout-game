@@ -81,9 +81,9 @@ func _test_rules() -> void:
 	both.skills.drone = 4
 	var was := [both.skill_total("blast"), both.skill_total("drone")]
 	both.add_base("signal", 25)
-	check(both.skill_total("blast") == was[0] + 10 and both.skill_total("drone") == was[1], "25 Signal adds 10 to the pistol and nothing to the Drone")
+	check(both.skill_total("blast") == was[0] + 10 and both.skill_total("drone") == was[1], "25 Signal adds 10 to Spike and nothing to the Drone")
 	both.add_base("wits", 25)
-	check(both.skill_total("blast") == was[0] + 10 and both.skill_total("drone") == was[1] + 10, "25 Wits adds 10 to the Drone and nothing to the pistol")
+	check(both.skill_total("blast") == was[0] + 10 and both.skill_total("drone") == was[1] + 10, "25 Wits adds 10 to the Drone and nothing to Spike")
 	var hands := ActorFactory.player("bruiser")
 	hands.add_base("wits", 20)
 	var with_blade := hands.attack_total()
@@ -5763,7 +5763,7 @@ func _test_drone() -> void:
 	order(sim, p, SimCommand.Type.CAST, "drone", 0)
 	var d := Drone.of(sim, p)
 	check(d != null and p.charge < paid and d.natural.taken == 0.5, "The Drone key builds one, for Charge")
-	check(p.blast_share() < 0.5, "The pistol is weak while it is out")
+	check(p.blast_share() < 0.5, "Spike is weak while it is out")
 	order(sim, p, SimCommand.Type.CAST, "plating", p.id)
 	check(d.find_buff("plating") != null, "Your buffs reach it")
 	d.hp = 20.0
@@ -5834,9 +5834,14 @@ func _test_drone() -> void:
 	# The mark for better gear knows pistols too.
 	var shooter := ActorFactory.typical("breaker", 10)
 	var spare := Item.make("gun", (shooter.worn.off as Item).tier)
-	check(not Compare.is_better(shooter, spare), "The same pistol is no better")
+	check(not Compare.is_better(shooter, spare), "The same jack is no better")
+	var kept := Item.from_dict(JSON.parse_string(JSON.stringify(Item.make("gun", 1).to_dict())))
+	check(kept.title() == "Pawnshop Jack" and kept.tier == 1, "A pistol from an older save is a jack now: " + kept.title())
+	check(shooter.spikes() and shooter.knows("blast") and GameData.stat_name("blast") == "Spike" and "blast" in StatsPanel.GROUPS.Spells, "Spike is a spell, and a Breaker has it")
+	var thug := ActorFactory.enemy("grunt", 6, true, RandomNumberGenerator.new())
+	check(thug.has_gun() and not thug.spikes(), "Gangers still shoot")
 	shooter.worn.off = Item.make("gun", 0)
-	check(spare.tier > 0 and Compare.is_better(shooter, spare), "A better pistol is marked as better")
+	check(spare.tier > 0 and Compare.is_better(shooter, spare), "A better jack is marked as better")
 
 
 func check_quiet(ok: bool, text: String) -> void:

@@ -1157,7 +1157,7 @@ func cast_now(a: SimActor, routine: String, target: SimActor) -> void:
 				_land_hex(a, target, routine)
 		"blast":
 			if target.team == a.team:
-				_reject(a, "Pistol Shot needs an enemy target")
+				_reject(a, "Spike needs an enemy target")
 			else:
 				_cast_blast(a, target)
 
@@ -1470,11 +1470,11 @@ func blast_cost(a: SimActor) -> float:
 ## Why Blast cannot be fired, or "".
 func blast_blocked(a: SimActor, t: SimActor) -> String:
 	if not a.has_gun():
-		return "Pistol Shot needs a pistol in the off hand"
+		return "Spike needs a jack, in the off hand slot"
 	if a.cooldowns.has("blast"):
-		return "Pistol Shot is recharging"
+		return "Spike is recharging"
 	if a.charge < blast_cost(a):
-		return "Not enough Charge for Pistol Shot"
+		return "Not enough Charge for Spike"
 	return blocked_reason(a, t, GameData.routines.blast.range)
 
 
@@ -1556,7 +1556,7 @@ func _land_blast(a: SimActor, t: SimActor) -> void:
 		var power := Rules.blast_power(total, immunity)
 		var info := {"attacker": a.id, "target": o.id, "attacker_name": a.display_name, "target_name": o.display_name,
 			"total": total, "immunity": immunity, "power": power, "share": share, "splash": o != t, "cover": cover, "hit": true,
-			"base": def.damage_per_power * power * share * a.blast_share(), "drone_out": a.drone_out, "cost": cost, "kind": "shot"}
+			"base": def.damage_per_power * power * share * a.blast_share(), "drone_out": a.drone_out, "cost": cost, "kind": "shot", "spike": a.spikes(), "first": t.id}
 		_roll_damage(o, info)
 		Gear.wear_from_hit(self, a, o, info, false)
 		_emit("blast", info)

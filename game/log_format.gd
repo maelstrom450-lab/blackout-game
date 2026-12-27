@@ -48,7 +48,7 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			var odds := "Hit chance: 60%% + 1.25%% x (attack %d - parry %d%s) = %.1f%%, between 5%% and 95%%\nRolled %.1f, so it %s" % [
 				e.attack, e.parry, _situation(e), e.chance, e.roll, "hits" if e.hit else "is parried" if e.has("parried") else "misses"]
 			if e.has("parried"):
-				return ["%s parries %s%s (%.0f%%)%s" % [e.target_name, e.attacker_name, how, 100.0 - e.chance, ", and the pistol loads" if e.has("loaded") else ""], odds, "good" if e.target == player_id else "miss"]
+				return ["%s parries %s%s (%.0f%%)%s" % [e.target_name, e.attacker_name, how, 100.0 - e.chance, ", half a second off the next %s" % ("Spike" if e.target == player_id else "shot") if e.has("loaded") else ""], odds, "good" if e.target == player_id else "miss"]
 			if not e.hit:
 				return ["%s misses %s%s (%.0f%%)" % [e.attacker_name, e.target_name, how, e.chance], odds, "miss"]
 			var base := "\n(Weapon value %d + %d luck, 0-%d, + %d from Muscle, 0-%d)%s%s = %.1f" % [e.weapon, e.luck, int(GameData.num("weapon_roll")), e.muscle, e.muscle_most, " x %.2f" % e.multiplier if e.multiplier != 1.0 else "", (" %+.1f for the skill gap" % e.advantage if e.advantage else "") + (" x %.2f critical" % e.crit_by if e.crit else ""), e.base]
@@ -56,9 +56,9 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 		"blast":
 			var def: Dictionary = GameData.routines.blast
 			var parts := (" x %.2f in the burst" % def.splash_share if e.splash else "") + (" x %.2f cover" % def.cover_share if e.cover else "") + (" x %.2f while your drone is out" % GameData.routines.drone.pistol_share if e.drone_out else "")
-			var text := "Power: Sidearm %d - half of Immunity %d = %d (never misses)\nBase: %.1f x %d%s = %.1f" % [
+			var text := "Power: %d - half of Immunity %d = %d (never misses)\nBase: %.1f x %d%s = %.1f" % [
 				e.total, e.immunity, e.power, def.damage_per_power, e.power, parts, e.base]
-			return ["%s's Pistol Shot %s %s for %.1f" % [e.attacker_name, "also catches" if e.splash else "hits", e.target_name, e.damage],
+			return ["%s%s for %.1f" % [e.attacker_name, ("'s Spike also catches " if e.splash else " spikes ") + e.target_name if e.spike else ("'s shot also catches " if e.splash else " shoots ") + e.target_name, e.damage],
 				text + _damage(e) + "\nCharge paid: %.1f" % e.cost, "you" if e.attacker == player_id else "enemy"]
 		"slam_hit":
 			return ["%s slams %s for %.1f" % [e.attacker_name, e.target_name, e.damage], "Weapon value %d x %.1f = %.1f" % [e.weapon, e.multiplier, e.base] + _damage(e), "you" if e.attacker == player_id else "enemy"]

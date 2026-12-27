@@ -187,7 +187,7 @@ func hear(e: Dictionary) -> void:
 			play_at("hit", at)
 		"blast":
 			if not e.splash:
-				play_at("shot", at)
+				play_at("spike" if e.spike else "shot", at)
 		"buff":
 			play_at("buff", at, -6.0 if own else -12.0)
 		"mend":

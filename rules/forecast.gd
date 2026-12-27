@@ -34,10 +34,10 @@ static func attack(attacker: SimActor, defender: SimActor, defense: int) -> Dict
 	out.low *= share
 	out.high *= share
 	out.average = out.average * share + maxf(0.0, attacker.buff_sum("aftershock") * 2.0 * finesse - armor) * float(GameData.routines.aftershock.per_power) * share
-	# Someone who stands and parries only has the pistol.
+	# Someone who stands and parries only has Spike.
 	var swings := not attacker.is_player or attacker.fight_back or attacker.attacking
 	out.per_second = out.average * out.hit / 100.0 * attacker.attack_rate() if swings else 0.0
-	out.dps = out.per_second  # with the pistol too
+	out.dps = out.per_second  # with Spike too
 	out.blast = 0.0
 	if attacker.knows("blast") and attacker.has_gun() and (attacker.is_player or uses_blast(attacker, defender)):
 		var def: Dictionary = GameData.routines.blast

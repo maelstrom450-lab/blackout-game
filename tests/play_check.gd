@@ -586,7 +586,7 @@ func _check_fight() -> void:
 	key(KEY_1, false)
 	await wait(0.9)
 	if origin == "breaker":
-		check(game.player().cooldowns.has("blast"), "Key 1 fires a Pistol Shot")
+		check(game.player().cooldowns.has("blast"), "Key 1 uses Spike")
 	if origin == "operator":
 		check(game.player().find_buff("plating") != null and not game.player().knows("sharpen"), "Key 1 puts Plating on, and Sharpen is still to be learned")
 	var guard := 0

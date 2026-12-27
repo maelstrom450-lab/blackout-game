@@ -5,7 +5,7 @@ extends SceneTree
 
 const RATE := 32000
 const SLOW := 16000  # for the long, dark backgrounds
-const LOUD := {"opening": 0.12, "step": 0.10, "click": 0.10, "hover": 0.05, "tick": 0.14, "page": 0.14, "swing": 0.15, "swing_big": 0.2, "loot": 0.14, "raise": 0.13, "heavy": 0.3, "slam": 0.32, "shot": 0.3, "hurt": 0.25, "death": 0.32}
+const LOUD := {"opening": 0.12, "step": 0.10, "click": 0.10, "hover": 0.05, "tick": 0.14, "page": 0.14, "swing": 0.15, "swing_big": 0.2, "loot": 0.14, "raise": 0.13, "heavy": 0.3, "slam": 0.32, "shot": 0.3, "spike": 0.26, "hurt": 0.25, "death": 0.32}
 
 var rng := RandomNumberGenerator.new()
 var rate := RATE
@@ -31,6 +31,7 @@ func _init() -> void:
 		"parry_2": func() -> PackedFloat32Array: return clang(0.46, 1390),
 		"parry_3": func() -> PackedFloat32Array: return clang(0.55, 1010),
 		"shot": pistol,
+		"spike": func() -> PackedFloat32Array: return add(add(zap(), rise(0.26, 3400, 380, 1.4), 0.0, 0.5), blow(0.3, 170, 46, 900, 0.5), 0.0, 0.7),
 		"slam": func() -> PackedFloat32Array: return add(add(blow(0.9, 105, 27, 420, 0.8), crunch(0.55, 800), 0.02, 0.5), rumble(0.9), 0.0, 0.5),
 		"growl": growl,
 		"death": func() -> PackedFloat32Array: return add(tone(1.5, 220, 46, 0.55), rumble(1.4), 0.0, 0.6),

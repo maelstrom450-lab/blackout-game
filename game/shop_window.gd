@@ -4,7 +4,7 @@ extends ServiceWindow
 
 ## What stands where, by kind. Each kind has a row of its own, the weakest first.
 const SHELVES := {
-	"Weapons": {"greatblade": "Two-hand", "blade": "One-hand", "knife": "Knife", "gun": "Pistol"},
+	"Weapons": {"greatblade": "Two-hand", "blade": "One-hand", "knife": "Knife", "gun": "Jack"},
 	"Armor": {"helmet": "Head", "vest": "Body", "bracers": "Arms", "cloak": "Back", "boots": "Feet", "shield": "Shield"},
 	"Weave armor: less armor, but it helps Barrier and Plating": {"hood": "Head", "coat": "Body", "gloves": "Arms", "mantle": "Back", "shoes": "Feet"},
 	"Supplies": {"med_gel": "Med Gel", "charge_cell": "Cell", "vial": "Empty Vial"}}
@@ -94,7 +94,7 @@ static func facts(item: Item) -> String:
 	if item.armor_value():
 		out.append("armor value %d" % item.armor_value())
 	if item.blast_value():
-		out.append("Sidearm +%d" % item.blast_value())
+		out.append("Spike +%d" % item.blast_value())
 	if item.is_supply() and item.def().has("amount"):
 		out.append("+%d %s" % [item.amount(), str(item.def().use).capitalize()])
 	out.append_array(item.bonus_text())

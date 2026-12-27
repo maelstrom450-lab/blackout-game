@@ -57,6 +57,7 @@ func _done() -> Dictionary:
 # --- Who wears what -------------------------------------------------------------------
 
 func _dress(a: SimActor, color: Color) -> void:
+	plan.points = a.spikes()
 	if a.tier == "drone":
 		_drone()
 		return
@@ -295,7 +296,10 @@ func _arms_of(a: SimActor) -> void:
 		var main: Item = a.worn.main
 		plan.two_handed = bool(main.def().get("two_handed", false))
 		_weapon("main", main)
-	if a.has_gun():
+	if a.spikes():
+		plan.off_kind = "jack"
+		_jack(_tint(a.worn.off), (a.worn.off as Item).tier, _headgear(a) != "")
+	elif a.has_gun():
 		plan.off_kind = "gun"
 		_pistol(_tint(a.worn.off))
 	elif a.worn.has("off") and (a.worn.off as Item).is_weapon():
@@ -967,6 +971,9 @@ func _hand(side: float, color: Color, finish: String, k: float) -> void:
 		var knuckle := Vector3(side * 0.024 * k, -0.4 - long, z)
 		var middle := Vector3(-side * 0.02 * k, -0.415 - long, z)
 		var tip := Vector3(-side * 0.032 * k, -0.375, z)
+		if side < 0.0 and plan.get("points", false) and i in [0, 1]:  # two straight fingers, for Spike
+			middle = Vector3(side * 0.018 * k, -0.442, z)
+			tip = Vector3(side * 0.006 * k, -0.482, z)
 		s.bar(knuckle, middle, 0.0125 * k, color, finish, 0.0, 0.012 * k).bar(middle, tip, 0.0122 * k, color, finish, 0.0, 0.009 * k)
 		s.ball(Vector3.ONE * 0.0135 * k, middle, color, finish, 0.0, 6)
 	s.bar(Vector3(side * 0.004 * k, -0.34, -0.04 * k), Vector3(-side * 0.022 * k, -0.375, -0.055 * k), 0.015 * k, color, finish, 0.0, 0.013 * k)
@@ -1354,6 +1361,32 @@ func _pistol(tint: Color) -> void:
 	s.on("off", Vector3.ZERO).block(Vector3(0.06, 0.15, 0.07), Vector3(0, -0.03, 0.02), DARK, "leather", 0.0, Vector3(14, 0, 0))
 	s.block(Vector3(0.075, 0.1, 0.4), Vector3(0, 0.07, -0.16), tint.lerp(DARK, 0.35), "metal").bar(Vector3(0, 0.08, -0.34), Vector3(0, 0.08, -0.48), 0.036, STEEL)
 	s.block(Vector3(0.085, 0.025, 0.24), Vector3(0, 0.08, -0.16), tint.lightened(0.3), "metal", 2.4).hoop(0.034, 0.012, Vector3(0, 0.08, -0.48), Color("ffb454"), "metal", 2.0, Vector3(90, 0, 0), 8)
+
+
+## A socket behind the left ear, a cable over the shoulder and down the arm, and a cuff that sends. Better ones have more cables and shine brighter.
+func _jack(tint: Color, tier: int, covered: bool) -> void:
+	var light := Color.from_hsv(tint.h, minf(1.0, tint.s * 1.25), 1.0)
+	var bright := 0.9 + tier * 0.3
+	var ear := 0.17 if covered else 0.125
+	s.on("head").block(Vector3(0.05, 0.085, 0.075), Vector3(-ear, 0.15, 0.05), DARK, "metal").ball(Vector3(0.022, 0.03, 0.03), Vector3(-ear - 0.025, 0.15, 0.05), light, "metal", bright + 1.0)
+	var top := -0.235 * w
+	for i in 1 + tier / 2:
+		var z := (i - tier / 4.0) * 0.032
+		var out := 0.012 * i
+		var color := light if i % 2 == 0 else DARK.lerp(tint, 0.4)
+		var glow := bright if i % 2 == 0 else 0.0
+		_cable("torso", [Vector3(-ear, 0.71, 0.05), Vector3(-ear - 0.01 - out, 0.62, 0.09 + z), Vector3(top + 0.03 - out, 0.555 + out, 0.055 + z), Vector3(top - 0.03 - out, 0.51, 0.02 + z)], color, glow)
+		_cable("arm_l", [Vector3(-0.035, 0.055, 0.02 + z), Vector3(-0.074 - out, -0.03, 0.012 + z), Vector3(-0.076 - out, -0.15, 0.006 + z), Vector3(-0.054, -0.3, z), Vector3(-0.056, -0.345, z)], color, glow)
+		_cable("fore_l", [Vector3(-0.056, 0.01, z), Vector3(-0.098 - out, -0.06, z), Vector3(-0.088 - out, -0.18, z), Vector3(-0.06, -0.27, z)], color, glow)
+	s.on("fore_l").tube([[-0.325, 0.046, 0.054], [-0.315, 0.056, 0.064], [-0.25, 0.062, 0.07], [-0.24, 0.05, 0.058]], DARK, "metal", 0.0, Transform3D.IDENTITY, 12, 2.4)
+	s.hoop(0.063, 0.008, Vector3(0, -0.285, 0), light, "metal", bright)
+	s.block(Vector3(0.03, 0.05, 0.05), Vector3(-0.066, -0.282, 0), tint, "metal").block(Vector3(0.012, 0.028, 0.028), Vector3(-0.084, -0.282, 0), light, "metal", bright + 1.0)
+	for z: float in [-0.022, 0.0]:  # the two fingers that point
+		s.ball(Vector3.ONE * 0.012, Vector3(0.006, -0.482, z), light, "metal", bright)
+
+
+func _cable(bone: String, path: Array[Vector3], color: Color, glow: float) -> void:
+	s.on(bone).cord(path, 0.011, color, "leather", glow)
 
 
 ## A curved street shield with a lit edge.

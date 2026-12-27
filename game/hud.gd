@@ -1022,7 +1022,7 @@ func _target_notes(p: SimActor, t: SimActor) -> Array[String]:
 	if main.sim.position_penalty(t, p):
 		notes.append("it has your flank")
 	if p.has_gun() and main.sim.in_cover(p, t):
-		notes.append("cover halves your Pistol Shot")
+		notes.append("cover halves your Spike")
 	var blocked := main.sim.blocked_reason(p, t, p.reach())
 	if blocked:
 		notes.append(blocked.to_lower())
@@ -1033,7 +1033,7 @@ func _target_notes(p: SimActor, t: SimActor) -> Array[String]:
 func _target_details(p: SimActor, t: SimActor, mine: Dictionary, theirs: Dictionary) -> Array[String]:
 	var lines: Array[String] = ["", "%s: damage %d-%d, armor value %d" % [t.weapon_name(), t.weapon_value(), t.swing_most(), t.armor_value()]]
 	if mine.blast or theirs.blast:
-		lines.append("Pistol Shot: %s" % ", ".join([("yours about %.0f" % mine.blast) if mine.blast else "", ("its about %.0f" % theirs.blast) if theirs.blast else ""].filter(func(x: String) -> bool: return x != "")))
+		lines.append("From afar: %s" % ", ".join([("your Spike about %.0f" % mine.blast) if mine.blast else "", ("its shot about %.0f" % theirs.blast) if theirs.blast else ""].filter(func(x: String) -> bool: return x != "")))
 	var drone := Drone.of(main.sim, p)
 	if drone:
 		var its := Forecast.attack(drone, t, main.sim.defense_change(drone, t))

@@ -23,7 +23,7 @@ static func fight(main: GameMain, before: SimActor, after: SimActor) -> Array[St
 	add.call("Your hit chance", a0.hit, a1.hit, "%", true)
 	add.call("Your damage per hit", a0.average, a1.average, "", true)
 	if a0.blast > 0.0 or a1.blast > 0.0:
-		add.call("Your Pistol Shot", a0.blast, a1.blast, "", true)
+		add.call("Your Spike", a0.blast, a1.blast, "", true)
 	add.call("Its hit chance", d0.hit, d1.hit, "%", false)
 	add.call("Its damage per hit", d0.average, d1.average, "", false)
 	var fair := func(s: float) -> float: return s if s < 3600.0 else INF  # an hour for one enemy is never
@@ -81,7 +81,7 @@ static func is_better(p: SimActor, item: Item) -> bool:
 	if item.armor_value() == old.armor_value() and item.family == old.family and item.def().has("gives"):
 		return item.tier > old.tier
 	if (item.blast_value() > 0) != (old.blast_value() > 0):
-		return false  # a shield and a pistol do different work
+		return false  # a shield and a jack do different work
 	return item.armor_value() > old.armor_value() or (item.family == old.family and item.blast_value() > old.blast_value())
 
 
@@ -98,7 +98,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	if item.armor_value():
 		lines.append("Armor value %d" % item.armor_value())
 	if item.blast_value():
-		lines.append("Pistol +%d" % item.blast_value())
+		lines.append("Spike +%d" % item.blast_value())
 	if item.is_supply() and item.def().has("amount"):
 		lines.append("+%d %s" % [item.amount(), item.def().use])
 	if item.family == "cooler":

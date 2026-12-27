@@ -427,7 +427,7 @@ func shield_bonus() -> int:
 	return floori(skill_total("shielding") * path_mod("shield_share", 1.0) * GameData.num("shield_parry_share"))
 
 
-## Seconds a parry takes off the wait for the next Pistol Shot.
+## Seconds a parry takes off the wait for the next Spike.
 func parry_loads() -> float:
 	return float(GameData.routines.blast.parry_loads)
 
@@ -504,11 +504,17 @@ func barrier_full() -> float:
 	return cast_power("barrier") * float(GameData.routines.barrier.seconds_per_power)
 
 
+## A jack for Spike. Gangers have it wired to a pistol, and shoot. In the data it is still "gun", and the skill "blast".
 func has_gun() -> bool:
 	return worn.has("off") and (worn.off as Item).def().has("blast")
 
 
-## A Breaker is pistol or Drone, never both at once: a drone that is out takes most of the pistol's punch.
+## Players, and copies of them, go straight into the head. Everyone else needs the pistol.
+func spikes() -> bool:
+	return origin != "" and has_gun()
+
+
+## A Breaker is Spike or Drone, never both at once: a drone that is out takes most of Spike's punch.
 func blast_share() -> float:
 	return perk("blast") * (float(GameData.routines.drone.pistol_share) if drone_out else 1.0)
 
@@ -593,7 +599,7 @@ func stance_share(as_stance: Stance) -> float:
 
 
 ## Charge per second. The same rule as health, with Focus in place of Recovery. Only standing in a fight is ours: there you
-## get half back, not all of it: the full rate pays for every pistol shot at every rank (2026-12-26).
+## get half back, not all of it: the full rate pays for every Spike at every rank (2026-12-26).
 func charge_regen(as_stance: Stance) -> float:
 	var t := GameData.tuning
 	var share := stance_share(as_stance)
@@ -605,7 +611,7 @@ func charge_regen(as_stance: Stance) -> float:
 
 
 ## What a routine costs now. Below 100 skill a player pays that percent of the price, but at least 5.
-## The pistol instead costs more the harder it hits, and much less for those who live by it.
+## Spike instead costs more the harder it hits, and much less for those who live by it.
 func charge_cost(routine: String) -> float:
 	var def: Dictionary = GameData.routines[routine]
 	var full := float(def.get("charge", 0.0))

@@ -942,7 +942,10 @@ func _move_bodies(e: Dictionary) -> void:
 			by.perform("toxin")
 		"blast":
 			if not e.splash:
-				by.perform("blast")
+				if e.spike:
+					by.gesture("spike")
+				else:
+					by.perform("blast")
 		"dispel":
 			by.perform("purge")
 		"identified":
@@ -1143,7 +1146,12 @@ func _draw_event(e: Dictionary) -> void:
 	if shot:
 		if not e.splash:
 			var reach := float(GameData.routines.blast.splash_radius) * (sim.find(e.attacker).path_mod("blast_radius", 1.0) if sim.find(e.attacker) else 1.0)
-			Effects.pistol_shot(self, from.muzzle(), to.position + Vector3.UP * 1.0, reach)
+			if e.spike:
+				Effects.spike(self, from.muzzle(), to.position, reach)
+			else:
+				Effects.pistol_shot(self, from.muzzle(), to.position + Vector3.UP * 1.0, reach)
+		elif e.spike and views.has(e.first):
+			Effects.spike_on(self, (views[e.first] as ActorView).position, to.position)
 	elif e.type == "attack":
 		var attacker := sim.find(e.attacker)
 		if attacker == null or attacker.origin == "" or e.label == "Rush":

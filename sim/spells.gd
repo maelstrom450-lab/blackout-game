@@ -54,7 +54,7 @@ static func why_not(sim: Simulation, a: SimActor, routine: String, target: SimAc
 		return "Not enough Charge for " + GameData.stat_name(routine)
 	match str(def.kind):
 		"blast":
-			return "No target" if target == null or not target.alive else "Pistol Shot needs an enemy target" if target.team == a.team else sim.blast_blocked(a, target)
+			return "No target" if target == null or not target.alive else "Spike needs an enemy target" if target.team == a.team else sim.blast_blocked(a, target)
 		"debuff":
 			return "No target" if target == null or not target.alive else sim.hex_blocked(a, target, routine)
 	return ""

@@ -28,6 +28,7 @@ var _cast_at := 0
 var _local := false
 var _flash := 0.0
 var _knock := Vector3.ZERO
+var _loading := ""  # the spell that is on its way
 
 
 ## Changes whenever something visible about the actor's gear does.
@@ -107,8 +108,10 @@ func setup(a: SimActor, is_local: bool) -> void:
 	add_child(_light)
 
 
-## Where a shot leaves the pistol.
+## Where a shot leaves the pistol, or a Spike the fingertips.
 func muzzle() -> Vector3:
+	if _figure.plan.get("off_kind", "") == "jack":
+		return (_figure.bones.fore_l as Node3D).global_transform * Vector3(0, -0.5, 0)
 	if _figure.bones.has("off"):
 		return (_figure.bones.off as Node3D).global_transform * Vector3(0, 0.08, -0.5)
 	return _figure.global_transform * (_figure.plan.get("muzzle", Vector3(-0.42, 1.05, -0.72)) as Vector3)
@@ -232,7 +235,7 @@ func _pose(a: SimActor, delta: float) -> void:
 	elif _figure.move in ["rush", "leap"]:
 		_figure.stop()
 	_figure.dazed = a.stun_ticks > 0
-	if _figure.dazed and _figure.move in ["raise", "weave", "aim"]:
+	if _figure.dazed and _figure.move in ["raise", "weave", "aim", "load"]:
 		_figure.stop()  # spoiled
 	_figure.pose(delta, speed / _body.scale.x, ahead, angle, fights, 0.32 if a.habit in ["rest", "done"] else 0.16 if a.sneaking else 0.0)
 
@@ -297,6 +300,10 @@ func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, t
 		_body.rotation.z = sin(Time.get_ticks_msec() * 0.012) * 0.2
 	_figure.flash(_flash)
 	_show_scab(a)
+	if a.spell != _loading:
+		_loading = a.spell
+		if _loading == "blast" and a.spikes():
+			gesture("load", Spells.seconds("blast"))
 	_pose(a, delta)
 	if a.look in ["gardener", "target dummy"]:
 		_bar.visible = false
