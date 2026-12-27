@@ -144,8 +144,11 @@ static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGen
 	a.display_name = def.name + (" Gunner" if gunner else "")
 	a.speed = def.speed
 	read_sheet(a, GameData.sheets["gunner" if gunner else tier][rank])
+	if a.knows("mend") and not tier in GameData.enemies.healers:
+		_trade_mend(a, gunner)
 	if tier == "boss" and rank <= int(GameData.enemies.boss_health.until_rank):
 		a.base_health = roundi(a.base_health * float(GameData.enemies.boss_health.times))
+	var weaver := player("breaker") if gunner else null  # gangers with a gun wear weave
 	for family: String in def.wears:
 		if family == "weapon":
 			family = "blade"
@@ -153,16 +156,28 @@ static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGen
 				family = pick(GameData.enemies.weapons, rng)
 		if family == "shield" and (gunner or a.weapon_data().has("two_handed")):
 			continue
-		_dress(a, family)
+		_dress(a, suited(weaver, family) if gunner else family)
 	if gunner:
 		_dress(a, "gun")
-		for item: Item in a.worn.values():
-			if item.def().get("needs", "") == "plate":
-				a.worn[item.slots()[0]] = Item.make(suited(player("breaker"), item.family), item.tier)
+	if a._held_worth() > int(a.sheet.weapon) or a._worn_worth() > int(a.sheet.armor):  # better armed than in the original: deadlier, but easier to bring down
+		a.base_health = roundi(a.base_health * float(GameData.enemies.armed_health))
 	set_hit(a)
 	a.mind = SimActor.Mind.WANDER
 	ward_up(a)
 	return _fill(a)
+
+
+## Most of the original's monsters heal themselves, for one to two times their health in a fight. Here only bosses do. The others
+## get some health and a stronger weapon for it, so fights are shorter and hit harder instead of starting over.
+static func _trade_mend(a: SimActor, gunner: bool) -> void:
+	var rules: Dictionary = GameData.enemies.no_mend
+	var health := a.base_health + roundi(mini(a.skill_total("mend"), a.attribute_sum()) * float(rules.health_per_point))
+	var sheet := a.sheet.duplicate(true)
+	sheet.casts.erase("mend")
+	if not gunner:  # its weapon is the pistol, and with a better blade it would stop shooting
+		sheet.weapon = roundi(int(sheet.weapon) * float(rules.weapon))
+	read_sheet(a, sheet)
+	a.base_health = health
 
 
 ## Attributes, health and what it resists, from a sheet.
@@ -243,8 +258,7 @@ static func make_keeper(e: SimActor, def: Dictionary) -> void:
 	e.machine_share = float(def.machines)
 	read_sheet(e, GameData.sheets[def.sheet])
 	for item: Item in e.worn.values():
-		while item.tier > 0 and e.cannot_use(item) != "":
-			item.tier -= 1
+		_dress(e, item.family)
 	set_hit(e)
 	e.wards = def.wards
 	e.heals_below = float(GameData.enemies.heals_below)

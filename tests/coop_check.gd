@@ -227,6 +227,18 @@ func _guest() -> void:
 	await shot("2_fight")
 	check(await until(func() -> bool: return game.sim.find(foe.id) == null, 35.0), "and it goes on by itself until they are down")
 	check(game.player().xp_total > had, "XP arrives")
+	# A click on the friend's bar, and a buff that lands on them alone.
+	for down: bool in [true, false]:
+		var press_bar := InputEventMouseButton.new()
+		press_bar.button_index = MOUSE_BUTTON_LEFT
+		press_bar.position = game.hud._mates[0].get_global_rect().get_center() * get_viewport().get_screen_transform().get_scale()
+		press_bar.global_position = press_bar.position
+		press_bar.pressed = down
+		Input.parse_input_event(press_bar)
+		await get_tree().process_frame
+	check(game.selected_id == friend().id and not game.engaged, "A click on a friend's bar targets them")
+	game.cast("plating", false)
+	check(await until(func() -> bool: return friend().find_buff("plating") != null, 5.0) and game.player().find_buff("plating") == null, "and a buff lands on them, not on you")
 	await wait(1.0)
 	check(game.net.mirror.resyncs == 0, "The two worlds never differed")
 	had = game.player().xp_total

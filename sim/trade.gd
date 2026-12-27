@@ -62,8 +62,11 @@ static func buy_price(item: Item, a: SimActor, arena: Arena = null) -> int:
 	return maxi(1, ceili(item.price() * lerpf(markup, 1.0, _haggle(a))))
 
 
+## Gels and cells drop so often that shops pay only a fifth of what they pay for anything else.
 static func sell_price(item: Item, a: SimActor) -> int:
-	return maxi(1, floori(item.price() * lerpf(GameData.gear.shop.buy_multiplier, 1.0, _haggle(a))))
+	var shop: Dictionary = GameData.gear.shop
+	var share := float(shop.supply_share) if item.family in shop.supplies else 1.0
+	return maxi(1, floori(item.price() * lerpf(shop.buy_multiplier, 1.0, _haggle(a)) * share + 0.0001))
 
 
 ## Fresh stock always on offer: supplies up to your rank, and gear up to one tier past what you can use,

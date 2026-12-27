@@ -61,7 +61,7 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			return ["%s%s for %.1f" % [e.attacker_name, ("'s Spike also catches " if e.splash else " spikes ") + e.target_name if e.spike else ("'s shot also catches " if e.splash else " shoots ") + e.target_name, e.damage],
 				text + _damage(e) + "\nCharge paid: %.1f" % e.cost, "you" if e.attacker == player_id else "enemy"]
 		"slam_hit":
-			return ["%s slams %s for %.1f" % [e.attacker_name, e.target_name, e.damage], "Weapon value %d x %.1f = %.1f" % [e.weapon, e.multiplier, e.base] + _damage(e), "you" if e.attacker == player_id else "enemy"]
+			return ["%s slams %s for %.1f" % [e.attacker_name, e.target_name, e.damage], "Weapon value %d x %.1f = %.1f" % [e.weapon, e.multiplier, e.base] + _damage(e) + ("\nA marked attack takes at least %d%% of your health" % roundi(e.at_least * 100) if e.has("at_least") else ""), "you" if e.attacker == player_id else "enemy"]
 		"shock":
 			return ["%s's Arc Field shocks %s for %.1f" % [e.attacker_name, e.target_name, e.damage],
 				"Power: %d - half of Immunity %d = %d\nBase: %.2f x %d = %.1f" % [e.total, e.immunity, e.power, GameData.routines.arc_field.per_power, e.power, e.base] + _damage(e), "you" if e.attacker == player_id else "enemy"]

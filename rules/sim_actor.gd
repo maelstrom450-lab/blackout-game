@@ -498,7 +498,7 @@ func mastery(own: int, part: String) -> int:
 
 ## Damage before armor and Muscle: the weapon, Gear Mastery and Sharpen. Skill decides whether you hit, not how hard.
 func weapon_value() -> int:
-	var own := int(sheet.weapon) if sheet else main_item().weapon_value() if worn.has("main") else int(weapon_data().weapon[0])
+	var own := maxi(int(sheet.weapon), _held_worth()) if sheet else main_item().weapon_value() if worn.has("main") else int(weapon_data().weapon[0])
 	if weapon_data().has("two_handed"):
 		own = roundi(own * path_mod("two_handed_value", 1.0))
 	return maxi(1, roundi((own + mastery(own, "weapon") + buff_sum("weapon_value")) * perk("weapon")))
@@ -507,7 +507,7 @@ func weapon_value() -> int:
 ## Damage stopped per hit: worn armor, Gear Mastery, Plating, and a Barrier that is still up.
 func armor_value() -> int:
 	if not _cache.has("*armor"):
-		var own := int(sheet.get("armor", natural.get("armor", 0)))
+		var own := maxi(int(sheet.get("armor", natural.get("armor", 0))), _worn_worth())
 		if sheet and team == 1:  # a bit softer than in the original (2026-12-26)
 			own = roundi(own * GameData.num("boss_armor" if tier == "boss" else "enemy_armor"))
 		if sheet.is_empty():
@@ -566,13 +566,29 @@ func cannot_use(item: Item) -> String:
 	return "Needs " + " and ".join(missing) if missing else ""
 
 
-## What an enemy wears shows how strong it is; its numbers come from its sheet.
+## An enemy wears the best its attributes and its skill allow, by the same rules as a player (Jacob, 2026-12-27).
 func _suits(item: Item) -> bool:
 	if sheet.is_empty():
 		return true
-	if item.def().has("armor"):
-		return item.armor_value() * 6 <= int(sheet.armor) * (2 if item.def().slot == "body" else 4 if item.family == "shield" else 1)
-	return not item.is_weapon() or item.weapon_value() <= int(sheet.weapon)
+	var needs := item.needs()
+	for stat: String in needs:
+		if stat_base(stat) < int(needs[stat]) if attributes.has(stat) else int(sheet.get("shot" if stat == "blast" else "hit", 0)) < int(needs[stat]):
+			return false
+	return true
+
+
+## An enemy counts as the better of its sheet and its gear. A weapon counts as a one-hander of its tier, so that the kind of
+## weapon it happens to carry makes no difference, and a shield is left out: the sheet has its parry already.
+func _held_worth() -> int:
+	return int(GameData.gear.families.blade.weapon[main_item().tier]) if team == 1 and worn.has("main") and not main_item().def().has("single") else 0
+
+
+func _worn_worth() -> int:
+	var sum := 0
+	if sheet and team == 1:
+		for slot: String in worn:
+			sum += (worn[slot] as Item).armor_value() if slot != "off" else 0
+	return sum
 
 
 ## Whether this class could ever use it, with everything it needs raised as far as it goes.

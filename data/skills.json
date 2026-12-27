@@ -31,7 +31,7 @@
     "purge": {"name": "Dispel", "group": "caster", "links": ["nerve", "wits", "signal"], "text": "Takes up to three bad effects off you or the friend you have selected, and keeps those same ones off for a while"},
     "rend": {"name": "Rend", "group": "melee", "links": ["muscle", "muscle", "reflex"], "text": "A hit that leaves the enemy bleeding for a while"},
     "rally": {"name": "Rally", "group": "melee", "links": ["nerve", "muscle", "muscle"], "text": "Raises weapon and armor value for you and everyone near you"},
-    "drone": {"name": "Drone", "group": "caster", "links": ["nerve", "wits", "wits"], "text": "A companion that attacks your target and keeps it busy. Its health, hits, parries and armor all grow from this. It takes half damage, and your buffs and Mend work on it"},
+    "drone": {"name": "Drone", "group": "caster", "links": ["nerve", "wits", "wits"], "text": "A companion that attacks your target and keeps it busy. Its health, hits, parries and armor all grow from this. It takes half damage. Click it to cast your buffs and Mend on it"},
     "toxin": {"name": "Toxin", "group": "guns", "links": ["nerve", "signal", "signal"], "text": "Poisons a target and whoever stands beside it. Ignores armor, and builds up to three times"},
     "aftershock": {"name": "Aftershock", "group": "melee", "links": ["nerve", "nerve", "signal"], "text": "Each hit lands a second time a moment later, for part of its damage"},
     "quicken": {"name": "Quicken", "group": "utility", "links": ["nerve", "wits", "reflex"], "text": "You move and swing faster"},
@@ -43,7 +43,7 @@
     "overclock": {"name": "Overclock", "group": "core", "links": ["nerve", "wits", "wits"], "text": "Raises all five attributes of you or a friend, and with them every skill"},
     "plating": {"name": "Plating", "group": "core", "links": ["nerve", "wits", "wits"], "text": "Raises the armor value of you or a friend, so every hit hurts less"},
     "sharpen": {"name": "Sharpen", "group": "core", "links": ["nerve", "wits", "wits"], "text": "Raises the weapon value of you or a friend, so every hit does more"},
-    "mend": {"name": "Mend", "group": "core", "links": ["nerve", "wits", "muscle"], "text": "Heals you, or the friend you have selected. The Heal type key chooses how: all at once, or slowly over 20 seconds. Someone who is healing slowly can't also be healed at once. Every further heal at once within a minute is a quarter weaker"},
+    "mend": {"name": "Mend", "group": "core", "links": ["nerve", "wits", "muscle"], "text": "Heals you, or the friend you have selected. The Heal type key chooses how: all at once, or slowly over 20 seconds. You can only switch on safe ground. How strong a caster your class is counts for the slow kind, and for healing others. Someone who is healing slowly can't also be healed at once. Every further heal at once within a minute is a quarter weaker"},
     "lamp": {"name": "Lamp", "group": "core", "links": ["nerve", "wits", "signal"], "text": "Light, so you see further in dark places. Enemies notice you sooner too. Cast it on yourself again to put it out"}
   }
 }

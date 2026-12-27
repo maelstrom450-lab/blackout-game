@@ -16,8 +16,9 @@ static func now(p: SimActor, skill: String) -> String:
 	match str(def.get("kind", "")):
 		"mend":
 			var used := mini(p.cast_power("mend"), p.attribute_sum())
+			var slow := mini(floori(p.cast_power("mend") * p.cast_share() + 0.0001), p.attribute_sum())
 			var extra := p.path_mod("mend_power", 1.0)
-			return "Heals %d at once, or %d over %d s" % [roundi(used * float(def.heal_per_power) * extra), roundi(used * float(def.regen_per_power) * extra), def.duration]
+			return "On yourself: %d at once, or %d over %d s" % [roundi(used * float(def.heal_per_power) * extra), roundi(slow * float(def.regen_per_power) * extra), def.duration]
 		"buff", "debuff", "shout", "rally", "strike", "taunt":
 			var power := p.cast_power(skill) if def.kind == "debuff" or def.kind != "buff" else mini(p.cast_power(skill), p.attribute_sum())
 			var b := Buff.make(skill, p.id, power, p.origin == "paragon", p.origin)

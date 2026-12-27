@@ -4,6 +4,8 @@ extends Node3D
 
 const ZOOM_MIN := 10.0
 const ZOOM_MAX := 26.5
+const TAB_REACH := 14.0  # how far away Tab still finds someone
+const TAB_FIGHT := 9.0  # and while somebody is after you
 const LEAVE_DISTANCE := 6.0  # walking this far from your target ends the fight
 const PICK_PIXELS := 48.0
 const LOOK_DISTANCE := 20.0  # past this you lose sight of someone in town
@@ -19,6 +21,8 @@ var pending_lobby := 0  # an invitation accepted before picking a character
 var auto_origin := ""  # tests set this to skip the menu
 var auto_map := "yard"
 var save_id := ""
+var _tabbed: Array[int] = []  # who Tab has had already, and when it was last used
+var _tabbed_at := 0
 var paused := false
 var player_id := 0
 var selected_id := 0:
@@ -450,12 +454,12 @@ func threat(e: SimActor) -> int:
 func _engage(ground := false) -> void:
 	var p := player()
 	var t := target()
-	if ground and not after_us(t):
+	if ground and not (after_us(t) and sim.can_see(p, t)):
 		t = _nearest_foe(6.0)
 		if t == null:
 			return
 		selected_id = t.id
-	engaged = t != null and t.alive and t.team == 1
+	engaged = t != null and t.alive and t.team == 1 and sim.can_see(p, t)  # nobody runs at what they can't see
 	_fought_at = p.pos
 	_unseen = 0.0
 	if engaged:
@@ -644,7 +648,7 @@ func cast(routine: String, on_self: bool) -> void:
 				return
 			selected_id = t.id
 		if kind in ["rush", "breach"] and t:
-			engaged = engaged or player().fight_back
+			engaged = engaged or (player().fight_back and sim.can_see(player(), t))
 		command(SimCommand.Type.CAST, routine, t.id if t else 0)
 	elif kind == "identify":
 		if looking and not on_self:
@@ -829,22 +833,40 @@ func pick(at: Vector2) -> SimActor:
 	return best
 
 
-## Tab cycles through visible enemies from nearest to farthest.
+## Tab goes through the enemies close by, nearest first, and starts over when it has had them all. In a fight it stays with
+## those who are after you, so it never sends you off to somebody far away.
 func select_next() -> void:
-	var seen: Array[SimActor] = []
+	var p := player()
+	var near: Array[SimActor] = []
 	for a in sim.actors:
-		if a.team == 1 and sim.can_see(player(), a):
-			seen.append(a)
-	if seen.is_empty():
+		if a.team == 1 and a.alive and a.pos.distance_to(p.pos) <= TAB_REACH and _plainly_seen(a):
+			near.append(a)
+	var fight := near.filter(func(a: SimActor) -> bool: return a.id == selected_id and engaged or after_us(a) and a.pos.distance_to(p.pos) <= TAB_FIGHT)
+	if fight:
+		near.assign(near.filter(func(a: SimActor) -> bool: return a in fight or a.pos.distance_to(p.pos) <= 4.0))
+	if near.is_empty():
 		return
-	seen.sort_custom(func(a: SimActor, b: SimActor) -> bool:
-		return a.pos.distance_squared_to(player().pos) < b.pos.distance_squared_to(player().pos))
-	var index := -1
-	for i in seen.size():
-		if seen[i].id == selected_id:
-			index = i
-	selected_id = seen[(index + 1) % seen.size()].id
+	near.sort_custom(func(a: SimActor, b: SimActor) -> bool:
+		return a.pos.distance_squared_to(p.pos) < b.pos.distance_squared_to(p.pos))
+	var now := Time.get_ticks_msec()
+	if now - _tabbed_at > 4000:
+		_tabbed.clear()
+	_tabbed_at = now
+	var fresh := near.filter(func(a: SimActor) -> bool: return a.id != selected_id and not a.id in _tabbed)
+	if fresh.is_empty():
+		_tabbed.clear()
+		fresh = near.filter(func(a: SimActor) -> bool: return a.id != selected_id or near.size() == 1)
+	if selected_id:
+		_tabbed.append(selected_id)
+	selected_id = fresh[0].id
 
+
+## Seen by your own eyes and on your screen. A shot lights up whoever fires for a moment, also when they fire at a friend:
+## that is not enough to go after them.
+func _plainly_seen(a: SimActor) -> bool:
+	var at := to_world(a.pos) + Vector3.UP * 0.9
+	return sim.can_see(player(), a) and (a.flash_ticks == 0 or after_us(a)) \
+			and not camera.is_position_behind(at) and get_viewport().get_visible_rect().has_point(camera.unproject_position(at))
 
 static func to_world(p: Vector2) -> Vector3:
 	return Vector3(p.x, 0.0, p.y)

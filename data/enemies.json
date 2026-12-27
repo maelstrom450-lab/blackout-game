@@ -1,6 +1,6 @@
 {
   "weapons": {"blade": 3, "knife": 2, "greatblade": 5},
-  "rank_health": 0, "rank_charge": 0, "heals_below": 0.6,
+  "rank_health": 0, "rank_charge": 0, "heals_below": 0.6, "healers": ["boss"], "armed_health": 0.7, "no_mend": {"health_per_point": 1.0, "weapon": 1.12},
   "tiers": {
     "stray": {"name": "Stray", "speed": 4.2, "wears": ["weapon"]},
     "grunt": {"name": "Grunt", "speed": 4.6, "wears": ["weapon", "vest"]},

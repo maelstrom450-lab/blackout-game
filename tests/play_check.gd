@@ -402,6 +402,18 @@ func _check_windows() -> void:
 	check(game.hud.details, "Its button shows the full numbers")
 	await click(middle(game.hud._target_more))
 	check(not game.hud.details, "and hides them")
+	var caster := game.sim.add(ActorFactory.enemy("elite", 8), game.player().pos + Vector2(30, 0))
+	caster.skills.curse = maxi(1, int(caster.skills.get("curse", 0)))
+	caster.charge = caster.charge_max * 0.4
+	game.selected_id = caster.id
+	await wait(0.2)
+	var blue: ProgressBar = game.hud._target_charge
+	check(blue.visible and blue.size.y < 10 and blue.size.y >= 5 and absf(blue.value / blue.max_value - caster.charge / caster.charge_max) < 0.02, "A slim bar shows the Charge of whoever casts: %s, %.0f of %.0f" % [blue.size, blue.value, blue.max_value])
+	await shot("14_charge")
+	caster.skills.clear()
+	await wait(0.2)
+	check(not blue.visible, "and there is none for those who don't")
+	caster.alive = false
 	game.selected_id = 2
 	var tall := logs.size.y
 	await click(middle(all.map._arrow))
@@ -579,6 +591,35 @@ func _check_fight() -> void:
 	await wait(0.6)
 	await tap(KEY_TAB)
 	check(game.selected_id == foe.id, "Tab selects the visible enemy")
+	# Two on you and one farther off: Tab goes back and forth between the two, and nobody runs at what is out of sight.
+	var here := game.player().pos
+	var second := game.sim.add(ActorFactory.enemy("stray", 0), here + Vector2(3, 0))
+	var third := game.sim.add(ActorFactory.enemy("stray", 0), here + Vector2(0, 11))
+	var hold := foe.pos
+	for who: SimActor in [foe, second, third]:
+		who.mind = SimActor.Mind.NONE
+	foe.pos = here + Vector2(-3, 1)
+	for who: SimActor in [foe, second]:
+		who.target_id = game.player_id
+		who.attacking = true
+	await wait(0.1)
+	var tabbed: Array[int] = []
+	for i in 4:
+		await tap(KEY_TAB)
+		tabbed.append(game.selected_id)
+	check(tabbed.count(foe.id) == 2 and tabbed.count(second.id) == 2 and not third.id in tabbed, "In a fight Tab only goes through those who are on you: %s" % str(tabbed))
+	third.pos = here + Vector2(60, 60)
+	game.selected_id = third.id
+	game._engage()
+	check(not game.engaged, "Nobody runs at an enemy they can't see")
+	for who: SimActor in [second, third]:
+		who.alive = false
+	foe.attacking = false
+	foe.target_id = 0
+	foe.pos = hold
+	foe.mind = SimActor.Mind.WANDER
+	game.selected_id = foe.id
+	await wait(0.2)
 	if origin == "breaker":
 		await tap(KEY_2)
 		await wait(0.9)
@@ -1530,7 +1571,11 @@ func _check_group() -> void:
 	await press("Teach routines")
 	await tap(KEY_F1)
 	game.player().charge = game.player().charge_max
+	var stood := game.player().pos
+	game.player().pos = game.sim.arena.safe_zone.get_center()
 	await tap(KEY_V)
+	await wait(0.2)
+	game.player().pos = stood
 	await tap(slots[origin][1], true)
 	await wait(0.9)
 	check(game.player().find_buff("mend") != null, "Mend works as regeneration")

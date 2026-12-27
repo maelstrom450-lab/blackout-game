@@ -33,6 +33,7 @@ var _stand: Button
 var _menu_tiles: Array[KeyTile] = []
 var _target: Label
 var _target_bar: ProgressBar
+var _target_charge: ProgressBar
 var _target_name: Label
 var _target_rank: TextureRect
 var _target_danger: Label
@@ -111,7 +112,11 @@ func _ready() -> void:
 	_build_target()
 	var group := _window("mates", "Group", 220)
 	for i in World.MOST_PLAYERS - 1:
-		_mates.append(Ui.bar(group, Color("4f9f7a"), 17))
+		var mate := Ui.bar(group, Color("4f9f7a"), 17)
+		mate.mouse_filter = Control.MOUSE_FILTER_STOP
+		mate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		mate.gui_input.connect(_on_mate.bind(mate))
+		_mates.append(mate)
 	gear = GearPanel.new()
 	gear.main = main
 	add_child(gear)
@@ -442,7 +447,12 @@ func _build_target() -> void:
 	_target_more = Ui.button(top, "+", func() -> void: _set_details(not details))
 	_target_more.tooltip_text = "Show or hide the full numbers of the fight"
 	_target_more.custom_minimum_size = Vector2(22, 20)
-	_target_bar = Ui.bar(v, Color("b0402f"), 21)
+	var bars := VBoxContainer.new()
+	bars.add_theme_constant_override("separation", 2)
+	v.add_child(bars)
+	_target_bar = Ui.bar(bars, Color("b0402f"), 21)
+	_target_charge = Ui.bar(bars, Color("3f78c8"), 7)
+	_target_charge.mouse_filter = Control.MOUSE_FILTER_PASS
 	# One row: what works on it to the left, what it wears to the right.
 	_target_row = Ui.row(v, 8)
 	_target_effects = HFlowContainer.new()
@@ -818,6 +828,19 @@ func _update_mates(p: SimActor) -> void:
 		_mates[i].visible = i < mates.size()
 		if _mates[i].visible:
 			Ui.set_bar(_mates[i], mates[i].health, 1.0, "%s%s" % [mates[i].name, "" if mates[i].map == main.sim.arena.map_id else ", " + mates[i].place])
+			_mates[i].set_meta("who", mates[i].id)
+			_mates[i].tooltip_text = "Click to target %s, for your buffs and healing" % mates[i].name
+
+
+## A click on a friend's bar targets them, as long as they are in the same place.
+func _on_mate(event: InputEvent, bar: ProgressBar) -> void:
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	bar.accept_event()
+	var t := main.sim.find(int(bar.get_meta("who", 0)))
+	if t:
+		main.selected_id = t.id
+		main.engaged = false
 
 
 ## What clicking a pack item does because of the open window, or "".
@@ -974,6 +997,7 @@ func _update_target(p: SimActor) -> void:
 	if not windows.target.visible:
 		return
 	_target_bar.visible = t != null
+	_target_charge.visible = t != null and _uses_charge(t)
 	_target_identify.visible = p.can_use("identify")
 	_target_more.visible = t != null and t.team == 1
 	_target_rank.visible = t != null and (t.is_player or t.team == 1)
@@ -990,6 +1014,8 @@ func _update_target(p: SimActor) -> void:
 		return
 	Ui.paint_bar(_target_bar, Color("3f9a59") if t.team == 0 else Color("b0402f"))
 	Ui.set_bar(_target_bar, t.hp, t.health_max, "%d / %d" % [ceili(t.hp), t.health_max])
+	Ui.set_bar(_target_charge, t.charge, t.charge_max, "")
+	_target_charge.tooltip_text = "Charge %d / %d. Spells take it: when it runs out, so do they" % [floori(t.charge), t.charge_max]
 	_target_name.text = t.display_name
 	if _target_rank.visible:
 		_target_rank.texture = RankMark.icon(t.rank(), -1, 18)
@@ -1026,6 +1052,11 @@ func _update_target(p: SimActor) -> void:
 		lines.append_array(_target_details(p, t, mine, theirs))
 	_target.text = "\n".join(lines).strip_edges()
 	_target.visible = _target.text != ""
+
+
+## Whoever has no spells gets no bar for them.
+static func _uses_charge(t: SimActor) -> bool:
+	return t.charge_max > 0 and (t.is_player or GameData.routines.keys().any(func(r: String) -> bool: return float(GameData.routines[r].get("charge", 0.0)) > 0.0 and t.knows(r)))
 
 
 ## What matters right now about an enemy, in a few words each.
@@ -1121,7 +1152,8 @@ func _update_keys(p: SimActor) -> void:
 			about = "Use a %s from your pack" % main.action_name(action)
 		elif action == "toggle_mend":
 			note = "slow" if p.mend_as_regen else "now"
-			about = "Mend heals %s. Press to switch." % ("over time" if p.mend_as_regen else "at once")
+			can = main.sim.can_switch_mend(p)
+			about = "Mend heals %s. %s" % ["over time" if p.mend_as_regen else "at once", "Press to switch" if can else "You can only switch on safe ground"]
 		elif action:
 			about = {"refresh": "Cast all your buffs again, one after another. Walking calls off the rest", "use": "Take loot, talk, read, open, go through", "repair_all": "Repair everything you wear and carry", "swap_set": "Switch to your other set of weapons"}.get(action, main.action_name(action))
 		key_buttons[i].show_action(action, main.action_name(action) if action else "", note, wait, can, about + "\nRight-click to choose what it does and its key. Drag it onto another to swap them")

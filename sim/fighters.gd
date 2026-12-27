@@ -97,7 +97,7 @@ static func _run(sim: Simulation, e: SimActor, def: Dictionary) -> void:
 	for o in sim.actors.duplicate():
 		if o.alive and o.team != e.team and not o.cooldowns.has("run over") and o.pos.distance_to(e.pos) <= float(def.wide):
 			o.cooldowns["run over"] = GameData.ticks(2.0)
-			_blow(sim, e, o, float(def.damage))
+			_blow(sim, e, o, float(def.damage), true)
 	if Errands.smashed(sim, e) or not e.cooldowns.has("run") or not sim.arena.walkable(e.pos, e.pos + e.facing * 0.7, false):
 		e.habit = ""
 		e.cooldowns.charge = GameData.ticks(def.every)
@@ -107,10 +107,13 @@ static func _run(sim: Simulation, e: SimActor, def: Dictionary) -> void:
 		e.pos += e.facing * float(def.speed) * Simulation.DT
 
 
-static func _blow(sim: Simulation, e: SimActor, o: SimActor, share: float) -> void:
+## A boss's marked attack takes a good part of your health if you stay in it (`marked`), whatever armor you wear.
+static func _blow(sim: Simulation, e: SimActor, o: SimActor, share: float, marked := false) -> void:
 	sim._mark_combat(e, o)
 	var info := {"attacker": e.id, "target": o.id, "attacker_name": e.display_name, "target_name": o.display_name, "hit": true,
 		"weapon": e.heavy_value(), "multiplier": share, "base": e.heavy_value() * share, "label": "Slam"}
+	if marked and e.tier == "boss":
+		info.at_least = GameData.num("marked_health")
 	sim._roll_damage(o, info)
 	Gear.wear_from_hit(sim, e, o, info, false)
 	sim._emit("slam_hit", info)
@@ -132,7 +135,7 @@ static func land_wide(sim: Simulation, e: SimActor) -> void:
 	for o in sim.actors.duplicate():
 		if o.alive and o.team != e.team and in_swing(e, o.pos) and sim.arena.sees(e.pos, o.pos):
 			struck = true
-			_blow(sim, e, o, float(def.damage))
+			_blow(sim, e, o, float(def.damage), true)
 	e.cooldowns.wide = GameData.ticks(def.every)
 	e.cooldowns.open = GameData.ticks(def.open_hit if struck else def.open_miss)
 	e.acted_ticks = 0

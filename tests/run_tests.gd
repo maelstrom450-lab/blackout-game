@@ -171,8 +171,11 @@ func _test_sim() -> void:
 	var friend := sim.add(ActorFactory.player("operator"), Vector2(5, 0))
 	var far := sim.add(ActorFactory.player("operator"), Vector2(9, 0))
 	order(sim, caster, SimCommand.Type.CAST, "plating", caster.id)
-	check(sim.tick == 1 and friend.find_buff("plating") != null and far.find_buff("plating") == null, "Caster buffs reach allies within 8 m only")
+	check(sim.tick == 1 and caster.find_buff("plating") != null and friend.find_buff("plating") == null, "A buff on yourself reaches nobody else")
 	check(is_equal_approx(caster.charge, 45.0), "A beginner pays the least for a routine")
+	caster.cooldowns.clear()
+	order(sim, caster, SimCommand.Type.CAST, "plating", friend.id)
+	check(friend.find_buff("plating") != null and far.find_buff("plating") == null, "Cast on a friend, it lands on that friend alone")
 
 	_regen_checks()
 	_cast_times()
@@ -378,7 +381,15 @@ func _mend_rules() -> void:
 	order(sim, b, SimCommand.Type.TOGGLE_MEND)
 	order(sim, b, SimCommand.Type.CAST, "mend", b.id)
 	var slow := b.find_buff("mend")
-	check(slow != null and absf(slow.heal_per_second * 20.0 - 1.875 * mini(b.cast_power("mend"), b.attribute_sum()) * 0.75) < 0.01, "Right after an instant heal the slow one is weaker too")
+	check(slow != null and absf(slow.heal_per_second * 20.0 - 1.875 * mini(floori(b.cast_power("mend") * 0.75 + 0.0001), b.attribute_sum()) * 0.75) < 0.01, "Right after an instant heal the slow one is weaker too, and a Bruiser gets 75% of it")
+	var town := Simulation.new(1, true, false, "station")
+	var c := town.add(ActorFactory.typical("bruiser", 5), town.arena.spawn)
+	order(town, c, SimCommand.Type.TOGGLE_MEND)
+	check(c.mend_as_regen, "On safe ground you choose how Mend heals")
+	town.travel("drains")
+	c.pos = town.actors.filter(func(e: SimActor) -> bool: return e.team == 1)[0].pos
+	order(town, c, SimCommand.Type.TOGGLE_MEND)
+	check(c.mend_as_regen and not town.can_switch_mend(c), "Anywhere else you are stuck with your choice")
 	order(sim, b, SimCommand.Type.TOGGLE_MEND)
 	b.charge = 50.0
 	b.cooldowns.erase("mend")
@@ -1136,6 +1147,7 @@ func _test_tricks() -> void:
 	var plain := [Trade.buy_price(item, t), Trade.sell_price(item, t)]
 	t.skills.haggle = 60
 	t.touch()
+	check([Trade.sell_price(Item.make("med_gel", 3), ActorFactory.player("bruiser")), Trade.sell_price(Item.make("charge_cell", 5), ActorFactory.player("bruiser"))] == [32, 280], "Shops pay a tenth of the price for gels and cells")
 	check(plain == [480, 120] and Trade.buy_price(item, t) < 480 and Trade.sell_price(item, t) > 120 and Trade.buy_price(item, t) >= Trade.sell_price(item, t),
 		"Haggle turns %s into %s" % [str(plain), str([Trade.buy_price(item, t), Trade.sell_price(item, t)])])
 	var b := ActorFactory.typical("breaker", 10)
@@ -5537,7 +5549,24 @@ func _test_alerts() -> void:
 	ready.charge = 100.0
 	ready.hp = ready.health_max * 0.5
 	sim._ward(ready)
-	check(ready.hp > ready.health_max * 0.5 and ready.charge < 100.0, "and mend themselves when badly hurt, for Charge")
+	check(ready.hp <= ready.health_max * 0.5 and not ready.knows("mend"), "but do not heal themselves")
+	var healer := ActorFactory.enemy("boss", 6)
+	healer.charge = 100.0
+	healer.hp = healer.health_max * 0.5
+	sim._ward(healer)
+	check(healer.hp > healer.health_max * 0.5 and healer.charge < 100.0, "A boss mends itself when badly hurt, for Charge")
+	var dressed := true
+	for tier: String in GameData.enemies.tiers:
+		for rank in GameData.rank_names.size():
+			for gun: bool in [false, true]:
+				var foe := ActorFactory.enemy(tier, rank, gun)
+				for slot: String in foe.worn:
+					var worn: Item = foe.worn[slot]
+					var better := Item.make(worn.family, mini(worn.tier + 1, GameData.gear.tiers.size() - 1))
+					if foe.cannot_use(worn) != "" and worn.tier > 0 or better.tier > worn.tier and foe.cannot_use(better) == "" or slot in ["neck", "belt", "implant"] or slot.contains("ring"):
+						dressed = false
+						print("  %s of rank %d: %s" % [tier, rank, worn.title()])
+	check(dressed, "Every enemy wears the best it can use, and no jewelry")
 
 
 func _test_journey_bruiser() -> void:
@@ -5854,7 +5883,10 @@ func _test_drone() -> void:
 	check(d != null and p.charge < paid and d.natural.taken == 0.5, "The Drone key builds one, for Charge")
 	check(p.blast_share() < 0.5, "Spike is weak while it is out")
 	order(sim, p, SimCommand.Type.CAST, "plating", p.id)
-	check(d.find_buff("plating") != null, "Your buffs reach it")
+	check(p.find_buff("plating") != null and d.find_buff("plating") == null, "What you cast on yourself stays on you")
+	p.cooldowns.clear()
+	order(sim, p, SimCommand.Type.CAST, "plating", d.id)
+	check(d.find_buff("plating") != null, "Cast on your drone, it works on the drone")
 	d.hp = 20.0
 	order(sim, p, SimCommand.Type.CAST, "mend", d.id)
 	check(d.hp > 40.0, "Mend repairs it: 20 to %.0f" % d.hp)
@@ -6301,12 +6333,26 @@ func _play(sim: Simulation, p: SimActor, prey: SimActor = null) -> void:
 		return
 	# Step out of a slam's circle, then come back.
 	var away := Vector2.ZERO
+	var dodging := false
+	var waiting := false
 	for a in sim.actors:
 		if a.cast_routine == "slam" and a.pos.distance_to(p.pos) < 3.5:
 			away = (p.pos - a.pos).normalized()
 		# Nobody reacts at once: a quarter of a second to see a wide swing coming.
 		if a.cast_routine == "wide" and a.cast_left < GameData.ticks(Fighters.habits(a).wide.wind_up) - 5 and Fighters.in_swing(a, a.pos + (p.pos - a.pos) * 0.85):
 			away = (p.pos - a.pos).normalized()
+		# Out of the lane of someone who is about to come running.
+		if (a.cast_routine == "charge" and a.cast_left < GameData.ticks(Fighters.habits(a).charge.wind_up) - 5 or a.habit == "charge") and (p.pos - a.pos).dot(a.facing) > 0.0 and absf((p.pos - a.pos).cross(a.facing)) < float(Fighters.habits(a).charge.wide) + 0.6:
+			var aside := a.facing.orthogonal()
+			away = aside if (p.pos - a.pos).dot(aside) >= 0.0 else -aside
+		if not dodging and away != Vector2.ZERO and sim.arena and not sim.arena.walkable(p.pos, p.pos + away * 1.2, false):  # a wall behind you: along it
+			away = away.orthogonal() if sim.arena.walkable(p.pos, p.pos + away.orthogonal() * 1.2, false) else -away.orthogonal()
+		dodging = dodging or away != Vector2.ZERO
+		# Out of it already? Then wait there until it has landed.
+		if not dodging and (a.cast_routine == "slam" and a.pos.distance_to(p.pos) < 5.0 or a.cast_routine == "wide" and a.pos.distance_to(p.pos) < float(Fighters.habits(a).wide.radius) + 1.5 and a.cast_left < GameData.ticks(Fighters.habits(a).wide.wind_up) - 5):
+			waiting = true
+		if dodging:
+			continue
 		# Behind a guard there is an opening, and a tired fighter wants his corner.
 		if a.habit == "guard" and Fighters.guards(a, p) and a.pos.distance_to(p.pos) < 4.0:
 			away = (p.pos - a.pos).normalized().orthogonal()
@@ -6317,6 +6363,10 @@ func _play(sim: Simulation, p: SimActor, prey: SimActor = null) -> void:
 	if away != p.move_dir:
 		sim.send(SimCommand.move(p.id, away))
 	if away != Vector2.ZERO:
+		return
+	if waiting:
+		if p.attacking:
+			sim.send(SimCommand.make(SimCommand.Type.STOP_ATTACK, p.id))
 		return
 	for move: String in ["quicken", "aftershock", "arc_field", "taunt", "breach", "toxin", "rend", "rally", "warcry", "slow", "curse", "flash"]:
 		if p.find_buff(move) or (move == "breach" and near_count < 2):
@@ -6330,6 +6380,11 @@ func _play(sim: Simulation, p: SimActor, prey: SimActor = null) -> void:
 		var mate := Drone.of(sim, p)
 		if (mate == null and not p.cooldowns.has("drone") and p.charge >= p.charge_cost("drone")) or (mate and mate.order_id == 0 and mate.target_id == 0):
 			sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, "drone", best.id))
+		elif mate:
+			for buff: String in ["overclock", "plating", "sharpen"]:
+				if p.knows(buff) and mate.find_buff(buff) == null and p.charge >= p.charge_max * 0.5:
+					sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, buff, mate.id))
+					break
 	# Mend whoever is below half: yourself, or your drone when it is close enough. Never a fourth time in a minute.
 	if p.knows("mend") and not sim.arena.data.get("mods", {}).has("no_mend") and not p.cooldowns.has("mend") and p.charge >= p.charge_cost("mend"):
 		for who: SimActor in [p, Drone.of(sim, p)]:

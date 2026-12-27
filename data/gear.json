@@ -101,7 +101,7 @@
   "bonus_stats": ["muscle", "reflex", "wits", "nerve", "signal", "blades", "sweep", "parry", "mastery", "resistance", "immunity", "blast", "barrier", "health", "charge"],
   "bonus_low": [1, 2, 3, 4, 5, 7], "bonus_high": [2, 4, 6, 8, 10, 13], "bonus_pool_multiplier": 5,
   "shop": {
-    "sell_multiplier": 2.0, "buy_multiplier": 0.5, "resale_max": 40, "gear_tier_max": 5,
+    "sell_multiplier": 2.0, "buy_multiplier": 0.5, "supply_share": 0.2, "supplies": ["med_gel", "charge_cell"], "resale_max": 40, "gear_tier_max": 5,
     "stock": ["greatblade", "blade", "knife", "shield", "gun", "vest", "helmet", "bracers", "cloak", "boots", "coat", "hood", "gloves", "mantle", "shoes", "med_gel", "charge_cell", "vial"]
   },
   "amp_shop": {

@@ -409,6 +409,9 @@ func _apply(c: SimCommand) -> void:
 				if not _raise(a, c.key):
 					break
 		SimCommand.Type.TOGGLE_MEND:
+			if not can_switch_mend(a):
+				_reject(a, "You can only switch the kind of healing on safe ground")
+				return
 			a.mend_as_regen = not a.mend_as_regen
 			_emit("info", {"text": "Mend now %s" % ("regenerates health over time" if a.mend_as_regen else "heals at once")})
 		SimCommand.Type.PACE:
@@ -955,6 +958,8 @@ func _roll_damage(t: SimActor, info: Dictionary) -> void:
 	if place:
 		info.taken *= Errands.shielded(self, t)
 	info.damage = Rules.mitigate(info.raw, info.armor, info.kind) * float(info.taken)
+	if info.has("at_least") and t.is_player:  # you saw it coming, so armor alone does not save you
+		info.damage = maxf(info.damage, t.health_max * float(info.at_least) * float(info.taken))
 	# The harder a hit would be without the Barrier, the more time it takes off it.
 	info.barrier = t.barrier_armor()
 	if info.barrier:
@@ -1211,12 +1216,7 @@ func _cast_buff(a: SimActor, routine: String, target: SimActor) -> void:
 		_reject(a, "Not enough Charge for " + GameData.stat_name(routine))
 		return
 	var power := a.cast_power(routine)
-	var worked := _apply_core(a, target, routine, power)
-	if a.is_caster() and routine != "mend" and not GameData.routines[routine].has("self"):  # buffs reach the whole group, a heal one person
-		for o in actors:
-			if o != target and o.alive and o.team == a.team and o.pos.distance_to(a.pos) <= GameData.num("caster_buff_radius"):
-				worked = _apply_core(a, o, routine, power) or worked
-	if worked:
+	if _apply_core(a, target, routine, power):  # only on the one you chose
 		a.charge -= cost
 		if GameData.routines[routine].has("cooldown"):
 			a.cooldowns[routine] = a.recharge(GameData.routines[routine].cooldown)
@@ -1309,11 +1309,16 @@ func _update_dash(a: SimActor) -> void:
 		a.pos = arena.resolve(a.pos, GameData.num("actor_radius"), false)
 
 
+## At once or over time is a choice you make before you head out.
+func can_switch_mend(a: SimActor) -> bool:
+	return arena == null or arena.is_safe(a.pos)
+
+
 ## Heals at once, or a little less in total over time, never both on the same person. Only instant heals cause
-## sickness, but it weakens the slow kind too.
+## sickness, but it weakens the slow kind too. How good a caster you are counts on others, and on yourself for the slow kind.
 func apply_mend(source: SimActor, target: SimActor, power: int) -> bool:
 	var def: Dictionary = GameData.routines.mend
-	if source != target and source.is_player:  # on someone else, how good a caster you are counts
+	if source.is_player and (source != target or source.mend_as_regen):
 		power = floori(power * source.cast_share() + 0.0001)
 	var used := mini(power, target.attribute_sum())
 	var share: float = 1.0 - def.sickness_step * target.sickness
@@ -1576,7 +1581,7 @@ func _land_slam(a: SimActor) -> void:
 		if o.alive and o.team != a.team and o.pos.distance_to(a.pos) <= float(def.radius) and arena.sees(a.pos, o.pos):
 			_mark_combat(a, o)
 			var info := {"attacker": a.id, "target": o.id, "attacker_name": a.display_name, "target_name": o.display_name, "hit": true,
-				"weapon": a.heavy_value(), "multiplier": def.damage, "base": a.heavy_value() * float(def.damage), "label": "Slam"}
+				"weapon": a.heavy_value(), "multiplier": def.damage, "base": a.heavy_value() * float(def.damage), "label": "Slam", "at_least": def.health}
 			_roll_damage(o, info)
 			Gear.wear_from_hit(self, a, o, info, false)
 			_emit("slam_hit", info)
