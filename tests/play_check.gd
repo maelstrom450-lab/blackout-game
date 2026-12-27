@@ -307,6 +307,9 @@ func _check_stats() -> void:
 	await wait(0.1)
 
 
+var shifted := false  # with Shift held
+
+
 ## Drags the way a hand does, in small steps. Points are in the units windows use.
 func drag(from: Vector2, to: Vector2) -> void:
 	var share := get_viewport().get_screen_transform().get_scale()
@@ -317,6 +320,7 @@ func drag(from: Vector2, to: Vector2) -> void:
 		m.position = from.lerp(to, i / 6.0) * share
 		m.global_position = m.position
 		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		m.shift_pressed = shifted
 		Input.parse_input_event(m)
 		await get_tree().process_frame
 	mouse(to * share, false)
@@ -399,17 +403,16 @@ func _check_windows() -> void:
 	await click(middle(game.hud._target_more))
 	check(not game.hud.details, "and hides them")
 	game.selected_id = 2
-	var shift := game.hud.view_shift()
 	var tall := logs.size.y
 	await click(middle(all.map._arrow))
-	check(all.map.folded and all.map.size.y < 50 and absf(all.effects.position.y - all.map.position.y - all.map.size.y - HudWindow.GAP) < 1.5, "Folding closes up what is stacked below")
+	check(all.map.folded and all.map.size.y < 50 and absf(all.goals.position.y - all.map.position.y - all.map.size.y - HudWindow.GAP) < 1.5, "Folding closes up what is joined below")
 	check(logs.size.y > tall + 80, "The log takes the room a folded window leaves")
 	await click(middle(stats._arrow))
 	await shot("14_folded")
 	await tap(KEY_C)
 	check(not stats.folded and stats.visible, "C unfolds a folded window")
 	await tap(KEY_C)
-	check(not stats.visible and game.hud.view_shift() != shift, "C hides it, and the view gets its room")
+	check(not stats.visible, "C hides it")
 	await tap(KEY_C)
 	check(stats.visible, "C brings it back")
 	await click(middle(all.map._arrow))
@@ -423,6 +426,7 @@ func _check_windows() -> void:
 	await drag(all.map._grip.get_global_rect().get_center(), all.map._grip.get_global_rect().get_center() + Vector2(-80, 40))
 	check(all.map.size.x > room.x + 60 and all.map.get_rect().end.x > 1585, "Pulling its corner makes the map bigger: %s" % all.map.size)
 	check(game.selected_id == before and not game.engaged, "None of that clicked the world behind")
+	await _check_joining()
 	await shot("14_moved")
 	await tap(KEY_L)
 	await drag(game.hud.quest_log.position + Vector2(200, 16), game.hud.quest_log.position + Vector2(300, 100))
@@ -457,11 +461,11 @@ func _check_windows() -> void:
 	check(armory.tiles.all(func(t: ArmoryTile) -> bool: return t.ready_now), "It can show only what you can wear now")
 	await tap(KEY_K)
 	check(not armory.visible, "K closes it")
-	await drag(_handle(pack), _handle(pack) + Vector2(0, -190))
+	await drag(_handle(pack), _handle(pack) + Vector2(-60, -190))  # away from the log, which is not as tall in the next game
 	await click(middle(logs._arrow))
 	_left_at = pack.position
 	await tap(KEY_I)
-	check(not pack.visible, "I puts the pack away")
+	check(not pack.visible, "I puts the pack away: %s, folded %s, was at %s" % [pack.position, pack.folded, _left_at])
 	game.selected_id = 0
 
 func _check_items() -> void:
@@ -889,13 +893,70 @@ func _check_pieces() -> void:
 	await tap(KEY_I)
 
 
+## Windows join on any side, follow each other, and with Shift the whole block moves.
+func _check_joining() -> void:
+	var all: Dictionary = game.hud.windows
+	var pack: HudWindow = all.pack
+	var goals: HudWindow = all.mates if not all.goals.visible else all.goals
+	await drag(_handle(pack), _handle(pack) - pack.position + Vector2(500, 300))
+	check(pack.on == "", "Pulled out, it is on its own")
+	var chat: HudWindow = all.chat
+	await drag(_handle(pack), _handle(pack) - pack.position + chat.position + Vector2(-pack.size.x - 9, chat.size.y - pack.size.y + 5))
+	check(pack.on == "chat" and pack.side == "left" and absf(pack.get_rect().end.y - chat.get_rect().end.y) < 1.5, "Dropped beside another it joins its side and lines up below: %s %s" % [pack.on, pack.side])
+	var apart := chat.position - pack.position
+	chat.fold()
+	await wait(0.2)
+	check(absf(pack.get_rect().end.y - chat.get_rect().end.y) < 1.5 and absf(chat.position.x - pack.get_rect().end.x - HudWindow.GAP) < 1.5, "Folding it keeps them together")
+	chat.fold()
+	await wait(0.2)
+	var was := pack.position
+	var from := _handle(chat)
+	var held := InputEventKey.new()
+	held.keycode = KEY_SHIFT
+	held.physical_keycode = KEY_SHIFT
+	held.pressed = true
+	Input.parse_input_event(held)
+	shifted = true
+	await drag(from, from + Vector2(-160, -120))
+	shifted = false
+	var free := held.duplicate()
+	free.pressed = false
+	Input.parse_input_event(free)
+	await wait(0.2)
+	check(pack.position.distance_to(was) > 120.0 and (chat.position - pack.position).distance_to(apart) < 1.5 and pack.on == "chat", "With Shift both move as one: %s to %s" % [was, pack.position])
+	check(HudWindow.guides.is_empty() and goals != null, "The guide lines go out when you let go")
+	await shot("14_joined")
+
+
+## However much works on you, the Equipment window keeps its size.
+func _check_effects() -> void:
+	var p := game.player()
+	var worn: HudWindow = game.hud.windows.worn
+	var board := game.hud.gear.effects
+	await wait(0.3)
+	var before := worn.get_rect()
+	await shot("5_effects_few")
+	var had := p.buffs.duplicate()
+	for routine: String in ["plating", "sharpen", "overclock", "lamp", "quicken", "scab", "taste", "slow", "curse", "warcry", "flash", "sunder", "toxin", "rend", "rally", "aftershock", "arc_field", "purge", "mend", "taunt"]:
+		if p.find_buff(routine) == null:
+			p.buffs.append(Buff.make(routine, p.id, 88))
+	p.barrier = 200.0
+	await wait(0.3)
+	var shown := board.get_children().filter(func(t: Control) -> bool: return t.visible)
+	check(shown.size() == 21 and shown.all(func(t: Control) -> bool: return board.get_global_rect().grow(1).encloses(t.get_global_rect()) and t.size.x >= 15.0), "21 effects at once all fit, %d pixels wide" % (shown[0].size.x if shown else 0))
+	check(worn.get_rect() == before, "and the window keeps its size: %s" % worn.get_rect())
+	await shot("5_effects_many")
+	p.buffs.assign(had)
+	p.barrier = 0.0
+
+
 ## The log says what a first kill paid and can be filtered, and nothing on the right side moves by itself.
 func _check_log() -> void:
 	var hud := game.hud
 	var p := game.player()
 	var kills := hud.combat.list.get_children().filter(func(c: Node) -> bool: return (c.get_child(0) as Button).text.begins_with("First kill: "))
 	check(kills.size() > 0 and (kills[0].get_child(0) as Button).text.ends_with(" XP"), "The log names a first kill and its XP: " + ((kills[0].get_child(0) as Button).text if kills else "none"))
-	var boxes := func() -> Array: return [hud.windows.map, hud.windows.log, hud.windows.chat, hud.windows.effects, hud.windows.stats, hud.windows.worn, hud.windows.me, hud.windows.bar, hud.windows.menu].map(func(w: HudWindow) -> Rect2: return w.get_global_rect())
+	var boxes := func() -> Array: return [hud.windows.map, hud.windows.log, hud.windows.chat, hud.windows.stats, hud.windows.worn, hud.windows.me, hud.windows.bar, hud.windows.menu].map(func(w: HudWindow) -> Rect2: return w.get_global_rect())
 	p.buffs.clear()
 	game.selected_id = 0
 	await wait(0.4)
@@ -912,7 +973,9 @@ func _check_log() -> void:
 	await wait(0.4)
 	moved = moved or boxes.call() != still
 	p.xp_free = had
-	check(hud._values.weapon_value[0].text == str(p.weapon_value()) and hud._values.armor_value[0].text == str(p.armor_value()) and hud._values.armor_value[1].text.begins_with("+"), "The effects window shows weapon and armor: %s %s, %s %s" % [hud._values.weapon_value[0].text, hud._values.weapon_value[1].text, hud._values.armor_value[0].text, hud._values.armor_value[1].text])
+	var values := hud.gear.values
+	check(values.weapon_value[0].text == str(p.weapon_value()) and values.armor_value[0].text == str(p.armor_value()) and values.armor_value[1].text.begins_with("+"), "Equipment shows weapon and armor: %s %s, %s %s" % [values.weapon_value[0].text, values.weapon_value[1].text, values.armor_value[0].text, values.armor_value[1].text])
+	await _check_effects()
 	check(not moved, "The windows on the right stay put whoever you target %s" % ("" if not moved else str([still, boxes.call()])))
 	if hud.windows.log.folded:
 		await click(middle(hud.windows.log._arrow))
@@ -1334,8 +1397,11 @@ func _check_loom() -> void:
 	game.player().credits += 5000
 	await wait(0.3)
 	await shot("9_loom")
-	await press("Nerve")
-	check(item.mods.has("imprinted"), "The Loom imprints an item")
+	if Loom.is_off():
+		check(game.hud.service is LoomWindow and not item.mods.has("imprinted"), "The Loom says it is out of order")
+	else:
+		await press("Nerve")
+		check(item.mods.has("imprinted"), "The Loom imprints an item")
 	await press("Close")
 
 

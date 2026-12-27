@@ -5352,9 +5352,18 @@ func _test_loom() -> void:
 	var p := sim.add(ActorFactory.typical("bruiser", 10), Vector2.ZERO)
 	p.credits = 1000000
 	var vest: Item = p.worn.vest if p.worn.has("vest") else p.worn.values()[1]
+	var at_loom: Vector2 = sim.arena.npcs.filter(func(n: Dictionary) -> bool: return n.role == "loom")[0].pos
+	p.pos = at_loom
+	var was_off := Loom.is_off()
+	GameData.gear.loom.off = true
+	for choice in ["muscle", "overload"]:
+		order(sim, p, SimCommand.Type.LOOM, choice, 0, vest.id)
+	check(not vest.mods.has("imprinted") and not vest.mods.has("overloaded") and p.credits == 1000000, "Switched off, the Loom does nothing and costs nothing")
+	GameData.gear.loom.off = false  # the rest still has to work for when it comes back
+	p.pos = Vector2.ZERO
 	order(sim, p, SimCommand.Type.LOOM, "muscle", 0, vest.id)
 	check(not vest.mods.has("imprinted"), "Only at the Loom")
-	p.pos = sim.arena.npcs.filter(func(n: Dictionary) -> bool: return n.role == "loom")[0].pos
+	p.pos = at_loom
 	var muscle := p.attribute_total("muscle")
 	var cost := Loom.price(vest, "imprint")
 	order(sim, p, SimCommand.Type.LOOM, "muscle", 0, vest.id)
@@ -5385,6 +5394,7 @@ func _test_loom() -> void:
 	check(last.stage == GameData.gear.conditions.size() - 2, "A badly worn item gets no worse")
 	var copy := Item.from_dict(JSON.parse_string(JSON.stringify(vest.to_dict())))
 	check(copy.mods.has("imprinted"), "Imprints are saved")
+	GameData.gear.loom.off = was_off
 
 
 func _test_shaft() -> void:
@@ -6156,6 +6166,8 @@ func _field_fight(origin: String, rank: int, foes: Array, fights := 150, path :=
 		for item: Item in hero.worn.values():
 			item.tier = mini(item.tier, int(mods.shop))
 		ActorFactory._fill(hero)
+	# At the very top a Bruiser is not meant to manage alone: it has the buffs of an Operator of its rank.
+	var friend: SimActor = ActorFactory.typical("operator", rank) if origin == "bruiser" and rank >= 21 else null
 	# Twelve mixes of weapons, so no result depends on one kind.
 	var pools: Array[Array] = []
 	var dice := RandomNumberGenerator.new()
@@ -6176,7 +6188,9 @@ func _field_fight(origin: String, rank: int, foes: Array, fights := 150, path :=
 		var p := sim.add(hero.copy(), Vector2(0, -4))
 		sim.apply_buff(p, p, "lamp", 50)
 		for buff: String in ["overclock", "plating", "sharpen"]:
-			if p.knows(buff):
+			if friend:
+				sim.apply_buff(p, p, buff, friend.skill_total(buff))
+			elif p.knows(buff):
 				sim.apply_buff(p, p, buff, p.skill_total(buff))
 		if p.stat_base("drone") > 0 and p.stat_base("drone") >= p.stat_base("blast"):
 			Drone.use(sim, p, null)

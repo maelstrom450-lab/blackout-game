@@ -1,13 +1,18 @@
 class_name GearPanel
 extends Node
-## The pack, and what you wear laid out like a body.
+## The pack, and what you wear laid out like a body, with everything that works on you next to it.
 
 const COLUMNS := 10
+# Left and right of the boots there is room for two numbers.
+const VALUES := {15: ["weapon_value", "Weapon", "Weapon value: every hit of yours does at least this much, before their armor"],
+	18: ["armor_value", "Armor", "Armor value: comes straight off every hit you take"]}
 const BODY := ["", "neck", "head", "implant", "", "main", "arms", "body", "back", "off", "", "ring_right", "belt", "ring_left", "", "", "", "feet", "", ""]
 
 var main: GameMain
 var pack_slots: Array[ItemSlot] = []
 var worn_slots: Dictionary = {}
+var values: Dictionary = {}  # weapon_value and armor_value to their number and what effects add
+var effects := EffectBoard.new()
 var info: RichTextLabel
 var scroll := ScrollContainer.new()
 
@@ -41,19 +46,46 @@ func build(pack: VBoxContainer, worn: VBoxContainer) -> void:
 	body.add_theme_constant_override("v_separation", 2)
 	var beside := Ui.row(worn, 8)
 	beside.add_child(body)
-	for name_: String in BODY:
+	for i in BODY.size():
+		var name_: String = BODY[i]
 		if name_ == "":
 			var gap := Control.new()
 			gap.custom_minimum_size = Vector2(34, 34)
+			gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			body.add_child(gap)
+			if VALUES.has(i):
+				_value(gap, VALUES[i])
 		else:
 			worn_slots[name_] = _slot(body, name_)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.alignment = BoxContainer.ALIGNMENT_END
 	beside.add_child(side)
+	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(effects)
 	var swap := Ui.button(side, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
 	swap.tooltip_text = "Changes to your second weapon set (X)"
+
+
+## A number as wide as two slots, and next to it the part that comes from effects.
+func _value(at: Control, entry: Array) -> void:
+	var v := VBoxContainer.new()
+	v.size = Vector2(70, 34)
+	v.add_theme_constant_override("separation", -3)
+	v.tooltip_text = entry[2] + ".\nGreen or red is the part that comes from effects"
+	at.add_child(v)
+	Ui.label(v, entry[1], 11, Ui.DIM)
+	var row := Ui.row(v, 4)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	values[entry[0]] = [Ui.label(row, "", 14), Ui.label(row, "", 12)]
+
+
+func show_effects(p: SimActor, list: Array) -> void:
+	effects.show_effects(list)
+	for which: String in values:
+		var added := p.buff_sum(which) + (p.barrier_armor() if which == "armor_value" else 0)
+		values[which][0].text = str(p.weapon_value() if which == "weapon_value" else p.armor_value())
+		values[which][1].text = "%+d" % added if added else ""
+		values[which][1].modulate = Ui.GOOD if added > 0 else Color("ff9a80")
 
 
 func _slot(parent: Control, slot: String) -> ItemSlot:
@@ -73,7 +105,7 @@ func show_worn(box: Container, a: SimActor, window: HudWindow) -> void:
 			items.append(a.worn[slot])
 	box.visible = not items.is_empty()
 	while box.get_child_count() < items.size():
-		var s := ItemSlot.new("", 32)
+		var s := ItemSlot.new("", 28)
 		s.set_meta("beside", window)
 		box.add_child(s)
 		_explains(s)

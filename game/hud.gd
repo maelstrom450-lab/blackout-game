@@ -37,15 +37,17 @@ var _target_name: Label
 var _target_rank: TextureRect
 var _target_danger: Label
 var _target_effects: HFlowContainer
-var _target_gear: HFlowContainer
+var _target_gear: HBoxContainer
+var _target_row: HBoxContainer
+var _target_hits: HBoxContainer
+var _target_mine: Label
+var _target_theirs: Label
 var _target_more: Button
 var _target_identify: Button
-var _buffs: HFlowContainer
-var _values: Dictionary = {}  # weapon_value and armor_value to their number and what effects add
 var _xp: ProgressBar
 var _more_keys: Button
 var _next: Label
-var _deck: Control
+var _guides: Control  # lights up the edges a window you move is about to join
 var _lent := false  # the pack opened by itself along with a shop
 var _details_button: Button
 var combat: LogList
@@ -75,11 +77,15 @@ func _ready() -> void:
 	var names := Nameplates.new()
 	names.main = main
 	add_child(names)
-	_deck = Control.new()
-	_deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_deck.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_deck.draw.connect(_draw_deck)
-	add_child(_deck)
+	_guides = Control.new()
+	_guides.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_guides.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_guides.z_index = 5
+	_guides.draw.connect(func() -> void:
+		for line: Array in HudWindow.guides:
+			_guides.draw_line(line[0], line[1], Color(Ui.LIGHT, 0.3), 7.0)
+			_guides.draw_line(line[0], line[1], Ui.LIGHT, 2.0))
+	add_child(_guides)
 	stats = StatsPanel.new()
 	stats.main = main
 	_window("stats", "Attributes and skills", 292, stats)
@@ -89,20 +95,6 @@ func _ready() -> void:
 	map.main = main
 	_window("map", "", 316, map)
 	windows.map.resize_with(map, Vector2(302, 130), Vector2(520, 520))
-	_buffs = HFlowContainer.new()
-	_buffs.custom_minimum_size.y = 104  # three rows, so buffs that come and go don't move the log
-	_buffs.add_theme_constant_override("h_separation", 6)
-	_buffs.add_theme_constant_override("v_separation", 3)
-	var effects := _window("effects", "Effects on you", 316)
-	var values := Ui.row(effects, 6)
-	for entry: Array in [["weapon_value", "Weapon", "Weapon value: every hit of yours does at least this much, before their armor"], ["armor_value", "Armor", "Armor value: comes straight off every hit you take"]]:
-		var part := Ui.row(values, 6)
-		part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		part.mouse_filter = Control.MOUSE_FILTER_STOP
-		part.tooltip_text = entry[2] + ".\nGreen or red is the part that comes from effects"
-		Ui.label(part, entry[1], 13, Ui.DIM)
-		_values[entry[0]] = [Ui.label(part, "", 14), Ui.label(part, "", 13)]
-	effects.add_child(_buffs)
 	var goals := VBoxContainer.new()
 	goals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var list := ScrollContainer.new()
@@ -162,7 +154,7 @@ func _ready() -> void:
 	add_child(strike_banner)
 	cast_bar = CastBar.new()
 	add_child(cast_bar)
-	for key: String in ["map", "effects", "goals", "log", "chat"]:
+	for key: String in ["map", "goals", "log", "chat"]:
 		windows[key].stays = true
 	_default_layout()
 	var file := ConfigFile.new()
@@ -204,27 +196,25 @@ func _all_windows() -> Array[HudWindow]:
 	return out
 
 
-## Corner of the screen, distance to it, and the window it is stacked on.
+## Corner of the screen and distance to it. Or the corner it lines up with on the window it is joined to, and on which side of that.
 func _default_layout() -> void:
-	var places := {"stats": [Vector2(0, 0), Vector2(6, 6), ""],
-		"map": [Vector2(1, 0), Vector2(6, 6), ""], "effects": [Vector2(1, 0), Vector2(6, 6), "map"], "goals": [Vector2(1, 0), Vector2(6, 6), "effects"], "log": [Vector2(1, 0), Vector2(6, 6), "goals"], "chat": [Vector2(1, 1), Vector2(6, 6), ""],
-		"worn": [Vector2(0, 1), Vector2(6, 6), ""], "me": [Vector2(0.5, 1), Vector2(-12, 6), ""], "bar": [Vector2(0.5, 1), Vector2(-12, 6), ""], "menu": [Vector2(0.5, 1), Vector2(-12, 6), ""], "target": [Vector2(0.5, 0), Vector2(-12, 6), ""], "mates": [Vector2(0, 0), Vector2(312, 6), ""],
-		"pack": [Vector2(1, 1), Vector2(336, 168), ""],
-		"service": [Vector2(0, 0), Vector2(312, 8), ""], "quests": [Vector2(0, 0), Vector2(312, 154), ""], "group": [Vector2(0, 0), Vector2(312, 154), ""], "journal": [Vector2(0, 0), Vector2(312, 154), ""],
-		"zone": [Vector2(0, 0), Vector2(312, 154), ""], "armory": [Vector2(0, 0), Vector2(310, 58), ""], "guide": [Vector2(0, 0), Vector2(312, 154), ""], "identify": [Vector2(1, 0), Vector2(336, 154), ""], "console": [Vector2(1, 0), Vector2(336, 6), ""]}
+	var edge := Vector2.ONE * HudWindow.EDGE
+	var beside := edge.x + 292.0 + HudWindow.GAP
+	var places := {"stats": [Vector2(0, 0), edge], "worn": [Vector2(0, 1), edge],
+		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"], "chat": [Vector2(1, 1), edge],
+		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
+		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)]}
+	for key: String in ["quests", "group", "journal", "zone", "guide"]:
+		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 160), "chat": Vector2(302, 140)}
-	# Three pieces next to each other in the middle, between the side columns.
-	var wide := func(key: String) -> float: return windows[key].get_combined_minimum_size().x
-	var left: float = -12.0 - (wide.call("me") + wide.call("bar") + wide.call("menu") + 2.0 * HudWindow.GAP) / 2.0
-	for key: String in ["me", "bar", "menu"]:
-		places[key][1].x = roundf(left + wide.call(key) / 2.0)
-		left += wide.call(key) + HudWindow.GAP
 	for w in _all_windows():
 		w.set_zoom(1.0)
 		w.closed = false
 		w.corner = places[w.key][0]
 		w.gap = places[w.key][1]
-		w.on = places[w.key][2]
+		w.on = places[w.key][2] if places[w.key].size() > 2 else ""
+		w.side = places[w.key][3] if w.on else "under"
 		w.folded = false
 		w.fills = w.key in ["log", "stats"]
 		if sizes.has(w.key):
@@ -235,7 +225,7 @@ func _default_layout() -> void:
 ## A damaged settings file could stack windows in a circle.
 func _mend_stacks() -> void:
 	for w in _all_windows():
-		if w.on != "" and (w._find(w.on) == null or w._find(w.on).corner.y != w.corner.y or w._rests_on(w.key)):
+		if w.on != "" and (w._find(w.on) == null or w._rests_on(w.key)):
 			w.on = ""
 
 
@@ -243,7 +233,7 @@ func reset_windows() -> void:
 	_default_layout()
 	_set_lock(false)
 	show_third_row(false)
-	for key: String in ["stats", "worn", "map", "effects", "log", "chat"]:
+	for key: String in ["stats", "worn", "map", "log", "chat"]:
 		windows[key].show()
 	windows.stats.save_all()
 
@@ -272,37 +262,6 @@ func _toggle(which: Array) -> void:
 	var on := not first.visible
 	for w: HudWindow in which:
 		w.visible = on
-
-
-## What the side columns and the bottom bar rest on, so the world is only ever seen between them.
-## Returns how wide the left and right columns are and how tall the bar is, 0 for one that is gone or was moved away.
-func _edges() -> Vector3:
-	var at := func(w: HudWindow, corner: Vector2) -> bool: return w.visible and not w.folded and not w.dragging and w.corner == corner and w.gap.y <= 6.5 and (corner.x == 0.5 or w.gap.x <= 6.5)
-	return Vector3(windows.stats.full().x + 12.0 if at.call(windows.stats, Vector2(0, 0)) else 0.0, windows.map.full().x + 12.0 if at.call(windows.map, Vector2(1, 0)) else 0.0, windows.bar.full().y + 12.0 if at.call(windows.bar, Vector2(0.5, 1)) else 0.0)
-
-
-func _draw_deck() -> void:
-	var s := _deck.size
-	var e := _edges()
-	var dark := Color("070a0f", 0.96)
-	var low := s.y - e.z
-	if e.z:
-		_deck.draw_rect(Rect2(e.x, low, s.x - e.x - e.y, e.z), dark)
-		_deck.draw_line(Vector2(e.x, low), Vector2(s.x - e.y, low), Color(Ui.LIGHT, 0.35), 1.5)
-	if e.x:
-		_deck.draw_rect(Rect2(0, 0, e.x, s.y), dark)
-		_deck.draw_line(Vector2(e.x, 0), Vector2(e.x, low), Color(Ui.LIGHT, 0.35), 1.5)
-	if e.y:
-		_deck.draw_rect(Rect2(s.x - e.y, 0, e.y, s.y), dark)
-		_deck.draw_line(Vector2(s.x - e.y, 0), Vector2(s.x - e.y, low), Color(Ui.LIGHT, 0.35), 1.5)
-
-
-## How far the middle of what you can see lies from the middle of the screen, as a share of its height.
-func view_shift() -> Vector2:
-	if not visible:
-		return Vector2.ZERO
-	var e := _edges()
-	return Vector2((e.x - e.y) / 2.0, -e.z / 2.0) / _deck.size.y
 
 
 ## The bottom of the screen in three pieces that each go where you like: how you are doing, your keys with your XP, and the menu.
@@ -481,12 +440,23 @@ func _build_target() -> void:
 	_target_more.tooltip_text = "Show or hide the full numbers of the fight"
 	_target_more.custom_minimum_size = Vector2(22, 20)
 	_target_bar = Ui.bar(v, Color("b0402f"), 21)
+	# One row: what works on it to the left, what it wears to the right.
+	_target_row = Ui.row(v, 8)
 	_target_effects = HFlowContainer.new()
+	_target_effects.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_target_effects.add_theme_constant_override("h_separation", 2)
-	v.add_child(_target_effects)
-	_target_gear = HFlowContainer.new()
-	_target_gear.add_theme_constant_override("h_separation", 2)
-	v.add_child(_target_gear)
+	_target_effects.add_theme_constant_override("v_separation", 2)
+	_target_row.add_child(_target_effects)
+	_target_gear = Ui.row(_target_row, 2)
+	_target_gear.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_target_hits = Ui.row(v, 8)
+	_target_mine = Ui.label(_target_hits, "", 13, Color("9be0b0"))
+	_target_mine.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_target_mine.tooltip_text = "Your chance to hit it, and what one hit takes off"
+	_target_theirs = Ui.label(_target_hits, "", 13, Color("ffab9e"))
+	_target_theirs.tooltip_text = "Its chance to hit you, and what one hit takes off"
+	for l: Label in [_target_mine, _target_theirs]:
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
 	_target = Ui.label(v, "", 13, Color("cdd8e0"))
 	_target.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_target.custom_minimum_size.x = 390
@@ -621,9 +591,9 @@ func _offer_windows() -> void:
 	var menu := PopupMenu.new()
 	add_child(menu)
 	menu.hide_on_checkable_item_selection = false
-	var keys := ["stats", "worn", "map", "effects", "goals", "log", "chat"]
+	var keys := ["stats", "worn", "map", "goals", "log", "chat"]
 	for i in keys.size():
-		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "Effects on you", "To do", "Combat", "Messages"][i])
+		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "To do", "Combat", "Messages"][i])
 		menu.set_item_checked(i, not windows[keys[i]].closed and (windows[keys[i]].visible or keys[i] == "goals"))
 	menu.index_pressed.connect(func(i: int) -> void:
 		var w: HudWindow = windows[keys[i]]
@@ -660,13 +630,13 @@ func _open_menu(slot: int) -> void:
 func _process(delta: float) -> void:
 	var p := main.player()
 	Ui.set_bar(_health, p.hp, p.health_max, "Health %d / %d" % [ceili(p.hp), p.health_max])
-	_deck.queue_redraw()
+	_guides.queue_redraw()
 	Ui.set_bar(_endurance, p.endurance, p.endurance_max, "Endurance %d / %d" % [floori(p.endurance), p.endurance_max])
 	Ui.set_bar(_charge, p.charge, p.charge_max, "Charge %d / %d" % [floori(p.charge), p.charge_max])
 	var done := {}
 	for w in _all_windows():
 		w.arrange(get_viewport().get_visible_rect().size, done)
-	var lift := minf(0.0, windows.bar.position.y - (_deck.size.y - 146.0)) if windows.bar.corner == Vector2(0.5, 1) else 0.0
+	var lift := minf(0.0, windows.bar.position.y - (_guides.size.y - 146.0)) if windows.bar.corner == Vector2(0.5, 1) else 0.0
 	cast_bar.offset_top = -222 + lift
 	cast_bar.offset_bottom = -192 + lift
 	_prompt.offset_top = -220 + lift
@@ -720,12 +690,14 @@ func _open(npc: Dictionary, role: String) -> void:
 			service = QuestWindow.new()
 	for w in _popups():
 		w.hide()
-	if role in ["shop", "storage", "smith", "loom", "glass"] and not windows.pack.visible:
+	if role in ["shop", "storage", "smith", "loom", "glass"] and not windows.pack.visible and not (role == "loom" and Loom.is_off()):
 		_lent = true
 		windows.pack.show()
 	service.main = main
 	service.npc = npc
 	add_child(service)
+	if role in ["shop", "storage", "smith", "loom", "glass"]:
+		windows.pack.to_front()  # its things are what you click
 	var file := ConfigFile.new()
 	file.load(Sounds.settings)
 	service.restore(file)
@@ -878,15 +850,13 @@ func refresh() -> void:
 	windows.stats.brief = "%s XP to spend" % LogFormat.xp(p.xp_free)
 	windows.pack.brief = "%d / %d" % [p.pack.size(), gear.pack_slots.size()]
 
-	windows.effects.set_title("Effects on you" if p.buffs else "Effects on you: none")
-	windows.effects.brief = str(p.buffs.size())
-
+	windows.worn.brief = "%d effects" % p.buffs.size() if p.buffs else ""
 	windows.log.brief = combat.last_line.left(34)
 	windows.chat.brief = messages.last_line.left(34)
 	for w: HudWindow in windows.values():
 		w.show_brief()
 	_update_target(p)
-	_update_buffs(p)
+	gear.show_effects(p, _effects_of(p))
 	_update_keys(p)
 
 
@@ -957,11 +927,14 @@ func _update_target(p: SimActor) -> void:
 		return
 	_target_bar.visible = t != null
 	_target_identify.visible = p.can_use("identify")
-	_target_effects.visible = t != null and (not t.buffs.is_empty() or t.barrier > 0.0)
 	_target_more.visible = t != null and t.team == 1
 	_target_rank.visible = t != null and (t.is_player or t.team == 1)
 	_target_danger.text = ""
 	gear.show_worn(_target_gear, t if t else People.sheet(main.looking), windows.target)
+	EffectTile.fill(_target_effects, _effects_of(t) if t else [], 26.0)
+	_target_row.visible = _target_gear.visible or (t != null and (not t.buffs.is_empty() or t.barrier > 0.0))
+	_target_hits.visible = t != null and t.team == 1
+	_target.visible = true
 	if t == null:
 		_target_name.text = main.looking.name
 		_target_name.add_theme_color_override("font_color", Ui.GOLD)
@@ -969,7 +942,6 @@ func _update_target(p: SimActor) -> void:
 		return
 	Ui.paint_bar(_target_bar, Color("3f9a59") if t.team == 0 else Color("b0402f"))
 	Ui.set_bar(_target_bar, t.hp, t.health_max, "%d / %d" % [ceili(t.hp), t.health_max])
-	EffectTile.fill(_target_effects, _effects_of(t), false)
 	_target_name.text = t.display_name
 	if _target_rank.visible:
 		_target_rank.texture = RankMark.icon(t.rank(), -1, 18)
@@ -993,39 +965,44 @@ func _update_target(p: SimActor) -> void:
 	_target_danger.add_theme_color_override("font_color", Threat.COLORS[level])
 	var mine := Forecast.attack(p, t, main.sim.defense_change(p, t))
 	var theirs := Forecast.attack(t, p, main.sim.defense_change(t, p))
-	var lines: Array[String] = ["You hit %.0f%% for %.0f-%.0f        It hits %.0f%% for %.0f-%.0f" % [mine.hit, mine.low, mine.high, theirs.hit, theirs.low, theirs.high]]
+	_target_mine.text = "You  %.0f%%  for %.0f-%.0f" % [mine.hit, mine.low, mine.high]
+	_target_theirs.text = "It  %.0f%%  for %.0f-%.0f" % [theirs.hit, theirs.low, theirs.high]
+	var lines: Array[String] = []
 	var clue := Errands.clue(main.sim, t) if main.sim.arena else ""
 	if clue:
 		lines.push_front(clue)
 	var notes := _target_notes(p, t)
 	if notes:
-		var text := ", ".join(notes)
-		lines.append(text.left(1).to_upper() + text.substr(1))
+		lines.append("  |  ".join(notes))
 	if details:
 		lines.append_array(_target_details(p, t, mine, theirs))
-	_target.text = "\n".join(lines)
+	_target.text = "\n".join(lines).strip_edges()
+	_target.visible = _target.text != ""
 
 
 ## What matters right now about an enemy, in a few words each.
 func _target_notes(p: SimActor, t: SimActor) -> Array[String]:
 	var notes: Array[String] = []
-	if not (main.engaged or main.after_us(t)):
-		notes.append("click it again to fight")
+	if p.rank() == 0 and not (main.engaged or main.after_us(t)):
+		notes.append("Click it again to fight")
+	var casts: Array[String] = []
 	for hex: String in ["slow", "curse"]:
 		if t.knows(hex):
-			notes.append("it can cast " + GameData.stat_name(hex))
+			casts.append(GameData.stat_name(hex))
+	if casts:
+		notes.append("Casts " + " and ".join(casts))
 	var angle := main.sim.position_penalty(p, t)
 	if angle:
-		notes.append("you are %s it, +%d to hit" % ["behind" if angle >= int(GameData.num("back_penalty")) else "beside", angle])
+		notes.append("%s it: +%d to hit" % ["Behind" if angle >= int(GameData.num("back_penalty")) else "Beside", angle])
 	if main.sim.idle_penalty(t):
-		notes.append("it is not fighting back, +%d" % main.sim.idle_penalty(t))
+		notes.append("Not fighting back: +%d" % main.sim.idle_penalty(t))
 	if main.sim.position_penalty(t, p):
-		notes.append("it has your flank")
+		notes.append("It has your flank")
 	if p.has_gun() and main.sim.in_cover(p, t):
-		notes.append("cover halves your Spike")
+		notes.append("Cover halves your Spike")
 	var blocked := main.sim.blocked_reason(p, t, p.reach())
-	if blocked:
-		notes.append(blocked.to_lower())
+	if blocked and main.engaged:
+		notes.append(blocked)
 	return notes
 
 
@@ -1062,13 +1039,6 @@ func _effects_of(a: SimActor) -> Array:
 		out.append(b)
 	return out
 
-func _update_buffs(p: SimActor) -> void:
-	EffectTile.fill(_buffs, _effects_of(p), true)
-	for which: String in _values:
-		var from_effects := p.buff_sum(which) + (p.barrier_armor() if which == "armor_value" else 0)
-		_values[which][0].text = str(p.weapon_value() if which == "weapon_value" else p.armor_value())
-		_values[which][1].text = "%+d" % from_effects if from_effects else ""
-		_values[which][1].modulate = Ui.GOOD if from_effects > 0 else Color("ff9a80")
 
 func _update_keys(p: SimActor) -> void:
 	for i in key_buttons.size():

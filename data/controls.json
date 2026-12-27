@@ -1,5 +1,5 @@
 {
-  "keys": {"move_up": "W", "move_down": "S", "move_left": "A", "move_right": "D", "next_target": "Tab", "clear_target": "Escape", "toggle_character": "C", "toggle_pack": "I", "toggle_quests": "L", "toggle_map": "M", "change_pace": "T", "fight_back": "Y", "recall": "B", "toggle_group": "P", "toggle_guide": "H", "toggle_journal": "J", "toggle_armory": "K", "say": "Enter", "toggle_sound": "N", "toggle_screen": "F11", "toggle_console": "F1"},
+  "keys": {"move_up": "W", "move_down": "S", "move_left": "A", "move_right": "D", "next_target": "Tab", "clear_target": "Escape", "toggle_character": "C", "toggle_pack": "I", "toggle_quests": "L", "toggle_map": "M", "change_pace": "T", "fight_back": "Y", "toggle_group": "P", "toggle_guide": "H", "toggle_journal": "J", "toggle_armory": "K", "say": "Enter", "toggle_sound": "N", "toggle_screen": "F11", "toggle_console": "F1"},
   "steam_app": 480,
   "slot_keys": ["1", "2", "3", "4", "5", "6", "7", "8", "Q", "E", "R", "F", "Z", "X", "V", "G", "Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+7", "Ctrl+8"],
   "common_slots": ["use_health", "use_charge", "refresh", "use", "repair_all", "swap_set", "toggle_mend", "lamp"],

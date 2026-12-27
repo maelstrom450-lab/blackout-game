@@ -258,7 +258,7 @@ static func sources(p: SimActor, e: Dictionary) -> Array[String]:
 		"pendant":
 			return ["Rare loot, and vaults. " + tough]
 	if item.family in GameData.gear.implants:
-		return ["Rare loot, and vaults", "The Vault in the Dim Blocks sells it for %s Amps" % LogFormat.xp(int(GameData.gear.amp_shop.implant) * 10)]
+		return ["Only from a vault", "The Vault in the Dim Blocks sells it for %s Amps" % LogFormat.xp(int(GameData.gear.amp_shop.implant) * 10)]
 	if item.family in GameData.gear.rings:
 		return ["Rare loot, and vaults. " + tough]
 	if item.family in GameData.gear.shop.stock:

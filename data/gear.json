@@ -112,6 +112,7 @@
   },
   "storage": {"pages": 8, "page_size": 40},
   "loom": {
+    "off": true,
     "imprint": {"amount": 2, "price_share": 2.0, "price_flat": 60},
     "overload": {"price_share": 1.0, "price_flat": 40, "outcomes": [
       {"key": "great", "chance": 0.2, "text": "two bonuses", "bonuses": 2},
@@ -149,7 +150,7 @@
   "haggle_full_at": 140,
   "loot": {
     "worn_drop": {"stray": 0.03, "grunt": 0.04, "regular": 0.05, "grid": 0.05, "elite": 0.1, "boss": 0.5}, "boss_special": 0.2, "variant_drop": 0.2, "worn_damaged": 0.5, "worn_stage_max": 2,
-    "bonus_chance": 0.16, "good_share": 0.02, "credits_times": 1.2, "credits_boss": 4, "credits_guard": 0.6, "implant_share": 0.1,
+    "bonus_chance": 0.16, "good_share": 0.02, "credits_times": 1.2, "credits_boss": 4, "credits_guard": 0.6, "implant_share": 0.0,
     "credits_low": [1, 4, 12, 30, 80, 200], "credits_high": [6, 15, 40, 100, 250, 600],
     "ranks_per_tier": 3, "lasts": 300, "reach": 2.5
   }

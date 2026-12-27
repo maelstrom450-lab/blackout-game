@@ -33,7 +33,7 @@
       ["Repair", "Gear wears out and breaks for good. Learn Repair from Tinker Brask and use it whenever you stand still. Militia gear needs a total of 20, Corporate gear 35. Overclock counts."],
       ["Dying", "Free below Staff Sergeant. After that it costs some XP, but never a rank. Most of the time that XP waits where you died: walk back and pick it up. Die again first, and it is gone."],
       ["Luck", "From 100 luck on, a blow that would kill you sometimes sends you home with half your health instead. Beacons and quests give luck."],
-      ["Recall", "B takes you to Lantern Station after 3 seconds, from anywhere, also from the far end of town."]
+      ["Recall", "Recall takes you to Lantern Station after 3 seconds, from anywhere, also from the far end of town. Put it on any button: right-click one, or drag it there from the Skills window."]
     ]},
     {"name": "Together", "text": [
       ["Group up", "P opens the group window: host, invite a friend, join. Enter lets you talk to them."],
@@ -86,5 +86,5 @@
     {"name": "Keys", "list": "keys"}
   ],
   "keys": [["W A S D", "Move"], ["Click, click again", "Look at someone, then fight them"], ["Tab", "Next target"], ["C", "Attributes, skills and worn gear"], ["I", "Pack"], ["L", "Quests"], ["M", "Map of this place"], ["P", "Play together"], ["J", "Journal: notes you have read"], ["Enter", "Say something, to everyone in your game"], ["H", "This guide"],
-    ["T", "Pace: careful, steady, fast"], ["Y", "Fight back, or stand your ground"], ["B", "Recall"], ["N", "Sound"], ["F11", "Full screen"], ["Esc", "Let go of the target, then the menu"], ["Right-click a key button", "Choose what that key does"]]
+    ["T", "Pace: careful, steady, fast"], ["Y", "Fight back, or stand your ground"], ["N", "Sound"], ["F11", "Full screen"], ["Esc", "Let go of the target, then the menu"], ["Right-click a key button", "Choose what that key does"]]
 }

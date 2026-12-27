@@ -3,6 +3,11 @@ extends RefCounted
 ## A machine that imprints an attribute on gear, or overloads it and hopes. Once each for every item.
 
 
+## Switched off until it is balanced again (Jacob, 2026-12-27): +2 on every piece for a few credits was far too much.
+static func is_off() -> bool:
+	return GameData.gear.loom.get("off", false)
+
+
 static func price(item: Item, kind: String) -> int:
 	var rules: Dictionary = GameData.gear.loom[kind]
 	return int(rules.price_flat) + roundi(item.price() * float(rules.price_share))
@@ -10,6 +15,8 @@ static func price(item: Item, kind: String) -> int:
 
 ## Why this can't be done to an item, or "".
 static func blocked(a: SimActor, item: Item, kind: String) -> String:
+	if is_off():
+		return "The Loom is out of order"
 	if item == null or item.slots().is_empty():
 		return "Choose something you can wear"
 	if item.mods.has("imprinted" if kind == "imprint" else "overloaded"):

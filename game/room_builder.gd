@@ -352,7 +352,7 @@ static func _person(parent: Node3D, n: Dictionary) -> void:
 	elif n.role == "lift":
 		ExchangeView.lift(parent, n.pos, color)
 	elif n.role == "loom":
-		Scenery.loom(parent, n.pos, color)
+		Scenery.loom(parent, n.pos, Color("39434d") if Loom.is_off() else color)
 	else:
 		Scenery.person(parent, n.pos, n.key, color)
 	_sign(parent, n.pos, n.name, color.lightened(0.4), 2.3)

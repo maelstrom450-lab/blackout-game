@@ -46,7 +46,13 @@ static func now(p: SimActor, skill: String) -> String:
 		"tactics":
 			return "+%d to hit, +%d parry" % [p.tactics_bonus(), p.tactics_bonus()]
 		"finesse":
-			return "+%.1f%% damage" % ((p.dealt_share() - 1.0) * 100.0)
+			var more := p.dealt_share() - 1.0
+			return "+%.1f to +%.1f damage a hit" % [p.weapon_value() * more, p.swing_most() * more] + (", +%.1f to Spike" % (p.blast_total() * float(GameData.routines.blast.damage_per_power) * p.blast_share() * more) if p.has_gun() else "")
+		"mastery":
+			var bare := p.copy()
+			bare.skills.erase("mastery")
+			bare.touch()
+			return "+%d weapon value, +%d armor value" % [p.weapon_value() - bare.weapon_value(), p.armor_value() - bare.armor_value()]
 		"bracing":
 			return "%.1f%% less damage" % (p.skill_total("bracing") / GameData.num("bracing_per"))
 		"precision":

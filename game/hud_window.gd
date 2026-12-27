@@ -3,21 +3,26 @@ extends PanelContainer
 ## A window you drag by its title, fold down to the title, close, and pull bigger or smaller by a corner.
 ## Lists and maps show more when you pull; everything else grows as a whole. Right-click a title for its size in percent.
 ## It keeps its distance to the nearest screen corner, so it stays put when the game window changes size.
-## Windows dropped against each other stack: when one folds, the next closes up.
+## Windows dropped against each other join, on any side: when one folds or grows, those joined to it follow.
+## Dragging pulls a window out. With Shift the whole block moves.
 
-const EDGE := 6.0
-const GAP := 6.0
+const EDGE := 4.0
+const GAP := 3.0
 const SNAP := 16.0
+const LINE_UP := 8.0  # for edges and middles that only line up, without touching
+const SIDES: Array[String] = ["under", "above", "right", "left"]
 const ZOOMS := [70, 80, 90, 100, 110, 125, 150, 175]
 const ZOOM_ITEM := 1000
-const SECTION := "layout_3"  # a new name when the layout changes so much that old places make no sense
+const SECTION := "layout_4"  # a new name when the layout changes so much that old places make no sense
 
 static var locked := false
+static var guides: Array = []  # the lines to light up: [from, to], for whatever is being moved or resized
 
 var key := ""
 var corner := Vector2.ZERO  # 0 is left or top, 1 is right or bottom, and across the screen 0.5 is the middle
 var gap := Vector2.ZERO  # from that screen corner to the same corner of the window
-var on := ""  # the window this one is stacked against
+var on := ""  # the window this one is joined to, and on which side of it
+var side := "under"
 var folded := false
 var is_popup := false  # opened for a moment, never stacked
 var fills := false  # as tall as the room below allows, until you move or resize it
@@ -50,6 +55,7 @@ var _grab := Vector2.ZERO
 var _pressed := false
 var _sizing := false
 var _size_from := Vector2.ZERO
+var _block: HudWindow  # while Shift moves a whole block: the window everything in it hangs on
 
 
 ## A window with a title bar. A bare one has no background, and lets clicks through to the world.
@@ -115,6 +121,8 @@ func grab_by(handle: Control) -> void:
 	_handle = handle
 	handle.mouse_filter = Control.MOUSE_FILTER_STOP
 	handle.gui_input.connect(_on_handle)
+	if handle.tooltip_text == "":
+		handle.tooltip_text = "Drag to move. Hold Shift to move everything joined to it. Right-click for its size"
 	show_lock()
 
 
@@ -240,7 +248,7 @@ func _find(which: String) -> HudWindow:
 	return null
 
 
-## Is this window stacked, directly or not, on that one?
+## Does this window hang, directly or not, on that one?
 func _rests_on(which: String) -> bool:
 	var at := self
 	for i in 20:
@@ -274,13 +282,33 @@ func arrange(screen: Vector2, done: Dictionary) -> void:
 		var at := Vector2(lerpf(gap.x, screen.x - gap.x - room.x, corner.x), lerpf(gap.y, screen.y - gap.y - room.y, corner.y))
 		if corner.x == 0.5:
 			at.x = (screen.x - room.x) / 2.0 + gap.x
-		if base and corner.y == 0.0:
-			at.y = base.position.y + (base.full().y + GAP if base.visible else 0.0)
-		elif base:
-			at.y = (base.position.y - GAP if base.visible else base.position.y + base.full().y) - room.y
+		if base:
+			at = _against(base)
 		position = at.clamp(Vector2.ZERO, (screen - room).max(Vector2.ZERO)).round()
 	if _grip:
 		_place_grip()
+
+
+## Where it goes next to the window it is joined to. When that one is put away, this one takes its place.
+func _against(base: HudWindow) -> Vector2:
+	var room := full()
+	var from := base.position
+	var to := from + base.full()
+	var at := Vector2(lerpf(from.x + gap.x, to.x - gap.x - room.x, corner.x), lerpf(from.y + gap.y, to.y - gap.y - room.y, corner.y))
+	var axis := _axis(side)
+	if base.visible:
+		at[axis] = to[axis] + GAP if _after(side) else from[axis] - GAP - room[axis]
+	else:
+		at[axis] = to[axis] - room[axis] if base.corner[axis] == 1.0 else from[axis]
+	return at
+
+
+static func _axis(which: String) -> int:
+	return 1 if which in ["under", "above"] else 0
+
+
+static func _after(which: String) -> bool:
+	return which in ["under", "right"]
 
 
 func _fill(screen: Vector2) -> void:
@@ -297,63 +325,153 @@ func _beside(w: HudWindow, axis: int, slack := 0.0) -> bool:
 	return position[axis] < w.position[axis] + w.full()[axis] + slack and w.position[axis] < position[axis] + full()[axis] + slack
 
 
-## Remembers the spot it is in now: against another window if it touches one, otherwise by the nearest corner.
+## Remembers the spot it is in now: joined to the window it shares the longest edge with, otherwise by the nearest corner.
 func settle() -> void:
+	_hold()
+	if is_popup:
+		return
+	var best := 0.0
+	var found: HudWindow = null
+	for w in others():
+		if not w.visible or w.dragging or w._rests_on(key):
+			continue
+		for which in SIDES:
+			var axis := _axis(which)
+			var seam := w.position[axis] + w.full()[axis] + GAP - position[axis] if _after(which) else position[axis] + full()[axis] + GAP - w.position[axis]
+			var shared := minf(position[1 - axis] + full()[1 - axis], w.position[1 - axis] + w.full()[1 - axis]) - maxf(position[1 - axis], w.position[1 - axis])
+			if absf(seam) < 2.0 and shared > maxf(best, 8.0):
+				best = shared
+				found = w
+				side = which
+	if found:
+		_join(found)
+
+
+func _join(w: HudWindow) -> void:
+	on = w.key
+	var axis := _axis(side)
+	corner[axis] = 0.0 if _after(side) else 1.0
+	gap[axis] = 0.0
+	var from := position[1 - axis] - w.position[1 - axis]
+	var to := w.position[1 - axis] + w.full()[1 - axis] - position[1 - axis] - full()[1 - axis]
+	corner[1 - axis] = 0.0 if absf(from) <= absf(to) else 1.0
+	gap[1 - axis] = from if absf(from) <= absf(to) else to
+	if side == "under":
+		w.fills = false
+
+
+## On its own again, held by the nearest corner of the screen.
+func _hold() -> void:
 	var screen := get_viewport_rect().size
 	on = ""
 	var middle := position + full() / 2.0
 	corner = Vector2(1.0 if middle.x > screen.x / 2.0 else 0.0, 1.0 if middle.y > screen.y / 2.0 else 0.0)
 	if stretch == null and absf(middle.x - screen.x / 2.0) < 60.0:
 		corner.x = 0.5
-	if not is_popup:
-		for w in others():
-			if not w.visible or not _beside(w, 0) or w._rests_on(key):
-				continue
-			var under := w.corner.y == 0.0 and absf(w.position.y + w.full().y + GAP - position.y) < 1.5
-			var above := w.corner.y == 1.0 and absf(w.position.y - GAP - full().y - position.y) < 1.5
-			if under or above:
-				on = w.key
-				corner.y = w.corner.y
-				w.fills = w.fills and not under
-				break
-	_measure(screen)
-
-
-func _measure(screen: Vector2) -> void:
 	var room := full()
 	gap = Vector2(lerpf(position.x, screen.x - position.x - room.x, corner.x), lerpf(position.y, screen.y - position.y - room.y, corner.y))
 	if corner.x == 0.5:
 		gap.x = position.x - (screen.x - room.x) / 2.0
 
 
-## Those stacked on this one stay where they are when it leaves.
+## Those joined to this one stay where they are when it leaves, and find a new neighbor if they touch one.
 func _let_go() -> void:
-	for w in others():
-		if w.on == key:
-			w.on = ""
-			w._measure(get_viewport_rect().size)
+	var left: Array[HudWindow] = others().filter(func(w: HudWindow) -> bool: return w.on == key)
+	for w in left:
+		w._hold()
+	for w in left:
+		w.settle()
 
 
-## Pulls a dragged window to screen edges and to the windows next to it.
+## The window at the root of this block.
+func _root() -> HudWindow:
+	var at := self
+	for i in 20:
+		var next := at._find(at.on) if at.on else null
+		if next == null:
+			break
+		at = next
+	return at
+
+
+## Pulls a dragged window to the windows and screen edges around it, and lines it up with those further off.
 func _snapped(at: Vector2) -> Vector2:
 	var screen := get_viewport_rect().size
 	position = at
 	var room := full()
 	var out := at
+	var lit := [null, null]
 	for axis: int in [0, 1]:
-		var lines: Array[float] = [EDGE, screen[axis] - EDGE - room[axis]]
+		# Each line: where this window would start, which of its edges lights up, and from how far it pulls.
+		var lines: Array = [[EDGE, 0, SNAP], [screen[axis] - EDGE - room[axis], 1, SNAP]]
+		if axis == 0:
+			lines.append([(screen.x - room.x) / 2.0, 2, LINE_UP])
 		for w in _near():
+			if _block and (w == _block or w._rests_on(_block.key)):
+				continue
+			var from := w.position[axis]
+			var to := from + w.full()[axis]
 			if _beside(w, 1 - axis, 40.0):
-				var from := w.position[axis]
-				var to := from + w.full()[axis]
-				lines.append_array([from, to - room[axis], to + GAP, from - GAP - room[axis]])
-		var best := SNAP
-		for line in lines:
-			if absf(line - at[axis]) < best:
-				best = absf(line - at[axis])
-				out[axis] = line
-	return out.clamp(Vector2.ZERO, (screen - room).max(Vector2.ZERO)).round()
+				lines.append_array([[to + GAP, 0, SNAP], [from - GAP - room[axis], 1, SNAP]])
+			var pull := SNAP if _beside(w, axis, 40.0) and _beside(w, 1 - axis, 40.0) else LINE_UP
+			lines.append_array([[from, 0, pull], [to - room[axis], 1, pull], [(from + to - room[axis]) / 2.0, 2, LINE_UP / 2.0]])
+		var best := INF
+		for line: Array in lines:
+			var away := absf(line[0] - at[axis])
+			if away < line[2] and away < best:
+				best = away
+				out[axis] = line[0]
+				lit[axis] = line[1]
+	out = out.clamp(Vector2.ZERO, (screen - room).max(Vector2.ZERO)).round()
+	guides = []
+	for axis: int in [0, 1]:
+		if lit[axis] != null:
+			_light(Rect2(out, room), axis, [0.0, 1.0, 0.5][lit[axis]])
+	return out
 
+
+## Lights up the left, right, upper or lower edge of a box, or its middle.
+static func _light(box: Rect2, axis: int, at: float) -> void:
+	var a := box.position
+	var b := box.end
+	a[axis] = lerpf(box.position[axis], box.end[axis], at)
+	b[axis] = a[axis]
+	guides.append([a, b])
+
+
+## The same for the edge you pull at when resizing: it stops at the edges of its neighbors.
+func _edge(axis: int, at: float) -> float:
+	var after := corner[axis] < 1.0
+	var lines: Array[float] = [get_viewport_rect().size[axis] - EDGE if after else EDGE]
+	for w in _near():
+		var from := w.position[axis]
+		var to := from + w.full()[axis]
+		lines.append(to if after else from)
+		if _beside(w, 1 - axis, 0.0):
+			lines.append(from - GAP if after else to + GAP)
+	var out := at
+	var best := LINE_UP
+	for line in lines:
+		if absf(line - at) < best:
+			best = absf(line - at)
+			out = line
+	return out
+
+
+## How long it gets along an axis when you pull it to this length, with the pull of its neighbors.
+func _fitted(axis: int, length: float) -> float:
+	if corner[axis] == 0.5:
+		return length
+	var start := position[axis] if corner[axis] < 1.0 else position[axis] + full()[axis]
+	var way := 1.0 if corner[axis] < 1.0 else -1.0
+	var out := (_edge(axis, start + way * length) - start) * way
+	if out != length:
+		_light(get_rect_now(), axis, 1.0 - corner[axis])
+	return out
+
+
+func get_rect_now() -> Rect2:
+	return Rect2(position, full())
 
 # --- Mouse --------------------------------------------------------------------
 
@@ -369,9 +487,15 @@ func _on_handle(event: InputEvent) -> void:
 			_grab = at - position
 		else:
 			_pressed = false
+			guides = []
 			if dragging:
 				dragging = false
-				settle()
+				if _block:
+					_block.dragging = false
+					_block.settle()
+					_block = null
+				else:
+					settle()
 				save_all()
 		_handle.accept_event()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not own_menu:
@@ -381,12 +505,36 @@ func _on_handle(event: InputEvent) -> void:
 		var to := _handle.get_global_transform() * (event as InputEventMouseMotion).position - _grab
 		if not dragging and to.distance_to(position) > 4.0:
 			dragging = true
-			_let_go()
-			on = ""
-			if fills:
+			if (event as InputEventMouseMotion).shift_pressed:
+				_block = _root()
+				_block.dragging = true
+			else:
+				_let_go()
+				on = ""
 				fills = false
-		if dragging:
+		if dragging and _block:
+			_carry(to)
+		elif dragging:
 			position = _snapped(to)
+
+
+## Moves the whole block, and keeps all of it on the screen.
+func _carry(to: Vector2) -> void:
+	var from := position
+	var by := _snapped(to) - from
+	position = from
+	var screen := get_viewport_rect().size
+	var all := _block.get_rect_now()
+	var joined: Array[HudWindow] = others().filter(func(w: HudWindow) -> bool: return w != _block and w._rests_on(_block.key))
+	if self != _block:
+		joined.append(self)
+	for w in joined:
+		if w.visible:
+			all = all.merge(w.get_rect_now())
+	by = by.clamp(-all.position, (screen - all.end).max(-all.position))
+	_block.position += by
+	for w in joined:
+		w.position += by
 
 
 ## The sizes to pick from, added to any menu.
@@ -426,16 +574,24 @@ func _on_grip(event: InputEvent) -> void:
 			_size_from = stretch.size if stretch else full()
 		elif _sizing:
 			_sizing = false
+			guides = []
 			save_all()
 		_grip.accept_event()
 	elif event is InputEventMouseMotion and _sizing:
 		var by := _grip.get_global_transform() * (event as InputEventMouseMotion).position - _grab
+		guides = []
 		if stretch:
-			resize_to(_size_from + by / zoom * (Vector2.ONE - corner * 2.0))
+			var want := _size_from + by / zoom * (Vector2.ONE - corner * 2.0)
+			var rest := size - stretch.size
+			for axis: int in [0, 1]:
+				if not square and stretch_most[axis] > 0.0:
+					want[axis] = _fitted(axis, (want[axis] + rest[axis]) * zoom) / zoom - rest[axis]
+			resize_to(want)
 		else:  # as a whole, by whichever side you pull further
 			var way := Vector2(2.0 if corner.x == 0.5 else 1.0 - corner.x * 2.0, 1.0 - corner.y * 2.0)
 			var share := (_size_from + by * way) / size
-			set_zoom(share.x if absf(share.x - _size_from.x / size.x) > absf(share.y - _size_from.y / size.y) else share.y)
+			var axis := 0 if absf(share.x - _size_from.x / size.x) > absf(share.y - _size_from.y / size.y) else 1
+			set_zoom(_fitted(axis, share[axis] * size[axis]) / size[axis])
 
 
 func resize_to(to: Vector2) -> void:
@@ -487,7 +643,7 @@ func save_all() -> void:
 	for c in get_parent().get_children():
 		if c is HudWindow and not c.is_queued_for_deletion():
 			var w := c as HudWindow
-			var d := {"corner": w.corner, "gap": w.gap, "on": w.on, "folded": w.folded, "zoom": w.zoom, "closed": w.closed}
+			var d := {"corner": w.corner, "gap": w.gap, "on": w.on, "side": w.side, "folded": w.folded, "zoom": w.zoom, "closed": w.closed}
 			if w.stretch and not w.fills:
 				d["size"] = w.stretch.custom_minimum_size
 			file.set_value(SECTION, w.key, d)
@@ -502,7 +658,8 @@ func restore(file: ConfigFile) -> void:
 		return
 	corner = (d.corner as Vector2).clamp(Vector2.ZERO, Vector2.ONE).snapped(Vector2(0.5 if stretch == null else 1.0, 1.0))
 	gap = d.gap
-	on = str(d.get("on", "")) if not is_popup else ""
+	on = str(d.get("on", "")) if not is_popup and d.get("side") in SIDES else ""
+	side = d.side if on else "under"
 	folded = inside != null and d.get("folded") == true
 	closed = stays and d.get("closed") == true
 	visible = visible and not closed

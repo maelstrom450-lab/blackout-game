@@ -12,6 +12,10 @@ var _overload: Button
 
 
 func build() -> void:
+	if Loom.is_off():
+		Ui.label(body, "Out of order. The threads hang still, and someone has taped a note to the frame: back when it stops giving things away.", 14).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		Ui.label(body, "What it did to your things stays on them.", 13, Ui.DIM)
+		return
 	Ui.label(body, "Click a pack item, or something you wear:", 13, Ui.DIM)
 	var worn := Ui.row(body, 3)
 	for slot: String in GameData.gear.slots:
@@ -42,6 +46,8 @@ func _send(choice: String) -> void:
 
 
 func refresh() -> void:
+	if Loom.is_off():
+		return
 	var p := main.player()
 	if chosen and not (chosen in p.pack or chosen in p.worn.values()):
 		chosen = null
@@ -64,7 +70,7 @@ func _note(stopped: String, kind: String) -> String:
 
 
 func pack_hint(item: Item) -> String:
-	return "" if item.slots().is_empty() else "Click to choose"
+	return "" if item.slots().is_empty() or Loom.is_off() else "Click to choose"
 
 
 func pack_clicked(item: Item) -> void:

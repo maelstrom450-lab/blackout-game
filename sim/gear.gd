@@ -251,7 +251,7 @@ static func variant_reward(rng: RandomNumberGenerator, variant: String, tier: in
 	return item
 
 
-## Jewelry with random bonuses, or now and then an implant.
+## Jewelry with random bonuses. Implants could be among it (`implant_share`), but are too strong to drop until they are reworked (Jacob, 2026-12-27).
 static func roll_good(rng: RandomNumberGenerator, tier: int) -> Item:
 	if rng.randf() < float(GameData.gear.loot.implant_share):
 		return Item.make(GameData.gear.implants[rng.randi_range(0, GameData.gear.implants.size() - 1)])

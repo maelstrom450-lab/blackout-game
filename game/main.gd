@@ -67,7 +67,6 @@ var _resend := 0.0  # a guest repeats an order only when there was time to see i
 var _fought_at := Vector2.ZERO  # where you were in this fight a frame ago
 var _steps: Array[Array] = []  # a guest's last steps: [time, way]
 var _shake := 0.0
-var _view_shift := Vector2.ZERO
 var sounds := Sounds.new()
 
 
@@ -110,6 +109,8 @@ func begin(data: Dictionary, id: String) -> void:
 		bar.resize(BAR_KEYS)
 		if hero.can_use("identify") and not "identify" in bar and bar.find("") in range(16):
 			bar[bar.find("")] = "identify"
+		if hero.knows("recall") and not "recall" in bar and bar.find("") in range(16):
+			bar[bar.find("")] = "recall"  # it had a key of its own until 2026-12-27
 		if hero.knows("drone") and not "drone" in bar and bar.find("") in range(16):
 			bar[bar.find("")] = "drone"
 	hud = Hud.new()
@@ -384,10 +385,8 @@ func _process(delta: float) -> void:
 		(_marks[key] as Label3D).text = Quests.mark(player(), key)
 	_place_camera(1.0 - exp(-10.0 * delta))
 	_shake = maxf(0.0, _shake - delta * 1.6)
-	# You stand in the middle of what the panels leave free, not in the middle of the screen.
-	_view_shift = _view_shift.lerp(hud.view_shift(), 1.0 - exp(-6.0 * delta))
-	camera.h_offset = randf_range(-1, 1) * _shake * _shake * 1.4 - _view_shift.x * camera.size
-	camera.v_offset = randf_range(-1, 1) * _shake * _shake * 1.4 + _view_shift.y * camera.size
+	camera.h_offset = randf_range(-1, 1) * _shake * _shake * 1.4
+	camera.v_offset = randf_range(-1, 1) * _shake * _shake * 1.4
 
 
 func _predict_player(delta: float) -> void:
@@ -756,8 +755,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			next_pace()
 		elif event.is_action("fight_back"):
 			switch_ground()
-		elif event.is_action("recall"):
-			cast("recall", true)
 		elif event.is_action("toggle_console"):
 			if net.mode == Net.Mode.ALONE:
 				hud.console_panel.visible = not hud.console_panel.visible
