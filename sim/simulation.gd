@@ -659,6 +659,10 @@ func _look(a: SimActor, t: SimActor, dir: Vector2) -> void:
 	var want := dir
 	if t and t.pos != a.pos and a.pos.distance_to(t.pos) <= a.reach() * 1.5:
 		want = t.pos - a.pos
+	if a.mind == SimActor.Mind.CHASE and not a.attacking:  # waiting for a place, it backs off without turning away
+		var foe := find(a.target_id)
+		if foe and foe.pos != a.pos and a.pos.distance_to(foe.pos) <= 6.0:
+			want = foe.pos - a.pos
 	# Standing still in a fight, a player keeps their guard between everyone who is on them.
 	if want == Vector2.ZERO and a.is_player and a.combat_ticks > 0:
 		for o in actors:
@@ -734,8 +738,13 @@ func _mark_combat(a: SimActor, b: SimActor) -> void:
 
 func _separate(a: SimActor) -> void:
 	for o in actors:
-		if o == a or not o.alive or (a.is_player and (o.team != a.team or o.owner_id != 0)):
-			continue  # enemies and drones give way to players, never the reverse
+		if o == a or not o.alive or (a.is_player and o.owner_id != 0 and o.team == a.team):
+			continue  # your drone gives way to you
+		if a.is_player and o.team != a.team:
+			_shoulder(a, o)
+			continue
+		if a.team == 1 and o.team != 1 and a.move_dir == Vector2.ZERO:
+			continue  # it has its place, and whoever wants past has to push
 		if a.owner_id != 0 and o.team == a.team and a.move_dir != Vector2.ZERO:
 			continue  # on its way, a drone slips past its own side, or it would jam behind you at a wall
 		var gap := GameData.num("enemy_spacing") if a.team == 1 and o.team == 1 else GameData.num("actor_radius") * 2.0
@@ -743,6 +752,24 @@ func _separate(a: SimActor) -> void:
 		if d.length_squared() < gap * gap:
 			var dir := d.normalized() if d != Vector2.ZERO else Vector2.RIGHT.rotated(a.id)
 			a.pos += dir * (gap - d.length()) * 0.5
+
+
+## An enemy is in your way: you slide around it, or lean on it and shove it along slowly. The more of them stand
+## close together, the harder it gets. A boss does not budge.
+func _shoulder(p: SimActor, e: SimActor) -> void:
+	var share := 0.0 if e.tier == "boss" else GameData.num("shove_share")
+	var over := into_body(p.pos, e.pos)
+	p.pos += over * (1.0 - share)
+	e.pos -= over * share
+
+
+## How far someone here has to step back to be out of a body there.
+static func into_body(at: Vector2, body: Vector2) -> Vector2:
+	var gap := GameData.num("actor_radius") * 2.0
+	var d := at - body
+	if d.length_squared() >= gap * gap:
+		return Vector2.ZERO
+	return (d.normalized() if d != Vector2.ZERO else Vector2.RIGHT) * (gap - d.length())
 
 
 ## Why an attack or hostile routine cannot reach right now, or "" if it can.
@@ -1716,13 +1743,14 @@ func _chase(e: SimActor) -> void:
 		e.path = arena.find_path(e.pos, e.home)
 		_emit("give_up", {"actor": e.id, "name": e.display_name})
 		return
+	var held := e.attacking  # it already has one of the places around you
 	e.attacking = true
 	_mark_combat(e, t)
 	if e.tier == "boss" and arena.data.has("acts"):
 		Acts.check(self, e)
 	if e.cast_routine != "" or (e.look and Fighters.act(self, e, t)):
 		return
-	if not e.has_gun() and _is_full(e, t):
+	if not e.has_gun() and _is_full(e, t, held):
 		_stand_back(e, t)
 		return
 	var gap := e.pos.distance_to(t.pos)
@@ -1798,16 +1826,19 @@ func _maybe_call(e: SimActor, t: SimActor) -> void:
 	_emit("call", {"actor": e.id, "name": e.display_name, "count": mini(near.size(), int(help.most))})
 
 
-## Only so many can fight one person hand to hand. The nearest ones have the places; a boss always finds one.
-func _is_full(e: SimActor, t: SimActor) -> bool:
+## Only so many can fight one person hand to hand. Whoever has a place keeps it while close, so nobody swaps out just
+## because you moved. The nearest ones get the rest; a boss always finds one.
+func _is_full(e: SimActor, t: SimActor, held: bool) -> bool:
 	if e.tier == "boss":
 		return false
-	var gap := e.pos.distance_squared_to(t.pos)
+	var keeps := GameData.num("melee_wait") ** 2
+	var gap := e.pos.distance_squared_to(t.pos) - (1000.0 if held and e.pos.distance_squared_to(t.pos) < keeps else 0.0)
 	var ahead := 0
 	for o in actors:
 		if o == e or not o.alive or o.team != e.team or o.mind != SimActor.Mind.CHASE or o.target_id != t.id or o.has_gun():
 			continue
 		var theirs := o.pos.distance_squared_to(t.pos)
+		theirs -= 1000.0 if o.attacking and theirs < keeps else 0.0
 		if o.tier == "boss" or theirs < gap or (theirs == gap and o.id < e.id):
 			ahead += 1
 	return ahead >= int(GameData.num("melee_most"))
@@ -1839,7 +1870,7 @@ func _crowding(e: SimActor, t: SimActor) -> float:
 		var apart := (o.pos - t.pos).angle_to(e.pos - t.pos)
 		if absf(apart) < room:
 			var side := signf(apart) if absf(apart) > 0.01 else signf(float(e.id - o.id))
-			turn += side * (room - absf(apart)) * 0.5
+			turn += side * (room - absf(apart))  # the whole way: they push each other round until the ring is even
 	return clampf(turn, -room, room)
 
 

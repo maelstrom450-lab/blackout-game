@@ -13,7 +13,7 @@ $sets = [ordered]@{
     city    = 'town', 'zones', 'maps', 'road', 'strikes', 'contracts', 'vaults', 'tricks'
     sites   = 'cleanroom', 'showroom', 'payroll', 'site\d_\w+'                                                    # Cold Sites
     dungeons = 'den', 'den_\w+', 'academy\w*', 'heist', 'heist_\w+', 'exchange_\w+', 'delve_\w+', 'descent', 'shaft', 'shaft_\w+', 'out_\w+'
-    growing = 'promotion', 'paragon', 'templar', 'journey_\w+', 'full_\w+'                                        # levels, classes, a whole playthrough
+    growing = 'promotion', 'paragon', 'shrines', 'templar', 'journey_\w+', 'full_\w+'                                        # levels, classes, a whole playthrough
     coop    = 'group', 'world', 'together', 'save'
 }
 # What a change usually needs.

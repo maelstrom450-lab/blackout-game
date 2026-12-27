@@ -50,6 +50,9 @@ var perks: Dictionary = {}  # perk to levels bought
 var keys: Dictionary = {}  # maps whose vault key you carry, and "map number" for door keys
 var opened: Dictionary = {}  # shortcuts you opened
 var found: Dictionary = {}  # landmarks discovered
+var shrines: Dictionary = {}  # maps whose shrine a Paragon has found
+var red_door := ""  # the map whose red door you have already spotted on this visit
+var at_shrine := false
 var explored: Dictionary = {}  # map to the squares seen
 var quests: Dictionary = {}  # accepted quest to progress
 var quests_done: Dictionary = {}  # quest to times finished
@@ -191,7 +194,14 @@ func buff_sum(mod: String) -> int:
 
 
 func attribute_total(attribute: String) -> int:
-	return maxi(1, int(attributes[attribute]) + buff_sum("attributes") + int(item_sum(attribute)))
+	return maxi(1, int(attributes[attribute]) + buff_sum("attributes") + int(item_sum(attribute)) + shrine_gift("attributes"))
+
+
+## What the shrines give a Paragon. Most of it needs the Lanternbrand in hand.
+func shrine_gift(what: String) -> int:
+	if shrines.is_empty():
+		return 0
+	return Shrines.gift(shrines.size(), what, worn.has("main") and main_item().family == "lanternbrand")
 
 
 func attribute_sum() -> int:
@@ -382,7 +392,7 @@ func dealt_share() -> float:
 func crit_chance() -> float:
 	if origin == "" and sheet.is_empty():
 		return 0.0
-	return float(weapon_data().crit) * (1.0 + attribute_total("nerve") * GameData.num("crit_per_nerve")) * (1.0 + skill_total("precision") / GameData.num("crit_precision_divisor"))
+	return float(weapon_data().crit) * (1.0 + attribute_total("nerve") * GameData.num("crit_per_nerve")) * (1.0 + skill_total("precision") / GameData.num("crit_precision_divisor")) * (1.0 + shrine_gift("crit") / 100.0)
 
 
 ## How far a shout carries. It grows a little with the skill.
@@ -404,7 +414,7 @@ func cooldown_of(routine: String) -> float:
 
 ## What a critical hit multiplies a swing by.
 func crit_multiplier() -> float:
-	return GameData.num("crit_multiplier") + (main_item().crit_power() if worn.has("main") else 0.0)
+	return GameData.num("crit_multiplier") + (main_item().crit_power() if worn.has("main") else 0.0) + shrine_gift("crit_power") / 100.0
 
 
 ## The power a routine is cast with. Some classes get more out of their skill than others, and so do high-ranking enemies.
@@ -415,7 +425,7 @@ func cast_power(skill: String) -> int:
 func cast_share() -> float:
 	if origin == "":
 		return 1.0 + maxf(0.0, rank() - GameData.num("enemy_cast_from")) * GameData.num("enemy_cast_per_rank")
-	return path_mod("cast_share", float(GameData.origins[origin].get("cast_share", 1.0)))
+	return path_mod("cast_share", float(GameData.origins[origin].get("cast_share", 1.0))) + shrine_gift("cast") / 100.0
 
 
 ## How good you are with what is in your hand. Your weapon skill is no use without a weapon: bare hands have a small
@@ -429,7 +439,7 @@ func fighting_skill() -> int:
 ## Your chance to hit: the weapon in hand, a second blade, and Tactics.
 func attack_total() -> int:
 	var second := floori(skill_total("dual_wield") * GameData.num("dual_hit_share")) if worn.has("off") and (worn.off as Item).is_weapon() else 0
-	return maxi(0, fighting_skill() + second + tactics_bonus() + buff_sum("to_hit"))
+	return maxi(0, fighting_skill() + second + tactics_bonus() + buff_sum("to_hit") + shrine_gift("to_hit"))
 
 
 ## A sixth of Tactics helps you hit and parry. A drone fights with its owner's.
@@ -457,7 +467,7 @@ func stands_ground() -> bool:
 ## Weapon skill turns blows aside as well as landing them. The Shield skill and Tactics add to that.
 func parry_total() -> int:
 	var braced := int(GameData.origins[origin].get("standing_parry", 0)) if stands_ground() else 0
-	return maxi(0, braced + floori(fighting_skill() * (1.0 + parry_bonus)) + tactics_bonus() + shield_bonus() + int(item_sum("parry")) + buff_sum("to_parry"))
+	return maxi(0, braced + floori(fighting_skill() * (1.0 + parry_bonus)) + tactics_bonus() + shield_bonus() + int(item_sum("parry")) + buff_sum("to_parry") + shrine_gift("to_parry"))
 
 
 ## The most Muscle can add to a swing. Each swing adds anything from nothing to this.
@@ -655,6 +665,7 @@ func copy() -> SimActor:
 	c.skills = skills.duplicate()
 	c.attributes = attributes.duplicate()
 	c.perks = perks.duplicate()
+	c.shrines = shrines.duplicate()
 	c.face = face.duplicate()
 	c.natural = natural.duplicate()
 	c.sheet = sheet

@@ -3,6 +3,7 @@ extends CanvasLayer
 ## The title screen: carry on, pick a saved character, make a new one, or change how one looks.
 
 const GOLD := Color("ffd27a")
+const WORD := "red door"  # typed as a name, it opens the way to a Paragon
 
 var main: GameMain
 var name_edit: LineEdit
@@ -334,7 +335,10 @@ func show_create() -> void:
 	name_edit.max_length = 20
 	name_edit.placeholder_text = "What do they call you?"
 	name_edit.add_theme_font_size_override("font_size", 18)
-	name_edit.text_changed.connect(func(_t: String) -> void: _refresh())
+	name_edit.text_changed.connect(func(t: String) -> void:
+		if t.strip_edges().to_lower() == WORD:
+			_secret()
+		_refresh())
 	name_edit.text_submitted.connect(func(_t: String) -> void: _make())
 	page.add_child(name_edit)
 	Ui.label(page, "Class", 15, Ui.DIM)
@@ -369,6 +373,29 @@ func show_create() -> void:
 	_create.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_refresh()
 	name_edit.grab_focus()
+
+
+## The hidden way: a Paragon from the first rank, without the Cold Sites and the Gatekeeper.
+func _secret() -> void:
+	name_edit.clear()
+	if _cards.has("paragon"):
+		return
+	var row := Ui.row(_rows.get_parent(), 12)
+	_rows.get_parent().move_child(row, _rows.get_index())
+	var pick := func() -> void:
+		origin = "paragon"
+		if not _touched:
+			_face = Looks.usual("paragon", "")
+		_fill_rows("paragon", _show_new)
+		_stage.close = false
+		_bare = false
+		_show_new()
+		_refresh()
+	_cards.paragon = Ui.button(row, "Paragon", pick)
+	(_cards.paragon as Button).custom_minimum_size = Vector2(262, 32)
+	(_cards.paragon as Button).add_theme_font_size_override("font_size", 18)
+	Ui.label(row, "The red door knows you. " + str(GameData.origins.paragon.text), 14, ShrineView.RED.lightened(0.35)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pick.call()
 
 
 func _show_new() -> void:

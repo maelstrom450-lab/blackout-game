@@ -269,14 +269,14 @@ func arrange(screen: Vector2, done: Dictionary) -> void:
 	done[key] = true
 	if is_popup and not visible:
 		return
-	if fills and not folded:
-		_fill(screen)
-	var least := get_combined_minimum_size()
-	if size != least:
-		size = least
 	var base := _find(on) if on else null
 	if base:
 		base.arrange(screen, done)
+	if fills and not folded:
+		_fill(screen, _against(base).y if base and side == "under" and not dragging else position.y)
+	var least := get_combined_minimum_size()
+	if size != least:
+		size = least
 	if not dragging:
 		var room := full()
 		var at := Vector2(lerpf(gap.x, screen.x - gap.x - room.x, corner.x), lerpf(gap.y, screen.y - gap.y - room.y, corner.y))
@@ -311,12 +311,13 @@ static func _after(which: String) -> bool:
 	return which in ["under", "right"]
 
 
-func _fill(screen: Vector2) -> void:
+## `top` is where it is about to be. Where it is now can be too high, when it was as tall as the screen a moment ago.
+func _fill(screen: Vector2, top: float) -> void:
 	var limit := screen.y - EDGE
 	for w in others():
-		if w.visible and not w.dragging and w.position.y > position.y and _beside(w, 0):
+		if w.visible and not w.dragging and w.position.y > top and _beside(w, 0):
 			limit = minf(limit, w.position.y - GAP)
-	var spare := (limit - position.y) / zoom - (size.y - stretch.size.y)
+	var spare := (limit - top) / zoom - (size.y - stretch.size.y)
 	stretch.custom_minimum_size.y = clampf(spare, stretch_least.y, stretch_most.y)
 
 

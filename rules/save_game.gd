@@ -10,7 +10,7 @@ static var folder := "user://characters"
 
 static func pack_actor(a: SimActor) -> Dictionary:
 	var d := {"version": VERSION, "origin": a.origin, "arch": a.arch, "signature": a.signature, "name": a.display_name, "face": a.face.duplicate(), "skills": a.skills.duplicate(), "attributes": a.attributes.duplicate(),
-		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
+		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "shrines": a.shrines.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
 		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
 	for key in NUMBERS:
 		d[key] = a.get(key)
@@ -62,6 +62,9 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 				a.strikes[map][key] = int(d.strikes[map][key])
 	for key: String in d.get("found", []):
 		a.found[key] = true
+	for map: String in d.get("shrines", []):
+		if GameData.shrines.places.has(map):
+			a.shrines[map] = true
 	for key: String in d.get("keys", []):
 		if GameData.maps.has(key.get_slice(" ", 0)):
 			a.keys[key] = true
@@ -76,6 +79,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	for map: String in d.get("explored", {}):
 		if int(d.version) < 2 and GameData.plans.has(map):
 			continue  # these zones were rebuilt by hand since
+		if not d.has("shrines") and GameData.maps.has(map) and GameData.maps[map].has("generate") and GameData.shrines.places.has(map):
+			continue  # these grew an edge for their red door, so the squares lie differently
 		a.explored[map] = {}
 		for square: float in d.explored[map]:
 			a.explored[map][int(square)] = true

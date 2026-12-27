@@ -25,7 +25,7 @@ static func group(e: Dictionary) -> String:
 			return "XP"
 		"say", "speak":
 			return "Talk"
-		"quest":
+		"quest", "shrine", "red_door":
 			return "Quests"
 		"loot", "wear":
 			return "Loot"
@@ -116,7 +116,7 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			if e.is_player and e.actor != player_id:
 				return ["%s goes down and wakes up in the safe zone" % e.name, "Killed by " + e.killer, "enemy"]
 			if e.is_player:
-				return ["You go down and wake up in the safe zone." + ("You left %s XP where you died: go back for it" % xp(e.lost * 10) if e.lost else "Nothing lost"), "Killed by %s%s" % [e.killer, "\nThe XP in your last body is gone" if e.get("gone", false) else ""], "enemy"]
+				return ["You go down and wake up in the safe zone. " + ("You left %s XP where you died: go back for it" % xp(e.lost * 10) if e.lost else "Nothing lost"), "Killed by %s%s" % [e.killer, "\nThe XP in your last body is gone" if e.get("gone", false) else ""], "enemy"]
 			return ["%s is down" % e.name, "Killed by " + e.killer, "good"]
 		"xp":
 			var dealt := int(e.get("dealt", 0))
@@ -140,8 +140,10 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			return ["%s notices you" % e.name, "", "enemy"]
 		"give_up":
 			return ["%s gives up the chase" % e.name, "", "info"]
-		"quest":
+		"quest", "shrine":
 			return [e.text, e.detail, "good"] if e.actor == player_id else []
+		"red_door":
+			return ["You see a red door", "Only a Paragon can open it. Behind it is a shrine", "good"] if e.actor == player_id and not e.known else []
 		"relay", "lamps":
 			return [e.text, "", "good"]
 		"wakes":

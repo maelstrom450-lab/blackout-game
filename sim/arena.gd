@@ -40,6 +40,9 @@ var relays: Array[Dictionary] = []  # {pos, index}
 var caches: Array[Dictionary] = []  # {pos, key}
 var vault: Dictionary = {}  # {pos, key}
 var landmarks: Array[Dictionary] = []  # {pos, key, name}
+var shrine: Dictionary = {}  # {pos, to, door}: the room behind the red door
+var carved: Array = []  # the text map with the shrine's room in it, for what draws from letters
+var margin := 0  # cells added around a generated layout, so its red door has a room to lead to
 var lit := false
 var grid := AStarGrid2D.new()  # where enemies can walk
 var _doorstep: Array[Vector2i] = []  # the safe zone's open cells, which only players and drones may cross
@@ -110,6 +113,13 @@ static func _layout(id: String) -> Dictionary:
 ## Reads a text map: # wall, = low cover, x crates, T train, ~ shallow water, @ entrance, letters for enemies, people and exits.
 func _read_rows(layout: Dictionary) -> void:
 	var rows: Array = layout.rows
+	var red := Shrines.here(map_id)
+	if red and data.has("generate"):
+		margin = Shrines.DEEP + 2
+		rows = _widened(rows)
+	var plain := rows
+	if red:
+		rows = _carved(rows, red)
 	half = rows.size() * CELL / 2.0
 	var solid := {"#": tall, "=": low, "x": crates, "T": trains, "~": water}
 	if data.has("plan"):
@@ -129,6 +139,8 @@ func _read_rows(layout: Dictionary) -> void:
 		for s in shutters:
 			if s.down:
 				tall.append(s.rect)
+	elif margin:
+		solid[" "] = solid_ground
 	for mark: String in solid:
 		_merge(rows, mark, solid[mark])
 	low.append_array(crates)
@@ -170,9 +182,73 @@ func _read_rows(layout: Dictionary) -> void:
 		if data.has("plan"):
 			_read_plan(layout)
 		else:
-			_hide_things(rows)
+			_hide_things(plain, hash(str(layout.rows)))
 		if int(data.get("lift", 1)) == 1:  # deeper floors have only the lift
 			exits.append({"pos": spawn, "to": way_out(map_id)})
+	if shrine:
+		tall.append_array(shrine.walls)
+		var r := Rect2(shrine.door - Vector2.ONE * CELL / 2.0, Vector2.ONE * CELL)
+		gates.append({"rect": r, "pos": shrine.door, "key": Shrines.KEY, "id": map_id + " shrine", "inward": shrine.to, "open": false, "wet": false})
+		tall.append(r)
+
+
+## The same layout with empty ground all around. The middle stays the middle, so everything keeps its place.
+func _widened(rows: Array) -> Array:
+	var wide: int = rows.size() + margin * 2
+	var out: Array = []
+	for y in wide:
+		var row: String = rows[y - margin] if y >= margin and y < wide - margin else ""
+		out.append((" ".repeat(margin) + row).rpad(wide) if row else " ".repeat(wide))
+	return out
+
+
+## Cuts a small room into the wall, with walls of its own and a door that only a Paragon can open.
+func _carved(rows: Array, red: Dictionary) -> Array:
+	var out: Array = rows.duplicate()
+	var to := Vector2i(red.to[0], red.to[1])
+	var side := Vector2i(to.y, to.x).abs()
+	var gap := Vector2i(red.at[0] + margin, red.at[1] + margin) + to
+	for deep in Shrines.DEEP + 2:
+		for across in range(-2, 3):
+			var c := gap + to * deep + side * across
+			var room := deep == 0 and across == 0 or deep in range(1, Shrines.DEEP + 1) and absi(across) < 2
+			var row: String = out[c.y]
+			if room or row[c.x] == " ":
+				out[c.y] = row.left(c.x) + ("." if room else "R") + row.substr(c.x + 1)
+	var middle := (Vector2(gap) + Vector2(0.5, 0.5)) * CELL - Vector2.ONE * (rows.size() * CELL / 2.0)
+	# The room alone, without the wall its door is in. Its own walls are kept apart, so all of it can stay unseen.
+	var wide := Vector2(side) * CELL * 2.5
+	var near := middle + Vector2(to) * CELL * 0.5
+	var far := middle + Vector2(to) * CELL * (Shrines.DEEP + 1.5)
+	var walls: Array[Rect2] = []
+	half = rows.size() * CELL / 2.0
+	_merge(out, "R", walls)
+	shrine = {"pos": middle + Vector2(to) * CELL * (Shrines.DEEP + 1) / 2.0, "to": Vector2(to), "door": middle, "walls": walls,
+		"rect": Rect2(near - wide, Vector2.ZERO).expand(near + wide).expand(far - wide).expand(far + wide)}
+	carved = out.map(func(row: String) -> String: return row.replace("R", "#"))
+	return out.map(func(row: String) -> String: return row.replace("R", " "))
+
+
+## While an area is drawn, the room behind the red door does not exist. ShrineView shows it once the door is open.
+func without_shrine(work: Callable) -> void:
+	if shrine.is_empty():
+		work.call()
+		return
+	var all := tall.duplicate()
+	var inner: Array[Vector2i] = []
+	for r: Rect2 in shrine.walls:
+		tall.erase(r)
+	for x in range(int(shrine.rect.position.x), int(shrine.rect.end.x)):
+		for y in range(int(shrine.rect.position.y), int(shrine.rect.end.y)):
+			if is_open(Vector2i(x, y)):
+				inner.append(Vector2i(x, y))
+				grid.set_point_solid(Vector2i(x, y), true)
+	solid_ground.append(shrine.rect)
+	work.call()
+	solid_ground.pop_back()
+	for c in inner:
+		grid.set_point_solid(c, false)
+	tall.assign(all)
 
 
 func _spot(tile: Array) -> Vector2:
@@ -299,14 +375,31 @@ func is_door(r: Rect2) -> bool:
 	return gates.any(func(g: Dictionary) -> bool: return g.rect == r) or shutters.any(func(s: Dictionary) -> bool: return s.rect == r)
 
 
+## The part of a stretch of ground that no other wall of the map stands on, in strips.
+func pieces_without_walls(ground: Rect2) -> Array[Rect2]:
+	var rows: Array = []
+	for y in int(ground.size.y / CELL):
+		var row := ""
+		for x in int(ground.size.x / CELL):
+			var at := ground.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL
+			row += " " if tall.any(func(r: Rect2) -> bool: return r.has_point(at) and not r in shrine.walls) else "x"
+		rows.append(row)
+	var out: Array[Rect2] = []
+	_merge(rows, "x", out)
+	var shift := ground.position + Vector2(half, half)
+	for i in out.size():
+		out[i].position += shift
+	return out
+
+
 static func inside(list: Array[Rect2], at: Vector2) -> bool:
 	return list.any(func(r: Rect2) -> bool: return r.has_point(at))
 
 
 ## Places relays and landmarks in open spots, always the same ones for a layout.
-func _hide_things(rows: Array) -> void:
+func _hide_things(rows: Array, dice: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(str(rows))
+	rng.seed = dice
 	var open: Array[Vector2] = []
 	for y in range(1, rows.size() - 1):
 		for x in range(1, str(rows[y]).length() - 1):

@@ -105,11 +105,11 @@
     "says": ["Five bodyguards and a Demonstrator now protect the dummy. Beat them all", "The lights will go out three times. Keep moving while it is dark", "One of these guests is the Demonstrator. Find it and beat it"]
   },
   "surge": {
-    "helper_below": 4, "needed_base": 2, "needed_each": [4, 6], "best": 5, "last_node": 3, "group_share": 0.6667, "ranks_above": 5,
+    "helper_below": 4, "lead": {"2": "grunt"}, "needed_base": 2, "needed_each": [4, 6], "best": 5, "last_node": 3, "group_share": 0.6667, "ranks_above": 5,
     "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0012, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014, "13": 0.0025, "14": 0.0025, "15": 0.0025, "16": 0.0025, "19": 0.0022, "20": 0.0022, "21": 0.0022, "24": 0.0022}, "guard_xp": 0.5, "guard_drops": 0.6, "streak_share": 0.06, "rest": [10, 20], "refill": 45, "strays": 22,
     "guards": {"2": 3, "3": 3, "4": 3, "5": 3, "7": 3, "8": 3, "9": 3, "10": 3, "13": 3, "14": 3, "15": 3, "16": 3, "19": 3, "20": 3, "21": 3, "24": 3},
-    "tiers": {"2": ["grid"], "3": ["grid"], "4": ["grid"], "5": ["grid"], "7": ["grid"], "8": ["grid"], "9": ["grid"], "10": ["grid"], "13": ["grid"], "14": ["grid"], "15": ["grid"], "16": ["grid"], "19": ["grid"], "20": ["grid"], "21": ["grid"], "24": ["grid"]},
-    "below": {"2": [2, 2], "3": [2, 2], "4": [1, 2], "5": [2, 2], "7": [2, 2], "8": [1, 2], "9": [2, 3], "10": [2, 2], "13": [2, 2], "14": [2, 3], "15": [2, 2], "16": [1, 2], "19": [2, 2], "20": [2, 3], "21": [3, 4], "24": [5, 6]},
+    "tiers": {"2": ["regular"], "3": ["grid"], "4": ["grid"], "5": ["grid"], "7": ["grid"], "8": ["grid"], "9": ["grid"], "10": ["grid"], "13": ["grid"], "14": ["grid"], "15": ["grid"], "16": ["grid"], "19": ["grid"], "20": ["grid"], "21": ["grid"], "24": ["grid"]},
+    "below": {"2": [2, 2], "3": [2, 2], "4": [2, 2], "5": [2, 2], "7": [2, 2], "8": [2, 3], "9": [2, 3], "10": [2, 2], "13": [2, 3], "14": [2, 3], "15": [2, 2], "16": [2, 2], "19": [2, 2], "20": [2, 3], "21": [3, 4], "24": [5, 6]},
     "amps_kill": 1.0, "amps_node": 2
   },
   "dig": {

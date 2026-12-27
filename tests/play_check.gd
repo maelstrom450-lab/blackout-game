@@ -328,7 +328,7 @@ func drag(from: Vector2, to: Vector2) -> void:
 
 
 func _handle(w: HudWindow) -> Vector2:
-	return w._handle.get_global_rect().position + Vector2(w._handle.size.x * 0.6, w._handle.size.y / 2)
+	return w._handle.get_global_rect().position + Vector2(w._handle.size.x * (0.75 if w.key == "log" else 0.6), w._handle.size.y / 2)
 
 
 func _touching() -> String:
@@ -416,6 +416,8 @@ func _check_windows() -> void:
 	await tap(KEY_C)
 	check(stats.visible, "C brings it back")
 	await click(middle(all.map._arrow))
+	await wait(0.2)
+	check(not all.map.get_rect().intersects(all.log.get_rect()), "Unfolding the map pushes the log down again")
 	var before := game.selected_id
 	var was_at := pack.position
 	await drag(_handle(pack), _handle(pack) + Vector2(-240, -60))
@@ -900,9 +902,11 @@ func _check_joining() -> void:
 	var goals: HudWindow = all.mates if not all.goals.visible else all.goals
 	await drag(_handle(pack), _handle(pack) - pack.position + Vector2(500, 300))
 	check(pack.on == "", "Pulled out, it is on its own")
-	var chat: HudWindow = all.chat
+	var chat: HudWindow = all.log
+	await drag(_handle(chat), _handle(chat) + Vector2(-90, 30))  # on its own, so it no longer fills the column
+	check(chat.on == "" and not chat.fills, "The log can leave its column")
 	await drag(_handle(pack), _handle(pack) - pack.position + chat.position + Vector2(-pack.size.x - 9, chat.size.y - pack.size.y + 5))
-	check(pack.on == "chat" and pack.side == "left" and absf(pack.get_rect().end.y - chat.get_rect().end.y) < 1.5, "Dropped beside another it joins its side and lines up below: %s %s" % [pack.on, pack.side])
+	check(pack.on == "log" and pack.side == "left" and absf(pack.get_rect().end.y - chat.get_rect().end.y) < 1.5, "Dropped beside another it joins its side and lines up below: %s %s" % [pack.on, pack.side])
 	var apart := chat.position - pack.position
 	chat.fold()
 	await wait(0.2)
@@ -923,7 +927,7 @@ func _check_joining() -> void:
 	free.pressed = false
 	Input.parse_input_event(free)
 	await wait(0.2)
-	check(pack.position.distance_to(was) > 120.0 and (chat.position - pack.position).distance_to(apart) < 1.5 and pack.on == "chat", "With Shift both move as one: %s to %s" % [was, pack.position])
+	check(pack.position.distance_to(was) > 120.0 and (chat.position - pack.position).distance_to(apart) < 1.5 and pack.on == "log", "With Shift both move as one: %s to %s" % [was, pack.position])
 	check(HudWindow.guides.is_empty() and goals != null, "The guide lines go out when you let go")
 	await shot("14_joined")
 
@@ -956,7 +960,7 @@ func _check_log() -> void:
 	var p := game.player()
 	var kills := hud.combat.list.get_children().filter(func(c: Node) -> bool: return (c.get_child(0) as Button).text.begins_with("First kill: "))
 	check(kills.size() > 0 and (kills[0].get_child(0) as Button).text.ends_with(" XP"), "The log names a first kill and its XP: " + ((kills[0].get_child(0) as Button).text if kills else "none"))
-	var boxes := func() -> Array: return [hud.windows.map, hud.windows.log, hud.windows.chat, hud.windows.stats, hud.windows.worn, hud.windows.me, hud.windows.bar, hud.windows.menu].map(func(w: HudWindow) -> Rect2: return w.get_global_rect())
+	var boxes := func() -> Array: return [hud.windows.map, hud.windows.log, hud.windows.stats, hud.windows.worn, hud.windows.me, hud.windows.bar, hud.windows.menu].map(func(w: HudWindow) -> Rect2: return w.get_global_rect())
 	p.buffs.clear()
 	game.selected_id = 0
 	await wait(0.4)
@@ -979,10 +983,10 @@ func _check_log() -> void:
 	check(not moved, "The windows on the right stay put whoever you target %s" % ("" if not moved else str([still, boxes.call()])))
 	if hud.windows.log.folded:
 		await click(middle(hud.windows.log._arrow))
-	for w: HudWindow in [hud.windows.log, hud.windows.chat]:
-		if w.folded:
-			await click(middle(w._arrow))
+	await click(middle(hud.log_tabs.Combat))
 	await wait(0.2)
+	check(hud.combat.is_visible_in_tree() and not hud.messages.visible, "The Combat tab shows the fights")
+	await shot("5_log_combat")
 	var kinds := func(l: Node) -> Array: return l.list.get_children().map(func(c: Node) -> String: return c.get_meta("kind"))
 	check(kinds.call(hud.combat).all(func(k: String) -> bool: return LogFormat.COMBAT.has(k)) and "Fights" in kinds.call(hud.combat) and "XP" in kinds.call(hud.combat), "Fights and XP go to the combat window")
 	check(kinds.call(hud.messages).size() > 0 and kinds.call(hud.messages).all(func(k: String) -> bool: return LogFormat.MESSAGES.has(k)), "and everything else to the messages")
@@ -990,6 +994,11 @@ func _check_log() -> void:
 	check(hud.combat.list.get_children().all(func(c: Control) -> bool: return c.visible == (c.get_meta("kind") != "Fights")), "Fights can be left out")
 	hud.combat.toggle("Fights")
 	check(hud.combat.list.get_children().all(func(c: Control) -> bool: return c.visible), "and shown again")
+	hud.add_event({"type": "speak", "name": "Test", "text": "Psst"})
+	check(hud.log_tabs.Messages.text == "Messages *", "The other tab says that something new is there")
+	await click(middle(hud.log_tabs.Messages))
+	await wait(0.2)
+	check(hud.messages.is_visible_in_tree() and not hud.combat.visible and hud.log_tabs.Messages.text == "Messages", "A click on it shows the messages")
 	for i in 30:
 		hud.add_event({"type": "speak", "name": "Test", "text": "Line %d" % i})
 	await wait(0.3)

@@ -153,7 +153,7 @@ func _bar_quad(size: Vector2, color: Color, order: int) -> MeshInstance3D:
 
 ## Draws your own character ahead of the simulation, so input shows on the next frame.
 ## Any difference is blended away instead of snapping.
-func predict(a: SimActor, velocity: Vector2, ahead: Vector2, arena: Arena, delta: float, far := false) -> void:
+func predict(a: SimActor, velocity: Vector2, ahead: Vector2, arena: Arena, delta: float, far := false, bodies: Array[Vector2] = []) -> void:
 	var drawn := Vector2(position.x, position.z)
 	var truth := a.pos + ahead
 	if drawn.distance_to(truth) > 3.0:
@@ -164,6 +164,8 @@ func predict(a: SimActor, velocity: Vector2, ahead: Vector2, arena: Arena, delta
 	if far:
 		pull = 1.5 if velocity != Vector2.ZERO and drawn.distance_to(truth) < 0.6 else 7.0
 	drawn = drawn.lerp(truth, 1.0 - exp(-pull * delta))
+	for body in bodies:  # enemies in the way stop you at once here too
+		drawn += Simulation.into_body(drawn, body)
 	position = GameMain.to_world(arena.resolve(drawn, GameData.num("actor_radius"), false))
 
 

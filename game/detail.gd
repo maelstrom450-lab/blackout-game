@@ -478,9 +478,9 @@ static func stacks(parent: Node3D, r: Rect2) -> void:
 					for i in 4:
 						var k := base + Vector3((i % 2) * 0.86 - 0.43, 0.14, (i / 2) * 0.86 - 0.43)
 						d.rod(k + Vector3(0, 0.45, 0), 0.38, 0.9, tone if i != pick % 5 else Color("d8a828"))
-						for up: float in [0.03, 0.3, 0.6, 0.88]:
+						for up: float in [0.03, 0.3, 0.6, 0.895]:  # the last one stands over the lid
 							d.rod(k + Vector3(0, up, 0), 0.4, 0.04, tone.darkened(0.42))
-						d.rod(k + Vector3(0.16, 0.92, 0.1), 0.055, 0.04, Color("c8ccd0"))
+						d.rod(k + Vector3(0.16, 0.935, 0.1), 0.055, 0.04, Color("c8ccd0"))
 				3:  # small crates and a tarp
 					d.crate(base + Vector3(-0.44, 0, -0.42), Vector3(0.84, 0.78, 0.84), tone, pick)
 					d.crate(base + Vector3(0.45, 0, -0.4), Vector3(0.82, 1.05, 0.82), Color("56626c"), pick + 1)

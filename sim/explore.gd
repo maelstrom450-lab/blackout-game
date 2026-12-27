@@ -12,6 +12,7 @@ static func square(arena: Arena, at: Vector2) -> int:
 
 ## Runs twice a second for each player.
 static func look(sim: Simulation, p: SimActor) -> void:
+	Shrines.look(sim, p)
 	var arena := sim.arena
 	var seen: Dictionary = p.explored.get_or_add(arena.map_id, {})
 	var reach := 3
@@ -26,7 +27,6 @@ static func look(sim: Simulation, p: SimActor) -> void:
 	for l in arena.landmarks:
 		if not p.found.has(l.key) and p.pos.distance_to(l.pos) <= float(GameData.world.landmarks.reach):
 			p.found[l.key] = true
-			Paths.grow_blade(p)
 			p.luck += int(GameData.num("luck_landmark"))
 			var rules: Dictionary = GameData.world.landmarks.duplicate()
 			rules.xp_share = l.get("share", rules.xp_share)

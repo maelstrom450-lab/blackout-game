@@ -109,6 +109,8 @@ func _below(arena: Arena, light: Color, city: float) -> void:
 	_sheet(Vector2.ONE * (arena.half * 2.0 + 120.0), -1.7 if arena.data.has("subway") else -0.6, haze)
 	for r in arena.solid_ground:
 		_sheet(r.size, 0.4, haze, r.get_center())
+		if arena.shrine and r == arena.shrine.rect:
+			get_child(-1).add_to_group("shrine_cover")
 
 
 func _shaft(at: Vector2, color: Color) -> void:

@@ -5,6 +5,11 @@ extends RefCounted
 
 static func build(arena: Arena) -> Node3D:
 	var parent := Node3D.new()
+	arena.without_shrine(func() -> void: _fill(parent, arena))
+	return parent
+
+
+static func _fill(parent: Node3D, arena: Arena) -> void:
 	var floor_color := Color(str(arena.data.get("floor", "4a4f58")))
 	var wall_color := Color(str(arena.data.get("wall", "565d68")))
 	var light_color := Color(str(arena.data.get("light", "b9ffe9")))
@@ -22,18 +27,14 @@ static func build(arena: Arena) -> Node3D:
 		if not Scenery.low(parent, r, arena, wall_color):
 			box(parent, r.grow(-0.05), 0.0, 1.0, wall_color.lightened(0.2))
 	var text_map := not arena.data.has("half_size")
+	var rim := h - arena.margin * Arena.CELL
 	for r in arena.tall:
 		if r in arena.trains or r in arena.buildings or arena.is_door(r):
 			continue
 		# The two walls nearest the camera are left out, so nothing hides the edge rooms.
-		if text_map and ((is_equal_approx(r.end.x, h) and r.size.x <= Arena.CELL) or (is_equal_approx(r.end.y, h) and r.size.y <= Arena.CELL)):
+		if text_map and ((is_equal_approx(r.end.x, rim) and r.size.x <= Arena.CELL) or (is_equal_approx(r.end.y, rim) and r.size.y <= Arena.CELL)):
 			continue
-		var own := Themes.wall_color(arena, r.get_center(), wall_color)
-		var wall := box(parent, r, 0.0, 0.45 if _hides_room(arena, r) else 1.5 if text_map else 2.4, own)
-		if looks.has("wall"):
-			wall.material_override = Surface.make(looks.wall, own, looks.get("wall_size", 1.0), 0.0, looks.get("grime", 0.5))
-		if looks.has("cap"):
-			Dressing.cap(parent, r, 0.45 if _hides_room(arena, r) else 1.5 if text_map else 2.4, Color(str(looks.cap)) if own == wall_color else own.lightened(0.18))
+		wall(parent, arena, r, 0.45 if _hides_room(arena, r) else 1.5 if text_map else 2.4)
 	if not text_map:
 		for edge: Rect2 in [Rect2(-h - 0.5, -h - 0.5, h * 2 + 0.5, 0.5), Rect2(-h - 0.5, -h, 0.5, h * 2)]:
 			if looks.has("wall"):
@@ -74,7 +75,18 @@ static func build(arena: Arena) -> Node3D:
 		_person(parent, n)
 	Scenery.dress(parent, arena)
 	Dressing.dress(parent, arena)
-	return parent
+
+
+## One wall, in the stone and colors of its area.
+static func wall(parent: Node3D, arena: Arena, r: Rect2, height: float) -> void:
+	var usual := Color(str(arena.data.get("wall", "565d68")))
+	var looks: Dictionary = arena.data.get("surface", {})
+	var own := Themes.wall_color(arena, r.get_center(), usual)
+	var m := box(parent, r, 0.0, height, own)
+	if looks.has("wall"):
+		m.material_override = Surface.make(looks.wall, own, looks.get("wall_size", 1.0), 0.0, looks.get("grime", 0.5))
+	if looks.has("cap"):
+		Dressing.cap(parent, r, height, Color(str(looks.cap)) if own == usual else own.lightened(0.18))
 
 
 ## A safe street: pale paving, a green line where it ends, and lamps all along it.
@@ -162,7 +174,7 @@ static func _hides_room(arena: Arena, r: Rect2) -> bool:
 
 
 static func gate_color(key: String) -> Color:
-	return {"": Color("59d185"), "1": Color("f0c838"), "2": Color("4fa3ff")}[key]
+	return {"": Color("59d185"), "1": Color("f0c838"), "2": Color("4fa3ff"), Shrines.KEY: ShrineView.RED}[key]
 
 
 ## One node for each gate, with its light strip in the key's color. An open one sinks into the floor.
@@ -184,7 +196,10 @@ static func gates(parent: Node3D, arena: Arena) -> Array[Node3D]:
 				node.position.y = 7.0
 				node.visible = false
 			continue
-		_door(node, r, gate_color(g.key), g.inward.x == 0.0)
+		if g.key == Shrines.KEY:
+			ShrineView.door(node, r, g.inward.x == 0.0)
+		else:
+			_door(node, r, gate_color(g.key), g.inward.x == 0.0)
 		if g.open:
 			node.position.y = -2.2
 			node.visible = false

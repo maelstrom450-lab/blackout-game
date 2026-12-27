@@ -17,6 +17,7 @@ static var home_map: String
 static var use_reach: float
 static var world: Dictionary
 static var errands: Dictionary  # the rules of places with a job of their own
+static var shrines: Dictionary  # the red doors only a Paragon can open, in order of difficulty
 static var controls: Dictionary
 static var people: Dictionary  # how the townspeople look, and who they are
 static var path_rules: Dictionary
@@ -50,6 +51,7 @@ static func _static_init() -> void:
 			plans[id] = read("plans/" + str(maps[id].plan))
 	use_reach = world.use_reach
 	errands = read("errands")
+	shrines = read("shrines")
 	controls = read("controls")
 	people = read("people")
 	path_rules = read("paths")

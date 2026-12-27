@@ -49,5 +49,7 @@ func refresh() -> void:
 		parts.append("%d of %d relays lit" % [Explore.lit_count(main.sim), arena.relays.size()])
 	if arena.landmarks:
 		parts.append("Beacons %d of %d%s" % [found.size(), arena.landmarks.size(), ": " + ", ".join(found.map(func(l: Dictionary) -> String: return l.name)) if found else ""])
+	if arena.shrine and p.origin == "paragon":
+		parts.append("Shrine found" if p.shrines.has(arena.map_id) else "A red door is hidden here")
 	_facts.text = "    ".join(parts)
 	_facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

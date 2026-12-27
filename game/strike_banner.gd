@@ -57,6 +57,14 @@ func show_beacon(place: String, pay: String) -> void:
 	_say("BEACON LIT", place + "   " + pay, BeaconView.BLUE, BeaconView.BLUE)
 
 
+func show_shrine(place: String, news: String) -> void:
+	_say("SHRINE FOUND", place + "\n" + news, ShrineView.FLAME, ShrineView.RED)
+
+
+func show_red_door() -> void:
+	_say("A RED DOOR", "It knows what you are", ShrineView.RED, ShrineView.RED)
+
+
 func show_site(place: String, tenths: int, seconds: int) -> void:
 	_say("COLD SITE COMPLETE", "%s   +%s XP\nBack to the station in %d seconds" % [place.get_slice(": ", 1), LogFormat.xp(tenths), seconds], RiftView.PALE, RiftView.VIOLET)
 

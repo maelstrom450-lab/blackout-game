@@ -8,7 +8,7 @@ var _count: Label
 var _key := "-"
 var _scroll: ScrollContainer
 var _tabs: Array[Button] = []
-var _order := false  # shows the recommended order
+var _page := 0  # under way, the recommended order, or a Paragon's shrines
 
 
 func _init() -> void:
@@ -23,10 +23,10 @@ func _ready() -> void:
 	var top := Ui.row(v)
 	grab_by(top)
 	Ui.label(top, "Quests", 19, Ui.GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for name_: String in ["Under way", "Recommended order"]:
-		var order := not _tabs.is_empty()
+	for name_: String in ["Under way", "Recommended order", "Shrines"]:
+		var page := _tabs.size()
 		_tabs.append(Ui.button(top, name_, func() -> void:
-			_order = order
+			_page = page
 			refresh()))
 	Ui.button(top, "Close", hide)
 	var scroll := ScrollContainer.new()
@@ -42,16 +42,22 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var p := main.player()
-	var fresh := str(p.quests) + p.tracked + str(p.quests_done.size()) + str(p.rank()) + str(p.wings.size()) + p.arch + str(_order)
+	var fresh := str(p.quests) + p.tracked + str(p.quests_done.size()) + str(p.rank()) + str(p.wings.size()) + p.arch + str(_page) + str(p.shrines.size())
 	if not visible or fresh == _key:
 		return
 	_key = fresh
 	for c in _list.get_children():
 		c.queue_free()
-	for i in 2:
-		_tabs[i].add_theme_color_override("font_color", Color("ffd23f") if _order == (i == 1) else Ui.DIM)
-	if _order:
+	_tabs[2].visible = p.origin == "paragon"
+	if _page == 2 and not _tabs[2].visible:
+		_page = 0
+	for i in _tabs.size():
+		_tabs[i].add_theme_color_override("font_color", Color("ffd23f") if _page == i else Ui.DIM)
+	if _page == 1:
 		_show_order(p)
+		return
+	if _page == 2:
+		_show_shrines(p)
 		return
 	for id: String in p.quests:
 		QuestWindow.entry(_list, p, id, main, false)
@@ -63,6 +69,30 @@ func refresh() -> void:
 	elif p.tracked == "":
 		Ui.label(_list, "Track one and the arrow on the map follows it. Until then the arrow picks for you.", 13, Ui.DIM)
 	_count.text = "%d finished, %d new ones waiting for you" % [p.quests_done.size(), open]
+
+
+## Every shrine from the easiest to the hardest, and what they have given so far.
+func _show_shrines(p: SimActor) -> void:
+	var given := Shrines.gains(p)
+	var words: Array[String] = []
+	for what: String in given:
+		if given[what] > 0:
+			words.append("+%d%s %s" % [given[what], "%" if what in ["critical chance", "critical damage", "spell power"] else "", what])
+	for line: String in ["Behind a red door in each of these places is a shrine that only you can open. Each one makes your Lanternbrand stronger for good, and brings %d luck." % int(GameData.shrines.luck), "Your Lanternbrand has gained: " + ", ".join(words) if words else ""]:
+		if line:
+			var l := Ui.label(_list, line, 13, Color("cbd6df") if line.begins_with("Behind") else Ui.GOOD)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 530
+	for map: String in GameData.shrines.places:
+		var row := Ui.row(_list, 8)
+		var has := p.shrines.has(map)
+		var mark := Ui.label(row, "found" if has else "", 13, Ui.GOOD)
+		mark.custom_minimum_size.x = 44
+		var marks := Threat.marks(map)
+		if marks:
+			Ui.rank(row, marks[0], marks[1], Ui.DIM if has else Threat.COLORS[Threat.of_place(p.rank(), map)], 15)
+		Ui.label(row, GameData.maps[map].name, 14, Ui.DIM if has else Color.WHITE)
+	_count.text = "%d of %d shrines found" % [p.shrines.size(), GameData.shrines.places.size()]
 
 
 ## What to do in which order, from your first rank to the last.

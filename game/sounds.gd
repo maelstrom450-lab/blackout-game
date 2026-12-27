@@ -227,6 +227,12 @@ func hear(e: Dictionary) -> void:
 			if mine:
 				var text := str(e.text)
 				play("beacon" if text.begins_with("Beacon lit") else "done" if text.begins_with("Finished") or " handed in: " in text or text.begins_with("Contract fulfilled") else "quest", -5.0)
+		"shrine":
+			if mine:
+				play("strike", -2.0)
+		"red_door":
+			if mine:
+				play("beacon", -3.0 if not e.known else -9.0)
 		"relay":
 			play("beacon" if str(e.text).begins_with("Relay lit") else "power")
 		"travel":

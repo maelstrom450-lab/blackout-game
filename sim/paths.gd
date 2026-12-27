@@ -48,7 +48,7 @@ static func _start_over(sim: Simulation, a: SimActor) -> void:
 	var fresh := ActorFactory.player("paragon")
 	fresh.id = a.id
 	fresh.display_name = "Paragon" if a.display_name == a.class_title() else a.display_name
-	for key: String in ["credits", "face", "found", "explored", "wings", "perks", "offer_seed", "contracts_done", "depth_best", "kills", "deaths", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
+	for key: String in ["credits", "face", "found", "shrines", "explored", "wings", "perks", "offer_seed", "contracts_done", "depth_best", "kills", "deaths", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
 		fresh.set(key, a.get(key))
 	fresh.pack = a.pack
 	fresh.storage = a.storage
@@ -63,11 +63,11 @@ static func _start_over(sim: Simulation, a: SimActor) -> void:
 	sim._emit("quest", {"actor": a.id, "text": "You are a Paragon. Begin again", "detail": str(GameData.path_rules.paragon_text)})
 
 
-## The Lanternbrand gets stronger with each landmark its owner has found.
+## The Lanternbrand gets stronger with each shrine its owner has found.
 static func grow_blade(a: SimActor) -> void:
 	for item: Item in a.worn.values() + a.spare.values() + a.pack + a.storage:
 		if item.family == "lanternbrand":
-			item.mods.value = a.found.size() * 2
+			item.mods.value = a.shrines.size() * int(GameData.shrines.weapon_each)
 	a.touch()
 
 

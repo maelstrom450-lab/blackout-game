@@ -28,6 +28,8 @@ static func carrier(arena: Arena, key: String) -> String:
 static func blocked(arena: Arena, a: SimActor, g: Dictionary) -> String:
 	if (a.pos - (g.pos as Vector2)).dot(g.inward) > 0.0:
 		return ""
+	if g.key == Shrines.KEY:
+		return "" if a.origin == "paragon" else "The red door doesn't know you"
 	if g.key == "":
 		return "Opens from the other side"
 	if arena.lock(g.key).has("shut"):
@@ -44,7 +46,9 @@ static func use(sim: Simulation, a: SimActor) -> void:
 		sim._reject(a, why)
 		return
 	sim.arena.set_gate(g, true)
-	if g.key == "":
+	if g.key == Shrines.KEY:  # it shuts again when everyone leaves the area
+		sim._emit("info", {"sound": "door", "text": "The red door knows you"})
+	elif g.key == "":
 		a.opened[g.id] = true
 		sim._emit("info", {"sound": "door", "text": "Shortcut open, for good"})
 	else:

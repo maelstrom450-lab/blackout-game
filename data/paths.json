@@ -1,7 +1,7 @@
 {
   "from_rank": 13, "after_wing": "wing_3", "paragon_after": "gatekeeper", "arch_from_wing": 4, "giver": "q",
   "signatures": ["breach", "aftershock", "quicken", "arc_field", "rend"],
-  "paragon_text": "Start over as a Private who can learn the skills of every class. Everything costs more than it costs a specialist, and stops at 90. You lose your rank, stats and quests. You keep your credits, your storage and everything you have discovered. From Lieutenant Colonel on you also learn one signature move of another class. You get the Lanternbrand, a weapon that grows with every beacon you light.",
+  "paragon_text": "Start over as a Private who can learn the skills of every class. Everything costs more than it costs a specialist, and stops at 90. You lose your rank, stats and quests. You keep your credits, your storage and everything you have discovered. From Lieutenant Colonel on you also learn one signature move of another class. You get the Lanternbrand, a weapon that grows with every shrine you find. Shrines lie behind red doors, and only a Paragon can open those.",
   "paths": {
     "juggernaut": {"origin": "bruiser", "name": "Juggernaut", "text": "The biggest hits with a two-handed weapon. A third of your Gear Mastery is added to your weapon value, and your finisher hits everyone around you. New moves: Breach, a leap into the middle of a group, and Rend, a wound that keeps bleeding.",
       "needs": {"muscle": 75, "reflex": 60}, "caps": {"muscle": 135, "reflex": 105, "signal": 45, "health": 700}, "skills": ["rend", "breach"], "mods": {"mastery_weapon": 0.3334, "mastery_armor": 0.25, "cast_share": 0.8, "finisher_arc": 360}},

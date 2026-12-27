@@ -38,22 +38,26 @@ static func most_guards(top: int) -> int:
 	return int(rules().guards[str(top)])
 
 
-## Fills up a node's guards. One of them is a helper: the weakest kind, some ranks below the node. The others are a
-## little below the node's rank, `below` in the rules says how far, with equal odds. Three full guards were too much for one person.
+## Fills up a node's guards. One leads: an ordinary enemy of the node's own rank, or a weak one where `lead` in the rules says so. One is a helper: the weakest kind, some ranks below.
+## The third is of the tough kind, except at the first nodes, and a little below the node's rank, `below` in the rules says how far, with equal odds. The original's one
+## rank below to one above is far too much for one person against three.
 static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> Array[int]:
 	var node: Dictionary = sim.place.nodes[i]
 	node.ids = node.ids.filter(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive)
 	var fresh: Array[int] = []
 	while node.ids.size() < most_guards(spot.rank) and fresh.size() < at_once:
 		var helps: bool = not int(node.get("helper", 0)) in node.ids
-		var tiers: Array = ["grunt"] if helps else rules().tiers[str(spot.rank)]
-		var below := mini(int(rules().helper_below), int(spot.rank) - int(sim.arena.districts[0].rank) + 2) if helps else sim.rng.randi_range(int(rules().below[str(spot.rank)][0]), int(rules().below[str(spot.rank)][1]))
+		var leads: bool = not helps and not int(node.get("lead", 0)) in node.ids
+		var tiers: Array = ["grunt"] if helps else [rules().lead.get(str(spot.rank), "regular")] if leads else rules().tiers[str(spot.rank)]
+		var below := mini(int(rules().helper_below), int(spot.rank) - int(sim.arena.districts[0].rank) + 2) if helps else 0 if leads else sim.rng.randi_range(int(rules().below[str(spot.rank)][0]), int(rules().below[str(spot.rank)][1]))
 		var beside := Vector2.RIGHT.rotated(sim.rng.randf() * TAU) * 2.2
 		var id: int = sim._place_group(tiers[sim.rng.randi_range(0, tiers.size() - 1)], maxi(0, int(spot.rank) - below), 1, "melee", spot.pos + beside)[0]
 		sim.find(id).patrols = false
 		node.ids.append(id)
 		if helps:
 			node.helper = id
+		elif leads:
+			node.lead = id
 		fresh.append(id)
 	return fresh
 
@@ -116,8 +120,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 		if a.pos.distance_to(all[i].pos) > GameData.use_reach:
 			continue
 		if node.by != 0:
-			var left: int = node.ids.filter(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive).size()
-			return {"again": i, "text": "Awake. Use it again to call its guards back"} if node.by == a.id and left < most_guards(all[i].rank) else {}
+			return {"awake": i, "text": state_text(sim, a, i)}
 		if node.rest > sim.tick:
 			return {"text": "This node is spent. It is ready again in %d s" % ceili((node.rest - sim.tick) / float(Simulation.TICKS_PER_SECOND))}
 		if too_low(a, all[i].rank):
@@ -126,15 +129,30 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	return {}
 
 
+## How things stand, as an awake node tells it: how many are awake, what this one pays, and what is coming to you.
+static func state_text(sim: Simulation, a: SimActor, i: int) -> String:
+	var top := int(spots(sim.arena)[i].rank)
+	var by: int = sim.place.nodes[i].by
+	var owner := sim.find(by)
+	var out := "Awake: %d of %d nodes, %d to go. " % [awake(sim), sim.place.needed, maxi(0, int(sim.place.needed) - awake(sim))]
+	if by == a.id:
+		var counts := awake(sim, a.id) <= int(rules().best) or top > best(sim, a)[-1]
+		out += "This one is yours: %s XP%s" % [LogFormat.xp(value(top) * 10), "" if counts else ", but only your best %d count" % int(rules().best)]
+	else:
+		out += "%s woke this one" % (owner.display_name if owner else "Someone")
+	var total := worth(sim, a)
+	if total:
+		out += ". At the surge you get %s XP" % LogFormat.xp((total + streak(sim, a, total)) * 10)
+	return out
+
+
 static func too_low(a: SimActor, top: int) -> bool:
 	return a.rank() > top + int(rules().ranks_above)
 
 
 static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
-	if what.has("again"):
-		_guard(sim, what.again, spots(sim.arena)[what.again])
-		for id: int in sim.place.nodes[what.again].ids:
-			sim._notice(sim.find(id), a)
+	if what.has("awake"):  # a woken node only tells how things stand
+		sim._emit("info", {"actor": a.id, "text": what.text})
 		return
 	if not what.has("node"):
 		sim._reject(a, what.text)

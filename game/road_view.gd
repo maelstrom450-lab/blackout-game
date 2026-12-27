@@ -43,7 +43,7 @@ static func _tile(arena: Arena, x: float, y: float) -> Vector2:
 
 
 static func _rows(arena: Arena) -> Array:
-	return GameData.plans[arena.data.plan].rows
+	return arena.carved if arena.carved else GameData.plans[arena.data.plan].rows
 
 
 static func _is(rows: Array, x: int, y: int, marks: String) -> bool:

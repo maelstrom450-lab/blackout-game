@@ -52,6 +52,7 @@ var _lent := false  # the pack opened by itself along with a shop
 var _details_button: Button
 var combat: LogList
 var messages: LogList
+var log_tabs: Dictionary = {}  # Combat and Messages, each with its button at the top of the one log window
 var _say: LineEdit
 var _menu := PopupMenu.new()
 var _menu_slot := 0
@@ -154,15 +155,17 @@ func _ready() -> void:
 	add_child(strike_banner)
 	cast_bar = CastBar.new()
 	add_child(cast_bar)
-	for key: String in ["map", "goals", "log", "chat"]:
+	for key: String in ["map", "goals", "log"]:
 		windows[key].stays = true
 	_default_layout()
 	var file := ConfigFile.new()
 	file.load(Sounds.settings)
+	_join_old_logs(file)
 	for w in _all_windows():
 		w.restore(file)
 	_mend_stacks()
 	show_third_row(file.get_value("view", "third_row", false) == true, false)
+	show_log("Messages" if file.get_value("view", "log", "") == "Messages" else "Combat", false)
 	windows.pack.hide()
 	_set_lock(file.get_value(HudWindow.SECTION, "locked", false) == true)
 	_set_details(file.get_value("view", "details", false) == true, false)
@@ -201,13 +204,13 @@ func _default_layout() -> void:
 	var edge := Vector2.ONE * HudWindow.EDGE
 	var beside := edge.x + 292.0 + HudWindow.GAP
 	var places := {"stats": [Vector2(0, 0), edge], "worn": [Vector2(0, 1), edge],
-		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"], "chat": [Vector2(1, 1), edge],
+		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
 		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
-	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 160), "chat": Vector2(302, 140)}
+	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
 	for w in _all_windows():
 		w.set_zoom(1.0)
 		w.closed = false
@@ -233,7 +236,7 @@ func reset_windows() -> void:
 	_default_layout()
 	_set_lock(false)
 	show_third_row(false)
-	for key: String in ["stats", "worn", "map", "log", "chat"]:
+	for key: String in ["stats", "worn", "map", "log"]:
 		windows[key].show()
 	windows.stats.save_all()
 
@@ -476,8 +479,23 @@ func _set_details(on: bool, keep := true) -> void:
 
 ## Two logs: your fights, spells and XP in one, everything else and all talk in the other.
 func _build_log() -> void:
-	combat = _log_window("log", "Combat", LogFormat.COMBAT)
-	messages = _log_window("chat", "Messages", LogFormat.MESSAGES)
+	combat = LogList.new(LogFormat.COMBAT)
+	messages = LogList.new(LogFormat.MESSAGES)
+	var pages := MarginContainer.new()
+	_window("log", "", 0, pages)
+	var w: HudWindow = windows.log
+	w.resize_with(pages, Vector2(200, 50), Vector2(800, 1200))
+	w.own_menu = true
+	w._handle.tooltip_text = "Right-click to choose what this shows, and its size"
+	w._handle.gui_input.connect(func(event: InputEvent) -> void: (messages if messages.visible else combat).offer(event))
+	var at := w._title.get_index()
+	for entry: Array in [["Combat", combat], ["Messages", messages]]:
+		var tab := Ui.button(w._handle, entry[0], show_log.bind(entry[0]))
+		tab.custom_minimum_size = Vector2(66, 20)
+		w._handle.move_child(tab, at + log_tabs.size())
+		log_tabs[entry[0]] = tab
+		entry[1].window = w
+		pages.add_child(entry[1])
 	_say = LineEdit.new()
 	_say.placeholder_text = "Enter to talk"
 	_say.max_length = Net.LONGEST_LINE
@@ -485,30 +503,62 @@ func _build_log() -> void:
 	_say.context_menu_enabled = false
 	_say.add_theme_font_size_override("font_size", 13)
 	_say.gui_input.connect(_on_typing)
-	windows.chat.inside.add_child(_say)
+	w.inside.add_child(_say)
 
 
-func _log_window(key: String, title: String, kinds: Dictionary) -> LogList:
-	var lines := LogList.new(kinds)
-	_window(key, title, 0, lines)
-	var w: HudWindow = windows[key]
-	w.resize_with(lines, Vector2(200, 50), Vector2(800, 1200))
-	w._handle.tooltip_text = "Right-click to choose what this shows, and its size"
-	w._handle.gui_input.connect(lines.offer)
-	w.own_menu = true
-	lines.window = w
-	return lines
+## Brings one of the two logs to the front.
+func show_log(which: String, by_hand := true) -> void:
+	combat.visible = which == "Combat"
+	messages.visible = which == "Messages"
+	_light_tabs()
+	if not by_hand:
+		return
+	if windows.log.folded:
+		windows.log.fold()
+	var file := ConfigFile.new()
+	file.load(Sounds.settings)
+	file.set_value("view", "log", which)
+	file.save(Sounds.settings)
 
+
+## The open one is bright. Messages turns gold while something new waits behind the other.
+func _light_tabs(news := false) -> void:
+	for which: String in log_tabs:
+		var on: bool = (combat if which == "Combat" else messages).visible
+		var color := Ui.LIGHT if on else Ui.GOLD if news and which == "Messages" else Color("7f909e")
+		for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+			log_tabs[which].add_theme_color_override(state, color)
+		log_tabs[which].text = "Messages *" if news and not on and which == "Messages" else which
+
+
+## Combat and Messages were two windows once. Whoever had them together gets one of the same height, in the same place.
+func _join_old_logs(file: ConfigFile) -> void:
+	var chat: Variant = file.get_value(HudWindow.SECTION, "chat", false)
+	var fights: Variant = file.get_value(HudWindow.SECTION, "log", false)
+	if not chat is Dictionary or not fights is Dictionary:
+		return
+	var together: bool = str(chat.get("on", "")) == "log" or str(fights.get("on", "")) == "chat"
+	if together and fights.get("size") is Vector2 and chat.get("size") is Vector2:
+		fights.size += Vector2(0, chat.size.y + 40.0)
+	if str(fights.get("on", "")) == "chat":
+		for part: String in ["corner", "gap", "on", "side"]:
+			fights[part] = chat.get(part)
+	for key: String in windows:
+		var d: Variant = file.get_value(HudWindow.SECTION, key, false)
+		if d is Dictionary and str(d.get("on", "")) == "chat":
+			d.on = "log"
+	file.set_value(HudWindow.SECTION, "log", fights)
+	file.erase_section_key(HudWindow.SECTION, "chat")
+	file.save(Sounds.settings)
 
 func is_typing() -> bool:
 	return _say != null and _say.has_focus()
 
 
 func start_typing() -> void:
-	if windows.chat.closed:
-		windows.chat.reopen()
-	if windows.chat.folded:
-		windows.chat.fold()
+	if windows.log.closed:
+		windows.log.reopen()
+	show_log("Messages")
 	_say.grab_focus()
 	_say.edit()
 
@@ -591,9 +641,9 @@ func _offer_windows() -> void:
 	var menu := PopupMenu.new()
 	add_child(menu)
 	menu.hide_on_checkable_item_selection = false
-	var keys := ["stats", "worn", "map", "goals", "log", "chat"]
+	var keys := ["stats", "worn", "map", "goals", "log"]
 	for i in keys.size():
-		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "To do", "Combat", "Messages"][i])
+		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "To do", "Combat and messages"][i])
 		menu.set_item_checked(i, not windows[keys[i]].closed and (windows[keys[i]].visible or keys[i] == "goals"))
 	menu.index_pressed.connect(func(i: int) -> void:
 		var w: HudWindow = windows[keys[i]]
@@ -851,8 +901,6 @@ func refresh() -> void:
 	windows.pack.brief = "%d / %d" % [p.pack.size(), gear.pack_slots.size()]
 
 	windows.worn.brief = "%d effects" % p.buffs.size() if p.buffs else ""
-	windows.log.brief = combat.last_line.left(34)
-	windows.chat.brief = messages.last_line.left(34)
 	for w: HudWindow in windows.values():
 		w.show_brief()
 	_update_target(p)
@@ -1083,6 +1131,13 @@ func _update_keys(p: SimActor) -> void:
 func add_event(e: Dictionary) -> void:
 	if e.type == "strike" and e.actor == main.player_id and e.left == 0:
 		strike_banner.show_for(e.name, e.tenths)
+	if e.type == "shrine" and e.actor == main.player_id:
+		strike_banner.show_shrine(e.name, e.detail)
+		main.shrine_view.flare(1.4)
+	if e.type == "red_door" and e.actor == main.player_id and main.shrine_view:
+		main.shrine_view.flare(0.5 if e.known else 1.0)
+		if not e.known:
+			strike_banner.show_red_door()
 	if e.type == "site_done" and e.actor == main.player_id:
 		strike_banner.show_site(e.name, e.tenths, e.seconds)
 	if e.type == "quest" and e.actor == main.player_id and str(e.text).begins_with("Beacon lit: "):
@@ -1096,3 +1151,5 @@ func add_event(e: Dictionary) -> void:
 	var lines := combat if LogFormat.COMBAT.has(kind) else messages
 	if e.type != "rejected" or d[0] != lines.last_line:
 		lines.add(d[0], d[1], COLORS[d[2]], kind)
+		if kind in ["Talk", "Quests"] and not messages.visible:
+			_light_tabs(true)

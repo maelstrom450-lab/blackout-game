@@ -45,6 +45,7 @@ var _gate_boxes: Array[Node3D] = []
 var _relay_boxes: Array[MeshInstance3D] = []
 var _vault_door: MeshInstance3D
 var _beacons: Array[BeaconView] = []
+var shrine_view: ShrineView
 var _switch_boxes: Array[MeshInstance3D] = []
 var _cache_boxes: Array[MeshInstance3D] = []
 var _caps: Array[Node3D] = []
@@ -166,6 +167,7 @@ func _show_world() -> void:
 	_errand = ErrandView.make(self, _world)
 	NeedMarks.make(self, _world)
 	RiftView.make(self, _world)
+	shrine_view = ShrineView.make(self, _world)
 	_place = PlaceView.make(self, _world)
 	_site = SiteView.make(self, _world)
 	for n in sim.arena.npcs:
@@ -411,7 +413,11 @@ func _predict_player(delta: float) -> void:
 			ahead += step[1]
 		# Where the host has you moves once a tick, so it is spread over the frames between.
 		ahead += p.prev_pos.lerp(p.pos, _accumulator / Simulation.DT) - p.pos - velocity * _accumulator
-	view.predict(p, velocity, ahead, sim.arena, delta, net.mode == Net.Mode.GUEST)
+	var bodies: Array[Vector2] = []
+	for e in sim.actors:
+		if e.team != p.team and e.alive and p.dash_target == 0 and e.pos.distance_to(p.pos) < 3.0:
+			bodies.append(e.pos)
+	view.predict(p, velocity, ahead, sim.arena, delta, net.mode == Net.Mode.GUEST, bodies)
 
 
 ## Is this enemy already fighting you, your drone or your group?
@@ -574,7 +580,7 @@ func nearby() -> Dictionary:
 	var gate := Gates.near(sim, p)
 	if not gate.is_empty():
 		var why := Gates.blocked(sim.arena, p, gate)
-		return {"kind": "gate", "text": why if why else "Open the shortcut" if gate.key == "" else "Open the door"}
+		return {"kind": "gate", "text": why if why else "Open the shortcut" if gate.key == "" else "Open the red door" if gate.key == Shrines.KEY else "Open the door"}
 	var relay := Explore.near_relay(sim, p)
 	if not relay.is_empty():
 		return {"kind": "relay", "text": "Switch on the relay"}

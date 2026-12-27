@@ -243,10 +243,10 @@ func _add_row(parent: Control, stat: String) -> void:
 	price.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	labels.append(price)
 	for c: Control in [h, labels[3], labels[4]]:
-		c.mouse_entered.connect(func() -> void: hover_stat = stat)
-		c.mouse_exited.connect(func() -> void:
-			if hover_stat == stat and not h.get_global_rect().has_point(h.get_global_mouse_position()):
-				hover_stat = "")
+		c.mouse_entered.connect(func() -> void:
+			hover_stat = stat
+			_update_preview(main.player()))
+		c.mouse_exited.connect(func() -> void: _still_there.call_deferred())
 		c.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
 				queue(stat, -step()))
@@ -274,12 +274,32 @@ func _add_taught(move: String) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 
 
+## The box goes away as soon as the mouse is on something else, also when that is another window over this row.
+func _still_there() -> void:
+	if hover_stat == "" or not is_inside_tree():
+		return
+	var row: Control = rows[hover_stat][0].get_parent() if rows.has(hover_stat) else null
+	var at := get_viewport().gui_get_hovered_control()
+	if row == null or at == null or not is_visible_in_tree() or (at != row and not row.is_ancestor_of(at)):
+		hover_stat = ""
+		(preview.get_parent() as Control).visible = false
+
+
 ## Shows what the queue, plus one more of the hovered stat, does against the target.
 func _update_preview(p: SimActor) -> void:
-	var box := preview.get_parent() as Control
-	box.visible = hover_stat != "" and rows.has(hover_stat) and is_visible_in_tree()
-	if not box.visible:
+	_still_there()
+	if hover_stat == "":
 		return
+	preview.text = _preview_text(p)
+	var box := preview.get_parent() as Control
+	box.visible = true
+	box.reset_size()
+	# Next to its row, not next to the mouse, so it holds still.
+	var row: Control = rows[hover_stat][0].get_parent()
+	Ui.beside(box, Rect2(global_position.x - 7, row.global_position.y - 20, size.x + 14, 40))
+
+
+func _preview_text(p: SimActor) -> String:
 	var about: String = str(GameData.skills[hover_stat].get("text", "")) if GameData.skills.has(hover_stat) else {"health": "Damage you can take", "charge": "Spent on spells and special attacks"}.get(hover_stat, "Every skill grows from three attributes. Add those three up: each full 5 is 1 point more in the skill. It also decides which gear you can wear")
 	if GameData.skills.has(hover_stat):
 		about = SkillText.about(p, hover_stat)
@@ -297,13 +317,10 @@ func _update_preview(p: SimActor) -> void:
 			lines.append("Total %d = %d of your points + %d from attributes%s" % [p.skill_total(hover_stat), p.stat_base(hover_stat), from_stats, " %s %d from gear and effects" % ["+" if other > 0 else "-", absi(other)] if other else ""])
 	if not (hover_stat in POOLS or p.attributes.has(hover_stat) or p.knows(hover_stat)):
 		lines.append("You have not learned this yet.")
-		preview.text = "\n".join(lines)
-		return
+		return "\n".join(lines)
 	lines.append("Cap %d. + adds a point, - takes a planned one back.\nShift+click: 10 at a time. Ctrl+click: 90, or all you can pay for." % p.stat_cap(hover_stat))
 	var after := _planned.copy()
 	if after.stat_base(hover_stat) < after.stat_cap(hover_stat):
 		after.add_base(hover_stat, 1)
 	lines.append_array(Compare.fight(main, p, after))
-	preview.text = "\n".join(lines)
-	box.reset_size()
-	Ui.beside(box, Rect2(global_position.x - 7, get_global_mouse_position().y - 40, size.x + 14, 40))
+	return "\n".join(lines)

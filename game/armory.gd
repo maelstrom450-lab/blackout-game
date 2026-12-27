@@ -243,7 +243,7 @@ static func sources(p: SimActor, e: Dictionary) -> Array[String]:
 	var tough := "From enemies of about %s and up" % around if item.tier else "From enemies of any rank"
 	match item.family:
 		"lanternbrand":
-			return ["Every Paragon starts with it"]
+			return ["Every Paragon starts with it. If you lose it, any shrine gives you another, for %d luck" % int(GameData.shrines.new_blade_luck)]
 
 		"deadman_tag":
 			return ["At the end of the old police academy"]

@@ -88,6 +88,8 @@ func _draw() -> void:
 		draw_rect(r, Color(str(arena.data.get("pit", "1d4f8a"))).darkened(0.35))
 	for r in arena.solid_ground:
 		draw_rect(r, Color("0a0d11"))
+	if arena.shrine and not Shrines.door(arena).open:
+		draw_rect(arena.shrine.rect, Color("0a0d11"))
 	for g in arena.gates:
 		if not g.open:
 			draw_rect(g.rect, RoomBuilder.gate_color(g.key))
@@ -149,6 +151,9 @@ func _draw() -> void:
 	for l in arena.landmarks:
 		if p.found.has(l.key):
 			draw_circle(l.pos, 0.7, Color("6fe0ff"))
+	if arena.shrine and p.shrines.has(arena.map_id):
+		draw_circle(arena.shrine.pos, 1.1, ShrineView.RED)
+		draw_circle(arena.shrine.pos, 0.6, ShrineView.FLAME)
 	for e in arena.exits:
 		draw_circle(e.pos, 1.1 * big, Color("9d82ff"))
 	for n in arena.npcs:
