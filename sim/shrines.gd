@@ -77,7 +77,7 @@ static func gains(p: SimActor, from := 0) -> Array[String]:
 			out.append(what[1] % more)
 	var old := gift(from, "crit", true)
 	var now := gift(n, "crit", true)
-	var points := p.crit_chance(false) * (now - old) / 100.0
+	var points := float(p.weapon_data().crit) * (now - old) / 100.0
 	if points >= 0.05:
 		out.append("+%.1f%% crit" % points)
 	var harder := gift(n, "crit_power", true) - gift(from, "crit_power", true)

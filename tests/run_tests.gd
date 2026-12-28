@@ -1758,6 +1758,17 @@ func _sword_words() -> void:
 	check("+36 weapon value" in said and not ", ".join(said).contains("33%"), "Nothing speaks of a third more")
 	var lines := Compare.weapon_lines(p, p.main_item(), p)
 	check("Crit: %.1f%% of your swings, for %d%% damage" % [p.crit_chance(), roundi(p.crit_multiplier() * 100.0)] in lines and lines[0].contains("36 of it from shrines"), "The sword says: " + " | ".join(lines))
+	p.attributes.nerve = 60
+	p.skills.precision = 1
+	p.touch()
+	p.skills.precision += 60 - p.skill_total("precision")
+	for map: String in GameData.shrines.places:
+		p.shrines[map] = true
+	p.touch()
+	var nerve := p.attribute_total("nerve")
+	var gift := p.shrine_gift("crit")
+	check(p.skill_total("precision") >= 60, "Precision %d, Nerve %d, shrines +%d%%" % [p.skill_total("precision"), nerve, gift])
+	near(p.crit_chance(), 2.0 * (100 + nerve * 2 + p.skill_total("precision") * 2 + gift) / 100.0, "Crit adds up as in the original, with every shrine")
 	p.shrines.clear()
 	check(Shrines.gains(p).is_empty(), "Without shrines there is nothing to tell")
 
@@ -5541,6 +5552,19 @@ func _law_check(sim: Simulation, p: SimActor, boss: SimActor) -> void:
 			p.pos = sim.arena.marks.radio[sim.place.voice].pos
 			order(sim, p, SimCommand.Type.ERRAND)
 			check(sim.place.voice == -1 and Laws.shielded(sim, boss) == 1.0, "until you switch it off")
+			for share: float in [0.75, 0.5, 0.25]:
+				boss.hp = boss.health_max * (share + 0.05)
+				sim.step()
+				var quiet: bool = sim.place.voice == -1
+				boss.hp = boss.health_max * (share - 0.01)
+				sim.step()
+				check(quiet and sim.place.voice >= 3, "At %d%% health the next one comes on, without waiting for the clock" % roundi(share * 100))
+				p.pos = sim.arena.marks.radio[sim.place.voice].pos
+				order(sim, p, SimCommand.Type.ERRAND)
+			sim.step()
+			check(sim.place.voice == -1 and sim.place.turns == 3, "Each mark counts once")
+			Laws.calm(sim, boss)
+			check(sim.place.turns == 0, "and they are all back when the fight starts over")
 		"army":
 			var saw := false
 			for i in GameData.ticks(8.0):

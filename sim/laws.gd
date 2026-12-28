@@ -151,9 +151,19 @@ static func near_voice(sim: Simulation, at: Vector2) -> bool:
 
 
 ## The Listener switches on a transmitter you are not standing at, but never the farthest: that one is usually behind his back.
+## He does it by the clock, and whenever his health drops past a mark, so nobody is too strong to see it. A mark he
+## passes while one is running is spent on that one.
 static func _voice(sim: Simulation) -> void:
 	var p := Site.fighter(sim)
-	if p == null or sim.place.voice >= 0 or sim.tick < int(sim.place.next):
+	var boss := Gates.guard(sim)
+	if p == null or boss == null:
+		return
+	var marks: Array = GameData.errands.coldsite.hush.at_health
+	var hurt := false
+	while sim.place.turns < marks.size() and boss.hp <= boss.health_max * float(marks[sim.place.turns]):
+		sim.place.turns += 1
+		hurt = true
+	if sim.place.voice >= 0 or (sim.tick < int(sim.place.next) and not hurt):
 		return
 	var three := [3, 4, 5]
 	three.sort_custom(func(a: int, b: int) -> bool: return sim.arena.marks.radio[a].pos.distance_squared_to(p.pos) < sim.arena.marks.radio[b].pos.distance_squared_to(p.pos))
