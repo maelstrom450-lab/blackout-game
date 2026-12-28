@@ -14,7 +14,7 @@ const PAGES := {
 	"Rings": {"muscle_ring": "Muscle", "reflex_ring": "Reflex", "wits_ring": "Wits", "nerve_ring": "Nerve", "signal_ring": "Signal", "union_ring": "All five attributes",
 		"cable_ring": "Cable Rings", "circuit_ring": "Circuit Rings", "core_ring": "Core Rings", "ring": "Rings with a random bonus"},
 	"Belts": {"belt": "Belts with a random bonus", "rigged_belt": "Belts with many bonuses", "lamplighter_belt": "Lamplighter's Belt"},
-	"Necklaces": {"pendant": "Pendants", "special_necks": "One of a kind"},
+	"Necklaces": {"special_necks": "One of a kind"},
 	"Implants": {"implants": "Implants"},
 	"Echo chips": {"chip": "Echo Chips"},
 	"Quest rewards": {"quests": "Gear you get for quests"},
@@ -222,10 +222,8 @@ static func gains(item: Item) -> Array[String]:
 		out.append("+%d switched on" % int(item.def()["all_on" if item.gem == "union" else "one_on"][item.tier]))
 		return out
 	if not item.def().has("single") and item.def().has("bonus") and item.mods.is_empty() and not item.def().has("gives"):
-		var low := int(GameData.gear.bonus_low[item.tier])
-		var high := int(GameData.gear.bonus_high[item.tier])
-		out.append("+%d to +%d" % [low, high] if item.family == "pendant" else "+%d" % (high + 1))
-		out.append("one or two bonuses" if item.family == "pendant" else "one bonus")
+		out.append("+%d" % (int(GameData.gear.bonus_high[item.tier]) + 1))
+		out.append("one bonus")
 	out.append_array(item.bonus_text().map(func(s: String) -> String: return s.replace("to all attributes", "all five")))
 	return out
 
@@ -255,8 +253,6 @@ static func sources(p: SimActor, e: Dictionary) -> Array[String]:
 			return ["Now and then from enemies with a name of their own, %s" % ("about %s and up" % around if item.tier else "of any rank")]
 		"rigged_belt":
 			return ["Rare loot, and vaults. The higher the rank of the enemy, the more bonuses it has and the more it asks for", "At best +%d to an attribute and +%d to a skill" % [GameData.gear.rigged.attribute[1], GameData.gear.rigged.skill[1]]]
-		"pendant":
-			return ["Rare loot, and vaults. " + tough]
 	if item.family in GameData.gear.implants:
 		return ["Only from a vault", "The Vault in the Dim Blocks sells it for %s Amps" % LogFormat.xp(int(GameData.gear.amp_shop.implant) * 10)]
 	if item.family in GameData.gear.rings:

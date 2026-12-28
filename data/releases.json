@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228024254,
+                         "day":  "2026-12-27",
+                         "notes":  "• The Academy runs smoothly again, and every other place runs faster too. The small map and the people around you take far less work to draw.\n• The screen no longer shakes. If you miss it, turn it back on in the menu (Esc).\n• A clear warning before your spells run out. In the last 30 seconds the spell shows up big over your skill keys, with a countdown and a sound. It turns red for the last 10, and stays there crossed out for a moment once it has ended.\n• All patch notes in one place. The title screen and the menu (Esc) have them for every release so far. What came since you last looked is marked as new."
+                     },
+                     {
                          "number":  20261228015815,
                          "day":  "2026-12-27",
                          "notes":  "• You can zoom the big map (M). Use the mouse wheel or the + and - buttons, and drag the map to move it."

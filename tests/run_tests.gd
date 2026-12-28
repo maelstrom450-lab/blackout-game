@@ -592,10 +592,19 @@ func _test_gear() -> void:
 	check(p.attribute_total("muscle") == muscle + 7, "+5 Muscle and +2 to all: %s, %s" % [small.bonus_text()[0], p.worn.ring_right.bonus_text()[0]])
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 3
+	var finds := {}
+	for n in 3000:
+		finds[Gear.roll_good(dice, n % 6).def().slot] = true
+		finds[Gear.variant_reward(dice, "hulking", n % 6).def().slot] = true
+	check(finds.has("belt") and finds.has("ring") and not finds.has("neck"), "Nobody drops a random necklace: %s" % [finds.keys()])
+	var healthy := 0
+	for n in 2000:
+		healthy += int(Gear.rigged_belt(dice, 8).mods.has("health"))
+	check(healthy > 120 and healthy < 290, "Health is on about one belt in ten, as in the original: %d of 2000" % healthy)
 	for r in GameData.rank_xp.size():
 		for n in 40:
 			var belt := Gear.rigged_belt(dice, r)
-			check_quiet(belt.wants.keys().all(func(s: String) -> bool: return belt.mods[s] >= 2 and belt.mods[s] <= 17 and belt.wants[s] >= 10 and belt.wants[s] <= 83), "Belt out of range")
+			check_quiet(belt.wants.keys().all(func(s: String) -> bool: return belt.mods[s] >= 2 and belt.mods[s] <= 11 and belt.wants[s] >= 10 and belt.wants[s] <= 55), "Belt out of range")
 			check_quiet(belt.copy().to_dict() == belt.to_dict(), "Belt changes when saved")
 			if n == 0 and r in [2, 10, 20]:
 				print("  info  rank %d belt: %s; needs %s" % [r, ", ".join(belt.bonus_text()), belt.needs()])

@@ -246,29 +246,25 @@ static func hand_out(sim: Simulation, by: SimActor, mates: Array[SimActor], cred
 
 ## Now and then a named variant carries a piece that matches what made it tough.
 static func variant_reward(rng: RandomNumberGenerator, variant: String, tier: int) -> Item:
-	var item := Item.make(["ring", "pendant", "belt"][rng.randi_range(0, 2)], tier)
+	var item := Item.make(["ring", "belt"][rng.randi_range(0, 1)], tier)
 	item.mods[GameData.enemies.variants.kinds[variant].reward] = int(GameData.gear.bonus_high[tier]) + 1
 	return item
 
 
-## Jewelry with random bonuses. Implants could be among it (`implant_share`), but are too strong to drop until they are reworked (Jacob, 2026-12-27).
+## A ring or a belt. Necklaces only come from quests and special places, as in the original (Jacob, 2026-12-27). Implants could be among it (`implant_share`), but are too strong to drop until they are reworked (Jacob, 2026-12-27).
 static func roll_good(rng: RandomNumberGenerator, tier: int) -> Item:
 	if rng.randf() < float(GameData.gear.loot.implant_share):
 		return Item.make(GameData.gear.implants[rng.randi_range(0, GameData.gear.implants.size() - 1)])
 	if rng.randf() < float(GameData.gear.chips.good_share):
 		var skills: Array = GameData.gear.chips.skills
 		return Item.make_chip(skills[rng.randi_range(0, skills.size() - 1)], 1 + rng.randi_range(0, floori(tier / 2.0)))
-	match rng.randi_range(0, 2):
-		0:
-			return Item.make(GameData.gear.rings[rng.randi_range(0, GameData.gear.rings.size() - 1)], tier)
-		1:
-			return rigged_belt(rng, tier * int(GameData.gear.loot.ranks_per_tier) + rng.randi_range(0, int(GameData.gear.loot.ranks_per_tier) - 1))
-	var item := Item.make("pendant", tier)
-	add_bonuses(item, rng, 2 if rng.randf() < 0.3 else 1)
-	return item
+	if rng.randf() < 0.5:
+		return Item.make(GameData.gear.rings[rng.randi_range(0, GameData.gear.rings.size() - 1)], tier)
+	return rigged_belt(rng, tier * int(GameData.gear.loot.ranks_per_tier) + rng.randi_range(0, int(GameData.gear.loot.ranks_per_tier) - 1))
 
 
 ## The original's random belt, by its formula: more bonuses and bigger ones with rank, and it asks for base attributes to match.
+## Health is as rare as there. Stricter than there: no attribute twice, so a belt never beats the rings of its rank by much (Jacob, 2026-12-27).
 static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 	var rules: Dictionary = GameData.gear.rigged
 	var below := func(n: int) -> int: return rng.randi_range(0, maxi(n - 1, 0))
@@ -277,8 +273,9 @@ static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 	@warning_ignore_start("integer_division")
 	var item := Item.make("rigged_belt", rank / int(GameData.gear.loot.ranks_per_tier))
 	var count: int = mini(5, 1 + below.call(rank / 4))
+	var open: Array = GameData.attributes.duplicate()  # each attribute once at most
 	for n in count:
-		var stat: String = GameData.attributes[below.call(GameData.attributes.size())]
+		var stat: String = open.pop_at(below.call(open.size()))
 		var amount: int = (rank / (count + 1) + 3) / 3 + below.call(rank / (count + 1) + 1)
 		add.call(item.mods, stat, amount, rules.attribute)
 		add.call(item.wants, stat, amount * 5, rules.need)
@@ -290,7 +287,11 @@ static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 		add.call(item.mods, skill, amount / 2 if skill == "blades" else amount, rules.weapon_skill if skill == "blades" else rules.skill)
 	count = mini(3, 1 + below.call(rank / 8))
 	for n in count:
-		add.call(item.mods, ["health", "endurance", "charge"][below.call(3)], below.call(16 + rank / (count + 1)), rules.pool)
+		var luck := rng.randf()
+		var pool := "health" if luck < float(rules.health_share) else "endurance" if luck < float(rules.endurance_share) else "charge" if luck < float(rules.charge_share) else ""
+		var amount: int = below.call(16 + rank / (count + 1))
+		if pool:
+			add.call(item.mods, pool, amount, rules.pool)
 	@warning_ignore_restore("integer_division")
 	return item
 

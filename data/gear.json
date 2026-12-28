@@ -145,7 +145,7 @@
     "gems": {"muscle": "ff6a4a", "reflex": "58d0c0", "wits": "c58bff", "nerve": "ffd84a", "signal": "4f9dff", "union": "f4f7ff"},
     "recipes": [{"size": 0, "glass": 0, "count": 6}, {"size": 1, "glass": 0, "count": 12}, {"size": 1, "glass": 1, "count": 6}, {"size": 2, "glass": 1, "count": 12}, {"size": 3, "glass": 2, "count": 6}, {"size": 4, "glass": 2, "count": 12}]
   },
-  "rigged": {"attribute": [2, 17], "need": [10, 83], "skill": [2, 13], "weapon_skill": [1, 7], "pool": [10, 61]},
+  "rigged": {"health_share": 0.1, "endurance_share": 0.433, "charge_share": 0.767, "attribute": [2, 11], "need": [10, 55], "skill": [2, 13], "weapon_skill": [1, 7], "pool": [10, 61]},
   "implants": ["wide_lens", "quick_lens", "full_circle", "blind_side", "running_start", "second_wind", "loudhailer", "warm_hands"],
   "haggle_full_at": 300,
   "worth": {"weapon": [40, 200, 1000, 5000, 11000, 25000], "armor": [20, 80, 300, 2000, 3200, 5000], "supply": [5, 50, 250, 800, 1200, 1500]},
