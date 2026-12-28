@@ -15,7 +15,6 @@ const PAINTS: Array[Color] = [Color("7a2c30"), Color("2f5a68"), Color("8a7a3a"),
 var main: GameMain
 var _arena: Arena
 var _lamps: Array[Dictionary] = []  # {stretch, light, bulb, on_at}
-var _edges: Dictionary = {}  # the lines that show where the light ends: {stretch, until, node, on_at}
 var _fires: Array[OmniLight3D] = []
 var _things: Dictionary = {}  # kind to its nodes, by number
 var _spin: Array[Node3D] = []
@@ -348,8 +347,8 @@ static func _trees(parent: Node3D, arena: Arena, rows: Array) -> void:
 # --- The road ---------------------------------------------------------------------
 
 # Where the middle of the road runs, in tiles. Its bends are rounded, so it is drawn as one long ribbon and not tile by tile.
-const HIGHWAY: Array[Vector2] = [Vector2(1, 37.5), Vector2(44.5, 37.5), Vector2(44.5, 21.5), Vector2(68.5, 21.5), Vector2(68.5, 44.5), Vector2(90.5, 44.5), Vector2(90.5, 20.5), Vector2(118, 20.5)]
-const LANE: Array[Vector2] = [Vector2(29, 13), Vector2(29, 36.2)]  # to the drive-in
+const HIGHWAY: Array[Vector2] = [Vector2(1, 52.5), Vector2(56.5, 52.5), Vector2(56.5, 26.5), Vector2(88.5, 26.5), Vector2(88.5, 66.5), Vector2(118.5, 66.5), Vector2(118.5, 25.5), Vector2(150, 25.5)]
+const LANE: Array[Vector2] = [Vector2(33, 13), Vector2(33, 51.2)]  # to the drive-in
 const HALF := 3.0
 const LANE_HALF := 2.0
 const BEND := 4.0  # how wide the middle line swings round a corner
@@ -495,7 +494,7 @@ static func _camps(parent: Node3D, d: Detail, arena: Arena) -> void:
 				d.box(Vector3(r.position.x + 1.4 + i * 2.5, 1.35, r.end.y - 0.03), Vector3(0.07, 0.95, 0.06), CREAM)
 			d.box(Vector3(r.end.x + 0.9, 0.7, r.end.y - 0.4), Vector3(0.2, 1.4, 0.2), CREAM)
 			d.box(Vector3(r.end.x + 2.6, 1.3, r.end.y - 0.4), Vector3(3.6, 0.14, 0.1), Color("c8322c"), 0.0, 0.0)
-		elif x < 56.0:  # the bus that never left
+		elif x < 75.0:  # the bus that never left
 			var paint := Color("3f7a88")
 			RoomBuilder.box(parent, r.grow_individual(-0.2, -0.05, -0.2, -0.05), 0.4, 1.0, paint)
 			RoomBuilder.box(parent, r.grow_individual(-0.3, -0.12, -0.3, -0.12), 1.4, 0.75, Color("20282e"))
@@ -506,12 +505,12 @@ static func _camps(parent: Node3D, d: Detail, arena: Arena) -> void:
 				d.rod(Vector3(r.position.x + 1.6 + i * 3.4, 0.42, r.end.y - 0.1), 0.42, 0.3, Color("14161a"), "z")
 			for i in 4:
 				d.box(Vector3(r.position.x + 2.0 + i * 0.7, 0.3 + i % 2 * 0.1, r.end.y + 0.8), Vector3(0.55, 0.5 + i % 2 * 0.2, 0.3), [Color("8a4a3a"), Color("4a5a6a"), Color("a08a4a")][i % 3], i * 0.4)
-		elif x < 80.0:  # a water tower's tank and a stack of blades
+		elif x < 100.0:  # a water tower's tank and a stack of blades
 			d.rod(Vector3(c.x, 1.3, c.y), 1.8, 2.6, Color("8a9298"))
 			d.rod(Vector3(c.x, 2.7, c.y), 1.9, 0.2, Color("5a6268"))
 			d.rod(Vector3(c.x, 1.3, c.y), 1.86, 0.3, Color("a84a30"))
 			Subway.words(parent, "WINDFALL", Vector3(c.x, 1.75, c.y + 1.9), Vector3.ZERO, CREAM, 0.009)
-		elif x < 100.0:  # the diner
+		elif x < 130.0:  # the diner
 			Surface.box(parent, r.grow(-0.05), 0.0, 2.2, "panels", Color("b8c0c4"), 0.8)
 			RoomBuilder.box(parent, r.grow(0.2), 2.2, 0.2, Color("a02c38"))
 			for i in 7:
@@ -735,9 +734,9 @@ func _build() -> void:
 	match look_of(_arena):
 		"road":
 			var highway := _curve(_arena, HIGHWAY, BEND)
-			_light_lines(highway)
-			_line_lamps(_arena.data.safe_tiles[0], -1, highway)
-			for spot: Array in [[20.5, 36, 1], [25, 36, 1], [47, 20, 1], [51, 20, 1], [70, 46, -1], [73.5, 46, -1], [91, 19, 1], [95, 19, 1], [114, 19, 1]]:  # the camps
+			_camp_lines()
+			_line_lamps([1, 51, 31, 3], -1, highway)
+			for spot: Array in [[60.5, 25, 1], [92.5, 68, -1], [121, 24, 1], [148, 24, 1]]:  # the camps
 				_post(Vector2(spot[0], spot[1]) * Arena.CELL - Vector2(_arena.half, _arena.half), Vector2(0, spot[2]), -1)
 			for i in _arena.data.stretches.size():
 				for t: Array in _arena.data.stretches[i].tiles:
@@ -816,51 +815,12 @@ func _post(at: Vector2, over: Vector2, stretch: int, along := 0) -> void:
 	_lamps.append({"stretch": stretch, "light": light, "bulb": bulb.material_override, "on_at": 0.0, "clicked": true, "along": along})
 
 
-## Which stretch lights this spot: -1 for what always burns, -2 for none.
-func _stretch_at(p: Vector2) -> int:
-	if _arena.data.safe_tiles.any(func(t: Array) -> bool: return _world(_arena, t).has_point(p)):
-		return -1
-	for i in _arena.data.stretches.size():
-		if _arena.data.stretches[i].tiles.any(func(t: Array) -> bool: return _world(_arena, t).has_point(p)):
-			return i
-	return -2
-
-
-## A bright line shows how far the light reaches. It follows the bends, and leaves the camps open.
-func _light_lines(highway: Array[Dictionary]) -> void:
-	var lane := _curve(_arena, LANE, BEND)
-	var last: int = _arena.data.stretches.size() - 1  # the lane to the drive-in
-	var in_camp := func(p: Vector2) -> bool: return _arena.data.safe_tiles.slice(1).any(func(t: Array) -> bool: return _world(_arena, t).has_point(p))
-	for stretch in range(-1, _arena.data.stretches.size()):
-		var st := _strips()
-		for side: float in [-1.0, 1.0]:
-			_strip(st, highway, side * (HALF - 0.1), side * HALF, 0.034, func(p: Vector2, n: Vector2, _s: float) -> bool:
-				return _stretch_at(p) == stretch and not in_camp.call(p + n * side * (HALF + 0.6)) and not _at_mouth(_arena, p + n * side * HALF, LANE_HALF + FLARE))
-			if stretch == last:
-				var ends := HIGHWAY[0].y * Arena.CELL - _arena.half - HALF - FLARE
-				_strip(st, lane, side * (LANE_HALF - 0.1), side * LANE_HALF, 0.034, func(p: Vector2, n: Vector2, _s: float) -> bool: return p.y < ends and not in_camp.call(p + n * side * (LANE_HALF + 0.6)))
-				var outer := _flare(_arena, side)
-				var inner := _flare(_arena, side, -0.1)
-				for i in range(2, outer.size()):
-					if not in_camp.call(outer[i]):
-						_flat(st, outer[i - 1], outer[i], inner[i], 0.034)
-						_flat(st, outer[i - 1], inner[i], inner[i - 1], 0.034)
-		_add_line(st, stretch, -2)
-	# Until the lane is lit, the light ends at its mouth.
-	var shut := _strips()
-	for side: float in [-1.0, 1.0]:
-		_strip(shut, highway, side * (HALF - 0.1), side * HALF, 0.034, func(p: Vector2, n: Vector2, _s: float) -> bool:
-			return _stretch_at(p) == 0 and not in_camp.call(p + n * side * (HALF + 0.6)) and _at_mouth(_arena, p + n * side * HALF, LANE_HALF + FLARE))
-	_add_line(shut, 0, last)
-
-
-func _add_line(st: SurfaceTool, stretch: int, until: int) -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("8a6a30")
-	RoomBuilder._glow_material(mat, WARM, 0.55)
-	var node := _lay(self, st, mat)
-	node.visible = false
-	_edges["%d %d" % [stretch, until]] = {"stretch": stretch, "until": until, "node": node, "on_at": 0.0}
+## A glowing line around each camp shows where safe ground begins.
+func _camp_lines() -> void:
+	for t: Array in _arena.data.safe_tiles:
+		var r := _world(_arena, t).grow(-0.1)
+		for edge: Rect2 in [Rect2(r.position, Vector2(r.size.x, 0.12)), Rect2(r.position.x, r.end.y - 0.12, r.size.x, 0.12), Rect2(r.position, Vector2(0.12, r.size.y)), Rect2(r.end.x - 0.12, r.position.y, 0.12, r.size.y)]:
+			RoomBuilder._glow(RoomBuilder.box(self, edge, 0.0, 0.045, Color("8a6a30")), WARM, 0.7)
 
 func _fire(at: Vector2) -> void:
 	for i in 5:
@@ -1062,9 +1022,6 @@ func light_up(stretch: int) -> void:
 			lamp.on_at = now + 0.4 + n * 0.45
 			lamp.clicked = false
 			n += 1
-	for e: Dictionary in _edges.values():
-		if e.stretch == stretch:
-			e.on_at = now + 0.4
 
 
 func _process(delta: float) -> void:
@@ -1116,8 +1073,6 @@ func _show_road(now: float, delta: float, place: Dictionary) -> void:
 		(lamp.light as OmniLight3D).visible = lit
 		(lamp.light as OmniLight3D).light_energy = 2.3 * power
 		(lamp.bulb as StandardMaterial3D).emission_energy_multiplier = 3.4 * power
-	for e: Dictionary in _edges.values():
-		(e.node as Node3D).visible = (e.stretch < 0 or (e.stretch in place.get("lamps_on", []) and now >= float(e.on_at))) and not e.until in place.get("lamps_on", [])
 	var p := main.player()
 	for kind: String in ["mail", "straw", "urn"]:
 		var wanted := Quests.wants(p, _arena.map_id, kind)

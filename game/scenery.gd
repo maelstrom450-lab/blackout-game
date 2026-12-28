@@ -171,11 +171,30 @@ static func _district(arena: Arena, at: Vector2) -> int:
 
 
 static func _district_signs(parent: Node3D, arena: Arena) -> void:
-	for d in arena.districts:
-		var near_middle: Vector2 = arena.safe_too[0].get_center()
-		var r: Rect2 = d.rect
-		var corner := Vector2(clampf(near_middle.x, r.position.x, r.end.x), clampf(near_middle.y, r.position.y, r.end.y))
-		RoomBuilder._sign(parent, corner, "%s\n%s" % [d.name, GameData.rank_names[d.rank]], Color("c8d4ff"), 2.8)
+	for d: Dictionary in arena.data.districts:
+		for at in doorways(arena, Rect2i(d.at[0], d.at[1], d.at[2], d.at[3])):
+			RoomBuilder._sign(parent, at, "%s\n%s" % [d.name, GameData.rank_names[int(d.rank)]], Color("c8d4ff"), 2.8)
+
+
+## The middle of every opening between a district and the street around it. `r` is in tiles.
+static func doorways(arena: Arena, r: Rect2i) -> Array[Vector2]:
+	var rows: Array = GameData.plans[arena.data.plan].rows
+	var tile := func(p: Vector2i) -> String: return str(rows[p.y])[p.x] if p.y >= 0 and p.y < rows.size() and p.x >= 0 and p.x < str(rows[p.y]).length() else " "
+	var out: Array[Vector2] = []
+	# Along each side in turn: where it starts, which way it runs, and which way is out.
+	for side: Array in [[r.position, Vector2i(1, 0), Vector2i(0, -1), r.size.x], [Vector2i(r.position.x, r.end.y - 1), Vector2i(1, 0), Vector2i(0, 1), r.size.x],
+			[r.position, Vector2i(0, 1), Vector2i(-1, 0), r.size.y], [Vector2i(r.end.x - 1, r.position.y), Vector2i(0, 1), Vector2i(1, 0), r.size.y]]:
+		var from := -1
+		for i in int(side[3]) + 1:
+			var at: Vector2i = side[0] + side[1] * i
+			var open: bool = i < int(side[3]) and tile.call(at) == "." and tile.call(at + side[2]) == ","
+			if open and from < 0:
+				from = i
+			elif not open and from >= 0:
+				var middle := Vector2(side[0]) + Vector2(side[1]) * ((from + i - 1) / 2.0)
+				out.append((middle + Vector2(0.5, 0.5)) * Arena.CELL - Vector2(arena.half, arena.half))
+				from = -1
+	return out
 
 
 ## Washing machines, tram windows, brass pipes or curtains on the walls, vats in the brewery, light on the water.

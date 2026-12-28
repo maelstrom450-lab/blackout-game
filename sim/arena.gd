@@ -88,20 +88,6 @@ static func way_out(id: String) -> String:
 	return GameData.maps[id].get("way_out", GameData.home_map)
 
 
-## The lamps along one stretch come on: from now on it is safe ground.
-func light_road(i: int) -> void:
-	for t: Array in data.stretches[i].tiles:
-		var r := Rect2(Vector2(t[0], t[1]) * CELL - Vector2(half, half), Vector2(t[2], t[3]) * CELL)
-		if r in safe_too:
-			continue
-		for x in range(int(r.position.x), int(r.end.x)):
-			for y in range(int(r.position.y), int(r.end.y)):
-				if is_open(Vector2i(x, y)):
-					_doorstep.append(Vector2i(x, y))
-		safe_too.append(r)
-		grid.fill_solid_region(Rect2i(r))
-
-
 static func _layout(id: String) -> Dictionary:
 	if GameData.plans.has(id):
 		return GameData.plans[id]

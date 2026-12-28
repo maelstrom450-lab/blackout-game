@@ -91,11 +91,7 @@ static func restore(bytes: PackedByteArray, had: Arena = null) -> Simulation:
 		GameData.maps[Contracts.MAP] = d.zone
 		Arena._made.erase(Contracts.MAP)
 		had = null
-	if had and d.has("lamps_on"):
-		had = null  # its lamps may stand differently
 	sim.arena = had if had and had.map_id == d.map else Arena.new(false, d.map)
-	for i: int in d.get("lamps_on", []):
-		sim.arena.light_road(i)
 	for i in d.gates.size():
 		sim.arena.gates[i].open = d.gates[i]
 		sim.arena.grid.fill_solid_region(Rect2i(sim.arena.gates[i].rect), not d.gates[i])

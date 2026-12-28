@@ -438,7 +438,7 @@
       },
     "long_road": {
       "giver": "q", "to": "bea", "name": "The Long Road", "rank": 5,
-      "text": "From up here I can see the old highway. There used to be a string of lamps along it, all the way to the hills. Every night this week there has been one less. When the last one goes, the next lights out there are ours. Go out through the east gate, stay on the lit road, and talk to Bea Wick at the Toll House. Her family has kept those lamps burning since the Blackout.",
+      "text": "From up here I can see the old highway. There used to be a string of lamps along it, all the way to the hills. Every night this week there has been one less. When the last one goes, the next lights out there are ours. Go out through the east gate, keep to the road, and talk to Bea Wick at the Toll House. Her family has kept those lamps burning since the Blackout.",
       "goal": {"kind": "deliver", "map": "longroad", "count": 0, "text": "Talk to Bea Wick at the Toll House, on the Long Road east of town"},
       "reward": {"xp_share": 0.03, "credits": 80}
     },

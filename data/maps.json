@@ -48,18 +48,18 @@
       ]
     },
     "longroad": {
-      "name": "The Long Road", "text": "The old highway out of town. Stay in the lamplight.", "ranks": [5, 9], "least_rank": 5, "inside": true, "errand": "road", "lit": true, "sun": 0.5, "plan": "longroad", "look": "road",
+      "name": "The Long Road", "text": "The old highway out of town. Keep to the road.", "ranks": [5, 9], "least_rank": 5, "inside": true, "errand": "road", "lit": true, "sun": 0.5, "plan": "longroad", "look": "road",
       "floor": "46563c", "wall": "56583e", "light": "8fa8e0", "pit": "1d4f8a", "surface": {"floor": "grass", "size": 1.4, "wall": "grass", "wall_size": 1.4, "grime": 0.9},
       "landmarks": ["The toll field scarecrow", "Behind the big screen", "The drowned bus", "The first windmill", "The quiet orchard", "Harrow lookout"], "beacon_shares": [0.02, 0.02, 0.02, 0.02, 0.02, 0.02],
-      "signs": [{"at": [23, 30.6], "text": "TOLL HOUSE", "color": "amber"}, {"at": [29, 11.6], "text": "STARLITE", "color": "pink"}, {"at": [47, 11.6], "text": "SLEEP-E-Z", "color": "cyan"}, {"at": [92, 11.6], "text": "LAST CUP", "color": "red"}],
-      "safe_tiles": [[1, 36, 17, 3], [18, 31, 10, 8], [41, 11, 12, 12], [63, 42, 12, 11], [85, 11, 12, 12], [110, 10, 9, 14]],
-      "camps": [{"at": [23, 36], "stretch": -1}, {"at": [47, 19], "stretch": 0}, {"at": [69, 46], "stretch": 1}, {"at": [91, 18], "stretch": 2}, {"at": [113, 18], "stretch": 3}],
+      "signs": [{"at": [23, 40.6], "text": "TOLL HOUSE", "color": "amber"}, {"at": [33, 11.6], "text": "STARLITE", "color": "pink"}, {"at": [63, 11.6], "text": "SLEEP-E-Z", "color": "cyan"}, {"at": [116, 11.6], "text": "LAST CUP", "color": "red"}],
+      "safe_tiles": [[1, 50, 5, 5], [18, 41, 10, 9], [49, 11, 14, 13], [79, 69, 16, 11], [109, 11, 16, 12], [142, 10, 9, 13]],
+      "camps": [{"at": [23, 47], "stretch": -1}, {"at": [56, 21], "stretch": 0}, {"at": [87, 73], "stretch": 1}, {"at": [118, 19], "stretch": 2}, {"at": [146, 20], "stretch": 3}],
       "stretches": [
-        {"after": "feature", "tiles": [[28, 36, 18, 3], [43, 23, 3, 13]], "text": "One by one, the lamps come on, all the way to the motel"},
-        {"after": "no_vacancy", "tiles": [[53, 20, 17, 3], [67, 23, 3, 19]], "text": "The lamps come on, all the way to Windfall Farm"},
-        {"after": "windfall", "tiles": [[75, 43, 17, 3], [89, 23, 3, 20]], "text": "The lamps come on, all the way to the Last Cup"},
-        {"after": "high_beams", "tiles": [[97, 19, 13, 3]], "text": "The lamps come on, all the way to the dam"},
-        {"after": "all_at_once", "tiles": [[28, 13, 2, 23]], "text": "Every lamp on the Long Road is burning"}
+        {"after": "feature", "tiles": [[32, 51, 26, 3], [55, 28, 3, 23]], "text": "One by one, the lamps come on, all the way to the motel"},
+        {"after": "no_vacancy", "tiles": [[66, 25, 24, 3], [87, 28, 3, 37]], "text": "The lamps come on, all the way to Windfall Farm"},
+        {"after": "windfall", "tiles": [[96, 65, 24, 3], [117, 27, 3, 38]], "text": "The lamps come on, all the way to the Last Cup"},
+        {"after": "high_beams", "tiles": [[126, 24, 20, 3]], "text": "The lamps come on, all the way to the dam"},
+        {"after": "all_at_once", "tiles": [[32, 13, 2, 38]], "text": "Every lamp on the Long Road is burning"}
       ],
       "named": {"r1": {"stretch": 0}, "r2": {"stretch": 1}, "r3": {"stretch": 2}, "r4": {"stretch": 3}, "r5": {"stretch": 3}},
       "npcs": {

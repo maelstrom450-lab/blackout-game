@@ -1,7 +1,7 @@
 class_name Road
 extends RefCounted
-## The Long Road out of town. Camps and lit stretches are safe ground. The rest of the road is dark until someone here
-## has finished the quest that lights it. Mailboxes, scarecrows and coffee urns are side jobs, counted for each person.
+## The Long Road out of town. Only its camps are safe ground. Nothing waits near the road where its lamps burn. Where they are
+## out, enemies stand on it, until someone here has finished the quest that lights that stretch. Mailboxes, scarecrows and coffee urns are side jobs, counted for each person.
 
 
 static func stretches(arena: Arena) -> Array:
@@ -20,18 +20,11 @@ static func light(sim: Simulation, tell := true) -> void:
 		if i in sim.place.lamps_on or not sim.actors.any(func(p: SimActor) -> bool: return p.is_player and p.quests_done.has(all[i].after)):
 			continue
 		sim.place.lamps_on.append(i)
-		sim.arena.light_road(i)
 		var gone: Array[int] = []
 		for n in sim.arena.spawns.size():
 			if int(sim.arena.spawns[n].get("stretch", -1)) == i:
 				gone.append(n)
 		Errands.keep_away(sim, gone)
-		for e in sim.actors:
-			if e.team == 1 and e.alive and sim.arena.is_safe(e.pos):
-				e.pos = Arena.center(sim.arena.nearest_open(e.pos))
-				e.prev_pos = e.pos
-				e.path.clear()
-				e.attacking = false
 		if tell:
 			sim._emit("lamps", {"stretch": i, "text": all[i].text})
 
@@ -83,4 +76,4 @@ static func spots(sim: Simulation, a: SimActor) -> Array[Dictionary]:
 static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	if sim.place.lamps_on.size() >= stretches(sim.arena).size():
 		return []
-	return ["Lit road: nothing can follow you here" if sim.arena.is_safe(a.pos) else "The lamps are out here. Watch your back"]
+	return ["Camp: nothing can follow you here" if sim.arena.is_safe(a.pos) else "Where the lamps are out, enemies stand on the road"]

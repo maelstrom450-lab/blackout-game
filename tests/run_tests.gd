@@ -3951,9 +3951,23 @@ func _test_road() -> void:
 	order(sim, p, SimCommand.Type.QUEST_ACCEPT, "feature")
 	p.tracked = "feature"
 	check(Quests.lead(sim, p).get("pos", Vector2.ZERO) == door.call("drivein"), "The arrow points at the drive-in")
-	# In the dark they reach you, in the light they don't.
-	var dark: Vector2 = sim.arena._spot([36, 37])
-	check(not sim.arena.is_safe(dark), "Past the Toll House the road is dark")
+	# Only the camps are safe, and nothing waits within sight of a road whose lamps burn.
+	var dark: Vector2 = sim.arena._spot([40, 52])
+	check(not sim.arena.is_safe(dark), "Past the Toll House you are on your own")
+	var rows: Array = GameData.plans.longroad.rows
+	var close: Array[String] = []
+	for g: Dictionary in GameData.plans.longroad.groups:
+		if GameData.maps.longroad.named.get(g.key, {}).has("stretch"):
+			continue
+		for y in range(int(g.at[1]) - 6, int(g.at[1]) + 7):
+			for x in range(int(g.at[0]) - 6, int(g.at[0]) + 7):
+				if y >= 0 and x >= 0 and y < rows.size() and x < str(rows[y]).length() and str(rows[y])[x] == "," and Vector2(x - int(g.at[0]), y - int(g.at[1])).length() * Arena.CELL < 12.0 and not g.key in close:
+					close.append(g.key)
+	check(close.is_empty() and GameData.num("notice_range") * GameData.num("notice_lamp_multiplier") < 12.0, "No group beside a lit road can see you on it: %s" % str(close))
+	for n in sim.arena.npcs:
+		check(sim.arena.is_safe(n.pos), "%s is inside a camp" % n.name)
+	for c: Dictionary in GameData.maps.longroad.camps:
+		check(sim.arena.is_safe(sim.arena._spot(c.at)) and str(rows[int(c.at[1])])[int(c.at[0])] in [".", ":", ","], "You wake up in a camp at %s" % str(c.at))
 	var group := sim.living_enemies()
 	for step_n in 5:
 		var arrivals := func(map: String) -> void:
@@ -3970,20 +3984,20 @@ func _test_road() -> void:
 		check(sim.arena.map_id == "longroad" and p.pos.distance_to(door.call(map)) < 1.5, "You come back out where you went in")
 		_calm(sim)
 		var stretch: Rect2 = Rect2(sim.arena._spot([GameData.maps.longroad.stretches[step_n].tiles[0][0], GameData.maps.longroad.stretches[step_n].tiles[0][1]]), Vector2.ONE)
-		check(not sim.arena.is_safe(stretch.position), "That stretch is still dark")
+		check(not step_n in sim.place.lamps_on, "That stretch is still dark")
 		sim.events.clear()
 		p.pos = person.call(GameData.quests[STORY[step_n]].giver)
 		order(sim, p, SimCommand.Type.QUEST_FINISH, STORY[step_n])
-		check(sim.arena.is_safe(stretch.position) and sim.events.any(func(e: Dictionary) -> bool: return e.type == "lamps"), "%s lights the next stretch" % GameData.quests[STORY[step_n]].name)
-		var lit := sim.arena.safe_too.duplicate()
-		check(not sim.actors.any(func(a: SimActor) -> bool: return a.team == 1 and lit.any(func(r: Rect2) -> bool: return r.has_point(a.pos))), "and nothing is left standing in the light")
-	var dead := sim.arena._spot([100, 30])
+		check(step_n in sim.place.lamps_on and not sim.arena.is_safe(stretch.position) and sim.events.any(func(e: Dictionary) -> bool: return e.type == "lamps"), "%s lights the next stretch" % GameData.quests[STORY[step_n]].name)
+		var standing: Array = GameData.plans.longroad.groups.filter(func(g: Dictionary) -> bool: return int(GameData.maps.longroad.named.get(g.key, {}).get("stretch", -1)) == step_n).map(func(g: Dictionary) -> Vector2: return sim.arena._spot(g.at))
+		check(not sim.actors.any(func(a: SimActor) -> bool: return a.team == 1 and a.alive and standing.any(func(at: Vector2) -> bool: return at.distance_to(a.home) < 5.0)), "and what stood on it is gone")
+	var dead := sim.arena._spot([100, 60])
 	p.pos = dead
 	check(Road.camp(sim, p).distance_to(dead) < 60.0, "You wake up at the nearest fire")
 	check(sim.living_enemies() < group, "The road itself is empty now")
 	# Another computer sees the same lamps.
 	var copy := Snap.restore(Snap.save(sim))
-	check(copy.arena.is_safe(sim.arena._spot([100, 20])) and Snap.check(copy) == Snap.check(sim), "A friend's copy of the road is lit the same way")
+	check(copy.place.lamps_on.size() == 5 and Snap.check(copy) == Snap.check(sim), "A friend's copy of the road is lit the same way")
 	# Side jobs, and what happens when one of them wasn't straw.
 	p.quests = {"road_mail": 0, "straw_men": 0, "last_cup": 0}
 	var before := sim.living_enemies()
@@ -3999,10 +4013,10 @@ func _test_road() -> void:
 	var pair := Simulation.new(4, true, false, "station")
 	var one := pair.add(ActorFactory.typical("operator", 5), Vector2.ZERO)
 	pair.travel("longroad")
-	check(not pair.arena.is_safe(pair.arena._spot([36, 37])), "The first one finds it dark")
+	check(pair.place.lamps_on.is_empty(), "The first one finds it dark")
 	one.quests_done.feature = 1
 	Road.light(pair)
-	check(pair.arena.is_safe(pair.arena._spot([36, 37])), "Whoever did the work brings the light with them")
+	check(pair.place.lamps_on == [0], "Whoever did the work brings the light with them")
 
 
 func _chores_work(map: String) -> void:
