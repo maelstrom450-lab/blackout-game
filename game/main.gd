@@ -730,6 +730,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if hit and hit.id != selected_id:
 				_disengage()
 				selected_id = hit.id
+		elif b.pressed and b.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and hud.over_window(b.position):
+			pass  # a list that is at its end lets the wheel through, and that is not meant for the camera
 		elif b.pressed and b.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom = maxf(ZOOM_MIN, zoom - 1.5)
 		elif b.pressed and b.button_index == MOUSE_BUTTON_WHEEL_DOWN:

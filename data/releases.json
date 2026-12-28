@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228025141,
+                         "day":  "2026-12-27",
+                         "notes":  "• Belts are calmer. Health is on about one new belt in ten instead of one in three, as in the original, and the same attribute can\u0027t come up twice, so there is no more +10 Muscle from a 2nd Lieutenant. Belts you already have stay as they are.\n• Random pendants no longer drop. They gave far too much for their rank. Necklaces now come from quests and special places only, as in the original, and you find a ring or a belt instead. You keep the pendants you have."
+                     },
+                     {
                          "number":  20261228024254,
                          "day":  "2026-12-27",
                          "notes":  "• The Academy runs smoothly again, and every other place runs faster too. The small map and the people around you take far less work to draw.\n• The screen no longer shakes. If you miss it, turn it back on in the menu (Esc).\n• A clear warning before your spells run out. In the last 30 seconds the spell shows up big over your skill keys, with a countdown and a sound. It turns red for the last 10, and stays there crossed out for a moment once it has ended.\n• All patch notes in one place. The title screen and the menu (Esc) have them for every release so far. What came since you last looked is marked as new."

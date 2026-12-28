@@ -810,6 +810,11 @@ func toggle_group() -> void:
 	_toggle_popup(group_window)
 
 
+## Whether the mouse is over one of the windows, someone's trade included.
+func over_window(at: Vector2) -> bool:
+	return get_children().any(func(c: Node) -> bool: return c is HudWindow and c.visible and (c as HudWindow).get_global_rect().has_point(at))
+
+
 func toggle_guide() -> void:
 	_toggle_popup(guide_window)
 
