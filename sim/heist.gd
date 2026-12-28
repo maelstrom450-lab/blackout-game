@@ -248,6 +248,14 @@ static func missing(c: Item) -> Array[String]:
 	return out
 
 
+## The store that has it, for the list of what is still missing.
+static func _sold_at(part: String) -> String:
+	for s: Dictionary in rules().stores:
+		if s.part == part:
+			return (s.name as String).trim_prefix("the ")
+	return ""
+
+
 ## An ingredient goes into the cooler. Clicking the cooler puts in one of everything it lacks.
 static func pack(sim: Simulation, a: SimActor, item: Item) -> void:
 	var c := item if item.family == "cooler" else cooler(a)
@@ -291,7 +299,7 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	var out: Array[String] = []
 	var c := cooler(a)
 	if c and not missing(c).is_empty():
-		var names := missing(c).map(func(f: String) -> String: return GameData.gear.families[f].name)
+		var names := missing(c).map(func(f: String) -> String: return "%s (%s)" % [GameData.gear.families[f].name, _sold_at(f)])
 		out.append("Still missing: " + ", ".join(names.slice(0, 3)) + (" and %d more" % (names.size() - 3) if names.size() > 3 else ""))
 	elif c:
 		out.append("The cooler is full. Back to Auntie Fizz")

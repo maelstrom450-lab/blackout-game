@@ -4,11 +4,11 @@
   "pack_size": 60, "stack_size": 10,
   "tiers": [
     {"name": "Salvage", "power": 8, "price": 12, "wear": 1.0, "color": "8d8478"},
-    {"name": "Militia", "power": 20, "price": 60, "wear": 1.6, "color": "7fa37a"},
-    {"name": "Corporate", "power": 35, "price": 240, "wear": 2.3, "color": "5f9ed1"},
-    {"name": "Military", "power": 50, "price": 800, "wear": 3.0, "color": "d0a14a"},
-    {"name": "Prototype", "power": 70, "price": 2400, "wear": 4.0, "color": "b06fe0"},
-    {"name": "Blacksite", "power": 0, "price": 7000, "wear": 5.5, "color": "ff5470"}
+    {"name": "Militia", "power": 20, "price": 60, "wear": 2.0, "color": "7fa37a"},
+    {"name": "Corporate", "power": 32, "price": 240, "wear": 3.0, "color": "5f9ed1"},
+    {"name": "Military", "power": 45, "price": 800, "wear": 4.0, "color": "d0a14a"},
+    {"name": "Prototype", "power": 63, "price": 2400, "wear": 5.5, "color": "b06fe0"},
+    {"name": "Blacksite", "power": 0, "price": 7000, "wear": 7.5, "color": "ff5470"}
   ],
   "conditions": [
     {"name": "Pristine", "share": 1.0, "color": "7bd88f"},
@@ -17,7 +17,7 @@
     {"name": "Battered", "share": 0.8, "color": "f09a4a"},
     {"name": "Failing", "share": 0.7, "color": "f05545"}
   ],
-  "wear_per_damage": 0.25, "wear_flat": 1.0, "weapon_wear_limit": 1800, "armor_wear_limit": 1200,
+  "wear_per_damage": 0.25, "wear_flat": 1.0, "weapon_wear_limit": 10000, "armor_wear_limit": 10000,
   "repair_endurance_share": 0.2, "repair_roll": 15.0, "repair_roll_max": 19,
   "needs": {
     "plate": {"reflex": [1, 12, 24, 34, 48, 84], "muscle": [1, 12, 24, 34, 48, 84]},

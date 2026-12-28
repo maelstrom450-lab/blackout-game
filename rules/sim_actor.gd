@@ -579,15 +579,16 @@ func _suits(item: Item) -> bool:
 
 ## An enemy counts as the better of its sheet and its gear. A weapon counts as a one-hander of its tier, so that the kind of
 ## weapon it happens to carry makes no difference, and a shield is left out: the sheet has its parry already.
+## Salvage is no upgrade: the first enemies stay as they are in the original.
 func _held_worth() -> int:
-	return int(GameData.gear.families.blade.weapon[main_item().tier]) if team == 1 and worn.has("main") and not main_item().def().has("single") else 0
+	return int(GameData.gear.families.blade.weapon[main_item().tier]) if team == 1 and worn.has("main") and main_item().tier > 0 and not main_item().def().has("single") else 0
 
 
 func _worn_worth() -> int:
 	var sum := 0
 	if sheet and team == 1:
 		for slot: String in worn:
-			sum += (worn[slot] as Item).armor_value() if slot != "off" else 0
+			sum += (worn[slot] as Item).armor_value() if slot != "off" and (worn[slot] as Item).tier > 0 else 0
 	return sum
 
 

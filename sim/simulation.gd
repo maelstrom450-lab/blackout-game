@@ -1731,6 +1731,17 @@ func _patrol_stop(e: SimActor) -> Vector2:
 	return stops[rng.randi_range(0, stops.size() - 1)]
 
 
+## Whoever you pull stays on you, however far you run, until it hasn't seen you for 30 seconds, as in the original. It gives up
+## much sooner where it can't follow. Only the guards of a pent stay near their node.
+func _lets_go(e: SimActor, t: SimActor) -> bool:
+	var guards := Errands.kind(self) == "surge"
+	if guards and e.pos.distance_to(e.home) > GameData.num("pent_leash"):
+		return true
+	if e.lost_ticks <= GameData.ticks(GameData.num("lose_reach_time")):
+		return false
+	return guards or e.lost_ticks > GameData.ticks(GameData.num("lose_sight_time")) or e.path.is_empty() or e.path[-1].distance_to(t.pos) > 3.0
+
+
 func _chase(e: SimActor) -> void:
 	var t := find(e.target_id)
 	if t == null or not t.alive:
@@ -1738,8 +1749,7 @@ func _chase(e: SimActor) -> void:
 		e.target_id = t.id if t else 0
 	var in_sight := t != null and arena.sees(e.pos, t.pos)
 	e.lost_ticks = 0 if in_sight else e.lost_ticks + 1
-	if t == null or not t.alive or arena.is_safe(t.pos) or e.pos.distance_to(e.home) > GameData.num("leash") \
-			or e.lost_ticks > GameData.ticks(GameData.num("lose_sight_time")):
+	if t == null or not t.alive or arena.is_safe(t.pos) or _lets_go(e, t):
 		_stop_acting(e)
 		if e.habit == "charge":
 			e.habit = ""

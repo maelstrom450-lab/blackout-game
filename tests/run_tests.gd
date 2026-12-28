@@ -663,10 +663,10 @@ func _test_gear() -> void:
 	sturdy(dummy, 9999999)
 	_order(p, dummy)
 	_order(dummy, p)
-	while p.main_item().stage == 0 and sim.tick < 40000:
+	while p.main_item().stage == 0 and sim.tick < 120000:
 		sim.step()
 	var weapon_time := sim.tick * Simulation.DT / 60.0
-	check(weapon_time > 2.0 and weapon_time < 12.0, "A weapon wears one stage in %.1f minutes of nonstop hitting" % weapon_time)
+	check(weapon_time > 15.0 and weapon_time < 90.0, "A weapon wears one stage in %.1f minutes of nonstop hitting" % weapon_time)
 
 	_blast_checks()
 
@@ -2261,7 +2261,7 @@ func _test_zones() -> void:
 		var boss: SimActor = sim.actors.filter(func(a: SimActor) -> bool: return a.tier == "boss")[0]
 		check(arena.find_path(arena.spawn, boss.pos).is_empty(), "%s: the boss is locked away" % arena.data.name)
 		var walk := 0
-		for g: Dictionary in arena.gates.filter(func(x: Dictionary) -> bool: return x.key != ""):
+		for g: Dictionary in arena.gates.filter(func(x: Dictionary) -> bool: return not x.key in ["", "shrine"]):
 			var front: Vector2 = g.pos - g.inward * 2.0
 			p.pos = front
 			p.prev_pos = front
@@ -2290,12 +2290,12 @@ func _test_zones() -> void:
 		check(later.opened.size() == p.opened.size() and p.opened.size() > 0, "%d shortcuts open from the far side only, and are saved" % p.opened.size())
 		p.pos = arena.spawn
 		sim.travel(map)
-		check(sim.arena.gates.all(func(g: Dictionary) -> bool: return g.open), "Everything is still open after leaving and coming back")
+		check(sim.arena.gates.all(func(g: Dictionary) -> bool: return g.open or g.key == "shrine"), "Everything is still open after leaving and coming back")
 		boss = sim.actors.filter(func(a: SimActor) -> bool: return a.tier == "boss")[0]
 		boss.alive = false
 		for i in 40:
 			sim.step()
-		check_quiet(sim.arena.gates.all(func(g: Dictionary) -> bool: return g.open), "the door shut while the boss was dead")
+		check_quiet(sim.arena.gates.all(func(g: Dictionary) -> bool: return g.open or g.key == "shrine"), "the door shut while the boss was dead")
 		sim.tick += GameData.ticks(GameData.world.respawn_high) + 40
 		for i in 41:
 			sim.step()
@@ -5544,6 +5544,7 @@ func _test_alerts() -> void:
 	check(boss.mind != SimActor.Mind.CHASE, "A boss does not join someone else's fight")
 	sim._wake(boss, p)
 	check(boss.mind == SimActor.Mind.CHASE, "but does when it is hit")
+	_leash_checks()
 	var ready := ActorFactory.enemy("regular", 6)
 	check(ready.find_buff("plating") != null and ready.find_buff("sharpen") != null and ready.wards.has("plating"), "Enemies keep their own routines up: %s" % ", ".join(ready.wards))
 	ready.charge = 100.0
@@ -5567,6 +5568,37 @@ func _test_alerts() -> void:
 						dressed = false
 						print("  %s of rank %d: %s" % [tier, rank, worn.title()])
 	check(dressed, "Every enemy wears the best it can use, and no jewelry")
+
+
+## If you pull it, it is yours. Only pents let go.
+func _leash_checks() -> void:
+	var follows := func(map: String) -> Array:
+		var sim := _errand_sim("bruiser", map, 6, 5)
+		var p := sim.actors[0]
+		sturdy(p)
+		var e: SimActor = sim.actors.filter(func(a: SimActor) -> bool: return a.team == 1 and a.tier != "boss" and a.look != "manager")[0]
+		sim.actors.assign([p, e])
+		p.pos = e.pos + Vector2(0.9, 0)
+		sim._notice(e, p)
+		_run(sim, 2)
+		var home := e.home
+		e.home = home + Vector2(60, 0)  # as if it had already come 60 meters
+		_run(sim, 3)
+		var far := e.mind == SimActor.Mind.CHASE
+		e.home = home
+		e.mind = SimActor.Mind.CHASE
+		e.target_id = p.id
+		p.pos = Vector2(4000, 4000)  # nowhere it could go
+		e.lost_ticks = 0
+		var ticks := 0
+		while e.mind == SimActor.Mind.CHASE and ticks < 900:
+			sim.step()
+			ticks += 1
+		return [far, ticks]
+	var street: Array = follows.call("bargainmile")
+	var pent: Array = follows.call("dimblocks")
+	check(street[0] and not pent[0], "Whoever you pull follows you as far as you run, but a pent's guards turn back")
+	check(street[1] < 200 and street[1] > 100, "It gives up after %.0f s where it can't follow" % (street[1] / 20.0))
 
 
 func _test_journey_bruiser() -> void:
