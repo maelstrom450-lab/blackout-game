@@ -63,6 +63,7 @@ static func buy_price(item: Item, a: SimActor, arena: Arena = null) -> int:
 
 
 ## Gels and cells drop so often that shops pay only a fifth of what they pay for anything else.
+## With the original's numbers: a shop sells for twice the worth and pays half, and 300 Haggle closes the gap.
 static func sell_price(item: Item, a: SimActor) -> int:
 	var shop: Dictionary = GameData.gear.shop
 	var share := float(shop.supply_share) if item.family in shop.supplies else 1.0

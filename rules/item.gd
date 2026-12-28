@@ -291,10 +291,13 @@ func bonus_text() -> Array[String]:
 	return out
 
 
+## What it is worth. Weapons and armor have the original's values, where every tier costs about five times the one before.
 func price() -> int:
 	if is_chip():
 		return int(GameData.gear.chips.price) * chip_level() * chip_level()
-	return maxi(1, roundi(float(tier_data().price) * float(def().get("price", 1.0)) * pow(0.5, stage) * _rarity()))
+	var kind := "weapon" if need_skill() != "" else "armor" if def().has("armor") else "supply" if family in GameData.gear.shop.supplies else ""
+	var base: float = GameData.gear.worth[kind][tier] if kind else tier_data().price
+	return maxi(1, roundi(base * float(def().get("price", 1.0)) * pow(0.5, stage) * _rarity()))
 
 
 func _rarity() -> float:

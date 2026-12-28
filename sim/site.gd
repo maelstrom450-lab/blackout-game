@@ -202,14 +202,15 @@ static func _send_home(sim: Simulation, people: Array[SimActor]) -> void:
 				sim.send_home(p)
 
 
-## The first win pays for the whole site. Every win starts it over for you.
+## The first win pays for the whole site, every one after it a tenth of that. Every win starts it over for you.
 static func won(sim: Simulation, p: SimActor) -> void:
 	for n in JOBS:
 		p.opened.erase(key(sim, n))
 	sim.place.home[p.id] = sim.tick + GameData.ticks(HOME_AFTER)
-	if not p.wings.has(sim.arena.map_id):
-		sim._emit("info", {"actor": p.id, "text": "First time through %s: +%s XP" % [sim.arena.data.name, LogFormat.xp(int(rules(sim.arena).first_win) * 10)]})
-		sim._grant_xp(p, int(rules(sim.arena).first_win) * 10)
+	var again: bool = p.wings.has(sim.arena.map_id)
+	var tenths := Rules.whole_xp(int(rules(sim.arena).first_win) * 10 * (GameData.num("again_share") if again else 1.0))
+	sim._emit("info", {"actor": p.id, "text": "%s %s: +%s XP" % ["Once more through" if again else "First time through", sim.arena.data.name, LogFormat.xp(tenths)]})
+	sim._grant_xp(p, tenths)
 
 
 # --- Fresh faces -------------------------------------------------------------------------

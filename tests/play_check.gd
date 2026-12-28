@@ -1190,7 +1190,7 @@ func _check_world() -> void:
 	game.sim.travel("station")
 	await wait(0.4)
 	await shot("5_station")
-	game.player().credits = 5000
+	game.player().credits = 50000
 	game.player().pack.append(Item.make("boots", 1))
 	await _check_looking()
 	await talk("shop")
@@ -1211,7 +1211,7 @@ func _check_world() -> void:
 	check(GameData.gear.shop.stock.all(func(f: String) -> bool: return f in shelved), "Everything the shop sells has a shelf")
 	var before := game.player().pack.size()
 	await click(middle((game.hud.service as ShopWindow).offers[1]))
-	check(game.player().pack.size() == before + 1 and game.player().credits < 5000, "The shop sells")
+	check(game.player().pack.size() == before + 1 and game.player().credits < 50000, "The shop sells")
 	await click(middle(game.hud.gear.pack_slots[0]))
 	check(game.player().pack.size() == before and game.sim.resale.size() == 1, "The shop buys")
 	await shot("5_shop")

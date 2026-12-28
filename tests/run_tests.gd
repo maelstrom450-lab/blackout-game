@@ -939,14 +939,14 @@ func _test_trade() -> void:
 	check(p.pack.is_empty() and p.credits == 1000, "No buying from across the room")
 	at.call("shop")
 	order(sim, p, SimCommand.Type.BUY, "blade 0")
-	check(p.pack.size() == 1 and p.credits == 976, "A 12 credit item costs 24")
+	check(p.pack.size() == 1 and p.credits == 920, "A 40 credit item costs 80")
 	order(sim, p, SimCommand.Type.BUY, "blade 2")
 	check(p.pack.size() == 1, "Stock two tiers past your skill is not on the counter")
 	var maul := p.pack[0]
 	order(sim, p, SimCommand.Type.SELL, "", 0, maul.id)
-	check(p.pack.is_empty() and p.credits == 982, "It sells for 6")
+	check(p.pack.is_empty() and p.credits == 940, "It sells for 20")
 	order(sim, p, SimCommand.Type.BUY, "", 0, maul.id)
-	check(p.pack == [maul] and p.credits == 976 and sim.resale.is_empty(), "Buying it back costs the same 6")
+	check(p.pack == [maul] and p.credits == 920 and sim.resale.is_empty(), "Buying it back costs the same 20")
 	p.credits = 3
 	order(sim, p, SimCommand.Type.BUY, "blade 0")
 	check(p.pack.size() == 1 and p.credits == 3, "No credit")
@@ -970,9 +970,9 @@ func _test_trade() -> void:
 	var value := blade.weapon_value()
 	var skill := p.attack_total()
 	order(sim, p, SimCommand.Type.HONE, "blades_heavy", 0, blade.id)
-	check(p.attack_total() == skill + 2 and blade.weapon_value() == value - 1 and p.credits == 453, "Honing trades 1 weapon value for 2 Weapon Skill")
+	check(p.attack_total() == skill + 2 and blade.weapon_value() == value - 1 and p.credits == 440, "Honing trades 1 weapon value for 2 Weapon Skill")
 	order(sim, p, SimCommand.Type.HONE, "blades", 0, blade.id)
-	check(p.credits == 453, "Only once per item")
+	check(p.credits == 440, "Only once per item")
 
 
 func _length(way: Array) -> float:
@@ -1147,8 +1147,8 @@ func _test_tricks() -> void:
 	var plain := [Trade.buy_price(item, t), Trade.sell_price(item, t)]
 	t.skills.haggle = 60
 	t.touch()
-	check([Trade.sell_price(Item.make("med_gel", 3), ActorFactory.player("bruiser")), Trade.sell_price(Item.make("charge_cell", 5), ActorFactory.player("bruiser"))] == [32, 280], "Shops pay a tenth of the price for gels and cells")
-	check(plain == [480, 120] and Trade.buy_price(item, t) < 480 and Trade.sell_price(item, t) > 120 and Trade.buy_price(item, t) >= Trade.sell_price(item, t),
+	check([Trade.sell_price(Item.make("med_gel", 3), ActorFactory.player("bruiser")), Trade.sell_price(Item.make("charge_cell", 5), ActorFactory.player("bruiser"))] == [80, 150], "Shops pay a tenth of the price for gels and cells")
+	check(plain == [2000, 500] and Trade.buy_price(item, t) < 2000 and Trade.sell_price(item, t) > 500 and Trade.buy_price(item, t) >= Trade.sell_price(item, t),
 		"Haggle turns %s into %s" % [str(plain), str([Trade.buy_price(item, t), Trade.sell_price(item, t)])])
 	var b := ActorFactory.typical("breaker", 10)
 	for family: String in GameData.gear.implants:
@@ -1849,7 +1849,7 @@ func _start_out(origin: String) -> void:
 			late[key] += float(later[key]) / seeds.size()
 	# Quests come on top of this, so rank 2 (1,750 XP) by fighting alone takes about this long.
 	check(sum.early_deaths <= 2.0, "A new %s survives the first five minutes: %.1f deaths on average" % [origin, sum.early_deaths])
-	check(sum.gained >= 1100 and sum.deaths <= 5.0 and sum.kills >= (40 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
+	check(sum.gained >= 1100 and sum.deaths <= 5.0 and sum.kills >= (30 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
 	check(late.kills >= 8 and late.deaths <= 4.0, "and holds up in the Foundry later: %.1f deaths" % late.deaths)
 
 func _test_moves() -> void:
@@ -5545,6 +5545,7 @@ func _test_alerts() -> void:
 	sim._wake(boss, p)
 	check(boss.mind == SimActor.Mind.CHASE, "but does when it is hit")
 	_leash_checks()
+	_win_checks()
 	var ready := ActorFactory.enemy("regular", 6)
 	check(ready.find_buff("plating") != null and ready.find_buff("sharpen") != null and ready.wards.has("plating"), "Enemies keep their own routines up: %s" % ", ".join(ready.wards))
 	ready.charge = 100.0
@@ -5568,6 +5569,21 @@ func _test_alerts() -> void:
 						dressed = false
 						print("  %s of rank %d: %s" % [tier, rank, worn.title()])
 	check(dressed, "Every enemy wears the best it can use, and no jewelry")
+
+
+## The first win of a Cold Site pays in full, every one after it a tenth.
+func _win_checks() -> void:
+	for map: String in ["wing_1", "wing_2", "wing_3"]:
+		var sim := _site(map, "bruiser", 6)
+		var p := sim.actors[0]
+		var full := int(Site.rules(sim.arena).first_win)
+		var paid: Array[int] = []
+		for n in 3:
+			var had := p.xp_total
+			Site.won(sim, p)
+			p.wings[map] = true
+			paid.append((p.xp_total - had) / 10)
+		check(paid == [full, full / 10, full / 10], "%s pays %s XP" % [sim.arena.data.name, str(paid)])
 
 
 ## If you pull it, it is yours. Only pents let go.

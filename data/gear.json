@@ -30,26 +30,26 @@
   },
   "families": {
     "fists": {"name": "Fists", "slot": "none", "range": 1.8, "weapon": [3], "arc": 60, "crit": 1, "cleave": 0.0},
-    "knife": {"name": "Knife", "slot": "main", "needs": "knife", "range": 1.9, "weapon": [6, 12, 18, 24, 30, 36], "skill_need": [1, 15, 30, 45, 52, 60], "gives": {"parry": [1, 2, 3, 4, 5, 6]}, "arc": 70, "crit": 3, "cleave": 0.75, "price": 0.8, "links": ["wits", "wits", "reflex"], "text": "Best for parrying. Wits make you better with it, and it needs Reflex and a little Muscle",
+    "knife": {"name": "Knife", "slot": "main", "needs": "knife", "range": 1.9, "weapon": [6, 12, 18, 24, 30, 36], "skill_need": [1, 15, 30, 45, 52, 60], "gives": {"parry": [1, 2, 3, 4, 5, 6]}, "arc": 70, "crit": 3, "cleave": 0.75, "price": 0.5, "links": ["wits", "wits", "reflex"], "text": "Best for parrying. Wits make you better with it, and it needs Reflex and a little Muscle",
       "looks": [{"name": "Shiv", "shape": "blade", "long": 0.55, "wide": 0.08}, {"name": "Stiletto", "shape": "blade", "long": 0.75, "wide": 0.07}, {"name": "Kukri", "shape": "blade", "long": 0.75, "wide": 0.17}, {"name": "Tanto", "shape": "blade", "long": 0.8, "wide": 0.12}, {"name": "Kris", "shape": "blade", "long": 0.9, "wide": 0.14}, {"name": "Whisper", "shape": "blade", "long": 1.0, "wide": 0.09}]},
     "blade": {"name": "One-hander", "slot": "main", "needs": "blade", "range": 2.1, "weapon": [8, 16, 24, 32, 40, 48], "skill_need": [1, 13, 25, 36, 48, 60], "gives": {"nerve": [1, 2, 3, 4, 5, 6]}, "arc": 110, "crit": 2, "cleave": 0.75, "price": 1.0, "text": "One hand, so you can hold a shield as well",
       "looks": [{"name": "Machete", "shape": "blade", "long": 1.15, "wide": 0.2}, {"name": "Hatchet", "shape": "axe", "long": 1.0, "wide": 0.34}, {"name": "Falchion", "shape": "blade", "long": 1.3, "wide": 0.26}, {"name": "War Pick", "shape": "hammer", "long": 1.15, "wide": 0.28}, {"name": "Saber", "shape": "blade", "long": 1.5, "wide": 0.14}, {"name": "Voidblade", "shape": "blade", "long": 1.55, "wide": 0.24}]},
     "lanternbrand": {"name": "Lanternbrand", "slot": "main", "range": 2.1, "weapon": [15], "skill_need": [1, 1, 1, 1, 1, 1], "arc": 120, "crit": 2, "cleave": 0.75, "price": 0.1, "single": true, "text": "Gains 3 weapon value for every shrine you find, and in time hit, parry, attributes, spell power and critical hits. Shrines lie behind red doors that only a Paragon can open"},
-    "greatblade": {"name": "Two-hander", "slot": "main", "needs": "two_hand", "skill": "two_hand", "two_handed": true, "range": 2.4, "weapon": [12, 24, 36, 48, 60, 72], "skill_need": [1, 15, 30, 45, 52, 60], "gives": {"immunity": [1, 2, 3, 4, 5, 6]}, "crit_power": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3], "arc": 150, "crit": 2, "cleave": 0.75, "price": 1.5, "text": "Needs both hands. Hits harder, and hits enemies beside your target",
+    "greatblade": {"name": "Two-hander", "slot": "main", "needs": "two_hand", "skill": "two_hand", "two_handed": true, "range": 2.4, "weapon": [12, 24, 36, 48, 60, 72], "skill_need": [1, 15, 30, 45, 52, 60], "gives": {"immunity": [1, 2, 3, 4, 5, 6]}, "crit_power": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3], "arc": 150, "crit": 2, "cleave": 0.75, "price": 2.0, "text": "Needs both hands. Hits harder, and hits enemies beside your target",
       "looks": [{"name": "Greatsword", "shape": "blade", "long": 1.75, "wide": 0.32}, {"name": "Maul", "shape": "hammer", "long": 1.6, "wide": 0.5}, {"name": "Great Axe", "shape": "axe", "long": 1.7, "wide": 0.6}, {"name": "Berserker Axe", "shape": "twin", "long": 1.75, "wide": 0.62}, {"name": "Executioner", "shape": "blade", "long": 2.0, "wide": 0.42}, {"name": "Reaver", "shape": "twin", "long": 2.05, "wide": 0.8}]},
     "shield": {"name": "Shield", "slot": "off", "needs": "shield", "armor": [4, 8, 12, 16, 20, 24], "price": 1.0, "text": "Armor for your other hand. Your Shield skill adds to your parry while you hold it"},
-    "gun": {"name": "Jack", "slot": "off", "needs": "gun", "blast": [1, 1, 1, 2, 2, 3], "skill_need": [1, 10, 20, 30, 40, 50], "gives": {"signal": [1, 2, 3, 4, 5, 6]}, "price": 1.2, "text": "A socket behind the ear, with a cable down to the wrist. You need one to use Spike, and it takes the place of a shield. Gangers wire theirs to a pistol; you don't need the gun",
+    "gun": {"name": "Jack", "slot": "off", "needs": "gun", "blast": [1, 1, 1, 2, 2, 3], "skill_need": [1, 10, 20, 30, 40, 50], "gives": {"signal": [1, 2, 3, 4, 5, 6]}, "price": 1.0, "text": "A socket behind the ear, with a cable down to the wrist. You need one to use Spike, and it takes the place of a shield. Gangers wire theirs to a pistol; you don't need the gun",
       "looks": [{"name": "Street Jack"}, {"name": "Pawnshop Jack"}, {"name": "Corp Jack"}, {"name": "Ghost Jack"}, {"name": "Icebreaker"}, {"name": "Deadswitch"}]},
-    "vest": {"name": "Vest", "slot": "body", "needs": "plate", "armor": [2, 4, 8, 10, 12, 16], "price": 1.2},
-    "helmet": {"name": "Helmet", "slot": "head", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 0.7},
-    "bracers": {"name": "Bracers", "slot": "arms", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 0.7},
-    "cloak": {"name": "Cloak", "slot": "back", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 0.7},
-    "boots": {"name": "Boots", "slot": "feet", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 0.7},
-    "coat": {"name": "Weave Coat", "slot": "body", "needs": "weave", "armor": [2, 4, 5, 6, 8, 10], "gives": {"barrier": [0, 4, 4, 4, 4, 4], "plating": [0, 4, 4, 4, 4, 4]}, "price": 1.2},
-    "hood": {"name": "Weave Hood", "slot": "head", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 0.7},
-    "gloves": {"name": "Weave Gloves", "slot": "arms", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 0.7},
-    "mantle": {"name": "Weave Mantle", "slot": "back", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 0.7},
-    "shoes": {"name": "Weave Shoes", "slot": "feet", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 0.7},
+    "vest": {"name": "Vest", "slot": "body", "needs": "plate", "armor": [2, 4, 8, 10, 12, 16], "price": 1.0},
+    "helmet": {"name": "Helmet", "slot": "head", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
+    "bracers": {"name": "Bracers", "slot": "arms", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
+    "cloak": {"name": "Cloak", "slot": "back", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
+    "boots": {"name": "Boots", "slot": "feet", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
+    "coat": {"name": "Weave Coat", "slot": "body", "needs": "weave", "armor": [2, 4, 5, 6, 8, 10], "gives": {"barrier": [0, 4, 4, 4, 4, 4], "plating": [0, 4, 4, 4, 4, 4]}, "price": 1.0},
+    "hood": {"name": "Weave Hood", "slot": "head", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 1.0},
+    "gloves": {"name": "Weave Gloves", "slot": "arms", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 1.0},
+    "mantle": {"name": "Weave Mantle", "slot": "back", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 1.0},
+    "shoes": {"name": "Weave Shoes", "slot": "feet", "needs": "weave", "armor": [1, 2, 2, 3, 4, 5], "gives": {"barrier": [0, 2, 2, 2, 2, 2], "plating": [0, 2, 2, 2, 2, 2]}, "price": 1.0},
     "ring": {"name": "Ring", "slot": "ring", "bonus": true, "price": 2.0},
     "muscle_ring": {"name": "Muscle Ring", "slot": "ring", "bonus": true, "ranks": [2, 4, 5, 9, 10, 12], "gives": {"muscle": [3, 5, 7, 11, 13, 15]}, "gem": "ff6a4a", "price": 2.0},
     "reflex_ring": {"name": "Reflex Ring", "slot": "ring", "bonus": true, "ranks": [2, 4, 5, 9, 10, 12], "gives": {"reflex": [3, 5, 7, 11, 13, 15]}, "gem": "58d0c0", "price": 2.0},
@@ -72,8 +72,8 @@
     "second_wind": {"name": "Second Wind", "slot": "implant", "rules": {"sweep_cooldown": 0.6}, "price": 20.0, "single": true, "text": "Sweep is ready 40% sooner"},
     "loudhailer": {"name": "Loudhailer", "slot": "implant", "rules": {"shout_reach": 1.5}, "price": 20.0, "single": true, "text": "Warcry and Flash reach half again as far"},
     "warm_hands": {"name": "Warm Hands", "slot": "implant", "rules": {"mend_power": 1.25}, "price": 20.0, "single": true, "text": "Your Mend heals 25% more"},
-    "med_gel": {"name": "Med Gel", "slot": "none", "use": "health", "amount": [30, 60, 100, 160, 240, 340], "price": 0.4, "text": "Restores health"},
-    "charge_cell": {"name": "Charge Cell", "slot": "none", "use": "charge", "amount": [30, 60, 100, 160, 240, 340], "price": 0.4, "text": "Restores Charge"},
+    "med_gel": {"name": "Med Gel", "slot": "none", "use": "health", "amount": [30, 60, 100, 160, 240, 340], "price": 1.0, "text": "Restores health"},
+    "charge_cell": {"name": "Charge Cell", "slot": "none", "use": "charge", "amount": [30, 60, 100, 160, 240, 340], "price": 1.0, "text": "Restores Charge"},
     "red_cap": {"name": "Red Glowcap", "slot": "none", "single": true, "use": "health", "amount": [10], "makes": "med_gel", "price": 0.1, "text": "Eat it for a little health, or put it in an Empty Vial to make a Med Gel"},
     "blue_cap": {"name": "Blue Glowcap", "slot": "none", "single": true, "use": "charge", "amount": [10], "makes": "charge_cell", "price": 0.1, "text": "Eat it for a little Charge, or put it in an Empty Vial to make a Charge Cell"},
     "jolt_syrup": {"name": "Jolt Syrup", "slot": "none", "single": true, "part": true, "hue": "d9a520", "price": 0.5, "text": "One of Auntie Fizz's nine ingredients, from the corner store in Bargain Mile. Thirty years old and still fizzing"},
@@ -122,7 +122,7 @@
     ]}
   },
   "hone": {
-    "price_share": 1.5, "price_flat": 20,
+    "price_share": 0.5, "price_flat": 20,
     "choices": {
       "blades": {"name": "+1 Weapon Skill", "mods": {"blades": 1}},
       "parry": {"name": "+1 Parry", "mods": {"parry": 1}},
@@ -131,7 +131,7 @@
     }
   },
   "special": {
-    "chance": 0.01, "elite_chance": 0.03, "legendary_share": 0.0833, "price": 4.0, "legendary_price": 12.0,
+    "chance": 0.01, "elite_chance": 0.03, "legendary_share": 0.0833, "price": 2.0, "legendary_price": 6.0,
     "prefixes": {"muscle": "Brutal", "reflex": "Quickened", "wits": "Cunning", "nerve": "Stubborn", "signal": "Humming", "blades": "Vicious", "parry": "Ghosted", "mastery": "Braced", "resistance": "Grounded", "immunity": "Insulated"},
     "suffixes": {"health": "the Long Night", "charge": "Full Cells", "endurance": "the Marathon", "recovery": "Slow Mornings", "perception": "the Lookout", "blast": "Thunder", "sweep": "Wide Rooms", "barrier": "Closed Doors", "blades": "Old Grudges", "parry": "Near Misses"}
   },
@@ -147,11 +147,12 @@
   },
   "rigged": {"attribute": [2, 17], "need": [10, 83], "skill": [2, 13], "weapon_skill": [1, 7], "pool": [10, 61]},
   "implants": ["wide_lens", "quick_lens", "full_circle", "blind_side", "running_start", "second_wind", "loudhailer", "warm_hands"],
-  "haggle_full_at": 140,
+  "haggle_full_at": 300,
+  "worth": {"weapon": [40, 200, 1000, 5000, 11000, 25000], "armor": [20, 80, 300, 2000, 3200, 5000], "supply": [5, 50, 250, 800, 1200, 1500]},
   "loot": {
     "worn_drop": {"stray": 0.03, "grunt": 0.04, "regular": 0.05, "grid": 0.05, "elite": 0.1, "boss": 0.5}, "boss_special": 0.2, "variant_drop": 0.2, "worn_damaged": 0.5, "worn_stage_max": 2,
     "bonus_chance": 0.16, "good_share": 0.02, "credits_times": 1.2, "credits_boss": 4, "credits_guard": 0.6, "implant_share": 0.0,
-    "credits_low": [1, 4, 12, 30, 80, 200], "credits_high": [6, 15, 40, 100, 250, 600],
+    "credits_low": [1, 8, 30, 60, 90, 100], "credits_high": [12, 42, 136, 274, 410, 480],
     "ranks_per_tier": 3, "lasts": 300, "reach": 2.5
   }
 }
