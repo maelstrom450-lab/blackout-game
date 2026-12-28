@@ -764,6 +764,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_armory()
 		elif event.is_action("toggle_map"):
 			hud.toggle_map()
+		elif event.is_action("toggle_ui"):
+			hud.toggle_ui()
 		elif event.is_action("change_pace"):
 			next_pace()
 		elif event.is_action("fight_back"):

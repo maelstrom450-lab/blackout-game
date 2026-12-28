@@ -1,0 +1,576 @@
+# DRAFT. A wider road. Once its lamps are on, nothing waits within 14 m of it. Only the camps are safe ground.
+zone The Long Road, wider
+ranks 5 9
+named Staff Sergeant to Second Lieutenant
+size 154 89
+open
+draft
+scale 9
+mark mail m e8e0c8 Mailbox (side job)
+mark straw s d8b050 Scarecrow (side job)
+mark urn u c08a5a Coffee urn (side job)
+mark note N 5f6a76 Note to read
+mark fire F ff9a3c Campfire
+mark L B 1f7f98 Dead beacon (six)
+mark C C 7a6428 Cache
+paint , 565b62 The road
+paint : 2f4a34 Tall grass
+paint = 8a6a3c Guard rails and fences
+paint x a07a45 Wrecks
+paint ~ 1f6f78 Creek, shallow
+paint o 1d4f8a Pond
+paint v 46604c Open verge: nothing waits here
+paint + c8a040 Camp: the only safe ground
+room 1 43 10 18 Town gate
+room 10 25 34 53 Toll fields
+room 22 11 22 15
+room 44 38 20 41
+room 48 11 30 35 Motel strip
+room 78 11 28 32 Windfall fields
+room 76 40 32 41
+room 108 44 30 35 Mile Nineteen
+room 108 11 28 34
+room 136 9 16 37 Harrow hills
+fill : 11 26 8 14
+fill : 11 61 14 16
+fill : 26 34 17 8
+fill : 27 61 16 15
+fill : 23 12 5 6
+fill : 45 60 18 18
+fill : 64 35 13 9
+fill : 69 12 8 6
+fill : 79 12 17 14
+fill : 98 25 8 16
+fill : 77 42 5 18
+fill : 99 75 8 5
+fill : 97 42 10 12
+fill : 109 74 28 4
+fill : 126 35 9 8
+fill : 130 12 6 5
+fill : 137 35 14 9
+fill # 11 40 5 3
+fill # 20 26 5 9
+fill # 14 67 4 8
+fill # 39 67 5 11
+fill # 42 11 6 14
+fill # 44 38 4 4
+fill # 64 38 4 3
+fill # 71 42 5 4
+fill # 56 73 8 6
+fill # 73 14 3 3
+fill # 97 13 4 3
+fill # 103 34 3 4
+fill # 76 73 3 8
+fill # 106 44 3 15
+fill # 129 43 9 3
+fill # 132 34 3 4
+fill # 108 76 5 3
+fill # 140 38 4 3
+fill # 136 9 4 5
+fill # 148 41 4 5
+fill o 14 27 4 8
+fill o 47 66 3 8
+fill o 71 36 4 3
+fill o 102 14 3 4
+fill o 130 67 5 8
+fill ~ 39 25 2 21
+fill ~ 39 58 2 9
+fill ~ 95 34 2 8
+fill x 24 59 2 1
+fill x 45 44 2 1
+fill x 67 33 2 1
+fill x 82 36 1 2
+fill x 102 60 2 1
+fill x 125 51 1 2
+fill x 132 16 2 1
+fill x 110 40 2 1
+fill x 139 17 2 1
+fill = 19 59 4 1
+fill = 42 59 5 1
+fill = 49 38 1 4
+fill = 74 34 4 1
+fill = 95 38 1 3
+fill = 102 74 5 1
+fill = 111 41 1 4
+fill = 131 33 4 1
+fill = 138 33 3 1
+fill , 1 51 57 3
+fill , 55 25 3 29
+fill , 49 25 41 3
+fill , 87 25 3 43
+fill , 79 65 41 3
+fill , 117 24 3 44
+fill , 109 24 41 3
+fill , 32 13 2 41
+fill b 19 41 4 2
+fill b 110 12 8 2
+fill b 64 13 5 1
+fill b 149 10 2 2
+fill b 80 78 3 2
+fill + 142 10 7 1
+fill v 26 11 14 1
+fill + 49 11 14 1
+fill + 109 11 16 1
+fill + 142 11 7 1
+fill v 26 12 14 1
+fill + 49 12 14 1
+fill + 109 12 1 1
+fill + 118 12 7 1
+fill + 142 12 9 1
+fill v 26 13 6 1
+fill v 34 13 6 1
+fill + 49 13 14 1
+fill + 109 13 1 1
+fill + 118 13 7 1
+fill + 142 13 9 1
+fill v 26 14 6 1
+fill v 34 14 6 1
+fill + 49 14 14 1
+fill + 109 14 16 1
+fill + 142 14 9 1
+fill v 26 15 6 1
+fill v 34 15 6 1
+fill + 49 15 14 1
+fill + 109 15 16 1
+fill + 142 15 9 1
+fill v 26 16 6 1
+fill v 34 16 6 1
+fill + 49 16 14 1
+fill + 109 16 16 1
+fill + 142 16 9 1
+fill v 26 17 6 1
+fill v 34 17 6 1
+fill + 49 17 14 1
+fill + 109 17 16 1
+fill + 142 17 9 1
+fill v 26 18 6 1
+fill v 34 18 6 1
+fill + 49 18 14 1
+fill v 108 18 1 1
+fill + 109 18 16 1
+fill v 125 18 17 1
+fill + 142 18 9 1
+fill v 151 18 1 1
+fill v 26 19 6 1
+fill v 34 19 6 1
+fill v 48 19 1 1
+fill + 49 19 14 1
+fill v 63 19 29 1
+fill v 108 19 1 1
+fill + 109 19 16 1
+fill v 125 19 17 1
+fill + 142 19 9 1
+fill v 151 19 1 1
+fill v 26 20 6 1
+fill v 34 20 6 1
+fill v 48 20 1 1
+fill + 49 20 14 1
+fill v 63 20 30 1
+fill v 105 20 1 1
+fill v 108 20 1 1
+fill + 109 20 16 1
+fill v 125 20 17 1
+fill + 142 20 9 1
+fill v 151 20 1 1
+fill v 26 21 6 1
+fill v 34 21 6 1
+fill v 48 21 1 1
+fill + 49 21 14 1
+fill v 63 21 31 1
+fill v 104 21 2 1
+fill v 108 21 1 1
+fill + 109 21 16 1
+fill v 125 21 17 1
+fill + 142 21 9 1
+fill v 151 21 1 1
+fill v 26 22 6 1
+fill v 34 22 6 1
+fill v 48 22 1 1
+fill + 49 22 14 1
+fill v 63 22 32 1
+fill v 103 22 3 1
+fill v 108 22 1 1
+fill + 109 22 16 1
+fill v 125 22 17 1
+fill + 142 22 9 1
+fill v 151 22 1 1
+fill v 26 23 6 1
+fill v 34 23 6 1
+fill v 48 23 1 1
+fill + 49 23 14 1
+fill v 63 23 33 1
+fill v 103 23 3 1
+fill v 108 23 44 1
+fill v 26 24 6 1
+fill v 34 24 6 1
+fill v 48 24 48 1
+fill v 103 24 3 1
+fill v 108 24 1 1
+fill v 150 24 2 1
+fill v 26 25 6 1
+fill v 34 25 5 1
+fill v 43 25 1 1
+fill v 48 25 1 1
+fill v 90 25 6 1
+fill v 103 25 3 1
+fill v 108 25 1 1
+fill v 150 25 2 1
+fill v 26 26 6 1
+fill v 34 26 5 1
+fill v 43 26 1 1
+fill v 48 26 1 1
+fill v 90 26 6 1
+fill v 103 26 3 1
+fill v 108 26 1 1
+fill v 150 26 2 1
+fill v 26 27 6 1
+fill v 34 27 5 1
+fill v 43 27 1 1
+fill v 48 27 1 1
+fill v 90 27 6 1
+fill v 103 27 3 1
+fill v 108 27 9 1
+fill v 120 27 32 1
+fill v 26 28 6 1
+fill v 34 28 5 1
+fill v 43 28 1 1
+fill v 48 28 7 1
+fill v 58 28 29 1
+fill v 90 28 6 1
+fill v 103 28 3 1
+fill v 108 28 9 1
+fill v 120 28 32 1
+fill v 26 29 6 1
+fill v 34 29 5 1
+fill v 43 29 1 1
+fill v 48 29 7 1
+fill v 58 29 29 1
+fill v 90 29 6 1
+fill v 104 29 2 1
+fill v 108 29 9 1
+fill v 120 29 32 1
+fill v 26 30 6 1
+fill v 34 30 5 1
+fill v 48 30 7 1
+fill v 58 30 29 1
+fill v 90 30 6 1
+fill v 105 30 1 1
+fill v 108 30 9 1
+fill v 120 30 32 1
+fill v 26 31 6 1
+fill v 34 31 5 1
+fill v 48 31 7 1
+fill v 58 31 29 1
+fill v 90 31 6 1
+fill v 108 31 9 1
+fill v 120 31 32 1
+fill v 26 32 6 1
+fill v 34 32 5 1
+fill v 48 32 7 1
+fill v 58 32 29 1
+fill v 90 32 6 1
+fill v 108 32 9 1
+fill v 120 32 32 1
+fill v 26 33 6 1
+fill v 34 33 5 1
+fill v 48 33 7 1
+fill v 58 33 9 1
+fill v 69 33 18 1
+fill v 90 33 6 1
+fill v 111 33 6 1
+fill v 120 33 6 1
+fill v 26 34 6 1
+fill v 34 34 5 1
+fill v 49 34 6 1
+fill v 58 34 6 1
+fill v 81 34 6 1
+fill v 90 34 5 1
+fill v 111 34 6 1
+fill v 120 34 6 1
+fill v 26 35 6 1
+fill v 34 35 5 1
+fill v 49 35 6 1
+fill v 58 35 6 1
+fill v 81 35 6 1
+fill v 90 35 5 1
+fill v 111 35 6 1
+fill v 120 35 6 1
+fill v 26 36 6 1
+fill v 34 36 5 1
+fill v 49 36 6 1
+fill v 58 36 6 1
+fill v 81 36 1 1
+fill v 83 36 4 1
+fill v 90 36 5 1
+fill v 111 36 6 1
+fill v 120 36 6 1
+fill v 26 37 6 1
+fill v 34 37 5 1
+fill v 49 37 6 1
+fill v 58 37 6 1
+fill v 81 37 1 1
+fill v 83 37 4 1
+fill v 90 37 5 1
+fill v 111 37 6 1
+fill v 120 37 6 1
+fill v 26 38 6 1
+fill v 34 38 5 1
+fill v 50 38 5 1
+fill v 58 38 6 1
+fill v 81 38 6 1
+fill v 90 38 5 1
+fill v 111 38 6 1
+fill v 120 38 6 1
+fill v 26 39 6 1
+fill v 34 39 5 1
+fill v 50 39 5 1
+fill v 58 39 6 1
+fill v 81 39 6 1
+fill v 90 39 5 1
+fill v 111 39 6 1
+fill v 120 39 6 1
+fill v 26 40 6 1
+fill v 34 40 5 1
+fill v 50 40 5 1
+fill v 58 40 6 1
+fill v 81 40 6 1
+fill v 90 40 5 1
+fill v 112 40 5 1
+fill v 120 40 6 1
+fill + 18 41 1 1
+fill + 23 41 5 1
+fill v 28 41 4 1
+fill v 34 41 5 1
+fill v 50 41 5 1
+fill v 58 41 6 1
+fill v 81 41 6 1
+fill v 90 41 5 1
+fill v 112 41 5 1
+fill v 120 41 6 1
+fill + 18 42 1 1
+fill + 23 42 5 1
+fill v 28 42 4 1
+fill v 34 42 5 1
+fill v 49 42 6 1
+fill v 58 42 6 1
+fill v 81 42 6 1
+fill v 90 42 6 1
+fill v 112 42 5 1
+fill v 120 42 6 1
+fill + 18 43 10 1
+fill v 28 43 4 1
+fill v 34 43 5 1
+fill v 49 43 6 1
+fill v 58 43 6 1
+fill v 81 43 6 1
+fill v 90 43 6 1
+fill v 112 43 5 1
+fill v 120 43 6 1
+fill + 18 44 10 1
+fill v 28 44 4 1
+fill v 34 44 5 1
+fill v 49 44 6 1
+fill v 58 44 6 1
+fill v 81 44 6 1
+fill v 90 44 6 1
+fill v 112 44 5 1
+fill v 120 44 6 1
+fill v 1 45 17 1
+fill + 18 45 10 1
+fill v 28 45 4 1
+fill v 34 45 5 1
+fill v 41 45 14 1
+fill v 58 45 6 1
+fill v 81 45 6 1
+fill v 90 45 6 1
+fill v 111 45 6 1
+fill v 120 45 6 1
+fill v 1 46 17 1
+fill + 18 46 10 1
+fill v 28 46 4 1
+fill v 34 46 21 1
+fill v 58 46 6 1
+fill v 81 46 6 1
+fill v 90 46 6 1
+fill v 111 46 6 1
+fill v 120 46 6 1
+fill v 1 47 17 1
+fill + 18 47 10 1
+fill v 28 47 4 1
+fill v 34 47 21 1
+fill v 58 47 6 1
+fill v 81 47 6 1
+fill v 90 47 6 1
+fill v 111 47 6 1
+fill v 120 47 6 1
+fill v 1 48 17 1
+fill + 18 48 10 1
+fill v 28 48 4 1
+fill v 34 48 21 1
+fill v 58 48 6 1
+fill v 81 48 6 1
+fill v 90 48 6 1
+fill v 111 48 6 1
+fill v 120 48 6 1
+fill v 1 49 17 1
+fill + 18 49 10 1
+fill v 28 49 4 1
+fill v 34 49 21 1
+fill v 58 49 6 1
+fill v 81 49 6 1
+fill v 90 49 6 1
+fill v 111 49 6 1
+fill v 120 49 6 1
+fill v 1 50 31 1
+fill v 34 50 21 1
+fill v 58 50 6 1
+fill v 81 50 6 1
+fill v 90 50 6 1
+fill v 111 50 6 1
+fill v 120 50 6 1
+fill v 58 51 6 1
+fill v 81 51 6 1
+fill v 90 51 6 1
+fill v 111 51 6 1
+fill v 120 51 5 1
+fill v 58 52 6 1
+fill v 81 52 6 1
+fill v 90 52 6 1
+fill v 111 52 6 1
+fill v 120 52 5 1
+fill v 58 53 6 1
+fill v 81 53 6 1
+fill v 90 53 6 1
+fill v 111 53 6 1
+fill v 120 53 6 1
+fill v 1 54 63 1
+fill v 81 54 6 1
+fill v 90 54 6 1
+fill v 111 54 6 1
+fill v 120 54 6 1
+fill v 1 55 63 1
+fill v 81 55 6 1
+fill v 90 55 6 1
+fill v 111 55 6 1
+fill v 120 55 6 1
+fill v 1 56 62 1
+fill v 81 56 6 1
+fill v 90 56 6 1
+fill v 111 56 6 1
+fill v 120 56 6 1
+fill v 1 57 61 1
+fill v 81 57 6 1
+fill v 90 57 6 1
+fill v 111 57 6 1
+fill v 120 57 6 1
+fill v 1 58 38 1
+fill v 41 58 20 1
+fill v 81 58 6 1
+fill v 90 58 6 1
+fill v 111 58 6 1
+fill v 120 58 6 1
+fill v 1 59 18 1
+fill v 23 59 1 1
+fill v 26 59 13 1
+fill v 41 59 1 1
+fill v 47 59 13 1
+fill v 77 59 10 1
+fill v 90 59 27 1
+fill v 120 59 6 1
+fill v 76 60 11 1
+fill v 90 60 12 1
+fill v 104 60 13 1
+fill v 120 60 6 1
+fill v 76 61 11 1
+fill v 90 61 27 1
+fill v 120 61 6 1
+fill v 76 62 11 1
+fill v 90 62 27 1
+fill v 120 62 6 1
+fill v 76 63 11 1
+fill v 90 63 27 1
+fill v 120 63 6 1
+fill v 76 64 11 1
+fill v 90 64 27 1
+fill v 120 64 6 1
+fill v 76 65 3 1
+fill v 120 65 6 1
+fill v 76 66 3 1
+fill v 120 66 6 1
+fill v 76 67 3 1
+fill v 120 67 6 1
+fill v 76 68 50 1
+fill v 76 69 3 1
+fill + 79 69 16 1
+fill v 95 69 31 1
+fill v 76 70 3 1
+fill + 79 70 16 1
+fill v 95 70 30 1
+fill v 76 71 3 1
+fill + 79 71 16 1
+fill v 95 71 29 1
+fill v 76 72 3 1
+fill + 79 72 16 1
+fill v 95 72 28 1
+fill + 79 73 16 1
+fill v 95 73 27 1
+fill + 79 74 16 1
+fill + 79 75 16 1
+fill + 79 76 16 1
+fill + 79 77 16 1
+fill + 79 78 1 1
+fill + 83 78 12 1
+fill + 79 79 1 1
+fill + 83 79 12 1
+label 2 44 Gate to the ward
+label 19 42 The Toll House
+label 50 15 Motel camp
+label 80 75 Windfall camp
+label 110 15 Last Cup diner
+label 143 12 Tam's camp
+label 24 11 To the drive-in
+put @ 2 52
+way 33 13 Starlite Drive-In
+way 63 12 Sleep-E-Z Motel
+way 88 79 Windfall Farm
+way 127 12 Mile Nineteen
+way 146 11 Harrow Dam
+put N 21 44 25 43 56 16 60 17 82 75 91 75 117 16 121 16 145 16 148 15
+put fire 23 43 58 17 89 75 122 16 147 18
+put mail 12 38 24 18 42 43 26 74 50 44
+put straw 80 18 100 38 78 51 104 77
+put urn 127 38 135 14 136 61 111 67
+put note 5 51 27 14 57 14 94 74 110 17 143 13
+put L 12 76 41 13 46 61 77 13 106 79 143 43
+put C 17 37 33 75 48 77 76 44 105 40 80 59 128 76 134 27 137 41 150 13
+enemy a1 15 44 stray 5 2
+enemy a2 25 39 grunt 5 2
+enemy a3 18 65 grunt 5 2
+enemy a4 41 38 regular 5 1
+enemy a5 32 66 grunt 5 2
+enemy a6 13 36 regular 5 1
+enemy r1 44 52 grunt 5 2
+enemy b1 48 60 regular 6 1
+enemy b2 46 75 grunt 6 2
+enemy b3 68 40 regular 6 1
+enemy r2 74 26 grunt 6 2
+enemy b5 64 44 grunt 6 2
+enemy b6 76 38 elite 6 1
+enemy c1 82 15 grunt 7 2
+enemy c2 101 27 regular 7 1
+enemy c3 79 36 regular 7 1
+enemy c4 98 45 grunt 7 2
+enemy c5 79 43 regular 7 1
+enemy r3 104 67 regular 7 1
+enemy c7 102 39 elite 7 1
+enemy d1 128 53 regular 8 1
+enemy d2 135 53 grunt 8 2
+enemy d3 126 74 elite 8 1
+enemy d4 110 53 regular 8 1
+enemy d5 129 39 grunt 8 2
+enemy r5 133 25 regular 8 1
+enemy e1 140 14 regular 9 1
+enemy e2 139 36 grunt 9 2
+enemy e3 147 38 elite 9 1
+enemy r4 137 25 regular 9 1
+enemy e5 145 44 regular 9 1

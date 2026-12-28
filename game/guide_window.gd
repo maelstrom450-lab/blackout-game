@@ -70,6 +70,7 @@ func refresh() -> void:
 				_line(k[0], k[1], 150)
 				if k[0] == "I":
 					_line(GameData.controls.keys.toggle_armory, "Armory: all gear, and what it asks of you", 150)
+	_line(GameData.controls.keys.toggle_ui, "Hide or show the windows. Right-click the button to choose which", 150)
 
 
 func _entry(title: String, text: String, color := Color("8fc4e8")) -> void:

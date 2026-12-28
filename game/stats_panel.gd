@@ -222,8 +222,14 @@ static func heading(parent: Node, text: String) -> void:
 	h.add_child(line)
 
 
+## A soft line under a row, as in a table.
+static func _underline(h: Control) -> void:
+	h.draw.connect(func() -> void: h.draw_line(Vector2(0, h.size.y - 0.5), Vector2(h.size.x, h.size.y - 0.5), Color("8fc4e8", 0.16), 1.0))
+
+
 func _add_row(parent: Control, stat: String) -> void:
 	var h := Ui.row(parent, 2)
+	_underline(h)
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
 	var labels: Array = []
 	for i in 3:
@@ -264,6 +270,7 @@ func _can_be_carried(h: Control, action: String) -> void:
 ## A move somebody taught you. It has no points, so there is only a button to use it.
 func _add_taught(move: String) -> void:
 	var h := Ui.row(_skills, 2)
+	_underline(h)
 	h.mouse_filter = Control.MOUSE_FILTER_STOP
 	h.tooltip_text = "%s\nDrag it onto a key at the bottom of the screen to put it there." % GameData.routines[move].text
 	Ui.label(h, GameData.move_name(move), 13).size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -7,10 +7,12 @@ const LogList := preload("res://game/log_list.gd")
 const HELP := "WASD move, wheel zooms. Click an enemy to look at it, click again to fight; walk away to stop.\nThe marks over its head give its rank. Color is the danger to you: gray none, green easy, yellow fair, orange hard, red deadly.\nRight-click a skill key to change it. Drag windows by their titles; the arrow folds them."
 ## The menu bar: picture, name, what it is called in controls.json, what it opens.
 const MENU := [["menu_skills", "Skills", "toggle_character", "Attributes, skills and worn gear"], ["menu_pack", "Pack", "toggle_pack", "Pack"], ["menu_armory", "Armory", "toggle_armory", "All gear, and what it asks of you"], ["menu_quests", "Quests", "toggle_quests", "Quest log"], ["menu_map", "Map", "toggle_map", "Map of this place"],
-	["menu_journal", "Journal", "toggle_journal", "Notes you have read"], ["menu_group", "Group", "toggle_group", "Play together"], ["menu_guide", "Guide", "toggle_guide", "Field guide"], ["menu_menu", "Menu", "clear_target", "Save, sound, settings, quit"]]
+	["menu_journal", "Journal", "toggle_journal", "Notes you have read"], ["menu_group", "Group", "toggle_group", "Play together"], ["menu_guide", "Guide", "toggle_guide", "Field guide"], ["menu_hide", "Hide UI", "toggle_ui", "Hide or show the windows you choose. Right-click to choose which"], ["menu_menu", "Menu", "clear_target", "Save, sound, settings, quit"]]
 
 const DOCK_HIGH := 127.0  # the pieces at the bottom are equally high
 const ASK_KEY := "ask key"
+## What the Hide UI button can hide. The menu bar always stays, so the button does too.
+const HIDEABLE := {"stats": "Attributes and skills", "worn": "Equipment", "pack": "Pack", "map": "Map", "goals": "To do", "log": "Combat and messages", "mates": "Group", "target": "Target", "me": "Health and charge", "bar": "Skill keys", "alarm": "Spell warnings"}
 
 static var details := false  # shows the full numbers of a fight
 var strike_banner: StrikeBanner
@@ -23,6 +25,8 @@ var console_panel: ConsolePanel
 var key_buttons: Array[KeyTile] = []
 var asking := -1  # the button you are choosing a key for
 var windows: Dictionary = {}  # name to HudWindow, for those that are always there
+var ui_hidden := false
+var hides: Array = ["stats", "worn", "pack", "map", "goals", "log"]  # what goes away with the button, your choice
 
 var _health: ProgressBar
 var _endurance: ProgressBar
@@ -166,6 +170,7 @@ func _ready() -> void:
 	add_child(cast_bar)
 	spell_alarm = SpellAlarm.new()
 	spell_alarm.main = main
+	windows.alarm = spell_alarm
 	add_child(spell_alarm)
 	for key: String in ["map", "goals", "log"]:
 		windows[key].stays = true
@@ -179,6 +184,7 @@ func _ready() -> void:
 	show_third_row(file.get_value("view", "third_row", false) == true, false)
 	show_log("Messages" if file.get_value("view", "log", "") == "Messages" else "Combat", false)
 	windows.pack.hide()
+	hides = file.get_value("view", "hides", hides)
 	_set_lock(file.get_value(HudWindow.SECTION, "locked", false) == true)
 	_set_details(file.get_value("view", "details", false) == true, false)
 	_set_shake(file.get_value("view", "shake", false) == true, false)
@@ -220,7 +226,7 @@ func _default_layout() -> void:
 		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
-		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)]}
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(0, 252)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
@@ -272,6 +278,11 @@ func toggle_pack() -> void:
 
 func _toggle(which: Array) -> void:
 	var first: HudWindow = which[0]
+	if first.veiled:  # you want to see it, so everything comes back
+		toggle_ui()
+		for w: HudWindow in which:
+			w.show()
+		return
 	if first.visible and first.folded:
 		first.fold()
 		return
@@ -346,9 +357,13 @@ func _build_dock() -> void:
 	var rows := [Ui.row(lines, 3), Ui.row(lines, 3)]
 	for entry: Array in MENU:
 		var b := KeyTile.new("", func() -> void: _open_from_menu(entry[2]))
-		b.custom_minimum_size = Vector2(37 if _menu_tiles.size() < 5 else 47, (DOCK_HIGH - 3) / 2.0)  # five above four, equally wide
+		b.custom_minimum_size = Vector2(37, (DOCK_HIGH - 3) / 2.0)  # five above five
 		rows[0 if _menu_tiles.size() < 5 else 1].add_child(b)
 		b.show_action(entry[0], entry[1], "", 0.0, true, "%s  (%s)" % [entry[3], "Esc" if entry[2] == "clear_target" else GameData.controls.keys[entry[2]]])
+		if entry[2] == "toggle_ui":
+			b.gui_input.connect(func(e: InputEvent) -> void:
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+					choose_hidden())
 		_menu_tiles.append(b)
 
 
@@ -429,6 +444,8 @@ func _open_from_menu(which: String) -> void:
 			toggle_pack()
 		"clear_target":
 			toggle_menu()
+		"toggle_ui":
+			toggle_ui()
 		_:
 			_toggle_popup({"toggle_quests": quest_log, "toggle_map": zone_map, "toggle_journal": journal, "toggle_armory": armory, "toggle_group": group_window, "toggle_guide": guide_window}[which])
 
@@ -584,6 +601,8 @@ func is_typing() -> bool:
 
 
 func start_typing() -> void:
+	if windows.log.veiled:
+		toggle_ui()
 	if windows.log.closed:
 		windows.log.reopen()
 	show_log("Messages")
@@ -655,6 +674,10 @@ func _build_pause() -> void:
 	choices.append(_lock_button)
 	choices.append(Ui.button(screen, "Put windows back", reset_windows))
 	choices.append(Ui.button(box, "Show or hide windows", _offer_windows))
+	choices.append(Ui.button(box, "What Hide UI hides", choose_hidden))
+	choices.append(Ui.button(box, "Move the spell warnings", func() -> void:
+		toggle_menu()
+		spell_alarm.place()))
 	_details_button = Ui.button(box, "", func() -> void: _set_details(not details))
 	_details_button.tooltip_text = "Short: what matters in a fight.\nAll: every number behind it, on the target and when you hover over gear and skills, and your friends' damage too."
 	choices.append(_details_button)
@@ -695,6 +718,48 @@ func _offer_windows() -> void:
 	menu.popup()
 
 
+## Hides the windows you chose, or brings them back to where they were.
+func toggle_ui() -> void:
+	ui_hidden = not ui_hidden
+	if ui_hidden and is_typing():
+		stop_typing()
+	_veil()
+	if ui_hidden and not hides.is_empty():
+		add_event({"type": "info", "text": "Windows hidden. %s or the Hide UI button brings them back" % GameData.controls.keys.toggle_ui})
+
+
+func _veil() -> void:
+	var trading := is_instance_valid(service) and not service.is_queued_for_deletion()
+	for key: String in HIDEABLE:
+		windows[key].veil(ui_hidden and key in hides and not (key == "pack" and trading))
+
+
+func choose_hidden() -> void:
+	var menu := PopupMenu.new()
+	add_child(menu)
+	menu.hide_on_checkable_item_selection = false
+	menu.add_separator("Hide UI hides")
+	for key: String in HIDEABLE:
+		menu.add_check_item(HIDEABLE[key])
+		menu.set_item_metadata(-1, key)
+		menu.set_item_checked(-1, key in hides)
+	menu.index_pressed.connect(func(i: int) -> void:
+		var key: String = menu.get_item_metadata(i)
+		if key in hides:
+			hides.erase(key)
+		else:
+			hides.append(key)
+		menu.set_item_checked(i, key in hides)
+		_veil()
+		var file := ConfigFile.new()
+		file.load(Sounds.settings)
+		file.set_value("view", "hides", hides)
+		file.save(Sounds.settings))
+	menu.popup_hide.connect(menu.queue_free)
+	menu.position = Vector2i(get_viewport().get_mouse_position())
+	menu.popup()
+
+
 func toggle_menu() -> void:
 	main.paused = not main.paused
 	_pause.visible = main.paused
@@ -727,8 +792,6 @@ func _process(delta: float) -> void:
 	var lift := minf(0.0, windows.bar.position.y - (_guides.size.y - 146.0)) if windows.bar.corner == Vector2(0.5, 1) else 0.0
 	cast_bar.offset_top = -222 + lift
 	cast_bar.offset_bottom = -192 + lift
-	spell_alarm.offset_top = -362 + lift
-	spell_alarm.offset_bottom = -258 + lift
 	_prompt.offset_top = -220 + lift
 	_prompt.offset_bottom = _prompt.offset_top + 24
 	_prompt_ranks.offset_top = -250 + lift
@@ -812,7 +875,7 @@ func toggle_group() -> void:
 
 ## Whether the mouse is over one of the windows, someone's trade included.
 func over_window(at: Vector2) -> bool:
-	return get_children().any(func(c: Node) -> bool: return c is HudWindow and c.visible and (c as HudWindow).get_global_rect().has_point(at))
+	return get_children().any(func(c: Node) -> bool: return c is HudWindow and c.visible and not (c as HudWindow).veiled and (c != spell_alarm or spell_alarm.is_open()) and (c as HudWindow).get_global_rect().has_point(at))
 
 
 func toggle_guide() -> void:
@@ -906,6 +969,7 @@ func refresh() -> void:
 		_lent = false
 		windows.pack.hide()
 	_watch_quests(p)
+	_veil()
 	var what := main.nearby()
 	var slot := main.bar.find("use")
 	# Behind an open window it would only be in the way.
@@ -999,7 +1063,7 @@ func _update_dock(p: SimActor) -> void:
 	var spare := _worth_spending(p)
 	Ui.set_bar(_xp, 1.0 if top else float(p.xp_total - from), 1.0 if top else float(to - from), "%s    %s XP%s%s" % [GameData.rank_names[p.rank()], LogFormat.xp(p.xp_total), "" if top else " of %s for %s" % [LogFormat.xp(to), GameData.rank_names[p.rank() + 1]], "    %s to spend" % LogFormat.xp(p.xp_free) if p.xp_free else ""])
 	(_xp.get_child(0) as Label).add_theme_color_override("font_color", Ui.GOLD if spare else Color.WHITE)
-	var open := [windows.stats.visible, windows.pack.visible, armory.visible, quest_log.visible, zone_map.visible, journal.visible, group_window.visible, guide_window.visible, main.paused]
+	var open := [windows.stats.visible, windows.pack.visible, armory.visible, quest_log.visible, zone_map.visible, journal.visible, group_window.visible, guide_window.visible, ui_hidden, main.paused]
 	for i in _menu_tiles.size():
 		_menu_tiles[i].light(open[i], i == 0 and spare)
 

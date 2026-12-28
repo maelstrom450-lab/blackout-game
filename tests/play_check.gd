@@ -1231,7 +1231,7 @@ func _check_world() -> void:
 	await press("Recommended order")
 	await wait(0.2)
 	await shot("5_quest_order")
-	await press("Under way")
+	await press("My quests")
 	await press("Tracking")
 	check(game.player().tracked == "", "and once more lets the arrow pick")
 	await tap(KEY_H)

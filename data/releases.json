@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228025828,
+                         "day":  "2026-12-27",
+                         "notes":  "• Scrolling stays in the window. When a list is at its top or bottom, the mouse wheel no longer zooms the camera."
+                     },
+                     {
                          "number":  20261228025141,
                          "day":  "2026-12-27",
                          "notes":  "• Belts are calmer. Health is on about one new belt in ten instead of one in three, as in the original, and the same attribute can\u0027t come up twice, so there is no more +10 Muscle from a 2nd Lieutenant. Belts you already have stay as they are.\n• Random pendants no longer drop. They gave far too much for their rank. Necklaces now come from quests and special places only, as in the original, and you find a ring or a belt instead. You keep the pendants you have."

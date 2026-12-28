@@ -37,6 +37,7 @@ var zoom := 1.0
 var closed := false  # put away with its x, and remembered. For the windows that are always there
 var stays := false  # one of those
 var own_menu := false  # someone else answers a right-click on the title
+var veiled := false  # hidden for now by the Hide UI button, but it keeps its place
 
 static var _sizes: PopupMenu
 static var _sized: HudWindow
@@ -220,6 +221,15 @@ func show_lock() -> void:
 		_handle.mouse_default_cursor_shape = Control.CURSOR_ARROW if locked else Control.CURSOR_MOVE
 
 
+## Out of sight and out of the way of the mouse, while everything about its place stays as it is.
+func veil(on: bool) -> void:
+	if veiled == on:
+		return
+	veiled = on
+	modulate.a = 0.0 if on else 1.0
+	mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED if on else Control.MOUSE_BEHAVIOR_INHERITED
+
+
 func to_front() -> void:
 	get_parent().move_child(self, -1)
 
@@ -236,7 +246,7 @@ func others() -> Array[HudWindow]:
 func _near() -> Array[HudWindow]:
 	var out: Array[HudWindow] = []
 	for c in get_parent().get_children():
-		if c is HudWindow and c != self and c.visible and not c.is_queued_for_deletion():
+		if c is HudWindow and c != self and c.visible and not c.veiled and not c.is_queued_for_deletion():
 			out.append(c)
 	return out
 
@@ -334,7 +344,7 @@ func settle() -> void:
 	var best := 0.0
 	var found: HudWindow = null
 	for w in others():
-		if not w.visible or w.dragging or w._rests_on(key):
+		if not w.visible or w.veiled or w.dragging or w._rests_on(key):
 			continue
 		for which in SIDES:
 			var axis := _axis(which)
