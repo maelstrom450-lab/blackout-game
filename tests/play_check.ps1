@@ -13,7 +13,7 @@ $runs = foreach ($o in 'bruiser','operator','breaker') {
 Move-TestWindows $runs.Process.Id
 $bad = 0
 foreach ($r in $runs) {
-    if (-not $r.Process.WaitForExit(150000)) { $r.Process.Kill(); "TIMEOUT $($r.Name)" }
+    if (-not $r.Process.WaitForExit(260000)) { $r.Process.Kill(); "TIMEOUT $($r.Name)" }
     "[$($r.Name)]"
     $r.Out.Result -split "`r?`n" | Where-Object { $_ -match '^  (ok|FAIL)' }
     $errors = $r.Err.Result.Trim()

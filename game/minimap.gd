@@ -1,12 +1,13 @@
 class_name Minimap
 extends Control
-## The area around you, or the whole zone. Turned the same way as the camera. Unseen parts stay dark.
+## The area around you, or the whole zone, straight from above with north at the top. Unseen parts stay dark.
 
 const SCALE := 3.4  # pixels for a meter, to start with
 const CLOSEST := 9.0
 const FARTHEST := 1.4
 const FRIEND := Color("4dffa6")
 const COMPASS := {"N": Vector2(-1, 0), "E": Vector2(0, -1), "S": Vector2(1, 0), "W": Vector2(0, 1)}  # north is the top left of the screen
+const TURN := PI / 2.0  # so north is at the top of the map
 
 var main: GameMain
 var whole := false
@@ -34,7 +35,7 @@ func _ready() -> void:
 		var b := Ui.button(keys, way[0], func() -> void: zoom_by(way[1]))
 		b.custom_minimum_size = Vector2(22, 22)
 		b.tooltip_text = "%s (the mouse wheel does this too)" % way[2]
-	keys.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
+	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -65,9 +66,9 @@ func _draw() -> void:
 	var p := main.player()
 	var arena := main.sim.arena
 	var half := arena.half
-	var zoom := minf(size.x, size.y) / (half * 2.0 * sqrt(2.0)) if whole else scale_now
+	var zoom := minf(size.x, size.y) / (half * 2.0) if whole else scale_now
 	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
-	draw_set_transform_matrix(Transform2D(deg_to_rad(45), size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, Vector2.ZERO if whole else -p.pos))
+	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, Vector2.ZERO if whole else -p.pos))
 	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
 	for r in arena.safe_too:
@@ -97,7 +98,7 @@ func _draw() -> void:
 		var seen: Dictionary = p.explored.get(arena.map_id, {})
 		var wide := ceili(half * 2 / Explore.SQUARE)
 		for id in wide * wide:
-			if not seen.has(id):
+			if not seen.has(id) and not _hemmed_in(seen, id, wide):
 				@warning_ignore("integer_division")
 				draw_rect(Rect2(Vector2(id % wide, id / wide) * Explore.SQUARE - Vector2(half, half), Vector2(4.05, 4.05)), Color("0a0d11"))
 		var states := Explore.states(main.sim)
@@ -196,8 +197,16 @@ func _draw() -> void:
 		_point(Remains.spot(p), zoom, Color("bfe6ff"))
 	draw_rect(Rect2(Vector2.ZERO, size).grow(-0.5), Color("39454f"), false, 1.0)
 	for letter: String in COMPASS:
-		var at := size / 2.0 + (COMPASS[letter] as Vector2).rotated(deg_to_rad(45)) * size * 0.72
+		var at := size / 2.0 + (COMPASS[letter] as Vector2).rotated(TURN) * size * 0.5 - Vector2(4, -4)
 		draw_string(ThemeDB.fallback_font, at.clamp(Vector2(6, 14), size - Vector2(14, 6)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9aa3ad"))
+
+
+## A single dark square you have walked around on at least three sides. Drawing it would only leave specks on the map.
+static func _hemmed_in(seen: Dictionary, id: int, wide: int) -> bool:
+	var sides := 0
+	for next: int in [id - wide, id + wide] + ([id - 1] if id % wide > 0 else []) + ([id + 1] if id % wide < wide - 1 else []):
+		sides += 1 if seen.has(next) else 0
+	return sides >= 3
 
 
 func _friends(p: SimActor) -> Array[SimActor]:
@@ -206,7 +215,7 @@ func _friends(p: SimActor) -> Array[SimActor]:
 
 ## A ring around a spot, or an arrow at the edge towards it.
 func _point(at: Vector2, zoom: float, color: Color, ring := true) -> void:
-	var off := ((at - (Vector2.ZERO if whole else main.player().pos)) * zoom).rotated(deg_to_rad(45))
+	var off := ((at - (Vector2.ZERO if whole else main.player().pos)) * zoom).rotated(TURN)
 	var edge := size / 2.0 - Vector2(12, 12)
 	var over := maxf(absf(off.x) / edge.x, absf(off.y) / edge.y)
 	if over <= 1.0:
@@ -224,7 +233,7 @@ var _written: Array[Rect2] = []  # where names stand already
 
 func _name(at: Vector2, text: String, zoom: float, color: Color) -> void:
 	var font := ThemeDB.fallback_font
-	var dot := size / 2.0 + (at * zoom).rotated(deg_to_rad(45))
+	var dot := size / 2.0 + (at * zoom).rotated(TURN)
 	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 	var spot := Vector2.ZERO
 	# Above its dot, or below, or to a side: wherever nothing is written yet.
