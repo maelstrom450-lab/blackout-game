@@ -171,6 +171,7 @@ func _add_grip() -> void:
 	_grip.z_index = 1
 	_grip.draw.connect(_draw_grip)
 	_grip.gui_input.connect(_on_grip)
+	_grip.mouse_entered.connect(func() -> void: _grip.tooltip_text = "Drag to resize")
 	over.add_child(_grip)
 	show_lock()
 
@@ -476,6 +477,10 @@ func _fitted(axis: int, length: float) -> float:
 	var start := position[axis] if corner[axis] < 1.0 else position[axis] + full()[axis]
 	var way := 1.0 if corner[axis] < 1.0 else -1.0
 	var out := (_edge(axis, start + way * length) - start) * way
+	# Past the screen edge it would push itself back, over whatever is behind it.
+	var most := (get_viewport_rect().size[axis] - EDGE - start) if way > 0.0 else start - EDGE
+	if out > most:
+		out = maxf(most, minf(full()[axis], length))
 	if out != length:
 		_light(get_rect_now(), axis, 1.0 - corner[axis])
 	return out
@@ -510,7 +515,7 @@ func _on_handle(event: InputEvent) -> void:
 				save_all()
 		_handle.accept_event()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not own_menu:
-		_offer_sizes()
+		offer_sizes()
 		_handle.accept_event()
 	elif event is InputEventMouseMotion and _pressed:
 		var to := _handle.get_global_transform() * (event as InputEventMouseMotion).position - _grab
@@ -561,7 +566,7 @@ func pick_size(id: int) -> void:
 		save_all()
 
 
-func _offer_sizes() -> void:
+func offer_sizes() -> void:
 	if not is_instance_valid(_sizes):
 		_sizes = PopupMenu.new()
 		get_parent().add_child(_sizes)
@@ -580,6 +585,7 @@ func _on_grip(event: InputEvent) -> void:
 		if event.pressed:
 			to_front()
 			_sizing = true
+			_grip.tooltip_text = ""  # it would stay open after the drag, and take the next Esc
 			fills = false
 			_grab = _grip.get_global_transform() * (event as InputEventMouseButton).position
 			_size_from = stretch.size if stretch else full()

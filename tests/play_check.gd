@@ -905,6 +905,57 @@ func _check_pieces() -> void:
 	check(absf(me.get_global_rect().size.x / wide - 1.25) < 0.02, "Your name and bars can be made bigger: %.0f to %.0f" % [wide, me.get_global_rect().size.x])
 	await drag(_handle(me), _handle(me) + Vector2(60, -300))
 	check(me.position.y < 560.0, "and moved on their own")
+	# The chat has a menu of its own, with the same sizes in it as every other window.
+	var chat: HudWindow = hud.windows.log
+	wide = chat.get_global_rect().size.x
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	var log_now: Node = hud.combat if hud.combat.visible else hud.messages
+	log_now.offer(right)
+	log_now._menu.id_pressed.emit(HudWindow.ZOOM_ITEM + 125)
+	await wait(0.2)
+	check(absf(chat.get_global_rect().size.x / wide - 1.25) < 0.02 and not log_now._menu.visible, "The chat takes the size you pick: %.0f to %.0f" % [wide, chat.get_global_rect().size.x])
+	log_now.offer(right)
+	log_now._menu.id_pressed.emit(HudWindow.ZOOM_ITEM + 100)
+	hud._open_menu(0)
+	check(hud._bar_sizes.item_count == HudWindow.ZOOMS.size(), "Right-clicking a key offers the size of the hotbar")
+	wide = hud.windows.bar.get_global_rect().size.x
+	hud._bar_sizes.id_pressed.emit(HudWindow.ZOOM_ITEM + 80)
+	hud._menu.hide()
+	await wait(0.2)
+	check(absf(hud.windows.bar.get_global_rect().size.x / wide - 0.8) < 0.02, "and changes it")
+	hud.windows.bar.pick_size(HudWindow.ZOOM_ITEM + 100)
+	await wait(0.2)
+	chat._let_go()
+	chat.resize_to(Vector2(302, 100))
+	await wait(0.2)
+	chat.position = Vector2(1000, 250)
+	chat._hold()
+	await wait(0.2)
+	var top := chat.position.y
+	var grip := chat._grip.get_global_rect().get_center()
+	await drag(grip, grip + Vector2(0, 600))
+	check(absf(chat.position.y - top) < 1.5 and chat.get_global_rect().end.y <= 900.0 and chat.get_global_rect().end.y > 880.0, "Pulled past the edge of the screen it stops there: %s" % chat.get_global_rect())
+	await wait(0.6)
+	check(get_viewport().get_embedded_subwindows().is_empty(), "and no hint stays open after it")
+	# Hidden windows: only what you ask for comes back.
+	var there := func(key: String) -> bool: return hud.windows[key].visible and not hud.windows[key].veiled
+	await tap(KEY_U)
+	check(not there.call("log") and not there.call("stats") and not there.call("map"), "U hides the windows")
+	await tap(KEY_C)
+	await wait(0.2)
+	check(there.call("stats") and there.call("worn") and not there.call("log") and not there.call("map") and not there.call("goals"), "C brings back the skills and the equipment, and nothing else")
+	await shot("14_peek")
+	await tap(KEY_C)
+	check(not there.call("stats") and hud.ui_hidden, "C again puts them away")
+	await tap(KEY_ENTER)
+	check(there.call("log") and hud.is_typing() and not there.call("map"), "Enter brings back only the chat")
+	await tap(KEY_ESCAPE)
+	await wait(0.2)
+	check(not there.call("log"), "until you are done typing")
+	await tap(KEY_U)
+	check(there.call("log") and there.call("stats") and there.call("map"), "U brings back everything")
 	hud.show_third_row(true)
 	await wait(0.2)
 	check(hud.key_buttons[23].is_visible_in_tree(), "There is a third row of keys")
@@ -1442,6 +1493,13 @@ func _check_promotion() -> void:
 		game.cast("drone", true)
 		await wait(1.0)
 		var mate := Drone.of(game.sim, p)
+		for i in 5:
+			if mate == null:  # the cast can fail
+				p.cooldowns.clear()
+				p.charge = p.charge_max
+				game.cast("drone", true)
+				await wait(1.0)
+				mate = Drone.of(game.sim, p)
 		p.pos = game.sim.arena.center(game.sim.arena.nearest_open(p.pos + Vector2(6, 0)))
 		check(not game.sim.arena.is_safe(p.pos), "Out of the safe zone")
 		var prey := game.sim.add(ActorFactory.enemy("regular", 8), p.pos + Vector2(3.5, 0))

@@ -31,6 +31,10 @@ func _init(new_kinds: Dictionary) -> void:
 	_menu.index_pressed.connect(func(i: int) -> void:
 		if i < kinds.size():
 			toggle(kinds.keys()[i]))
+	_menu.id_pressed.connect(func(id: int) -> void:
+		if window and id > HudWindow.ZOOM_ITEM:
+			window.pick_size(id)
+			_menu.hide())
 	_show_kinds()
 	var bar := get_v_scroll_bar()
 	bar.value_changed.connect(func(_v: float) -> void: _follow = bar.value >= bar.max_value - bar.page - 4)

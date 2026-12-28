@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228205846,
+                         "day":  "2026-12-28",
+                         "notes":  "• Contracts pay much less. They gave far too much XP and money. Finishing one now pays XP by the original\u0027s formula, about 7,000 to 11,000 for a First Lieutenant instead of 37,500 to 112,600. It pays more once you are promoted, and for Paragons. The credits are cut to between a sixth and a half. Special gear is no longer guaranteed: a Hazardous contract has a 10% chance, a Suicidal one 20%. Echo Chips stay the same.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228205227,
                          "day":  "2026-12-28",
                          "notes":  "• Swap set changes all your gear. It used to change only what is in your hands. Now you can have one outfit to cast and buff in, and one to fight in. Press X for set 2 and put on what it should wear: those pieces are for set 2 only. Whatever you don\u0027t change is worn in both. The gear window says which set is on and what the other one wears.\n• Red doors in Cold Sites 5, 6 and 7. They had no shrine. Now every Cold Site has one, and you can reach it before the boss. That makes 28.\n• Everyone who plays together needs this update."

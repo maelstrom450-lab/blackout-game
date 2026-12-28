@@ -27,6 +27,7 @@ var key_buttons: Array[KeyTile] = []
 var asking := -1  # the button you are choosing a key for
 var windows: Dictionary = {}  # name to HudWindow, for those that are always there
 var ui_hidden := false
+var _peeked := {}  # windows you opened while the rest stays hidden, each with whether it was open before
 var hides: Array = ["stats", "worn", "pack", "map", "goals", "log"]  # what goes away with the button, your choice
 
 var _health: ProgressBar
@@ -62,6 +63,7 @@ var messages: LogList
 var log_tabs: Dictionary = {}  # Combat and Messages, each with its button at the top of the one log window
 var _say: LineEdit
 var _menu := PopupMenu.new()
+var _bar_sizes := PopupMenu.new()
 var _menu_slot := 0
 var _refresh := 0.0
 var _pause: Control
@@ -160,6 +162,7 @@ func _ready() -> void:
 	_prompt_ranks.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt_ranks.offset_top = -250
 	_prompt_ranks.offset_bottom = -224
+	_bar_sizes.id_pressed.connect(func(id: int) -> void: windows.bar.pick_size(id))
 	_menu.index_pressed.connect(func(n: int) -> void:
 		if str(_menu.get_item_metadata(n)) == ASK_KEY:
 			_ask_key(_menu_slot)
@@ -281,10 +284,8 @@ func toggle_pack() -> void:
 
 func _toggle(which: Array) -> void:
 	var first: HudWindow = which[0]
-	if first.veiled:  # you want to see it, so everything comes back
-		toggle_ui()
-		for w: HudWindow in which:
-			w.show()
+	if ui_hidden and (first.veiled or _peeked.has(first.key)):  # only these, and away again with the next press
+		_peek(which, first.veiled)
 		return
 	if first.visible and first.folded:
 		first.fold()
@@ -292,6 +293,18 @@ func _toggle(which: Array) -> void:
 	var on := not first.visible
 	for w: HudWindow in which:
 		w.visible = on
+
+
+## Brings a few windows back while the rest stays hidden, or puts them away again as they were.
+func _peek(which: Array, on: bool) -> void:
+	for w: HudWindow in which:
+		if on:
+			_peeked[w.key] = w.visible
+			w.show()
+		elif _peeked.has(w.key):
+			w.visible = _peeked[w.key]
+			_peeked.erase(w.key)
+	_veil()
 
 
 ## The bottom of the screen in three pieces that each go where you like: how you are doing, your keys with your XP, and the menu.
@@ -367,6 +380,10 @@ func _build_dock() -> void:
 			b.gui_input.connect(func(e: InputEvent) -> void:
 				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
 					choose_hidden())
+		else:
+			b.gui_input.connect(func(e: InputEvent) -> void:
+				if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_RIGHT:
+					windows.menu.offer_sizes())
 		_menu_tiles.append(b)
 
 
@@ -551,6 +568,7 @@ func _build_log() -> void:
 	_say.context_menu_enabled = false
 	_say.add_theme_font_size_override("font_size", 13)
 	_say.gui_input.connect(_on_typing)
+	_say.focus_exited.connect(func() -> void: _peek([windows.log], false))  # if it only came up for this line
 	w.inside.add_child(_say)
 
 
@@ -604,10 +622,10 @@ func is_typing() -> bool:
 
 
 func start_typing() -> void:
-	if windows.log.veiled:
-		toggle_ui()
 	if windows.log.closed:
 		windows.log.reopen()
+	if windows.log.veiled:
+		_peek([windows.log], true)
 	show_log("Messages")
 	_say.grab_focus()
 	_say.edit()
@@ -724,6 +742,7 @@ func _offer_windows() -> void:
 ## Hides the windows you chose, or brings them back to where they were.
 func toggle_ui() -> void:
 	ui_hidden = not ui_hidden
+	_peeked.clear()
 	if ui_hidden and is_typing():
 		stop_typing()
 	_veil()
@@ -734,7 +753,7 @@ func toggle_ui() -> void:
 func _veil() -> void:
 	var trading := is_instance_valid(service) and not service.is_queued_for_deletion()
 	for key: String in HIDEABLE:
-		windows[key].veil(ui_hidden and key in hides and not (key == "pack" and trading))
+		windows[key].veil(ui_hidden and key in hides and not _peeked.has(key) and not (key == "pack" and trading))
 
 
 func choose_hidden() -> void:
@@ -792,6 +811,9 @@ func _open_menu(slot: int) -> void:
 	_menu.add_separator()
 	_menu.add_item("Choose its key (now %s)" % (main.slot_key(slot) if main.slot_key(slot) else "none"))
 	_menu.set_item_metadata(-1, ASK_KEY)
+	_bar_sizes.clear()
+	windows.bar.add_sizes(_bar_sizes)
+	_menu.add_submenu_node_item("Size of the hotbar (now %d%%)" % roundi(windows.bar.zoom * 100.0), _bar_sizes)
 	_menu.popup(Rect2i(Vector2i(get_viewport().get_mouse_position()) - Vector2i(120, 260), Vector2i(150, 0)))
 
 
@@ -1292,7 +1314,7 @@ func _update_keys(p: SimActor) -> void:
 			about = "Mend heals %s. %s" % ["over time" if p.mend_as_regen else "at once", "Press to switch" if can else "You can only switch on safe ground"]
 		elif action:
 			about = {"refresh": "Cast all your buffs again, one after another. Walking calls off the rest", "use": "Take loot, talk, read, open, go through", "repair_all": "Repair everything you wear and carry", "swap_set": "Change all your gear to your other set. The gear window shows what it wears"}.get(action, main.action_name(action))
-		key_buttons[i].show_action(action, main.action_name(action) if action else "", note, wait, can, about + "\nRight-click to choose what it does and its key. Drag it onto another to swap them")
+		key_buttons[i].show_action(action, main.action_name(action) if action else "", note, wait, can, about + "\nRight-click to choose what it does, its key, and the size of the hotbar. Drag it onto another to swap them")
 
 # --- The two logs -----------------------------------------------------------
 
