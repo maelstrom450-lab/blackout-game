@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228205227,
+                         "day":  "2026-12-28",
+                         "notes":  "• Swap set changes all your gear. It used to change only what is in your hands. Now you can have one outfit to cast and buff in, and one to fight in. Press X for set 2 and put on what it should wear: those pieces are for set 2 only. Whatever you don\u0027t change is worn in both. The gear window says which set is on and what the other one wears.\n• Red doors in Cold Sites 5, 6 and 7. They had no shrine. Now every Cold Site has one, and you can reach it before the boss. That makes 28.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228204417,
                          "day":  "2026-12-28",
                          "notes":  "• Critical hits add up as in the original. What Nerve, Precision and the shrines give is added together. Before, they multiplied each other, so a high Paragon with Precision got about twice as many as they should. Early on you will hardly notice.\n• The Listener in Cold Site 4 fights back sooner. Besides the clock, he now also switches on a transmitter when he drops to 75%, 50% and 25% health. Strong characters used to beat him before he got to it.\n• Everyone who plays together needs this update."

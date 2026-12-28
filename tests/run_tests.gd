@@ -1081,6 +1081,13 @@ func _test_contracts() -> void:
 				trouble.append("wrong modifiers")
 	check(kinds.size() == 12 and trouble.is_empty(), "Offers cover every goal at every level")
 	check(str(Contracts.offers(a)) == str(Contracts.offers(a)), "Offers stay until one is taken")
+	var plain := ActorFactory.typical("bruiser", 10)
+	var routine := {"rank": 10, "level": 0}
+	var worst_one := {"rank": 10, "level": 3}
+	check(absi(Contracts.xp(routine, plain) - 6750) < 10 and Contracts.xp(worst_one, plain) < 12000, "They pay the original's XP: %d to %d at First Lieutenant" % [Contracts.xp(routine, plain), Contracts.xp(worst_one, plain)])
+	plain.arch = "vanguard"
+	check(absi(Contracts.xp({"rank": 13, "level": 0}, plain) - 20320) < 10, "and 20,300 for someone promoted at Lieutenant Colonel")
+	check(Contracts.credits(routine) < 120 and Contracts.credits(worst_one) < 1000 and Contracts.credits(worst_one) > Contracts.credits(routine) * 4, "%d to %d credits" % [Contracts.credits(routine), Contracts.credits(worst_one)])
 	var worst := 1000
 	for i in 24:
 		var sim := Simulation.new(i, true, false, "station")

@@ -1,12 +1,14 @@
 {
   "from_rank": 8,
   "offers": 3,
+  "xp": {"plain": 2507, "promoted": 12507, "root": 3.0, "per_level": [1.0, 1.025, 1.05, 1.1]},
+  "credits": {"rank_from": 5, "per_level": 5, "each": 7.5},
   "sizes": [22, 26, 28, 32],
   "levels": [
-    {"name": "Routine", "color": "7fc98a", "help": 1, "harm": 0, "xp_share": 0.05, "credits_per_rank": 40, "chips": 1, "special": 0},
-    {"name": "Risky", "color": "6fb0ff", "help": 2, "harm": 1, "xp_share": 0.08, "credits_per_rank": 70, "chips": 1, "special": 0},
-    {"name": "Hazardous", "color": "c58bff", "help": 2, "harm": 2, "xp_share": 0.11, "credits_per_rank": 110, "chips": 2, "special": 1},
-    {"name": "Suicidal", "color": "ff7a5a", "help": 3, "harm": 3, "xp_share": 0.15, "credits_per_rank": 170, "chips": 2, "special": 2}
+    {"name": "Routine", "color": "7fc98a", "help": 1, "harm": 0, "chips": 1, "special": 0},
+    {"name": "Risky", "color": "6fb0ff", "help": 2, "harm": 1, "chips": 1, "special": 0},
+    {"name": "Hazardous", "color": "c58bff", "help": 2, "harm": 2, "chips": 2, "special": 0.1},
+    {"name": "Suicidal", "color": "ff7a5a", "help": 3, "harm": 3, "chips": 2, "special": 0.2}
   ],
   "goals": {
     "clear": {"text": "Beat every enemy", "share": 0.9},

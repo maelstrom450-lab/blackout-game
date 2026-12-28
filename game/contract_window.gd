@@ -27,5 +27,5 @@ func build() -> void:
 			Ui.label(box, "+ " + str(GameData.contracts.help[id].text), 13, Ui.GOOD)
 		for id: String in o.harm:
 			Ui.label(box, "- " + str(GameData.contracts.harm[id].text), 13, Ui.BAD)
-		var extra := "%d Echo Chip%s%s" % [level.chips, "s" if level.chips > 1 else "", ", %d special gear" % level.special if level.special else ""]
-		Ui.label(box, "Pays %s XP, %d credits, %s" % [LogFormat.xp(Contracts.xp(o) * 10), Contracts.credits(o), extra], 13)
+		var extra := "%d Echo Chip%s%s" % [level.chips, "s" if level.chips > 1 else "", ", %d%% chance of special gear" % roundi(level.special * 100) if level.special else ""]
+		Ui.label(box, "Pays %s XP, %d credits, %s" % [LogFormat.xp(Contracts.xp(o, p) * 10), Contracts.credits(o), extra], 13)

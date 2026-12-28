@@ -27,13 +27,20 @@ static func _draw(from: Array, count: int, rng: RandomNumberGenerator) -> Array:
 	return out
 
 
-static func xp(o: Dictionary) -> int:
-	var rank := mini(int(o.rank), GameData.rank_xp.size() - 2)
-	return roundi((GameData.rank_xp[rank + 1] - GameData.rank_xp[rank]) * float(GameData.contracts.levels[o.level].xp_share))
+## The original's pay for finishing one: a fixed part, more once you are promoted, and three times the root of what the
+## contract's rank takes. A harder contract counts as that many ranks higher. A Paragon counts as promoted there too.
+static func xp(o: Dictionary, a: SimActor) -> int:
+	var rules: Dictionary = GameData.contracts.xp
+	var rank := mini(int(o.rank) + int(o.level) + 1, GameData.rank_xp.size() - 1)
+	var base := float(rules.promoted if a.arch != "" or a.origin == "paragon" else rules.plain)
+	return roundi((base + sqrt(GameData.rank_xp[rank]) * float(rules.root)) * float(rules.per_level[o.level]))
 
 
+## The original pays no money at the end. This is what one chest full of gold holds there, on average.
 static func credits(o: Dictionary) -> int:
-	return int(GameData.contracts.levels[o.level].credits_per_rank) * (int(o.rank) + 1)
+	var rules: Dictionary = GameData.contracts.credits
+	var luck := (floorf(int(o.rank) / 2.0) + int(o.level) * int(rules.per_level) + 1.0) / 2.0
+	return roundi(pow(maxi(0, int(o.rank) - int(rules.rank_from)), 2) + luck * luck * float(rules.each))
 
 
 static func start(sim: Simulation, a: SimActor, index: int) -> void:
@@ -125,13 +132,13 @@ static func check(sim: Simulation) -> void:
 			continue
 		a.contracts_done += 1
 		a.credits += credits(o)
-		sim._emit("quest", {"actor": a.id, "text": "Contract fulfilled: %s" % o.name, "detail": "+%d XP, +%d credits" % [xp(o), credits(o)]})
-		sim._grant_xp(a, xp(o) * 10)
+		sim._emit("quest", {"actor": a.id, "text": "Contract fulfilled: %s" % o.name, "detail": "+%d XP, +%d credits" % [xp(o, a), credits(o)]})
+		sim._grant_xp(a, xp(o, a) * 10)
 		var items: Array[Item] = []
 		var skills: Array = GameData.gear.chips.skills
 		for n in int(level.chips):
 			items.append(Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + sim.rng.randi_range(0, 1 + floori(tier / 2.0))))
-		for n in int(level.special):
+		if sim.rng.randf() < float(level.special):
 			items.append(Gear.special_of(sim.rng, ActorFactory.outfit_for(a), tier))
 		Gear.place(sim, a.pos, "Contract payment", items)
 
