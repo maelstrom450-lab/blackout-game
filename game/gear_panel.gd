@@ -18,6 +18,7 @@ var scroll := ScrollContainer.new()
 
 var _money: Label
 var _hover: ItemSlot
+var _swap: Button
 
 
 ## Fills the pack window, and the place for worn gear under the skills.
@@ -62,8 +63,7 @@ func build(pack: VBoxContainer, worn: VBoxContainer) -> void:
 	beside.add_child(side)
 	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(effects)
-	var swap := Ui.button(side, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
-	swap.tooltip_text = "Changes to your second weapon set (X)"
+	_swap = Ui.button(side, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
 
 
 ## A number as wide as two slots, and next to it the part that comes from effects.
@@ -95,6 +95,18 @@ func _slot(parent: Control, slot: String) -> ItemSlot:
 	s.alternate.connect(_alternate)
 	_explains(s)
 	return s
+
+
+## The pieces the other set wears instead of what you have on.
+func _other_set(p: SimActor) -> String:
+	if p.spare.is_empty():
+		return "Both sets are the same so far. Swap to set 2 and put on what it should wear:\nthose pieces are for set 2 only, and what they replace stays in set 1."
+	var lines: Array[String] = ["It wears:"]
+	for slot: String in BODY:
+		if slot != "" and p.spare.has(slot):
+			lines.append("%s: %s" % [GameData.gear.slot_names[slot], (p.spare[slot] as Item).title()])
+	lines.append("Everything else stays on in both sets.")
+	return "\n".join(lines)
 
 
 ## What someone else wears, as pictures you can hover over. Yours to look at, not to take.
@@ -166,6 +178,8 @@ func refresh() -> void:
 		pack_slots[i].show_item(item, item != null and p.cannot_use(item) == "", item != null and Compare.is_better(p, item))
 	for slot: String in worn_slots:
 		(worn_slots[slot] as ItemSlot).show_item(p.worn.get(slot), true, false)
+	_swap.text = "Set %d  -  swap" % [2 if p.second else 1]
+	_swap.tooltip_text = "Changes all your gear to set %d (X).\n%s" % [1 if p.second else 2, _other_set(p)]
 	_money.text = "%s credits%s    %d / %d" % [LogFormat.xp(p.credits * 10), "    %s Amps" % LogFormat.xp(p.amps * 10) if p.amps else "", p.pack.size(), pack_slots.size()]
 	if _hover:
 		_show_info()

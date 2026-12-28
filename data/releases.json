@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228204417,
+                         "day":  "2026-12-28",
+                         "notes":  "• Critical hits add up as in the original. What Nerve, Precision and the shrines give is added together. Before, they multiplied each other, so a high Paragon with Precision got about twice as many as they should. Early on you will hardly notice.\n• The Listener in Cold Site 4 fights back sooner. Besides the clock, he now also switches on a transmitter when he drops to 75%, 50% and 25% health. Strong characters used to beat him before he got to it.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228201817,
                          "day":  "2026-12-28",
                          "notes":  "• A cleaner Lanternbrand. The spikes along the blade and the points on the guard are gone. The light runs along the whole edge and meets at the tip, a line down the middle grows with each stage, and the last stage has a second outline of light around the blade. The icon matches. Only the looks changed.\n• The Moth keeps its legs. They came off its body when it leaned and spun around like a windmill when it hit. Now each leg has its own shoulder and knee, and they stab in turns.\n• Spells can fail, as in the original. One in twenty just fails, a Drone twice as often. The Charge is gone, but you can cast again at once. Enemies fail too, and need four seconds before they try again. Moves that cost endurance never fail.\n• The Combat log says who resisted what, like \"You cast Curse at Tape Crawler, but they resisted most of it\". When a spell gets through and Immunity takes the edge off, it says that too, with the numbers.\n• Weapons show everything they do. Hover over one to see its damage range, your real chance for a critical hit and what it adds, and how it hits enemies beside your target. The Lanternbrand also lists all it got from your shrines.\n• Clearer words for critical hits. \"+33% critical chance\" meant a third more than the few percent you had. It now says the real points you get, like \"+2.0% crit\", worked out from your own numbers.\n• Everyone who plays together needs this update."

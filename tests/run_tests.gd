@@ -545,9 +545,10 @@ func _test_gear() -> void:
 	order(sim, p, SimCommand.Type.EQUIP, "", 0, great.id)
 	check(p.main_item() == great and not p.worn.has("off") and p.pack.size() == 3, "A two-handed weapon empties both hands")
 	order(sim, p, SimCommand.Type.SWAP_SET)
-	check(p.weapon_name() == "Fists" and p.spare.main == great, "Swapping sets works with an empty set")
+	check(p.main_item() == great and p.second and p.spare.is_empty(), "A second set with nothing in it leaves everything on")
 	order(sim, p, SimCommand.Type.SWAP_SET)
-	check(p.main_item() == great, "Swapping back returns the first set")
+	check(p.main_item() == great and not p.second, "Swapping back returns the first set")
+	_two_sets(sim)
 	var shield: Item
 	for i in p.pack:
 		if i.family == "shield":
@@ -1840,10 +1841,10 @@ func _test_shrines() -> void:
 		if strong.shrines.size() < 24:
 			strong.shrines[map] = true
 	Paths.grow_blade(strong)
-	check(strong.main_item().weapon_value() == 87 and strong.attribute_total("muscle") == plain.attribute_total("muscle") + 7 and strong.attack_total() >= plain.attack_total() + 7 and is_equal_approx(strong.cast_share(), plain.cast_share() + 0.07) and strong.crit_chance() > plain.crit_chance() * 1.7, "With all 24, as in the original: weapon 87, +7 to attributes, hit and spell power, 1.7 times the critical hits")
+	check(strong.main_item().weapon_value() == 87 and strong.attribute_total("muscle") == plain.attribute_total("muscle") + 7 and strong.attack_total() >= plain.attack_total() + 7 and is_equal_approx(strong.cast_share(), plain.cast_share() + 0.07) and strong.crit_chance() > plain.crit_chance() * 1.7, "With 24, as in the original: weapon 87, +7 to attributes, hit and spell power, 1.7 times the critical hits")
 	var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(strong))))
 	check(again.shrines.size() == 24 and again.main_item().weapon_value() == 87, "Shrines are saved")
-	check(strong.main_item().kindled() == 4 and plain.main_item().kindled() == 0 and ActorView.outfit(strong) != ActorView.outfit(plain), "The sword looks different with all of them")
+	check(strong.main_item().kindled() == 4 and plain.main_item().kindled() == 0 and ActorView.outfit(strong) != ActorView.outfit(plain), "The sword looks different with 24 of them")
 	check(ActorFactory.typical("bruiser", 5).shrine_gift("attributes") == 0, "Other classes get nothing")
 
 
@@ -6494,6 +6495,62 @@ func _test_immunity() -> void:
 	old.version = 7
 	old.skills.erase("immunity")
 	check(SaveGame.unpack_actor(old).stat_base("immunity") == int(old.skills.resistance), "Older characters get Immunity at the level of their Resistance")
+
+
+## Two whole outfits: what the second set does not replace is worn in both.
+func _two_sets(sim: Simulation) -> void:
+	var p := ActorFactory.typical("bruiser", 10)
+	p.id = 900
+	p.pack.clear()
+	sim.actors.append(p)
+	sim.by_id[p.id] = p
+	for s: String in p.worn:
+		p.worn[s].mods = {}
+	var first := p.worn.duplicate()
+	var every := func() -> int: return p.worn.size() + p.spare.size() + p.pack.size()
+	var put := func(family: String, tier: int) -> Item:
+		var item := Item.make(family, tier)
+		p.pack.append(item)
+		order(sim, p, SimCommand.Type.EQUIP, "", 0, item.id)
+		return item
+	order(sim, p, SimCommand.Type.SWAP_SET)
+	check(p.worn == first, "Set 2 starts as a copy of set 1")
+	var other := {}
+	for s: String in first:
+		if s in ["main", "off"] or first[s].def().get("slot", "") != s:
+			continue
+		var item: Item = put.call(first[s].family, 0)
+		if p.worn[s] == item:
+			other[s] = item
+	check(other.size() >= 3 and p.pack.is_empty() and other.keys().all(func(s: String) -> bool: return p.spare[s] == first[s]), "%d pieces changed in set 2, the old ones stay in set 1" % other.size())
+	var armor := p.armor_value()
+	order(sim, p, SimCommand.Type.SWAP_SET)
+	check(p.worn == first and p.armor_value() > armor, "One press changes all of them back")
+	order(sim, p, SimCommand.Type.SWAP_SET)
+	check(other.keys().all(func(s: String) -> bool: return p.worn[s] == other[s]) and p.worn.main == first.main, "and to set 2 again, with the shared weapon still in hand")
+	# One set with a two-hander, one with a shield.
+	order(sim, p, SimCommand.Type.SWAP_SET)
+	for s: String in ["main", "off"]:
+		p.worn.erase(s)
+	var one: Item = put.call("blade", 0)
+	var shield: Item = put.call("shield", 0)
+	order(sim, p, SimCommand.Type.SWAP_SET)
+	var great: Item = put.call("greatblade", 0)
+	var count: int = every.call()
+	var right := p.main_item() == great and not p.worn.has("off")
+	for i in 3:
+		order(sim, p, SimCommand.Type.SWAP_SET)
+		right = right and p.main_item() == one and p.worn.get("off") == shield
+		order(sim, p, SimCommand.Type.SWAP_SET)
+		right = right and p.main_item() == great and not p.worn.has("off")
+	check(right and every.call() == count, "A two-hander in one set and a shield in the other never mix, and nothing is lost")
+	var chest: String = other.keys()[0]
+	order(sim, p, SimCommand.Type.UNEQUIP, chest)
+	check(p.pack.size() == 1 and p.spare[chest] == first[chest], "Taking off a piece of set 2 leaves set 1 alone")
+	var back := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(p))))
+	check(back.second and back.spare.size() == p.spare.size() and back.worn.size() == p.worn.size(), "Both sets are saved")
+	sim.actors.erase(p)
+	sim.by_id.erase(p.id)
 
 
 ## The last lab: gear stays at the door, a trader sells more, and no magic passes the last door.

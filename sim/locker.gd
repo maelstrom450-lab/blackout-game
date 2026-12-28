@@ -16,9 +16,10 @@ static func leave_gear(sim: Simulation, a: SimActor) -> void:
 				sim.cleared.erase(key)  # whoever left starts over
 	if not a.left.is_empty():
 		return
-	a.left = {"worn": a.worn, "spare": a.spare, "pack": a.pack}
+	a.left = {"worn": a.worn, "spare": a.spare, "second": a.second, "pack": a.pack}
 	a.worn = {}
 	a.spare = {}
+	a.second = false
 	a.pack = []
 	_settle(a)
 	sim._emit("info", {"text": "Your gear stays at the door until you leave. The trader sells what you need"})
@@ -59,6 +60,7 @@ static func give_back(a: SimActor) -> void:
 	var extra: Array = a.worn.values() + a.spare.values() + a.pack
 	a.worn = a.left.worn
 	a.spare = a.left.spare
+	a.second = a.left.second
 	a.pack = a.left.pack
 	a.left = {}
 	for item: Item in extra:

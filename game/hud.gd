@@ -1291,7 +1291,7 @@ func _update_keys(p: SimActor) -> void:
 			can = main.sim.can_switch_mend(p)
 			about = "Mend heals %s. %s" % ["over time" if p.mend_as_regen else "at once", "Press to switch" if can else "You can only switch on safe ground"]
 		elif action:
-			about = {"refresh": "Cast all your buffs again, one after another. Walking calls off the rest", "use": "Take loot, talk, read, open, go through", "repair_all": "Repair everything you wear and carry", "swap_set": "Switch to your other set of weapons"}.get(action, main.action_name(action))
+			about = {"refresh": "Cast all your buffs again, one after another. Walking calls off the rest", "use": "Take loot, talk, read, open, go through", "repair_all": "Repair everything you wear and carry", "swap_set": "Change all your gear to your other set. The gear window shows what it wears"}.get(action, main.action_name(action))
 		key_buttons[i].show_action(action, main.action_name(action) if action else "", note, wait, can, about + "\nRight-click to choose what it does and its key. Drag it onto another to swap them")
 
 # --- The two logs -----------------------------------------------------------

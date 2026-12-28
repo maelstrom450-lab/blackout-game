@@ -11,7 +11,7 @@ static var folder := "user://characters"
 static func pack_actor(a: SimActor) -> Dictionary:
 	var d := {"version": VERSION, "origin": a.origin, "arch": a.arch, "signature": a.signature, "name": a.display_name, "face": a.face.duplicate(), "skills": a.skills.duplicate(), "attributes": a.attributes.duplicate(),
 		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "shrines": a.shrines.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
-		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
+		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "second": a.second, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
 	for key in NUMBERS:
 		d[key] = a.get(key)
 	for slot: String in a.worn:
@@ -19,7 +19,7 @@ static func pack_actor(a: SimActor) -> Dictionary:
 	for slot: String in a.spare:
 		d.spare[slot] = (a.spare[slot] as Item).to_dict()
 	if not a.left.is_empty():
-		d.left = {"worn": {}, "spare": {}, "pack": a.left.pack.map(func(i: Item) -> Dictionary: return i.to_dict())}
+		d.left = {"worn": {}, "spare": {}, "second": a.left.second, "pack": a.left.pack.map(func(i: Item) -> Dictionary: return i.to_dict())}
 		for part: String in ["worn", "spare"]:
 			for slot: String in a.left[part]:
 				d.left[part][slot] = (a.left[part][slot] as Item).to_dict()
@@ -111,6 +111,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	a.credits += _gone(d)
 	a.worn = _items(d.worn)
 	a.spare = _items(d.spare)
+	a.second = d.get("second", false)
 	a.pack.clear()
 	for i: Dictionary in d.pack:
 		if Item.known(i):
@@ -124,7 +125,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		for i: Dictionary in d.left.pack:
 			if Item.known(i):
 				waiting.append(Item.from_dict(i))
-		a.left = {"worn": _items(d.left.worn), "spare": _items(d.left.spare), "pack": waiting}
+		a.left = {"worn": _items(d.left.worn), "spare": _items(d.left.spare), "second": d.left.get("second", false), "pack": waiting}
 		Locker.give_back(a)
 	for saved: Dictionary in d.get("buffs", []):
 		if GameData.routines.has(saved.routine):
