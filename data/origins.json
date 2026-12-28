@@ -31,10 +31,11 @@
     "aptitudes": {"muscle": "broad", "reflex": "broad", "nerve": "broad", "wits": "broad", "signal": "broad", "health": "broad", "charge": "broad",
       "melee": "broad", "defense": "broad", "utility": "broad", "core": "broad", "guns": "broad", "caster": "broad"},
     "start": {"blades": 4, "two_hand": 4, "finesse": 4, "bracing": 4, "shielding": 4, "tactics": 4, "rest": 4, "blast": 4, "barrier": 4, "sweep": 4, "mastery": 4, "plating": 4, "resistance": 4, "immunity": 4, "recovery": 4, "perception": 4, "repair": 4, "recall": 4, "focus": 4, "drone": 4, "lamp": 4, "mend": 4, "overclock": 4},
-    "gear": ["lanternbrand", "gun", "vest"],
-    "outfit": ["blade", "gun", "vest", "helmet", "bracers", "cloak", "boots"],
+    "gear": ["lanternbrand", "vest"],
+    "outfit": ["greatblade", "vest", "helmet", "bracers", "cloak", "boots"],
+    "outfits": {"shield": ["blade", "shield", "vest", "helmet", "bracers", "cloak", "boots"]},
     "barrier_thin": 1.5, "hotbar": ["blast", "rush", "sweep", "barrier", "plating", "mend", "sharpen", "overclock"],
-    "build": {"blades": 0.33, "tactics": 0.03, "finesse": 0.02, "bracing": 0.03, "blast": 0.08, "barrier": 0.07, "mastery": 0.08, "sweep": 0.03, "muscle": 0.11, "reflex": 0.07, "nerve": 0.04, "signal": 0.04, "health": 0.06, "plating": 0.03, "sharpen": 0.03, "resistance": 0.02, "immunity": 0.02}
+    "build": {"two_hand": 0.33, "tactics": 0.03, "finesse": 0.02, "bracing": 0.03, "blast": 0.08, "barrier": 0.07, "mastery": 0.08, "sweep": 0.03, "muscle": 0.11, "reflex": 0.07, "nerve": 0.04, "signal": 0.04, "health": 0.06, "plating": 0.03, "sharpen": 0.03, "resistance": 0.02, "immunity": 0.02}
   },
   "breaker": {
     "skill_text": {"blades": "Your chance to parry, your chance to hit, and which weapons you can use. Each point more than your enemy is 1.25% on both. With a knife it grows from Wits and Reflex. Standing your ground adds 10 to your parry"}, "standing_parry": 10,

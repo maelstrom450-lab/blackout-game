@@ -1,5 +1,5 @@
 {
-  "luck": 10, "new_blade_luck": 50, "weapon_each": 3, "seen_from": 18.0,
+  "luck": 10, "new_blade_luck": 50, "weapon_each": 3, "looks": [4, 10, 17, 24], "seen_from": 18.0,
   "gives": {
     "attributes": {"with_blade": {"after": 17, "each": 1.0, "most": 15}, "without": {"after": 17, "each": 0.33334, "most": 5}},
     "to_hit": {"with_blade": {"after": 2, "each": 0.33334, "most": 10}, "without": {"after": 2, "each": 0.16667, "most": 5}},

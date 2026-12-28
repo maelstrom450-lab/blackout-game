@@ -501,7 +501,7 @@ func _check_items() -> void:
 	blade.mods = {"muscle": 20}
 	p.pack.append(blade)
 	p.pack.append(Item.make("ring", 2))
-	p.pack[1].mods = {"signal": 3, "health": 15}
+	p.pack[1].mods = {"health": 15}
 	p.pack.append(Item.make("greatblade", 3))
 	p.pack.append(Item.make("med_gel"))
 	p.pack[-1].count = 7
@@ -1293,8 +1293,13 @@ func _check_world() -> void:
 	await wait(1.1)
 	await shot("6_boss")
 	game.sim.power_until["drains"] = game.sim.tick + 1000
+	for i in 40:  # any key only skips the card of a boss
+		if get_tree().root.find_children("*", "BossIntro", true, false).is_empty():
+			break
+		await wait(0.25)
 	await tap(KEY_M)
 	await wait(0.3)
+	check(game.hud.zone_map.visible, "M opens the map")
 	await shot("7_map")
 	await tap(KEY_M)
 	check(not game.hud.zone_map.visible, "M closes the map")

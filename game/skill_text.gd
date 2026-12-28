@@ -34,7 +34,7 @@ static func now(p: SimActor, skill: String) -> String:
 			return "+%d armor value at first, gone after %s if nothing hits you" % [floori(share / float(GameData.origins[p.origin].get("barrier_thin", 1.0))) + 1, span(p.barrier_full())]
 		"blast":
 			var full: float = p.blast_total() * float(def.damage_per_power) * p.blast_share() * p.dealt_share()
-			return "Power %d: %d damage before their Immunity and armor, half of that to those beside them" % [p.blast_total(), roundi(full)] if p.has_gun() else "Needs a jack in your off hand slot"
+			return "Power %d: %d damage before their Immunity and armor, half of that to those beside them" % [p.blast_total(), roundi(full)] if p.has_gun() else "Needs a two-hander, or a jack in your off hand slot" if p.origin == "paragon" else "Needs a jack in your off hand slot"
 		"rend":
 			return "Bleeds for %d%% of the hit over %s" % [roundi(float(def.bleed_share) * 100.0), lasts]
 		"recall":

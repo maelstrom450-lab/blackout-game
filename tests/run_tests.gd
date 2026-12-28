@@ -555,12 +555,18 @@ func _test_gear() -> void:
 	var twin := ring.copy()
 	p.pack.append(ring)
 	p.pack.append(twin)
+	check(p.cannot_use(ring) == "Needs rank Sergeant", "A ring with +5 asks for a rank, as in the original")
+	p.xp_total = GameData.rank_xp[4] * 10
+	p.touch()
 	var muscle := p.attribute_total("muscle")
+	var health := p.health_max
 	order(sim, p, SimCommand.Type.EQUIP, "", 0, ring.id)
 	order(sim, p, SimCommand.Type.EQUIP, "", 0, twin.id)
-	check(p.attribute_total("muscle") == muscle + 10 and p.health_max == 90 and p.worn.has("ring_right"), "Two rings, both counted")
+	check(p.attribute_total("muscle") == muscle + 10 and p.health_max == health + 40 and p.worn.has("ring_right"), "Two rings, both counted")
 	order(sim, p, SimCommand.Type.UNEQUIP, "ring_left")
-	check(p.health_max == 70 and p.pack.has(ring), "Taking one off removes its bonus")
+	check(p.health_max == health + 20 and p.pack.has(ring), "Taking one off removes its bonus")
+	p.xp_total = 0
+	p.touch()
 	var gun := Item.make("gun")
 	p.pack.append(gun)
 	order(sim, p, SimCommand.Type.EQUIP, "", 0, gun.id)
@@ -596,6 +602,9 @@ func _test_gear() -> void:
 	for n in 3000:
 		finds[Gear.roll_good(dice, n % 6).def().slot] = true
 		finds[Gear.variant_reward(dice, "hulking", n % 6).def().slot] = true
+	for n in 200:
+		var got := Gear.variant_reward(dice, "hulking", n % 6)
+		check_quiet(got.need_rank() == (4 if int(got.mods.muscle) > 3 else 2) if got.family == "ring" else int(got.wants.muscle) == maxi(10, int(got.mods.muscle) * 5), "%s asks for nothing" % got.title())
 	check(finds.has("belt") and finds.has("ring") and not finds.has("neck"), "Nobody drops a random necklace: %s" % [finds.keys()])
 	var healthy := 0
 	for n in 2000:
@@ -1189,8 +1198,10 @@ func _test_finds() -> void:
 		Gear.make_special(item, rng)
 		legends += 1 if item.is_legendary() else 0
 		var back := Item.from_dict(JSON.parse_string(JSON.stringify(item.to_dict())))
-		good = good and back.title() == item.title() and back.mods == item.mods and item.mods.size() == item.affixes.size()
-	check(good and absf(legends / 1200.0 - 1.0 / 12.0) < 0.03, "Special gear saves, and 1 in %.0f is legendary" % (1200.0 / legends))
+		good = good and back.title() == item.title() and back.mods == item.mods and item.mods.size() == item.affixes.size() - item.affixes.count("")
+		var twice := 2 if item.def().has("two_handed") else 1
+		good = good and item.mods.keys().all(func(s: String) -> bool: return item.mods[s] <= twice * Gear.most(s, 99))
+	check(good and absf(legends / 1200.0 - 1.0 / 12.0) < 0.03, "Special gear saves, never beats the original's bonuses, and 1 in %.0f is legendary" % (1200.0 / legends))
 	var one := Item.make("greatblade", 3)
 	Gear.make_special(one, rng)
 	print("  info  %s: %s, %d credits" % [one.title(), ", ".join(one.bonus_text()), one.price()])
@@ -1703,6 +1714,7 @@ func _test_shrines() -> void:
 	check(strong.main_item().weapon_value() == 87 and strong.attribute_total("muscle") == plain.attribute_total("muscle") + 7 and strong.attack_total() >= plain.attack_total() + 7 and is_equal_approx(strong.cast_share(), plain.cast_share() + 0.07) and strong.crit_chance() > plain.crit_chance() * 1.7, "With all 24, as in the original: weapon 87, +7 to attributes, hit and spell power, 1.7 times the critical hits")
 	var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(strong))))
 	check(again.shrines.size() == 24 and again.main_item().weapon_value() == 87, "Shrines are saved")
+	check(strong.main_item().kindled() == 4 and plain.main_item().kindled() == 0 and ActorView.outfit(strong) != ActorView.outfit(plain), "The sword looks different with all of them")
 	check(ActorFactory.typical("bruiser", 5).shrine_gift("attributes") == 0, "Other classes get nothing")
 
 
@@ -1781,6 +1793,7 @@ func _test_promotion() -> void:
 	order(sim, again, SimCommand.Type.PROMOTE, "arc_field")
 	order(sim, again, SimCommand.Type.PROMOTE, "breach")
 	check(again.knows("arc_field") and not again.knows("breach") and SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(again)))).signature == "arc_field", "It learns Arc Field, and only that")
+	_test_old_paragon()
 	var copy := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(again))))
 	check(copy.origin == "paragon" and copy.main_item().weapon_value() == 15, "A Paragon is saved")
 	var field := Simulation.new(5, true, true)
@@ -1810,6 +1823,37 @@ func _test_promotion() -> void:
 	for i in 120:
 		j.step()
 	check(not victim.alive and big.kills == 1, "Bleeding can kill, and counts as yours")
+
+
+## A Paragon from before the Lanternbrand took both hands gets back what One-Hand and Shield cost, once, and keeps all gear.
+func _test_old_paragon() -> void:
+	for case: String in ["sword and jack", "blade and shield", "full pack"]:
+		var old := ActorFactory.newcomer("paragon")
+		old.xp_total = GameData.rank_xp[9] * 10
+		var paid := 0
+		for s: String in {"blades": 40, "shielding": 25}:
+			while old.stat_base(s) < int({"blades": 40, "shielding": 25}[s]):
+				paid += old.raise_cost(s) * 10
+				old.skills[s] += 1
+		old.xp_free = 70
+		if case == "blade and shield":
+			old.pack.append(old.worn.main)
+			old.worn.main = Item.make("blade", 2)
+			old.worn.off = Item.make("shield", 2)
+		else:
+			old.worn.off = Item.make("gun", 0)
+			old.spare = {"main": Item.make("blade", 2), "off": Item.make("shield", 1)}
+		while case == "full pack" and old.pack.size() < int(GameData.gear.pack_size):
+			old.pack.append(Item.make("vest"))
+		var count := old.worn.size() + old.spare.size() + old.pack.size() + old.storage.size()
+		var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.pack_actor(old)))
+		saved.version = 13
+		var now := SaveGame.unpack_actor(saved)
+		check(now.stat_base("blades") == 4 and now.stat_base("shielding") == 4 and now.xp_free == 70 + paid and now.xp_total == old.xp_total, "%s: One-Hand and Shield are paid back in full, %d XP" % [case, paid / 10])
+		check(now.main_item().family == "lanternbrand" and not now.worn.has("off") and now.worn.size() + now.spare.size() + now.pack.size() + now.storage.size() == count, "%s: the sword is in both hands, and nothing is lost" % case)
+		check(now.pack.size() <= int(GameData.gear.pack_size) and now.has_gun() and now.fighting_skill() == now.skill_total("two_hand"), "%s: it fights with Two-Hand and can still use Spike" % case)
+		var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(now))))
+		check(again.xp_free == now.xp_free and again.stat_base("blades") == 4, "%s: only once" % case)
 
 
 func _test_paragon() -> void:

@@ -222,7 +222,7 @@ static func gains(item: Item) -> Array[String]:
 		out.append("+%d switched on" % int(item.def()["all_on" if item.gem == "union" else "one_on"][item.tier]))
 		return out
 	if not item.def().has("single") and item.def().has("bonus") and item.mods.is_empty() and not item.def().has("gives"):
-		out.append("+%d" % (int(GameData.gear.bonus_high[item.tier]) + 1))
+		out.append("+%d" % Gear.most("muscle", int(GameData.gear.bonus_high[item.tier]) + 1))
 		out.append("one bonus")
 	out.append_array(item.bonus_text().map(func(s: String) -> String: return s.replace("to all attributes", "all five")))
 	return out

@@ -298,7 +298,12 @@ func _arms_of(a: SimActor) -> void:
 	if a.worn.has("main") and (a.worn.main as Item).is_weapon():
 		var main: Item = a.worn.main
 		plan.two_handed = bool(main.def().get("two_handed", false))
-		_weapon("main", main)
+		if main.family == "lanternbrand":
+			_lanternbrand(main.kindled())
+		else:
+			_weapon("main", main)
+	if not a.worn.has("off"):
+		return
 	if a.spikes():
 		plan.off_kind = "jack"
 		_jack(_tint(a.worn.off), (a.worn.off as Item).tier, _headgear(a) != "")
@@ -1560,6 +1565,60 @@ func _blade(long: float, wide: float, tint: Color, lit: float) -> void:
 	s.block(Vector3(0.075, wide + 0.12, 0.05), Vector3(0, 0, -0.09), tint.lerp(DARK, 0.4), "metal")
 	s.bar(Vector3(0, 0, -0.08), Vector3(0, 0, 0.34 if plan.get("two_handed", false) else 0.12), 0.027, LEATHER, "leather")
 	s.ball(Vector3.ONE * 0.04, Vector3(0, 0, 0.36 if plan.get("two_handed", false) else 0.14), tint, "metal")
+
+
+const FIRES: Array[Color] = [Color("c8602a"), Color("ff9030"), Color("ffb23c"), Color("ffc84a"), Color("ffd86a")]
+
+
+## The Paragon's own sword: dark steel, with a fire caged in the guard. The shrines wake it, from 0 to 4:
+## runes and horns, then lit edges, then the blade splits around the fire, then a halo and splinters that float beside it.
+func _lanternbrand(stage: int) -> void:
+	var fire := FIRES[stage]
+	var iron := Color("262a33").lerp(Color("6a5636"), stage * 0.2)
+	var steel := Color("59616e").lerp(Color("e8d8b4"), stage * 0.2)
+	var lit := 1.2 + stage * 0.4
+	var long := 1.42 + stage * 0.07
+	var wide := 0.2 + stage * 0.02
+	var ahead := Transform3D(Sculpt.FORWARD, Vector3.ZERO)
+	s.on("main", Vector3.ZERO)
+	s.bar(Vector3(0, 0, -0.06), Vector3(0, 0, 0.36), 0.027, Color("3a2418"), "leather")
+	for i in 4:
+		s.hoop(0.029, 0.006, Vector3(0, 0, 0.02 + i * 0.085), iron.lightened(0.25), "metal", 0.0, Vector3(90, 0, 0), 8)
+	s.ball(Vector3.ONE * (0.045 + stage * 0.004), Vector3(0, 0, 0.4), fire if stage >= 2 else iron, "metal", lit * 0.6 if stage >= 2 else 0.0)
+	# The cage and what burns in it.
+	var cage := 0.075 + stage * 0.008
+	s.ball(Vector3(cage * 0.6, cage * 0.6, cage * 0.85), Vector3(0, 0, -0.17), fire, "metal", lit + 1.0)
+	for i in 6:
+		var way := Vector3(cos(TAU * i / 6.0), sin(TAU * i / 6.0), 0) * cage
+		s.bar(way + Vector3(0, 0, -0.08), way + Vector3(0, 0, -0.26), 0.011, iron, "metal")
+	for z: float in [-0.08, -0.26]:
+		s.hoop(cage, 0.016, Vector3(0, 0, z), iron.lightened(0.12), "metal", 0.0, Vector3(90, 0, 0), 10)
+	# The guard curves toward the point, further every time.
+	var horn := 0.17 + stage * 0.025
+	for side: float in [-1.0, 1.0]:
+		s.bar(Vector3(0, side * cage, -0.12), Vector3(0, side * horn, -0.13), 0.026, iron, "metal")
+		s.bar(Vector3(0, side * horn, -0.13), Vector3(0, side * (horn + 0.035), -0.2 - stage * 0.055), 0.026, iron.lightened(0.15), "metal", 0.0, 0.005)
+		if stage >= 2:
+			s.ball(Vector3.ONE * 0.022, Vector3(0, side * horn, -0.13), fire, "metal", lit)
+	if stage < 3:
+		s.tube([[0.26, 0.026, wide * 0.36], [0.4, 0.024, wide * 0.5], [long * 0.8, 0.02, wide * 0.44], [long * 0.93, 0.014, wide * 0.32], [long + 0.1, 0.004, 0.01]], steel, "chrome", 0.06, ahead, 6, 1.6)
+	else:
+		for side: float in [-1.0, 1.0]:  # two halves that lean together at the point
+			s.tube([[0.26, 0.024, wide * 0.13], [0.42, 0.024, wide * 0.25], [long * 0.84, 0.018, wide * 0.2], [long + 0.1, 0.004, 0.008]], steel, "chrome", 0.08, Transform3D(Sculpt.FORWARD, Vector3(0, side * wide * 0.37, 0)), 6, 1.6)
+		s.bar(Vector3(0, 0, -0.26), Vector3(0, 0, -long * 0.97), 0.026 + (stage - 3) * 0.008, fire, "metal", lit + 1.0, 0.006)
+	if stage < 3:
+		for i in 2 + stage * 2:  # slanted marks along the blade, one after another
+			s.block(Vector3(0.056, 0.022, 0.09), Vector3(0, 0, -0.42 - i * (0.3 - stage * 0.06)), fire, "metal", lit, Vector3(35, 0, 0))
+	if stage >= 2:
+		for side: float in [-1.0, 1.0]:
+			var out := side * wide * (0.62 if stage >= 3 else 0.5)
+			s.bar(Vector3(0, out, -0.42), Vector3(0, out * 0.9, -long * 0.84), 0.011, fire, "metal", lit, 0.004)
+	if stage >= 4:
+		s.hoop(0.27, 0.011, Vector3(0, 0, -0.17), fire, "metal", lit, Vector3(90, 0, 0), 20)
+		for i in 6:
+			var side := 1.0 if i % 2 == 0 else -1.0
+			var at := Vector3(0.0, side * (wide * 0.95 + 0.02 * (i % 3)), -0.6 - i * 0.14)
+			s.block(Vector3(0.02, 0.035, 0.1), at, fire, "metal", lit * 0.8, Vector3(side * 18, 0, 0))
 
 
 ## Wider toward the edge, which glows a little.

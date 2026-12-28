@@ -534,7 +534,12 @@ func barrier_full() -> float:
 
 ## A jack for Spike. Gangers have it wired to a pistol, and shoot. In the data it is still "gun", and the skill "blast".
 func has_gun() -> bool:
-	return worn.has("off") and (worn.off as Item).def().has("blast")
+	return worn.has("off") and (worn.off as Item).def().has("blast") or sends_by_blade()
+
+
+## In the original nobody needs anything to cast. A Paragon with both hands on a weapon sends Spike through it.
+func sends_by_blade() -> bool:
+	return origin == "paragon" and worn.has("main") and main_item().def().has("two_handed")
 
 
 ## Players, and copies of them, go straight into the head. Everyone else needs the pistol.
@@ -548,7 +553,7 @@ func blast_share() -> float:
 
 
 func blast_total() -> int:
-	return floori((skill_total("blast") + ((worn.off as Item).blast_value() if has_gun() and sheet.is_empty() else 0)) * cast_share() + 0.0001)
+	return floori((skill_total("blast") + ((worn.off as Item).blast_value() if has_gun() and worn.has("off") and sheet.is_empty() else 0)) * cast_share() + 0.0001)
 
 
 ## Why this item cannot be used, or "" if it can.

@@ -24,7 +24,7 @@
       "bruiser": ["For a Bruiser", "Two-Hand or One-Hand, never both. Then Muscle and Reflex up to your next weapon. Have the Great Axe, at Two-Hand 30, by Staff Sergeant: it more than doubles what you get done there. Points to spare go to Muscle first: it is damage, and it is behind Two-Hand twice. After that Gear Mastery, Mend, Bracing and some Health. Taking a shield? Raise Shield with One-Hand."],
       "operator": ["For an Operator", "One-Hand first, then Muscle and Reflex up to your next weapon. Plating, Sharpen, Overclock and Shield come next: you get more out of them than a Bruiser, and your friends want them cast on them."],
       "breaker": ["For a Breaker", "One-Hand keeps you alive, so it leads. Then Spike or Drone, never both: Signal is behind Spike, Wits behind the Drone. Barrier, Tactics and Plating keep the hits small. You cast the strongest buffs there are, so put them on your friends too."],
-      "paragon": ["For a Paragon", "Everything costs more and stops at 90. Pick one weapon and one way of fighting, and raise the rest slowly."]
+      "paragon": ["For a Paragon", "Everything costs more and stops at 90. The Lanternbrand is a two-handed sword, so put your points into Two-Hand and leave Shield alone. A one-hander and a shield work too, but then you fight without it. Pick one of the two, and raise the rest slowly."]
     }},
     {"name": "Staying alive", "text": [
       ["Healing", "You heal in full while standing still, at a quarter while walking and at an eighth while fighting. Recovery speeds up health, Focus speeds up Charge, and Rest speeds up endurance."],

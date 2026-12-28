@@ -1536,7 +1536,7 @@ func blast_cost(a: SimActor) -> float:
 ## Why Blast cannot be fired, or "".
 func blast_blocked(a: SimActor, t: SimActor) -> String:
 	if not a.has_gun():
-		return "Spike needs a jack, in the off hand slot"
+		return "Spike needs a two-hander, or a jack in the off hand slot" if a.origin == "paragon" else "Spike needs a jack, in the off hand slot"
 	if a.cooldowns.has("blast"):
 		return "Spike is recharging"
 	if a.charge < blast_cost(a):

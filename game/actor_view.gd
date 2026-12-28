@@ -36,7 +36,7 @@ static func outfit(a: SimActor) -> String:
 	var text := a.origin + a.look + a.folk + a.arch
 	for slot: String in ["main", "off", "body", "head", "back", "arms", "feet"]:
 		if a.worn.has(slot):
-			text += "/%s%d" % [a.worn[slot].family, a.worn[slot].tier]
+			text += "/%s%d" % [a.worn[slot].family, a.worn[slot].kindled() if a.worn[slot].family == "lanternbrand" else a.worn[slot].tier]
 	return text + ("|%s" % [a.face.values()] if a.face else "")
 
 

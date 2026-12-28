@@ -87,7 +87,50 @@ static func icon_of(item: Item) -> String:
 	var shape := str(item.look().get("shape", "blade"))
 	if item.def().has("bonus"):
 		return "ring" if item.def().slot == "ring" else str(item.def().slot).replace("neck", "pendant")
+	if item.family == "lanternbrand":
+		return "lanternbrand%d" % item.kindled()
 	return item.family if shape == "blade" else shape
+
+
+## A long blade with a caged fire in its guard. Every stage adds something: runes, horns, lit edges, a split blade, a halo.
+static func _lanternbrand(on: CanvasItem, box: Rect2, stage: int, color: Color) -> void:
+	var real := color.a > 0.5
+	var fire := Wardrobe.FIRES[stage] if real else color
+	var steel := Color("6d7684").lerp(Color("fff1cf"), stage * 0.17) if real else color
+	var along := Vector2(0.7071, -0.7071)
+	var across := Vector2(0.7071, 0.7071)
+	var at := func(far: float, side: float) -> Vector2: return box.position + (Vector2(0.1, 0.9) + along * far + across * side) * box.size
+	var shape := func(points: Array, tint: Color) -> void:
+		var list := PackedVector2Array()
+		for i in range(0, points.size(), 2):
+			list.append(at.call(points[i], points[i + 1]))
+		on.draw_colored_polygon(list, tint)
+	if real and stage >= 1:
+		for i in 5:  # a soft glow, widest around the fire
+			var out := 0.045 * (i + 1)
+			shape.call([0.3, -0.1 - out, 0.85, -0.05 - out, 1.08 + out * 0.4, 0, 0.85, 0.05 + out, 0.3, 0.1 + out, 0.3 - out, 0], Color(fire, 0.025 + stage * 0.014))
+	if stage >= 4:
+		on.draw_arc(at.call(0.34, 0), box.size.x * 0.24, 0, TAU, 28, Color(fire, color.a), 1.5, true)
+	on.draw_line(at.call(0.0, 0), at.call(0.3, 0), Color("5a3a24") if real else color, 3.5, true)
+	var wide := 0.055 + stage * 0.006
+	if stage >= 3:  # split down the middle, with the fire between
+		for side: float in [-1.0, 1.0]:
+			shape.call([0.38, side * 0.025, 0.38, side * (wide + 0.03), 0.9, side * (wide + 0.02), 1.08, side * 0.02, 0.92, side * 0.025], steel)
+		on.draw_line(at.call(0.38, 0), at.call(0.98, 0), fire, 2.5, true)
+	else:
+		shape.call([0.38, -wide, 0.95, -wide, 1.08, 0, 0.95, wide, 0.38, wide], steel)
+		for i in 1 + stage * 2:
+			var far := 0.48 + i * 0.1
+			on.draw_line(at.call(far, -0.02), at.call(far + 0.045, 0.02), fire, 2.0, true)
+	if stage >= 2:
+		for side: float in [-1.0, 1.0]:
+			on.draw_line(at.call(0.42, side * (wide + 0.015 + (0.025 if stage > 2 else 0.0))), at.call(0.93, side * (wide + 0.015 + (0.02 if stage > 2 else 0.0))), fire, 1.5, true)
+	var horn := 0.15 + stage * 0.02
+	for side: float in [-1.0, 1.0]:
+		on.draw_polyline(PackedVector2Array([at.call(0.31, 0), at.call(0.31, side * horn), at.call(0.37 + stage * 0.035, side * (horn + 0.03))]), steel.darkened(0.25) if real else color, 2.5, true)
+	on.draw_circle(at.call(0.32, 0), box.size.x * (0.075 + stage * 0.01), fire)
+	if real:
+		on.draw_circle(at.call(0.32, 0), box.size.x * (0.03 + stage * 0.008), Color("fff8e4"))
 
 
 ## Simple shapes until there is real art. Points are in a 0-1 square.
@@ -103,11 +146,14 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 		for i in range(0, points.size(), 2):
 			list.append(at.call(points[i], points[i + 1]))
 		on.draw_colored_polygon(list, color)
+	if family.begins_with("lanternbrand"):
+		_lanternbrand(on, box, int(family.trim_prefix("lanternbrand")), color)
+		return
 	match family:
 		"knife":
 			fill.call([0.42, 0.52, 0.72, 0.2, 0.75, 0.3, 0.5, 0.6])
 			line.call([0.28, 0.74, 0.46, 0.56], 4.0)
-		"blade", "lanternbrand":
+		"blade":
 			line.call([0.34, 0.66, 0.82, 0.18], 4.0)
 			line.call([0.28, 0.54, 0.46, 0.72], 3.0)
 			line.call([0.18, 0.82, 0.34, 0.66], 3.0)

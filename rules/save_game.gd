@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 13
+const VERSION := 14
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -143,6 +143,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		_respec(a)
 	if int(d.version) < 13 and a.arch:
 		_sort_out(a)
+	if int(d.version) < 14 and a.origin == "paragon":
+		_to_both_hands(a, int(d.version) >= 9)
 	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
 	a.xp_free = Rules.whole_xp(a.xp_free)
 	a.touch()
@@ -226,6 +228,40 @@ static func _sort_out(a: SimActor) -> void:
 		while a.stat_base(stat) > a.stat_cap(stat):
 			a.add_base(stat, -1)
 			a.xp_free += a.raise_cost(stat) * 10
+
+
+## The Lanternbrand became a two-handed sword. What went into One-Hand and Shield is paid back in full, to spend on Two-Hand.
+## Before version 9 One-Hand had already been copied into Two-Hand, so there is nothing to pay back then.
+static func _to_both_hands(a: SimActor, pays: bool) -> void:
+	for s: String in ["blades", "shielding"]:
+		while a.stat_base(s) > int(GameData.origins.paragon.start[s]):
+			a.skills[s] -= 1
+			if pays or s != "blades":
+				a.xp_free += a.raise_cost(s) * 10
+	for held: Dictionary in [a.worn, a.spare]:
+		for slot: String in ["main", "off"]:
+			if held.has(slot) and (a.cannot_use(held[slot]) != "" or slot == "off" and held.has("main") and (held.main as Item).def().has("two_handed")):
+				_put_away(a, held[slot])
+				held.erase(slot)
+	if a.worn.has("main"):
+		return
+	for list: Array[Item] in [a.pack, a.storage]:
+		for item in list:
+			if item.family == "lanternbrand":
+				list.erase(item)
+				a.worn.main = item
+				if a.worn.has("off"):
+					_put_away(a, a.worn.off)
+					a.worn.erase("off")
+				return
+
+
+## Into the pack, or into storage if that is full.
+static func _put_away(a: SimActor, item: Item) -> void:
+	if a.pack.size() < int(GameData.gear.pack_size):
+		a.pack.append(item)
+	else:
+		a.storage.append(item)
 
 
 ## Gear that no longer exists, and what the shop would have paid for it.

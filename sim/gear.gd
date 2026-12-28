@@ -2,6 +2,8 @@ class_name Gear
 extends RefCounted
 ## Everything that moves, wears or repairs items. Called only by the simulation.
 
+const POOLS := ["health", "charge", "endurance"]
+
 
 ## Handles item commands. Returns false for other commands.
 static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
@@ -247,7 +249,10 @@ static func hand_out(sim: Simulation, by: SimActor, mates: Array[SimActor], cred
 ## Now and then a named variant carries a piece that matches what made it tough.
 static func variant_reward(rng: RandomNumberGenerator, variant: String, tier: int) -> Item:
 	var item := Item.make(["ring", "belt"][rng.randi_range(0, 1)], tier)
-	item.mods[GameData.enemies.variants.kinds[variant].reward] = int(GameData.gear.bonus_high[tier]) + 1
+	var stat: String = GameData.enemies.variants.kinds[variant].reward
+	item.mods[stat] = most(stat, int(GameData.gear.bonus_high[tier]) + 1)
+	if item.family == "belt" and stat in GameData.attributes:  # as the original's belts: five times the bonus
+		item.wants[stat] = clampi(int(item.mods[stat]) * 5, int(GameData.gear.rigged.need[0]), int(GameData.gear.rigged.need[1]))
 	return item
 
 
@@ -258,8 +263,11 @@ static func roll_good(rng: RandomNumberGenerator, tier: int) -> Item:
 	if rng.randf() < float(GameData.gear.chips.good_share):
 		var skills: Array = GameData.gear.chips.skills
 		return Item.make_chip(skills[rng.randi_range(0, skills.size() - 1)], 1 + rng.randi_range(0, floori(tier / 2.0)))
-	if rng.randf() < 0.5:
+	var luck := rng.randf()
+	if luck < 0.5:
 		return Item.make(GameData.gear.rings[rng.randi_range(0, GameData.gear.rings.size() - 1)], tier)
+	if luck > 0.5 + float(GameData.gear.loot.belt_share):
+		return Item.make("med_gel" if rng.randf() < 0.6 else "charge_cell", tier)
 	return rigged_belt(rng, tier * int(GameData.gear.loot.ranks_per_tier) + rng.randi_range(0, int(GameData.gear.loot.ranks_per_tier) - 1))
 
 
@@ -296,20 +304,31 @@ static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 	return item
 
 
+## The original adds the same to every material: 4 to an attribute, 40 Health. Cheap gear gets less here, none gets more.
+static func most(stat: String, amount: int) -> int:
+	return mini(amount, int(GameData.gear.special.most.get(stat, GameData.gear.special.most.other)))
+
+
 ## Turns plain gear into a named find. Two-handed weapons get double, as they fill two slots.
+## As in the original, one in three plain finds has only an ending, and Health, Charge and Endurance are the rare endings.
 static func make_special(item: Item, rng: RandomNumberGenerator) -> void:
 	if not item.can_wear_out() and not item.def().has("blast"):
 		return
 	var table: Dictionary = GameData.gear.special
 	var suffixes: Array = table.suffixes.keys()
-	item.affixes.append(table.prefixes.keys()[rng.randi_range(0, table.prefixes.size() - 1)])
-	for n in (2 if rng.randf() < float(table.legendary_share) else 1):
-		var open := suffixes.filter(func(s: String) -> bool: return not s in item.affixes)
+	var legendary := rng.randf() < float(table.legendary_share)
+	item.affixes.append("" if not legendary and rng.randf() < float(table.blank_share) else table.prefixes.keys()[rng.randi_range(0, table.prefixes.size() - 1)])
+	for n in (2 if legendary else 1):
+		var rare := rng.randf() < float(table.pool_share)
+		var open := suffixes.filter(func(s: String) -> bool: return not s in item.affixes and (s in POOLS) == rare)
 		item.affixes.append(open[rng.randi_range(0, open.size() - 1)])
 	for stat in item.affixes:
+		if stat == "":
+			continue
 		var amount := rng.randi_range(int(GameData.gear.bonus_low[item.tier]), int(GameData.gear.bonus_high[item.tier]))
-		if stat in ["health", "charge", "endurance"]:
+		if stat in POOLS:
 			amount *= int(GameData.gear.bonus_pool_multiplier)
+		amount = most(stat, amount)
 		if item.def().has("two_handed"):
 			amount *= 2
 		item.mods[stat] = int(item.mods.get(stat, 0)) + amount

@@ -57,7 +57,7 @@ func title() -> String:
 		return plain
 	var table: Dictionary = GameData.gear.special
 	var endings := affixes.slice(1).map(func(s: String) -> String: return table.suffixes[s])
-	return "%s %s of %s" % [table.prefixes[affixes[0]], plain, " and ".join(endings)]
+	return "%s%s of %s" % [table.prefixes[affixes[0]] + " " if affixes[0] else "", plain, " and ".join(endings)]
 
 
 static func gem_size(size: int) -> String:
@@ -235,8 +235,27 @@ func needs() -> Dictionary:
 	return out
 
 
+## A plain ring asks for the rank of the original's ring with a bonus like its biggest. So do pendants, and belts from before they asked for attributes.
 func need_rank() -> int:
-	return int(def().ranks[tier]) if def().has("ranks") else 0
+	if def().has("ranks"):
+		return int(def().ranks[tier])
+	var most := 0
+	if family in ["ring", "pendant"] or family == "belt" and wants.is_empty():
+		for mod: String in mods:
+			most = maxi(most, int(mods[mod]) if not mod in ["health", "charge", "endurance", "honed", "value", "chip", "imprinted", "overloaded"] else 0)
+	if most == 0:
+		return 0
+	var table: Dictionary = GameData.gear.families.muscle_ring
+	for i in table.ranks.size():
+		if most <= int(table.gives.muscle[i]):
+			return int(table.ranks[i])
+	return int(table.ranks[-1])
+
+
+## How far the shrines have woken a Lanternbrand, from 0 to 4. It only changes how it looks.
+func kindled() -> int:
+	var found := int(mods.get("value", 0)) / float(GameData.shrines.weapon_each)
+	return GameData.shrines.looks.filter(func(n: float) -> bool: return found >= n).size()
 
 
 ## What every piece of its kind adds to a skill, on top of the bonuses of this one.
