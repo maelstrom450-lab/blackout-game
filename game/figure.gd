@@ -36,7 +36,7 @@ func _init(made: Dictionary, stands_alone := false) -> void:
 		var node := Node3D.new()
 		node.position = made.pivots[bone]
 		bones[bone] = node
-		var parent := bone.replace("shin", "leg") if bone.begins_with("shin") else "torso" if bone in ["head", "cape", "skirt"] else ""
+		var parent := bone.replace("shin", "leg") if bone.begins_with("shin") else bone.replace("talon", "claw") if bone.begins_with("talon") else "torso" if bone in ["head", "cape", "skirt"] or bone.begins_with("claw") else ""
 		(bones[parent] if parent else self as Node3D).add_child(node)
 		if made.meshes.has(bone):
 			var m := MeshInstance3D.new()
@@ -301,6 +301,19 @@ func _crawler(stride: float, yaw: float) -> void:
 	(bones.arm as Node3D).rotation = Vector3(sin(_time * 2.0) * 0.05, -yaw * _battle * 0.8, 0)
 
 
+## Four legs on a chest. Loose and folded at rest. In a fight one side stabs while the other draws back, and they take turns.
+func _claws(yaw: float) -> void:
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var share := 1.0 if i < 2 else 0.55  # the back pair only helps
+		var out := smoothstep(0.0, 1.0, 0.5 - side * yaw / 3.0)
+		var sway := sin(_time * 2.2 + i * 1.7) * 0.09
+		var fold := lerpf(-0.45, lerpf(0.65, -0.1, out) * share, _battle)
+		var knee := lerpf(-0.85, lerpf(-1.0, 0.25, out) * share, _battle)
+		(bones["claw_%d" % i] as Node3D).rotation = Vector3(fold + sway, side * lerpf(-0.25, 0.12, out) * _battle, 0)
+		(bones["talon_%d" % i] as Node3D).rotation = Vector3(knee - sway, 0, 0)
+
+
 ## Treads, rotors and things that float.
 func _machine(stride: float, yaw: float) -> void:
 	var torso: Node3D = bones.torso
@@ -310,6 +323,8 @@ func _machine(stride: float, yaw: float) -> void:
 	if bones.has("arm"):
 		(bones.arm as Node3D).position = plan.pivots.arm + torso.position - plan.pivots.torso
 		(bones.arm as Node3D).rotation.y = -yaw * maxf(_battle, 0.25)
+	if bones.has("claw_0"):
+		_claws(yaw)
 	if bones.has("spin"):
 		(bones.spin as Node3D).position = plan.pivots.spin + torso.position - plan.pivots.torso
 		(bones.spin as Node3D).rotation.y = _time * 2.2

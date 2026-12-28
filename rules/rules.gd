@@ -102,6 +102,16 @@ static func gate(hex: String, power: int) -> int:
 	return ceili(power * float(GameData.tuning.resist.gives_up[hex]))
 
 
+## How often a spell fails on its own, in percent: the original's one in twenty, twice that for a drone.
+## Bad luck makes it worse: one step at once, and one more for every 500 below zero.
+static func fizzle_percent(routine: String, luck: int) -> float:
+	var def: Dictionary = GameData.tuning.fizzle
+	var chance := float(def.get(routine, def.chance))
+	if chance > 0.0 and luck < 0:
+		chance += float(def.bad_luck) * (1 + floori(-luck / float(def.per_luck)))
+	return minf(chance, float(def.most))
+
+
 ## How likely Slow, Curse and the like get past someone's Resistance, in percent. The original's formula, in twentieths.
 ## `against` is what each point of Resistance counts for; players casting get one twentieth extra.
 static func land_percent(ease: float, power: int, resistance: int, against: float, by_player: bool) -> float:

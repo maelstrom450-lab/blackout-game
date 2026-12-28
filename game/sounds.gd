@@ -198,6 +198,8 @@ func hear(e: Dictionary) -> void:
 			play_at("hex", at, -5.0)
 		"toxin":
 			play_at("toxin", at, -5.0)
+		"fizzle":
+			play_at("dispel", at, -3.0 if own else -10.0)
 		"dispel":
 			play_at("dispel", at, -5.0)
 		"identified":

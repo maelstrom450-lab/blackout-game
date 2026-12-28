@@ -68,6 +68,8 @@ static func use(sim: Simulation, a: SimActor, t: SimActor) -> void:
 		sim._reject(a, "Not enough Charge for Drone")
 		return
 	a.charge -= cost
+	if Spells.fizzles(sim, a, "drone"):
+		return
 	a.drone_out = true
 	d = ActorFactory._blank()
 	d.display_name = "Drone"

@@ -1204,7 +1204,10 @@ func _draw_event(e: Dictionary) -> void:
 		Effects.aim(self, views[e.attacker], views[e.target], e.seconds)
 		return
 	if e.type == "weaken" and views.has(e.target):
-		Effects.number(self, (views[e.target] as ActorView).position + Vector3.UP * 2.5, GameData.stat_name(e.routine), Color("c58bff"))
+		Effects.number(self, (views[e.target] as ActorView).position + Vector3.UP * 2.5, GameData.stat_name(e.routine) + (", mostly resisted" if e.get("weak", false) else ""), Color("c58bff"))
+		return
+	if e.type == "fizzle" and views.has(e.actor):
+		Effects.number(self, (views[e.actor] as ActorView).position + Vector3.UP * 3.0, "%s failed!" % GameData.stat_name(e.routine), Color("ff7a5a") if e.actor == player_id else Color("9aa3ad"), 60)
 		return
 	if e.type == "resisted" and views.has(e.target):
 		Effects.number(self, (views[e.target] as ActorView).position + Vector3.UP * 2.5, "Resisted", Color("9aa3ad"))

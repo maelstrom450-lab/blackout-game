@@ -40,6 +40,8 @@ static func purge(sim: Simulation, a: SimActor, target: SimActor) -> void:
 		sim._reject(a, "Not enough Charge for Dispel")
 	else:
 		a.charge -= cost
+		if Spells.fizzles(sim, a, "purge"):
+			return
 		a.cooldowns.purge = a.recharge(def.cooldown)
 		var power := a.cast_power("purge")
 		var gone: Array[String] = []
@@ -52,7 +54,7 @@ static func purge(sim: Simulation, a: SimActor, target: SimActor) -> void:
 			power -= b.power / 2
 		t.touch()
 		if gone.is_empty():
-			sim._emit("info", {"text": "%s's Dispel fizzles" % a.display_name})
+			sim._emit("info", {"text": "%s's Dispel is too weak for it" % a.display_name})
 			return
 		var ward := Buff.make("purge", a.id, a.cast_power("purge"))
 		ward.ticks_left = GameData.ticks(float(def.duration) + ward.power * float(def.seconds_per_power))
@@ -85,6 +87,8 @@ static func recall(sim: Simulation, a: SimActor) -> void:
 		sim._reject(a, "Not enough Charge for Recall")
 	else:
 		a.charge -= cost
+		if Spells.fizzles(sim, a, "recall"):
+			return
 		a.cooldowns.recall = GameData.ticks(def.cooldown / (1.0 + a.skill_total("recall") / float(def.quicker_per)))
 		a.buffs.append(Buff.make("recall", a.id, 1))
 		sim._emit("recall", {"actor": a.id, "seconds": def.duration})

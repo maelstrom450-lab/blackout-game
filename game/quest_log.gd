@@ -301,12 +301,8 @@ func _show_beacons(p: SimActor) -> void:
 
 ## Every shrine from the easiest to the hardest, and what they have given so far.
 func _show_shrines(p: SimActor) -> void:
-	var given := Shrines.gains(p)
-	var words: Array[String] = []
-	for what: String in given:
-		if given[what] > 0:
-			words.append("+%d%s %s" % [given[what], "%" if what in ["critical chance", "critical damage", "spell power"] else "", what])
-	for line: String in ["Behind a red door in each of these places is a shrine that only you can open. Each one makes your Lanternbrand stronger for good, and brings %d luck." % int(GameData.shrines.luck), "Your Lanternbrand has gained: " + ", ".join(words) if words else ""]:
+	var words := Shrines.gains(p)
+	for line: String in ["Behind a red door in each of these places is a shrine that only you can open. Each one makes your Lanternbrand stronger for good, and brings %d luck." % int(GameData.shrines.luck), "With your Lanternbrand in hand they give you: " + ", ".join(words) if words else ""]:
 		if line:
 			var l := Ui.label(_list, line, 13, Color("cbd6df") if line.begins_with("Behind") else Ui.GOOD)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

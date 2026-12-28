@@ -36,7 +36,7 @@ static func _poison(sim: Simulation, a: SimActor, t: SimActor) -> void:
 	t.buffs.append(b)
 	sim._mark_combat(a, t)
 	sim._emit("toxin", {"attacker": a.id, "target": t.id, "attacker_name": a.display_name, "target_name": t.display_name,
-		"total": total, "immunity": immunity, "power": b.power, "stacks": b.stacks, "per_second": -b.heal_per_second, "seconds": def.duration})
+		"total": total, "immunity": immunity, "power": b.power, "stacks": b.stacks, "per_second": -b.heal_per_second, "seconds": def.duration, "weak": lands == Simulation.Lands.WEAK})
 	sim._wake(t, a)
 
 

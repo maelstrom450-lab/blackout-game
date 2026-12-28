@@ -45,6 +45,18 @@ static func _begin(sim: Simulation, a: SimActor, routine: String, target_id: int
 	a.spell_left = a.spell_of
 
 
+## As in the original, a spell sometimes just fails. The Charge is gone, but you can cast it again at once.
+## Slow, Curse and Toxin roll against Resistance instead, and what costs endurance never fails.
+static func fizzles(sim: Simulation, a: SimActor, routine: String) -> bool:
+	var chance := Rules.fizzle_percent(routine, a.luck if a.is_player else 0)
+	if chance <= 0.0 or sim.rng.randf() * 100.0 >= chance:
+		return false
+	if not a.is_player:
+		a.cooldowns[routine] = GameData.ticks(GameData.tuning.resist.enemy_retry)
+	sim._emit("fizzle", {"actor": a.id, "name": a.display_name, "routine": routine, "chance": chance})
+	return true
+
+
 ## Says no before you spend the time on it. The spell itself checks everything again when it is done.
 static func why_not(sim: Simulation, a: SimActor, routine: String, target: SimActor) -> String:
 	var def: Dictionary = GameData.routines[routine]

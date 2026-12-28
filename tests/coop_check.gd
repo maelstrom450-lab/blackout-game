@@ -14,6 +14,7 @@ var _held: Array[Array] = []  # [time, to, packet]
 
 
 func _ready() -> void:
+	GameData.tuning.fizzle.chance = 0  # each cast here is there to be looked at
 	hosting = "--host" in OS.get_cmdline_user_args()
 	SaveGame.folder = "user://coop_check_%d" % OS.get_process_id()
 	Sounds.settings = "user://test_settings_%d.cfg" % OS.get_process_id()

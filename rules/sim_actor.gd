@@ -392,11 +392,11 @@ func dealt_share() -> float:
 	return 1.0 + skill_total("finesse") / GameData.num("finesse_per") / 100.0
 
 
-## Percent of plain swings that hit critically. Drones never do.
-func crit_chance() -> float:
+## Percent of plain swings that hit critically. Drones never do. The shrines raise it by a share of itself.
+func crit_chance(with_shrines := true) -> float:
 	if origin == "" and sheet.is_empty():
 		return 0.0
-	return float(weapon_data().crit) * (1.0 + attribute_total("nerve") * GameData.num("crit_per_nerve")) * (1.0 + skill_total("precision") / GameData.num("crit_precision_divisor")) * (1.0 + shrine_gift("crit") / 100.0)
+	return float(weapon_data().crit) * (1.0 + attribute_total("nerve") * GameData.num("crit_per_nerve")) * (1.0 + skill_total("precision") / GameData.num("crit_precision_divisor")) * (1.0 + (shrine_gift("crit") if with_shrines else 0) / 100.0)
 
 
 ## How far a shout carries. It grows a little with the skill.

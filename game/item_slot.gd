@@ -92,7 +92,7 @@ static func icon_of(item: Item) -> String:
 	return item.family if shape == "blade" else shape
 
 
-## A long blade with a caged fire in its guard. Every stage adds something: runes, horns, lit edges, a split blade, a halo.
+## A long blade with a caged fire in its guard. Every stage adds something: light along the edge to the tip, a longer line down the middle, a split blade, a halo.
 static func _lanternbrand(on: CanvasItem, box: Rect2, stage: int, color: Color) -> void:
 	var real := color.a > 0.5
 	var fire := Wardrobe.FIRES[stage] if real else color
@@ -115,21 +115,18 @@ static func _lanternbrand(on: CanvasItem, box: Rect2, stage: int, color: Color) 
 	var wide := 0.055 + stage * 0.006
 	if stage >= 3:  # split down the middle, with the fire between
 		for side: float in [-1.0, 1.0]:
-			shape.call([0.38, side * 0.025, 0.38, side * (wide + 0.03), 0.9, side * (wide + 0.02), 1.08, side * 0.02, 0.92, side * 0.025], steel)
-		on.draw_line(at.call(0.38, 0), at.call(0.98, 0), fire, 2.5, true)
+			shape.call([0.38, side * 0.025, 0.38, side * (wide + 0.03), 0.92, side * (wide + 0.02), 1.08, 0, 0.94, side * 0.025], steel)
+		on.draw_line(at.call(0.38, 0), at.call(0.96, 0), fire, 2.5, true)
 	else:
 		shape.call([0.38, -wide, 0.95, -wide, 1.08, 0, 0.95, wide, 0.38, wide], steel)
-		for i in 1 + stage * 2:
-			var far := 0.48 + i * 0.1
-			on.draw_line(at.call(far, -0.02), at.call(far + 0.045, 0.02), fire, 2.0, true)
+		on.draw_line(at.call(0.42, 0), at.call(0.62 + stage * 0.14, 0), fire, 2.0, true)
 	if stage >= 1:
-		for side: float in [-1.0, 1.0]:
-			for i in 3 if stage >= 2 else 0:
-				on.draw_line(at.call(0.56 + i * 0.13, side * wide), at.call(0.5 + i * 0.13, side * (wide + 0.07)), steel.darkened(0.2) if real else color, 2.0, true)
-			on.draw_line(at.call(0.42, side * (wide + 0.015 + (0.025 if stage > 2 else 0.0))), at.call(0.93, side * (wide + 0.015 + (0.02 if stage > 2 else 0.0))), fire, 1.5, true)
-	var horn := 0.15 + stage * 0.02
-	for side: float in [-1.0, 1.0]:
-		on.draw_polyline(PackedVector2Array([at.call(0.31, 0), at.call(0.31, side * horn), at.call(0.37 + stage * 0.035, side * (horn + 0.03))]), steel.darkened(0.25) if real else color, 2.5, true)
+		var out := wide + (0.035 if stage > 2 else 0.01)
+		on.draw_polyline(PackedVector2Array([at.call(0.4, -out), at.call(0.94, -out), at.call(1.1, 0), at.call(0.94, out), at.call(0.4, out)]), fire, 1.8, true)
+		if stage >= 4:
+			on.draw_polyline(PackedVector2Array([at.call(0.52, -out - 0.045), at.call(0.95, -out - 0.045), at.call(1.16, 0), at.call(0.95, out + 0.045), at.call(0.52, out + 0.045)]), Color(fire, color.a * 0.7), 1.0, true)
+	var half := wide + (0.055 if stage > 2 else 0.035)
+	on.draw_line(at.call(0.4, -half), at.call(0.4, half), steel.darkened(0.45) if real else color, 3.0, true)
 	on.draw_circle(at.call(0.32, 0), box.size.x * (0.075 + stage * 0.01), fire)
 	if real:
 		on.draw_circle(at.call(0.32, 0), box.size.x * (0.03 + stage * 0.008), Color("fff8e4"))

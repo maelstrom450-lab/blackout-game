@@ -19,7 +19,7 @@ static func group(e: Dictionary) -> String:
 	match e.type:
 		"attack", "blast", "slam_hit", "pulse", "echo", "knife", "shock", "notice", "give_up", "call", "act", "rejected", "toxin":
 			return "Fights"
-		"buff", "buff_end", "mend", "barrier", "weaken", "resisted", "hexing", "dispel", "kept_off", "patch":
+		"buff", "buff_end", "mend", "barrier", "weaken", "resisted", "fizzle", "hexing", "dispel", "kept_off", "patch":
 			return "Spells"
 		"death", "xp", "promotion", "raise", "strike":
 			return "XP"
@@ -30,6 +30,21 @@ static func group(e: Dictionary) -> String:
 		"loot", "wear":
 			return "Loot"
 	return "Spells" if e.has("caster") else "Other"
+
+
+## "You cast Curse at Tape Crawler, but they resisted the spell".
+static func _resisted(e: Dictionary, player_id: int, how: String) -> String:
+	return "%s %s at %s, but %s resisted %s" % ["You cast" if e.attacker == player_id else e.attacker_name + " casts", GameData.stat_name(e.routine),
+		"you" if e.target == player_id else e.target_name, "you" if e.target == player_id else "they", how]
+
+
+## "Your Curse landed on Tape Crawler, but Immunity cut it from 40 to 33". Empty when Immunity took nothing.
+static func _cut(e: Dictionary, player_id: int) -> String:
+	var left := Rules.blast_power(e.total, e.immunity)
+	if left >= int(e.total):
+		return ""
+	return "%s %s landed on %s, but Immunity cut it from %d to %d: " % ["Your" if e.attacker == player_id else e.attacker_name + "'s", GameData.stat_name(e.routine),
+		"you" if e.target == player_id else e.target_name, e.total, left]
 
 
 ## Returns [line, detail, color name], or an empty array for events the log skips.
@@ -56,9 +71,9 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 		"blast":
 			var def: Dictionary = GameData.routines.blast
 			var parts := (" x %.2f in the burst" % def.splash_share if e.splash else "") + (" x %.2f cover" % def.cover_share if e.cover else "") + (" x %.2f while your drone is out" % GameData.routines.drone.pistol_share if e.drone_out else "")
-			var text := "Power: %d - half of Immunity %d = %d (never misses)\nBase: %.1f x %d%s = %.1f" % [
+			var text := "Power: %d - half of Immunity %d = %d (can't be parried)\nBase: %.1f x %d%s = %.1f" % [
 				e.total, e.immunity, e.power, def.damage_per_power, e.power, parts, e.base]
-			return ["%s%s for %.1f" % [e.attacker_name, ("'s Spike also catches " if e.splash else " spikes ") + e.target_name if e.spike else ("'s shot also catches " if e.splash else " shoots ") + e.target_name, e.damage],
+			return ["%s%s for %.1f" % [e.attacker_name, ("'s Spike also catches " if e.splash else " spikes ") + e.target_name if e.spike else ("'s shot also catches " if e.splash else " shoots ") + e.target_name, e.damage] + (" (Immunity took %d%%)" % roundi(100.0 - 100.0 * e.power / e.total) if e.power < e.total else ""),
 				text + _damage(e) + "\nCharge paid: %.1f" % e.cost, "you" if e.attacker == player_id else "enemy"]
 		"slam_hit":
 			return ["%s slams %s for %.1f" % [e.attacker_name, e.target_name, e.damage], "Weapon value %d x %.1f = %.1f" % [e.weapon, e.multiplier, e.base] + _damage(e) + ("\nA marked attack takes at least %d%% of your health" % roundi(e.at_least * 100) if e.has("at_least") else ""), "you" if e.attacker == player_id else "enemy"]
@@ -66,7 +81,10 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			return ["%s's Arc Field shocks %s for %.1f" % [e.attacker_name, e.target_name, e.damage],
 				"Power: %d - half of Immunity %d = %d\nBase: %.2f x %d = %.1f" % [e.total, e.immunity, e.power, GameData.routines.arc_field.per_power, e.power, e.base] + _damage(e), "you" if e.attacker == player_id else "enemy"]
 		"toxin":
-			return ["%s's Toxin eats at %s: %.1f a second%s" % [e.attacker_name, e.target_name, e.per_second, ", x%d" % e.stacks if e.stacks > 1 else ""],
+			var hurts := "%.1f a second%s" % [e.per_second, ", x%d" % e.stacks if e.stacks > 1 else ""]
+			var named := e.merged({"routine": "toxin"})
+			var line := _resisted(named, player_id, "most of it: ") if e.get("weak", false) else _cut(named, player_id)
+			return [line + hurts if line else "%s's Toxin eats at %s: %s" % [e.attacker_name, e.target_name, hurts],
 				"Power: %d - half of Immunity %d = %d\n%.2f x %d x %d stacks = %.1f a second for %d s, past armor" % [e.total, e.immunity, e.power, GameData.routines.toxin.per_power, e.power, e.stacks, e.per_second, e.seconds], "you" if e.attacker == player_id else "enemy"]
 		"patch":
 			return ["Your drone patches %s up: %.1f health" % ["itself" if e.own else "you", e.amount], "Patchwork %d x %.2f" % [e.power, GameData.num("patchwork_per_power")], "good"] if e.actor == player_id else []
@@ -95,12 +113,21 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			var parts: Array[String] = []
 			for key: String in e.mods:
 				parts.append(mod_text(key, e.mods[key]))
-			return ["%s's %s on %s: %s" % [e.attacker_name, GameData.stat_name(e.routine), e.target_name, ", ".join(parts)],
+			var line := "%s's %s on %s: %s" % [e.attacker_name, GameData.stat_name(e.routine), e.target_name, ", ".join(parts)]
+			if e.get("weak", false):
+				line = _resisted(e, player_id, "most of it: ") + ", ".join(parts)
+			elif _cut(e, player_id):
+				line = _cut(e, player_id) + ", ".join(parts)
+			return [line,
 				"Power: %d - half of Immunity %d%s = %d, for %s" % [e.total, e.immunity, ", then less than half because of Resistance" if e.get("weak", false) else "", e.power, SkillText.span(e.seconds)], "you" if e.attacker == player_id else "enemy"]
 		"resisted":
 			var never: bool = e.chance <= 0.0
-			return ["%s shakes off %s's %s" % [e.target_name, e.attacker_name, GameData.stat_name(e.routine)],
+			return [_resisted(e, player_id, "the spell" if GameData.routines[e.routine].has("charge") else "it"),
 				"Resistance %d is at least 1.5 x power %d, so it never lands" % [e.resistance, e.total] if never else "Chance to land: (%d x power %d / (%d x Resistance %d), at most 18, + %d) of 20 = %.0f%%" % [e.ease, e.total, e.against, e.resistance, 2 if e.attacker == player_id else 1, e.chance], "good" if e.target == player_id else "miss"]
+		"fizzle":
+			var own: bool = e.actor == player_id
+			return ["You lose your focus, and %s fails!" % GameData.stat_name(e.routine) if own else "%s loses focus, and %s fails" % [e.name, GameData.stat_name(e.routine)],
+				"%d%% of the time a spell just fails. The Charge is gone, but it can be cast again at once" % roundi(e.chance) if own else "", "enemy" if own else "good"]
 		"hexing":
 			return ["%s prepares %s" % [e.name, GameData.stat_name(e.routine)], "Stun it to stop this: Rush, or the third hit of a combo", "enemy"]
 		"call":

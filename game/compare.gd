@@ -92,9 +92,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	if item.def().has("text"):
 		lines.append(item.def().text)
 	if item.is_weapon():
-		lines.append("Weapon value %d, reach %.1f m" % [item.weapon_value(), item.def().range])
-		if Hud.details:
-			lines.append("Critical hits: %d%% before Nerve, x%.2f damage" % [int(item.def().crit), GameData.num("crit_multiplier") + item.crit_power()])
+		lines.append_array(weapon_lines(p, item, p if slot != "" else wearing(p, item)))
 	if item.armor_value():
 		lines.append("Armor value %d" % item.armor_value())
 	if item.blast_value():
@@ -147,6 +145,28 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	for i in range(from, lines.size()):
 		lines[i] = Ui.ink(lines[i], Color("8fc4e8"))
 	return "\n".join(lines)
+
+
+## All that a weapon does in a fight, with what this character makes of it once it is in hand.
+static func weapon_lines(p: SimActor, item: Item, held: SimActor) -> Array[String]:
+	var def := item.def()
+	var out: Array[String] = []
+	var extra := int(item.mods.get("value", 0))
+	out.append("Weapon value %d%s, reach %.1f m" % [item.weapon_value(), " (%d of it from %s)" % [extra, "shrines" if item.is_fixed() else "honing"] if extra else "", def.range])
+	if held:
+		out.append("A swing does %d-%d before armor" % [held.weapon_value(), held.swing_most()])
+	var usual := GameData.num("crit_multiplier") + item.crit_power()
+	if held:
+		out.append("Crit: %.1f%% of your swings, for %d%% damage" % [held.crit_chance(), roundi(held.crit_multiplier() * 100.0)])
+	else:
+		out.append("Crit: %d%% of swings, more with Nerve, for %d%% damage" % [int(def.crit), roundi(usual * 100.0)])
+	if float(def.cleave) > 0.0:
+		out.append("Also hits others within %d degrees, for %d%% damage" % [int(def.arc), roundi(float(def.cleave) * 100.0)])
+	if item.family == "lanternbrand" and p.shrines:
+		out.append(Ui.ink("From %d shrine%s:" % [p.shrines.size(), "" if p.shrines.size() == 1 else "s"], Ui.GOLD))
+		for line in Shrines.gains(p):
+			out.append("  " + line)
+	return out
 
 
 ## Everything a piece of gear asks for, next to what this character has: {name, stat, need, have, need_text, have_text, met}.

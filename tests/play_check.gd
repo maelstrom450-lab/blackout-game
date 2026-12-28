@@ -21,6 +21,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _ready() -> void:
+	GameData.tuning.fizzle.chance = 0  # each cast here is there to be looked at
 	get_window().mouse_passthrough = true
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--origin="):

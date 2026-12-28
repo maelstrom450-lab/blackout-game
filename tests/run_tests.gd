@@ -48,10 +48,13 @@ func sturdy(a: SimActor, health := 99999) -> void:
 
 func order(sim: Simulation, a: SimActor, type: SimCommand.Type, key := "", target := 0, value := 0) -> void:
 	a.move_wait = 0
+	var fizzle: Dictionary = GameData.tuning.fizzle
+	GameData.tuning.fizzle = {"chance": 0, "most": 0}  # a spell cast to look at its effect always works
 	sim.send(SimCommand.make(type, a.id, key, target, value))
 	sim.step()
 	while type == SimCommand.Type.CAST and a.spell != "":  # no waiting for the hands, except where that is the test
 		Spells.land(sim, a)
+	GameData.tuning.fizzle = fizzle
 
 
 # --- Rules --------------------------------------------------------------------
@@ -1261,7 +1264,70 @@ func _test_finds() -> void:
 	check(drops.special < 4 and drops.chip < 4, "400 Regulars drop %d special pieces and %d chips" % [drops.special, drops.chip])
 
 
+## Spells that fail on their own, and what the log says about the ones that are resisted.
+func _fizzles() -> void:
+	var sim := Simulation.new(11)
+	sim.regen_enabled = false
+	var p := sim.add(ActorFactory.typical("breaker", 10), Vector2.ZERO)
+	var e := sim.add(ActorFactory.enemy("regular", 10), Vector2(3, 0))
+	e.mind = SimActor.Mind.NONE
+	sturdy(e)
+	for skill: String in ["slow", "plating", "recall"]:
+		p.skills[skill] = 40
+	p.touch()
+	check(is_equal_approx(Rules.fizzle_percent("mend", 0), 5.0) and is_equal_approx(Rules.fizzle_percent("mend", 900), 5.0) and is_equal_approx(Rules.fizzle_percent("drone", 0), 10.0), "A spell fails 5% of the time, a Drone 10%, and good luck changes nothing")
+	check(is_equal_approx(Rules.fizzle_percent("mend", -1), 10.0) and is_equal_approx(Rules.fizzle_percent("mend", -1000), 20.0) and is_equal_approx(Rules.fizzle_percent("mend", -99999), 95.0), "Bad luck makes it worse, up to 95%")
+	for spell: String in ["blast", "mend", "plating", "barrier", "slow"]:
+		var failed_ones := 0
+		var clean := true
+		for i in 2000:
+			p.cooldowns.clear()
+			p.buffs.clear()
+			p.touch()
+			p.hp = p.health_max * 0.3
+			p.barrier = 0.0
+			p.sickness = 0
+			e.buffs.clear()
+			e.touch()
+			e.hp = e.health_max
+			p.charge = p.charge_max
+			sim.events.clear()
+			sim.cast_now(p, spell, e if spell in ["blast", "slow"] else p)
+			if sim.events.any(func(v: Dictionary) -> bool: return v.type == "fizzle"):
+				failed_ones += 1
+				clean = clean and p.charge < p.charge_max and not p.cooldowns.has(spell) and p.buffs.is_empty() and p.barrier == 0.0 and e.hp == e.health_max
+		check(failed_ones == 0 if spell == "slow" else failed_ones > 65 and failed_ones < 140, "%s fails %d times in 2,000" % [GameData.stat_name(spell), failed_ones])
+		check(clean, "and then it does nothing, costs its Charge and is ready again")
+	p.hp = p.health_max
+	p.buffs.clear()
+	p.charge = p.charge_max
+	for i in 200:
+		sim.cast_now(p, "mend", p)
+	check(p.charge == p.charge_max, "Mending someone who is unhurt costs nothing, and can't fail")
+	var hex := {"type": "weaken", "attacker": p.id, "target": e.id, "attacker_name": "Ada", "target_name": "Tape Crawler", "routine": "curse", "total": 40, "immunity": 10, "power": 9, "mods": {}, "weak": true, "seconds": 120}
+	check(str(LogFormat.describe(hex, p.id)[0]).begins_with("You cast Curse at Tape Crawler, but they resisted most of it"), "The log: " + str(LogFormat.describe(hex, p.id)[0]))
+	hex.weak = false
+	hex.mods = {"value": -5}
+	check(str(LogFormat.describe(hex, p.id)[0]).begins_with("Your Curse landed on Tape Crawler, but Immunity cut it from 40 to 35: "), "The log: " + str(LogFormat.describe(hex, p.id)[0]))
+	hex.immunity = 0
+	check(not "Immunity" in str(LogFormat.describe(hex, p.id)[0]), "Without Immunity it says nothing about it")
+	sim.events.clear()
+	GameData.tuning.fizzle.chance = 0
+	e.skills.immunity = 20
+	e.touch()
+	p.cooldowns.clear()
+	p.charge = p.charge_max
+	sim.cast_now(p, "blast", e)
+	GameData.tuning.fizzle.chance = 5
+	var shots := sim.events.filter(func(v: Dictionary) -> bool: return v.type == "blast")
+	check(shots.size() == 1 and "Immunity took" in str(LogFormat.describe(shots[0], p.id)[0]), "The log: " + str(LogFormat.describe(shots[0], p.id)[0] if shots else ""))
+	var off := {"type": "resisted", "attacker": e.id, "target": p.id, "attacker_name": "Tape Crawler", "target_name": "Ada", "routine": "curse", "total": 40, "resistance": 50, "ease": 100.0, "against": 12.0, "chance": 30.0}
+	check(str(LogFormat.describe(off, p.id)[0]) == "Tape Crawler casts Curse at you, but you resisted the spell", "The log: " + str(LogFormat.describe(off, p.id)[0]))
+	check(str(LogFormat.describe({"type": "fizzle", "actor": p.id, "name": "Ada", "routine": "mend", "chance": 5.0}, p.id)[0]) == "You lose your focus, and Mend fails!", "The log says when a spell fails")
+
+
 func _test_hexes() -> void:
+	_fizzles()
 	var sim := Simulation.new(5)
 	sim.regen_enabled = false
 	var p := sim.add(ActorFactory.typical("breaker", 10), Vector2.ZERO)
@@ -1677,7 +1743,27 @@ func _test_paths_breaker() -> void:
 	_paths("breaker")
 
 
+## What the sword says it does is what it does, in points and not in shares.
+func _sword_words() -> void:
+	var p := ActorFactory.player("paragon")
+	p.attributes.nerve = 40
+	for map: String in GameData.shrines.places.keys().slice(0, 12):
+		p.shrines[map] = true
+	Paths.grow_blade(p)
+	p.touch()
+	var said := Shrines.gains(p)
+	var points := p.crit_chance() - p.crit_chance(false)
+	check(points > 0.5 and "+%.1f%% crit" % points in said, "Twelve shrines: " + ", ".join(said))
+	check("+%d%% crit damage" % roundi((p.crit_multiplier() - 1.25) * 100.0) in said, "and the crit damage is the real one too")
+	check("+36 weapon value" in said and not ", ".join(said).contains("33%"), "Nothing speaks of a third more")
+	var lines := Compare.weapon_lines(p, p.main_item(), p)
+	check("Crit: %.1f%% of your swings, for %d%% damage" % [p.crit_chance(), roundi(p.crit_multiplier() * 100.0)] in lines and lines[0].contains("36 of it from shrines"), "The sword says: " + " | ".join(lines))
+	p.shrines.clear()
+	check(Shrines.gains(p).is_empty(), "Without shrines there is nothing to tell")
+
+
 func _test_shrines() -> void:
+	_sword_words()
 	var places: Dictionary = GameData.shrines.places
 	var last := 0
 	for map: String in places:
@@ -7096,7 +7182,9 @@ func _field_fight(origin: String, rank: int, foes: Array, fights := 150, path :=
 			elif p.knows(buff):
 				sim.apply_buff(p, p, buff, p.skill_total(buff))
 		if p.stat_base("drone") > 0 and p.stat_base("drone") >= p.stat_base("blast"):
-			Drone.use(sim, p, null)
+			while Drone.of(sim, p) == null:  # it can fail, like any spell
+				p.charge = p.charge_max
+				Drone.use(sim, p, null)
 			for buff: String in ["overclock", "plating", "sharpen"]:
 				if p.knows(buff):
 					sim.apply_buff(p, Drone.of(sim, p), buff, p.skill_total(buff))

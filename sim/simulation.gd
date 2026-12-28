@@ -1239,7 +1239,9 @@ func _cast_buff(a: SimActor, routine: String, target: SimActor) -> void:
 		_reject(a, "Not enough Charge for " + GameData.stat_name(routine))
 		return
 	var power := a.cast_power(routine)
-	if _apply_core(a, target, routine, power):  # only on the one you chose
+	if _takes(target, routine, power, a.mend_as_regen) and Spells.fizzles(self, a, routine):
+		a.charge -= cost
+	elif _apply_core(a, target, routine, power):  # only on the one you chose
 		a.charge -= cost
 		if GameData.routines[routine].has("cooldown"):
 			a.cooldowns[routine] = a.recharge(GameData.routines[routine].cooldown)
@@ -1249,6 +1251,14 @@ func _cast_buff(a: SimActor, routine: String, target: SimActor) -> void:
 			_reject(a, "%s already healing over time" % ("You are" if target == a else target.display_name + " is"))
 		else:
 			_reject(a, "Nothing to heal" if instant else "A stronger %s is already active" % GameData.stat_name(routine))
+
+
+## Whether there is any point in casting this on someone, so a pointless cast costs nothing.
+func _takes(target: SimActor, routine: String, power: int, slowly: bool) -> bool:
+	var old := target.find_buff(routine)
+	if routine == "mend":
+		return slowly or (old == null and target.hp < target.health_max)
+	return old == null or old.power <= mini(power, target.attribute_sum()) or old.ticks_left <= GameData.ticks(GameData.num("buff_last_part"))
 
 
 func _apply_core(source: SimActor, target: SimActor, routine: String, power: int) -> bool:
@@ -1395,6 +1405,8 @@ func _cast_barrier(a: SimActor) -> void:
 		_reject(a, "Not enough Charge for Barrier")
 	else:
 		a.charge -= cost
+		if Spells.fizzles(self, a, "barrier"):
+			return
 		a.barrier = maxf(a.barrier, a.barrier_full())
 		a.cooldowns.barrier = a.recharge(def.cooldown)
 		_emit("barrier", {"caster": a.id, "name": a.display_name, "armor": a.barrier_armor(), "seconds": a.barrier})
@@ -1617,6 +1629,8 @@ func _land_blast(a: SimActor, t: SimActor) -> void:
 	var total := a.blast_total()
 	var cost := blast_cost(a)
 	a.charge -= cost
+	if Spells.fizzles(self, a, "blast"):
+		return
 	a.cooldowns.blast = a.recharge(float(def.cooldown) * a.path_mod("blast_cooldown", 1.0))
 	a.acted_ticks = TICKS_PER_SECOND
 	a.flash_ticks = GameData.ticks(GameData.num("muzzle_flash_time"))

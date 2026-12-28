@@ -45,15 +45,12 @@ static func _visit(sim: Simulation, p: SimActor) -> void:
 		sim._emit("info", {"actor": p.id, "text": "The shrine gives you a new Lanternbrand, for %d luck" % int(GameData.shrines.new_blade_luck)})
 	if p.shrines.has(map):
 		return
-	var before := gains(p)
+	var before := p.shrines.size()
 	p.shrines[map] = true
 	p.luck += int(GameData.shrines.luck)
 	Paths.grow_blade(p)
-	var after := gains(p)
 	var news: Array[String] = ["+%d luck" % int(GameData.shrines.luck)]
-	for what: String in after:
-		if after[what] > before[what]:
-			news.append("+%d%s %s" % [after[what] - before[what], "%" if what in ["critical chance", "critical damage", "spell power"] else "", what])
+	news.append_array(gains(p, before))
 	sim._emit("shrine", {"actor": p.id, "name": sim.arena.data.name, "text": "Shrine found: %s, %d of %d" % [sim.arena.data.name, p.shrines.size(), GameData.shrines.places.size()], "detail": ", ".join(news)})
 
 
@@ -67,8 +64,23 @@ static func gift(count: int, what: String, blade: bool) -> int:
 	return clampi(floori((count - int(rule.after)) * float(rule.each) + 0.001), 0, int(rule.most))
 
 
-## Everything the shrines give someone who holds the Lanternbrand, by the names a player knows.
-static func gains(p: SimActor) -> Dictionary:
+## What the shrines after the first `from` give someone who holds the Lanternbrand, in words a player knows.
+## Critical hits are told in the points this character really gets, not as a share of the chance they have.
+static func gains(p: SimActor, from := 0) -> Array[String]:
 	var n := p.shrines.size()
-	return {"weapon value": n * int(GameData.shrines.weapon_each), "to hit": gift(n, "to_hit", true), "to parry": gift(n, "to_parry", true), "to all attributes": gift(n, "attributes", true),
-		"spell power": gift(n, "cast", true), "critical chance": gift(n, "crit", true), "critical damage": gift(n, "crit_power", true)}
+	var out: Array[String] = []
+	if n > from:
+		out.append("+%d weapon value" % ((n - from) * int(GameData.shrines.weapon_each)))
+	for what: Array in [["to_hit", "+%d to hit"], ["to_parry", "+%d to parry"], ["attributes", "+%d to all attributes"], ["cast", "+%d%% spell power"]]:
+		var more := gift(n, what[0], true) - gift(from, what[0], true)
+		if more > 0:
+			out.append(what[1] % more)
+	var old := gift(from, "crit", true)
+	var now := gift(n, "crit", true)
+	var points := p.crit_chance(false) * (now - old) / 100.0
+	if points >= 0.05:
+		out.append("+%.1f%% crit" % points)
+	var harder := gift(n, "crit_power", true) - gift(from, "crit_power", true)
+	if harder > 0:
+		out.append("+%d%% crit damage" % harder)
+	return out

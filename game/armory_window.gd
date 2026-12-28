@@ -217,6 +217,9 @@ func _pick(e: Dictionary) -> void:
 	var gains := Armory.gains(item)
 	for i in gains.size():
 		_wrap(_facts, gains[i], SIDE, 14 if i == 0 else 13, Color.WHITE if i == 0 else Color("a9d8ea"))
+	if item.is_weapon():
+		for line in Compare.weapon_lines(p, item, Compare.wearing(p, item)).slice(1):
+			_wrap(_facts, Ui.plain(line), SIDE, 13, Color("cbd6df"))
 	if item.def().has("text"):
 		_wrap(_facts, item.def().text, SIDE, 12, Ui.DIM)
 	_requirements(p, e)
