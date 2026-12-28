@@ -229,11 +229,14 @@ func _path(a: SimActor, arch: String, color: Color) -> void:
 		"vanguard":
 			for side: float in [-1.0, 1.0]:
 				s.on("torso").block(Vector3(0.06, 0.2, 0.3), Vector3(side * 0.2 * w, 0.6, 0.0), color.lerp(STEEL, 0.4), "metal", 0.0, Vector3(0, 0, side * -10)).block(Vector3(0.03, 0.03, 0.26), Vector3(side * 0.18 * w, 0.71, 0.0), color, "metal", 2.2)
-		"juggernaut":
+		"headliner":  # a speaker rig: two cabinets on the back, a big cone and a small one in each
 			var off := _behind(a)
 			for side: float in [-1.0, 1.0]:
-				s.bar(off + Vector3(side * 0.11, 0.2, 0.2), off + Vector3(side * 0.17, 0.72, 0.26), 0.05, STEEL)
-				s.block(Vector3(0.08, 0.05, 0.08), off + Vector3(side * 0.172, 0.75, 0.263), Color("ff8a3c"), "metal", 4.0)
+				var at := off + Vector3(side * 0.13, 0.5, 0.24)
+				s.block(Vector3(0.22, 0.42, 0.13), at, DARK, "metal").block(Vector3(0.23, 0.02, 0.135), at + Vector3(0, 0.215, 0), color, "metal", 0.6)
+				for cone: Array in [[-0.08, 0.08], [0.11, 0.05]]:
+					s.hoop(cone[1], 0.013, at + Vector3(0, cone[0], 0.068), STEEL, "metal", 0.0, Vector3(90, 0, 0), 14)
+					s.ball(Vector3(cone[1] * 0.55, cone[1] * 0.55, 0.02), at + Vector3(0, cone[0], 0.07), color, "metal", 1.2)
 		"blademaster":
 			s.on("torso").hoop(0.13, 0.05, Vector3(0, 0.56, 0), color.lerp(Color("d0202c"), 0.3), "cloth")
 			s.on("skirt", Vector3(0, 0.05, 0)).block(Vector3(0.14, 0.62, 0.03), Vector3(-0.12, -0.3, 0.2), color.lerp(DARK, 0.2))

@@ -109,6 +109,10 @@ static func source(p: SimActor, skill: String) -> String:
 	for id: String in GameData.quests:
 		var q: Dictionary = GameData.quests[id]
 		if (not q.has("only") or p.origin in q.only) and (q.reward.get("skill", "") == skill or skill in Quests.also(q.reward)):
+			if q.has("paths") and not p.arch in q.paths:
+				if p.arch == "":
+					return "As a %s, at %s" % [GameData.paths[q.paths[0]].name, GameData.rank_names[int(q.rank)]]
+				continue
 			return "From %s, for %s, at %s" % [Quests.giver(id).name, q.name, GameData.rank_names[int(q.rank)]]
 	for id: String in GameData.paths:
 		if GameData.paths[id].origin == p.origin and p.arch in ["", id] and skill in GameData.paths[id].skills:

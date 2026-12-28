@@ -3,6 +3,7 @@ extends RefCounted
 ## Relays that restore a zone's power, beacons (landmarks in the code) that pay once, and the squares each player has seen.
 
 const SQUARE := 4.0  # meters
+const REACH := 3  # squares you see in every direction
 
 
 static func square(arena: Arena, at: Vector2) -> int:
@@ -15,14 +16,17 @@ static func look(sim: Simulation, p: SimActor) -> void:
 	Shrines.look(sim, p)
 	var arena := sim.arena
 	var seen: Dictionary = p.explored.get_or_add(arena.map_id, {})
-	var reach := 3
-	for x in range(-reach, reach + 1):
-		for y in range(-reach, reach + 1):
-			var at := p.pos + Vector2(x, y) * SQUARE
-			if absf(at.x) >= arena.half or absf(at.y) >= arena.half or Vector2(x, y).length() > reach:
-				continue
-			var id := square(arena, at)
-			if not seen.has(id) and arena.sees(p.pos, at):
+	var wide := ceili(arena.half * 2 / SQUARE)
+	var own := Vector2i((p.pos + Vector2(arena.half, arena.half)) / SQUARE)
+	var walls: Array[Rect2] = []  # only what stands close enough to be in the way
+	var around := Rect2(p.pos, Vector2.ZERO).grow((REACH + 1) * SQUARE)
+	for r: Rect2 in arena.tall + arena.veils:
+		if around.intersects(r):
+			walls.append(r)
+	for x in range(maxi(0, own.x - REACH), mini(wide, own.x + REACH + 1)):
+		for y in range(maxi(0, own.y - REACH), mini(wide, own.y + REACH + 1)):
+			var id := y * wide + x
+			if not seen.has(id) and Vector2(x - own.x, y - own.y).length() <= REACH and _shows(walls, p.pos, Vector2(x, y) * SQUARE - Vector2(arena.half, arena.half)):
 				seen[id] = true
 	for l in arena.landmarks:
 		if not p.found.has(l.key) and p.pos.distance_to(l.pos) <= float(GameData.world.landmarks.reach):
@@ -33,6 +37,16 @@ static func look(sim: Simulation, p: SimActor) -> void:
 			if l.has("xp"):
 				rules.xp = l.xp
 			_pay(sim, p, rules, "Beacon lit: %s, +%d luck" % [l.name, int(GameData.num("luck_landmark"))])
+
+
+## Whether any quarter of a square is in sight. Its nearest point counts, so a wall you stand in front of does too.
+static func _shows(walls: Array[Rect2], from: Vector2, corner: Vector2) -> bool:
+	for quarter: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+		var at := corner + quarter * Arena.CELL
+		var near := from.clamp(at, at + Vector2(Arena.CELL, Arena.CELL)).move_toward(from, 0.05)
+		if not walls.any(func(r: Rect2) -> bool: return Arena.crossing(from, near, r).x >= 0.0):
+			return true
+	return false
 
 
 static func _pay(sim: Simulation, p: SimActor, rules: Dictionary, text: String) -> void:

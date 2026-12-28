@@ -47,7 +47,7 @@ static func newcomer(origin: String) -> SimActor:
 
 
 ## A plausible character of a rank: its origin's data decides how XP is spent and what it wears.
-## "ready:juggernaut" is unpromoted, but has bought what that path asks for.
+## "ready:headliner" is unpromoted, but has bought what that path asks for.
 ## Past the promotion rank it has taken a path, which lifts its caps. "none" keeps it unpromoted.
 static func typical(origin: String, rank: int, path := "", style := "") -> SimActor:
 	var a := player(origin)

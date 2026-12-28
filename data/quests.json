@@ -15,7 +15,7 @@
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "undercity_boss",
     "reactor_clear", "reactor_find",
-    "gatekeeper",
+    "gatekeeper", "longest_jump", "open_line",
     "reactor_boss",
     "docks_clear", "docks_find", "docks_boss",
     "vault_clear", "vault_find", "vault_boss",
@@ -235,6 +235,18 @@
       "text": "You swing plenty. Now learn where to swing. Beat fifteen enemies in the Undercity Blocks, and I'll teach you Precision, for more critical hits.",
       "goal": {"kind": "kill", "map": "undercity", "count": 15},
       "reward": {"xp_share": 0.2, "credits": 600, "skill": "precision"}
+    },
+    "longest_jump": {
+      "giver": "orrin", "name": "The longest jump", "rank": 14, "only": ["operator"], "paths": ["blademaster"],
+      "text": "Two blades, and you still walk up to people. I can teach you Breach: one leap, and you land in the middle of them. The reactor's crew wear jump springs in their boots. Bring me five pairs, and leave the crew where you found them.",
+      "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Jump spring", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "breach"}
+    },
+    "open_line": {
+      "giver": "teodor", "name": "Open line", "rank": 14, "only": ["breaker"], "paths": ["stormcaller"],
+      "text": "You throw lightning at people one at a time. How tiring. There is a way to let it out and leave it out: Arc Field. The reactor's crew carry arc coils that show how it is done. Bring me five. Do not lick them.",
+      "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Arc coil", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "arc_field"}
     },
     "gatekeeper": {
       "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_3",

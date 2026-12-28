@@ -472,6 +472,13 @@ func _guide() -> void:
 				for s: String in ([q.reward.skill] if q.reward.has("skill") else []) + Quests.also(q.reward):
 					if GuideWindow.source(p, s) == "" and not s in GameData.origins[origin].get("never_learns", []):
 						lost.append(s)
+		for id: String in GameData.paths:
+			if GameData.paths[id].origin == origin:
+				p.arch = id
+				for q: Dictionary in GameData.quests.values():
+					if q.has("paths") and (id in q.paths) != GuideWindow.source(p, q.reward.skill).begins_with("From"):
+						lost.append("%s as %s" % [q.reward.skill, id])
+				p.arch = ""
 		var pages: Array = GameData.guide.topics.filter(func(t: Dictionary) -> bool: return t.has("class") and not t["class"].has(origin))
 		check(lost.is_empty() and pages.is_empty(), "The field guide covers a %s %s" % [origin, str(lost) if lost else ""])
 
@@ -1656,7 +1663,7 @@ func _test_promotion() -> void:
 	order(sim, p, SimCommand.Type.PROMOTE, "paragon")
 	check(p.origin == "operator", "Only the Gatekeeper lets you start over")
 	check(Quests.mark(p, "q") == "?", "The Captain has something for you")
-	order(sim, p, SimCommand.Type.PROMOTE, "juggernaut")
+	order(sim, p, SimCommand.Type.PROMOTE, "headliner")
 	check(p.arch == "", "Only your own class's paths")
 	p.attributes.muscle = 60
 	p.attributes.reflex = 59
@@ -1672,6 +1679,24 @@ func _test_promotion() -> void:
 	check(not sim.map_locked(p, "wing_4").begins_with("Choose"), "The deeper wings are open to them")
 	order(sim, p, SimCommand.Type.PROMOTE, "saboteur")
 	check(p.arch == "blademaster", "The choice is for good")
+	check(not p.knows("breach") and not p.knows("aftershock") and not Quests.is_open(p, "longest_jump"), "Its own move waits until the next rank")
+	var was_xp := p.xp_total
+	p.xp_total = GameData.rank_xp[14] * 10
+	check(Quests.is_open(p, "longest_jump") and not Quests.is_open(p, "open_line"), "At Colonel a Blademaster can learn Breach")
+	p.arch = "saboteur"
+	check(not Quests.is_open(p, "longest_jump") and not Quests.path(p).has("longest_jump"), "and nobody else")
+	p.arch = "blademaster"
+	p.xp_total = was_xp
+	p.touch()
+	# What an older save holds: the old name, a move that went to another class and points above today's caps.
+	var before_swap := ActorFactory.typical("bruiser", 14, "headliner")
+	before_swap.skills.breach = 20
+	before_swap.attributes.muscle = 120
+	var old_save := SaveGame.pack_actor(before_swap)
+	old_save.version = 12
+	old_save.arch = "juggernaut"
+	var sorted_out := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(old_save)))
+	check(sorted_out.arch == "headliner" and not sorted_out.knows("breach") and sorted_out.knows("precision") and sorted_out.stat_base("muscle") == sorted_out.stat_cap("muscle") and sorted_out.xp_free > before_swap.xp_free and sorted_out.xp_total == before_swap.xp_total, "A Juggernaut from an older save is a Headliner, and gets %d XP back" % ((sorted_out.xp_free - before_swap.xp_free) / 10))
 	order(sim, p, SimCommand.Type.UNEQUIP, "off")
 	p.pack.push_front(Item.make("blade", 1))
 	order(sim, p, SimCommand.Type.EQUIP, "", 0, p.pack[0].id)
@@ -1714,7 +1739,7 @@ func _test_promotion() -> void:
 	var j := Simulation.new(5)
 	j.regen_enabled = false
 	var big := j.add(ActorFactory.typical("bruiser", 14), Vector2.ZERO)
-	Paths.take(big, "juggernaut", 60)
+	Paths.take(big, "headliner", 60)
 	var victim := j.add(ActorFactory.enemy("grunt", 10), Vector2(1.5, 0))
 	victim.mind = SimActor.Mind.NONE
 	for i in 5:
@@ -2130,6 +2155,8 @@ func _test_signature() -> void:
 
 	p = sim.add(ActorFactory.typical("operator", 14), Vector2(20, 0))
 	Paths.take(p, "blademaster", 40)
+	p.skills.aftershock = 40  # no arch class has it until the Braver comes
+	p.touch()
 	e = sim.add(ActorFactory.enemy("regular", 14), Vector2(21.5, 0))
 	e.mind = SimActor.Mind.NONE
 	sturdy(e)
@@ -2149,6 +2176,8 @@ func _test_signature() -> void:
 
 	p = sim.add(ActorFactory.typical("breaker", 14), Vector2(40, 0))
 	Paths.take(p, "stormcaller", 60)
+	p.skills.arc_field = 60
+	p.touch()
 	e = sim.add(ActorFactory.enemy("regular", 14), Vector2(42, 0))
 	e.mind = SimActor.Mind.NONE
 	sturdy(e)
@@ -2175,8 +2204,10 @@ func _test_signature() -> void:
 	check(e.target_id == p.id and p.taken_share() < share - 0.05, "Taunt turns them on you, and now you take %.0f%% less" % ((1.0 - p.taken_share()) * 100))
 
 	field = Simulation.new(9, true, true)
-	p = field.add(ActorFactory.typical("bruiser", 14), Vector2.ZERO)
-	Paths.take(p, "juggernaut", 80)
+	p = field.add(ActorFactory.typical("operator", 14), Vector2.ZERO)
+	Paths.take(p, "blademaster", 80)
+	p.skills.breach = 80
+	p.touch()
 	var near := field.add(ActorFactory.enemy("regular", 14), Vector2(1.5, 1))
 	var far := field.add(ActorFactory.enemy("regular", 14), Vector2(8, 0))
 	var beside := field.add(ActorFactory.enemy("regular", 14), Vector2(8, 1.5))
@@ -3204,11 +3235,11 @@ func _delve(origin: String, map: String, rank: int, dice: int) -> Dictionary:
 	for id: String in GameData.quests:
 		var q: Dictionary = GameData.quests[id]
 		for s: String in Quests.also(q.reward):
-			if int(q.rank) < rank and (not q.has("only") or origin in q.only) and not p.knows(s):
+			if int(q.rank) < rank and (not q.has("only") or origin in q.only) and (not q.has("paths") or p.arch in q.paths) and not p.knows(s):
 				p.skills[s] = 4
-		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and not p.knows(q.reward.skill):
+		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and (not q.has("paths") or p.arch in q.paths) and not p.knows(q.reward.skill):
 			p.skills[q.reward.skill] = 4
-		if q.goal.map == map and (not q.has("only") or origin in q.only):
+		if q.goal.map == map and Quests.suits(p, q):
 			p.quests[id] = 0
 	for role: String in ["weak", "regular"]:
 		p.known_kinds["%s %s" % [map, role]] = true  # met while hunting
@@ -3547,7 +3578,7 @@ func _heist_run(origin: String, rank: int, quiet: bool, dice: int) -> Dictionary
 	var p := sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
 	for id: String in GameData.quests:
 		var q: Dictionary = GameData.quests[id]
-		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and not p.knows(q.reward.skill):
+		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and (not q.has("paths") or p.arch in q.paths) and not p.knows(q.reward.skill):
 			p.skills[q.reward.skill] = 4
 	p.skills.repair = maxi(int(p.skills.get("repair", 0)), 30)
 	ActorFactory._fill(p)
@@ -4450,7 +4481,7 @@ func _crew(origins: Array, rank: int, map: String, dice: int) -> Simulation:
 			var q: Dictionary = GameData.quests[id]
 			if q.goal.map == map:
 				p.quests[id] = 0
-			if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and not p.knows(q.reward.skill):
+			if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and (not q.has("paths") or p.arch in q.paths) and not p.knows(q.reward.skill):
 				p.skills[q.reward.skill] = 4
 		if origin == "breaker" and rank > int(GameData.quests.dream_den.rank if GameData.quests.has("dream_den") else 5):  # nobody of that class goes on without it
 			p.worn.neck = Item.make("dreamer_collar")
@@ -4968,7 +4999,7 @@ func _site_run(map: String, origin: String, rank: int, dice: int) -> Dictionary:
 	var p := sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
 	for id: String in GameData.quests:
 		var q: Dictionary = GameData.quests[id]
-		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and not p.knows(q.reward.skill):
+		if q.reward.has("skill") and int(q.rank) < rank and (not q.has("only") or origin in q.only) and (not q.has("paths") or p.arch in q.paths) and not p.knows(q.reward.skill):
 			p.skills[q.reward.skill] = 4
 	p.skills.repair = maxi(int(p.skills.get("repair", 0)), 30)
 	ActorFactory._fill(p)
@@ -6299,7 +6330,11 @@ func _field_fight(origin: String, rank: int, foes: Array, fights := 150, path :=
 	var hero := ActorFactory.typical(origin, rank, path, style)
 	if path and path != "none" and not path.begins_with("ready:"):
 		Paths.take(hero, path, roundi(hero.stat_base(hero.weapon_skill()) * 0.75))
-		if path == "juggernaut":
+		for q: Dictionary in GameData.quests.values():
+			if q.has("paths") and path in q.paths and rank >= int(q.rank):
+				hero.skills[q.reward.skill] = roundi(hero.stat_base(hero.weapon_skill()) * 0.75)
+				hero.touch()
+		if path == "headliner":
 			hero.worn.erase("off")
 			ActorFactory._dress(hero, "greatblade")
 		elif path == "blademaster":

@@ -37,13 +37,18 @@ static func recount(a: SimActor) -> void:
 			a.quests[id] = c.holds.size() if c else 0
 
 
+## Some work is for one class only, or for one arch class.
+static func suits(a: SimActor, q: Dictionary) -> bool:
+	return (not q.has("only") or a.origin in q.only or a.origin == "paragon") and (not q.has("paths") or a.arch in q.paths)
+
+
 static func is_open(a: SimActor, id: String) -> bool:
 	var q := quest(id)
 	if a.quests.has(id) or (a.quests_done.has(id) and not q.has("repeat")):
 		return false
 	if q.has("repeat") and not q.has("always") and a.rank() > int(q.rank) + int(GameData.quest_rules.out_leveled):
 		return false
-	if q.has("only") and not a.origin in q.only and a.origin != "paragon":
+	if not suits(a, q):
 		return false
 	if q.has("unpromoted") and not Paths.unpromoted(a) or q.has("after_wing") and not a.wings.has(q.after_wing):
 		return false
@@ -72,7 +77,7 @@ static func path(a: SimActor) -> Array[String]:
 	var out: Array[String] = []
 	for id: String in GameData.quest_rules.order:
 		var q := quest(id)
-		if q.has("only") and not a.origin in q.only and a.origin != "paragon":
+		if not suits(a, q):
 			continue
 		if q.has("unpromoted") and not Paths.unpromoted(a) and not a.quests_done.has(id):
 			continue

@@ -1402,13 +1402,13 @@ func _check_promotion() -> void:
 		p.origin = "bruiser"
 		p.skills.erase("breach")
 		await wait(0.3)
-	var path: String = {"bruiser": "juggernaut", "operator": "blademaster", "breaker": "dronemaster"}[origin]
+	var path: String = {"bruiser": "headliner", "operator": "blademaster", "breaker": "dronemaster"}[origin]
 	check(Paths.lacking(p, path) != "", "Promotion asks for more of its main stats")
 	for need: String in GameData.paths[path].needs:
 		p.attributes[need] = int(GameData.paths[path].needs[need])
 	p.touch()
 	await wait(0.3)
-	await press("Become a " + {"bruiser": "Juggernaut", "operator": "Blademaster", "breaker": "Dronemaster"}[origin])
+	await press("Become a " + {"bruiser": "Headliner", "operator": "Blademaster", "breaker": "Dronemaster"}[origin])
 	check(p.arch != "", "Promotion works")
 	game.sim.travel("undercity")
 	p.skills["drone"] = 40

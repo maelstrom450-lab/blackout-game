@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 12
+const VERSION := 13
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -40,8 +40,9 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	var a := ActorFactory.player(d.origin)
 	a.display_name = d.name
 	a.face = Looks.tidy(d.get("face"), a.origin)
-	if GameData.paths.has(d.get("arch", "")):
-		a.arch = d.arch
+	var arch: String = "headliner" if d.get("arch", "") == "juggernaut" else d.get("arch", "")  # its name until version 13
+	if GameData.paths.has(arch):
+		a.arch = arch
 	a.signature = d.get("signature", "")
 	for key in NUMBERS:
 		a.set(key, int(d.get(key, a.get(key))))
@@ -140,6 +141,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		_split_weapons(a)
 	if int(d.version) < 5:
 		_respec(a)
+	if int(d.version) < 13 and a.arch:
+		_sort_out(a)
 	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
 	a.xp_free = Rules.whole_xp(a.xp_free)
 	a.touch()
@@ -210,6 +213,19 @@ static func _respec(a: SimActor) -> void:
 			if not a.could_use(item):
 				a.storage.append(item)
 				held.erase(slot)
+
+
+## The arch classes traded moves and caps. A move that went to another class, and points above a cap, are paid back in full.
+static func _sort_out(a: SimActor) -> void:
+	for s: String in {"headliner": ["breach"], "blademaster": ["aftershock"], "stormcaller": ["flash"]}.get(a.arch, []):
+		while a.stat_base(s) > int(GameData.quest_rules.new_skill):
+			a.skills[s] -= 1
+			a.xp_free += a.raise_cost(s) * 10
+		a.skills.erase(s)
+	for stat: String in a.skills.keys() + a.attributes.keys() + ["health", "charge"]:
+		while a.stat_base(stat) > a.stat_cap(stat):
+			a.add_base(stat, -1)
+			a.xp_free += a.raise_cost(stat) * 10
 
 
 ## Gear that no longer exists, and what the shop would have paid for it.
