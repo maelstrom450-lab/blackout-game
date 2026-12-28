@@ -831,6 +831,16 @@ func open_service(npc: Dictionary) -> void:
 	_open(npc, npc.role)
 
 
+## The last door before the Gatekeeper.
+func warn_at_door(gate: Dictionary) -> void:
+	if is_instance_valid(service):
+		service.queue_free()
+	service = LastDoorWindow.new()
+	service.main = main
+	service.npc = {"name": "The last door", "pos": gate.pos, "key": "last_door", "role": "door"}
+	add_child(service)
+
+
 ## The trade someone does, or with "quests" what they ask of you.
 func _open(npc: Dictionary, role: String) -> void:
 	if is_instance_valid(service):
@@ -846,6 +856,8 @@ func _open(npc: Dictionary, role: String) -> void:
 			service = CrumbWindow.new()
 		"amps":
 			service = AmpWindow.new()
+		"light":
+			service = AscentWindow.new()
 		"descent":
 			service = DescentWindow.new()
 		"shop":
@@ -1251,7 +1263,7 @@ func _update_keys(p: SimActor) -> void:
 			var cost := main.sim.blast_cost(p) if action == "blast" else p.charge_cost(action)
 			about = "\n".join([main.action_name(action), Ui.fold(SkillText.about(p, action), 60), SkillText.now(p, action), SkillText.price(p, action)].filter(func(l: String) -> bool: return l != ""))
 			can = p.endurance >= p.endurance_cost(action) if def.has("endurance") else p.charge >= cost
-			wait = p.cooldowns[action] * Simulation.DT if p.cooldowns.has(action) else 0.0
+			wait = maxi(int(p.cooldowns.get(action, 0)), p.move_wait if Spells.paused(p, action) else 0) * Simulation.DT
 			if not p.can_use(action):
 				can = false
 				about += "\nYou have not learned this yet"

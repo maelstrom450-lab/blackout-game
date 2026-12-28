@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 14
+const VERSION := 15
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -145,6 +145,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		_sort_out(a)
 	if int(d.version) < 14 and a.origin == "paragon":
 		_to_both_hands(a, int(d.version) >= 9)
+	if int(d.version) < 15 and a.origin == "paragon":
+		_leave_to_bruisers(a)
 	if a.origin == "paragon":
 		Paths.grow_blade(a)  # the shrines count, whatever was saved with the sword
 	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
@@ -256,6 +258,25 @@ static func _to_both_hands(a: SimActor, pays: bool) -> void:
 					_put_away(a, a.worn.off)
 					a.worn.erase("off")
 				return
+
+
+## Taunt is for Bruisers, and a Paragon now learns Warcry and Precision much later, from quests. What went into them is paid back in full.
+static func _leave_to_bruisers(a: SimActor) -> void:
+	var early := a.rank() < int(GameData.path_rules.from_rank)
+	for s: String in ["taunt", "warcry"] + (["precision"] if early else []):
+		if a.knows(s):
+			while a.stat_base(s) > int(GameData.quest_rules.new_skill):
+				a.skills[s] -= 1
+				a.xp_free += a.raise_cost(s) * 10
+			a.skills.erase(s)
+	for q: String in a.quests.keys() + a.quests_done.keys():
+		if not GameData.quests.has(q):
+			continue
+		var early_pick: bool = early and GameData.quests[q].reward.get("skill", "") in GameData.path_rules.signatures
+		if GameData.quests[q].has("no_paragon") or early_pick:
+			a.quests.erase(q)
+		if early_pick and not GameData.quests[q].has("no_paragon"):
+			a.quests_done.erase(q)  # so it can be done again when the time comes
 
 
 ## Into the pack, or into storage if that is full.

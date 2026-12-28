@@ -39,7 +39,18 @@ static func recount(a: SimActor) -> void:
 
 ## Some work is for one class only, or for one arch class.
 static func suits(a: SimActor, q: Dictionary) -> bool:
-	return (not q.has("only") or a.origin in q.only or a.origin == "paragon") and (not q.has("paths") or a.arch in q.paths)
+	if a.origin == "paragon" and q.has("no_paragon"):
+		return false  # it teaches what they never learn, or learn elsewhere
+	var pick := Paths.is_pick(a, Paths.lesson(q))
+	if pick and not Paths.may_pick(a, Paths.lesson(q)):
+		return false
+	return (not q.has("only") or a.origin in q.only or a.origin == "paragon") and (pick or not q.has("paths") or a.arch in q.paths)
+
+
+## The rank it is offered at. A Paragon gets the moves of the arch classes no sooner than others choose one.
+static func rank_for(a: SimActor, id: String) -> int:
+	var q := quest(id)
+	return maxi(int(q.rank), int(GameData.path_rules.from_rank)) if Paths.is_pick(a, Paths.lesson(q)) else int(q.rank)
 
 
 static func is_open(a: SimActor, id: String) -> bool:
@@ -52,7 +63,7 @@ static func is_open(a: SimActor, id: String) -> bool:
 		return false
 	if q.has("unpromoted") and not Paths.unpromoted(a) or q.has("after_wing") and not a.wings.has(q.after_wing):
 		return false
-	return a.rank() >= int(q.rank) and (not q.has("after") or a.quests_done.has(q.after))
+	return a.rank() >= rank_for(a, id) and (not q.has("after") or a.quests_done.has(q.after))
 
 
 ## This person's quests in the order shown: finished, under way, then on offer.
@@ -98,8 +109,8 @@ static func waits_for(a: SimActor, id: String) -> String:
 	var q := quest(id)
 	if q.has("after") and not a.quests_done.has(q.after):
 		return "after " + str(quest(q.after).name)
-	if a.rank() < int(q.rank):
-		return "at %s" % GameData.rank_names[int(q.rank)]
+	if a.rank() < rank_for(a, id):
+		return "at %s" % GameData.rank_names[rank_for(a, id)]
 	if q.has("after_wing") and not a.wings.has(q.after_wing):
 		return "after " + str(GameData.maps[q.after_wing].name)
 	return ""
@@ -139,7 +150,7 @@ static func next_map(from: String, to: String) -> String:
 ## "?" when a reward is waiting, "!" when there is something new, or "".
 static func mark(a: SimActor, giver: String) -> String:
 	var out := ""
-	if giver == GameData.path_rules.giver and (Paths.can_choose(a) or Paths.can_borrow(a)):
+	if giver == GameData.path_rules.giver and Paths.can_choose(a):
 		return "?"
 	for id in from(a, giver):
 		if is_ready(a, id):

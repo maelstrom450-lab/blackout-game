@@ -104,7 +104,7 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 		"hexing":
 			return ["%s prepares %s" % [e.name, GameData.stat_name(e.routine)], "Stun it to stop this: Rush, or the third hit of a combo", "enemy"]
 		"call":
-			return ["%s calls for help%s" % [e.name, ", and %d come" % e.count if e.count else ", but nobody hears"], "", "enemy"]
+			return ["%s calls for help, and %d come%s" % [e.name, e.count, "s" if e.count == 1 else ""], "", "enemy"]
 		"mend":
 			var math := "%.3f x power %d%s = %.1f" % [e.per_power, e.power, " x %.2f from healing sickness" % e.share if e.share < 1.0 else "", e.amount]
 			return ["Mend on %s: %.1f health%s" % [e.target_name, e.amount, " over %d s" % e.duration if e.over_time else ""], math, "good"]

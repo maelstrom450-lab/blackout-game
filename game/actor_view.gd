@@ -104,6 +104,7 @@ func setup(a: SimActor, is_local: bool) -> void:
 	_light = OmniLight3D.new()
 	_light.position = Vector3(0.35, 3.2, 0)
 	_light.light_color = Color("ffe9c4")
+	_light.light_specular = 0.0  # or water and wet floors mirror it as a white ball
 	_light.shadow_enabled = a.team == 0
 	add_child(_light)
 

@@ -78,7 +78,14 @@ var shakes := false  # whether the picture shakes on heavy blows, chosen in the 
 var sounds := Sounds.new()
 
 
+## Wet ground would mirror every lamp as a white ball. Portraits have a stage of their own and keep the shine.
+func _dull(node: Node) -> void:
+	if node is OmniLight3D and node.get_viewport() == get_viewport():
+		(node as OmniLight3D).light_specular = 0.0
+
+
 func _ready() -> void:
+	get_tree().node_added.connect(_dull)
 	if DisplayServer.get_name() != "headless":
 		Ui.dress()
 		Screen.restore()
@@ -117,12 +124,9 @@ func begin(data: Dictionary, id: String) -> void:
 	if data.has("bar") and data.bar.size() >= 16:
 		bar.assign(data.bar)
 		bar.resize(BAR_KEYS)
-		if hero.can_use("identify") and not "identify" in bar and bar.find("") in range(16):
-			bar[bar.find("")] = "identify"
-		if hero.knows("recall") and not "recall" in bar and bar.find("") in range(16):
-			bar[bar.find("")] = "recall"  # it had a key of its own until 2026-12-27
-		if hero.knows("drone") and not "drone" in bar and bar.find("") in range(16):
-			bar[bar.find("")] = "drone"
+		for i in bar.size():
+			if hero.origin == "paragon" and bar[i] in ["rush", "taunt", "warcry"] and not hero.can_use(bar[i]):
+				bar[i] = ""
 	hud = Hud.new()
 	hud.main = self
 	add_child(hud)
@@ -176,6 +180,7 @@ func _show_world() -> void:
 	_errand = ErrandView.make(self, _world)
 	NeedMarks.make(self, _world)
 	RiftView.make(self, _world)
+	AscentView.make(self, _world)
 	shrine_view = ShrineView.make(self, _world)
 	_place = PlaceView.make(self, _world)
 	_site = SiteView.make(self, _world)
@@ -610,7 +615,7 @@ func nearby() -> Dictionary:
 			return {"kind": "loot", "text": "Take loot"}
 	var npc := sim.arena.near(sim.arena.npcs, p.pos)
 	if not npc.is_empty():
-		return {"kind": "npc", "npc": npc, "text": ({"transit": "Read the ", "loom": "Use ", "lift": "Take the ", "amps": "Open "}.get(npc.role, "Talk to ") as String) + str(npc.name)}
+		return {"kind": "npc", "npc": npc, "text": ({"transit": "Read the ", "loom": "Use ", "lift": "Take the ", "amps": "Open ", "light": "Read the "}.get(npc.role, "Talk to ") as String) + str(npc.name)}
 	var job := Errands.near(sim, p)
 	if not job.is_empty():
 		return {"kind": "errand", "text": job.text}
@@ -626,7 +631,7 @@ func nearby() -> Dictionary:
 	var gate := Gates.near(sim, p)
 	if not gate.is_empty():
 		var why := Gates.blocked(sim.arena, p, gate)
-		return {"kind": "gate", "text": why if why else "Open the shortcut" if gate.key == "" else "Open the red door" if gate.key == Shrines.KEY else "Open the door"}
+		return {"kind": "gate", "text": why if why else "Open the shortcut" if gate.key == "" else "Open the red door" if gate.key == Shrines.KEY else "The last door" if gate.key == Locker.KEY else "Open the door", "gate": gate}
 	var relay := Explore.near_relay(sim, p)
 	if not relay.is_empty():
 		return {"kind": "relay", "text": "Switch on the relay"}
@@ -667,7 +672,13 @@ func use() -> void:
 		"vault":
 			command(SimCommand.Type.OPEN_VAULT)
 		"gate":
-			command(SimCommand.Type.OPEN_GATE)
+			if what.gate.key == Locker.KEY and Gates.blocked(sim.arena, player(), what.gate) == "":
+				if Locker.busy(sim, player()) == "":
+					hud.warn_at_door(what.gate)  # it says what that means, and asks
+				else:
+					command(SimCommand.Type.OPEN_GATE)  # it answers why not
+			else:
+				command(SimCommand.Type.OPEN_GATE)
 		"relay":
 			command(SimCommand.Type.USE_RELAY)
 		"switch":
@@ -1188,12 +1199,7 @@ func _draw_event(e: Dictionary) -> void:
 			Effects.arc(self, view.position + Vector3.UP * 0.9, who.facing, e.radius, e.get("arc", 360.0), Color("ffd27a") if wide else Color("e8f4ff"))
 		return
 	if e.type == "quest" and e.has("skill") and GameData.routines.has(e.skill) and e.actor == player_id and not e.skill in bar:
-		if "" in bar:
-			if bar.find("") >= 16:
-				hud.show_third_row(true)
-			bar[bar.find("")] = e.skill
-		else:
-			sim._emit("info", {"text": "Your keys are all taken. Right-click one at the bottom of the screen to put %s there" % GameData.move_name(e.skill)})
+		sim._emit("info", {"text": "Right-click a key at the bottom of the screen to put %s there" % GameData.move_name(e.skill)})
 	if e.type == "hexing" and views.has(e.attacker) and views.has(e.target):
 		Effects.aim(self, views[e.attacker], views[e.target], e.seconds)
 		return

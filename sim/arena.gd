@@ -12,6 +12,8 @@ var half: float
 var safe_zone := Rect2()
 var districts: Array[Dictionary] = []  # named parts of a big map: {name, rank, rect, floor}
 var safe_too: Array[Rect2] = []  # more safe ground, like a second street
+var light := Vector2.INF  # behind the last door: step into it after the win, and you are a Paragon
+var calm := Rect2()  # that room once its keeper is dead
 var no_magic := Rect2()  # walking in here takes your buffs and your drone
 var low: Array[Rect2] = []
 var tall: Array[Rect2] = []
@@ -161,10 +163,20 @@ func _read_rows(layout: Dictionary) -> void:
 		if data.has("no_magic"):
 			var r: Rect2i = layout.last_room
 			no_magic = Rect2(Vector2(r.position) * CELL - Vector2(half, half), Vector2(r.size) * CELL)
+			var around := r.grow(1)
+			for x in range(around.position.x, around.end.x):
+				for y in range(around.position.y, around.end.y):
+					if not r.has_point(Vector2i(x, y)) and not str(layout.rows[y])[x] in ["#", " "]:
+						var door := Rect2(Vector2(x, y) * CELL - Vector2(half, half), Vector2.ONE * CELL)
+						var to := Vector2(1 if x < r.position.x else -1 if x >= r.end.x else 0, 1 if y < r.position.y else -1 if y >= r.end.y else 0)
+						gates.append({"rect": door, "pos": door.get_center(), "key": Locker.KEY, "id": "%s keeper %d" % [map_id, gates.size()], "inward": to, "open": false, "wet": false})
+						tall.append(door)
+			light = no_magic.position + Vector2(no_magic.size.x * 0.28, 2.6)
+			npcs.append({"pos": no_magic.position + Vector2(no_magic.size.x * 0.7, 1.4), "key": "light", "role": "light", "name": "Old terminal", "color": "9fe8ff"})
 		if data.has("trader"):
 			var trader: Dictionary = data.trader.duplicate()
 			trader.merge({"pos": spawn + Vector2(room, -room) * 0.75, "key": "trader", "role": "shop"})
-			npcs.append(trader)
+			npcs.push_front(trader)
 		if data.has("plan"):
 			_read_plan(layout)
 		else:
@@ -551,7 +563,7 @@ func has_cover(attacker: Vector2, target: Vector2) -> bool:
 
 
 func is_safe(p: Vector2) -> bool:
-	return safe_zone.has_point(p) or inside(safe_too, p)
+	return safe_zone.has_point(p) or inside(safe_too, p) or calm.has_point(p)
 
 
 func cell(p: Vector2) -> Vector2i:

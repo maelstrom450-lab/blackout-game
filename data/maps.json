@@ -84,7 +84,7 @@
     "motel": {
       "name": "Sleep-E-Z Motel", "text": "The sign says NO VACANCY. Nobody has checked out for eleven years.", "ranks": [6, 7], "least_rank": 5, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.4, "plan": "motel", "look": "motel", "pit": "2a4a58",
       "floor": "54545c", "wall": "8a6a72", "light": "f0b0c0", "surface": {"floor": "concrete", "size": 1.6, "wet": 0.8, "grime": 0.7, "wall": "planks", "cap": "b08088", "lamps": ["ff5a8a", "58d8e8"], "lamp_power": 1.4, "litter": [["paper", "c8b8b0", 12], ["scrap", "6a6068", 16]]},
-      "stairs_hidden": ["R"], "landmarks": ["The ice machine"], "beacon_shares": [0.03], "signs": [{"at": [27, 9.6], "text": "NO VACANCY", "color": "red"}, {"at": [10, 28.6], "text": "OFFICE", "color": "amber"}, {"at": [31, 20], "text": "POOL CLOSED", "color": "cyan"}],
+      "windows": [[53, 38, 1, 2]], "stairs_hidden": ["R"], "landmarks": ["The ice machine"], "beacon_shares": [0.03], "signs": [{"at": [27, 9.6], "text": "NO VACANCY", "color": "red"}, {"at": [10, 28.6], "text": "OFFICE", "color": "amber"}, {"at": [31, 20], "text": "POOL CLOSED", "color": "cyan"}],
       "boss": "The Night Clerk", "boss_group": {"look": "night clerk", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}},
       "locks": {"1": {"mark": "wing", "shut": "Rooms 9 to 11. The keys hang in the office", "opened": "You have the keys to every room, and the far wing opens"}}
     },

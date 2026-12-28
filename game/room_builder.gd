@@ -77,8 +77,50 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 	Dressing.dress(parent, arena)
 
 
+const SILL := 0.8
+
+
+## Where the walls of this area have glass in them.
+static func panes(arena: Arena) -> Array[Rect2]:
+	var all: Array[Rect2] = []
+	for w: Array in arena.data.get("windows", []):
+		all.append(Rect2(arena._spot([w[0], w[1]]) - Vector2.ONE * Arena.CELL / 2.0, Vector2(w[2], w[3]) * Arena.CELL))
+	return all
+
+
+## The wall on both sides, a low sill in between, and glass over it. You look through it, nothing else gets through.
+static func _wall_with_window(parent: Node3D, arena: Arena, r: Rect2, pane: Rect2, height: float) -> void:
+	var tall_way := r.size.y > r.size.x
+	var before := Rect2(r.position, Vector2(r.size.x, pane.position.y - r.position.y) if tall_way else Vector2(pane.position.x - r.position.x, r.size.y))
+	var from := Vector2(r.position.x, pane.end.y) if tall_way else Vector2(pane.end.x, r.position.y)
+	for part: Rect2 in [before, Rect2(from, r.end - from)]:
+		if part.size.x > 0.05 and part.size.y > 0.05:
+			wall(parent, arena, part, height)
+	wall(parent, arena, pane, SILL)
+	var middle := pane.get_center()
+	var thin := Vector2(0.08, pane.size.y) if tall_way else Vector2(pane.size.x, 0.08)
+	var glass := box(parent, Rect2(middle - thin / 2.0, thin), SILL, height - SILL - 0.1, Color("9fe0f0"))
+	var mat := glass.material_override as StandardMaterial3D
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = 0.22
+	mat.roughness = 0.2
+	glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var frame := Color("d8d2dc")
+	var bar := Vector2(0.16, pane.size.y) if tall_way else Vector2(pane.size.x, 0.16)
+	for at: float in [SILL, height - 0.12]:
+		box(parent, Rect2(middle - bar / 2.0, bar), at, 0.12, frame)
+	for share: float in [0.0, 0.5, 1.0]:
+		var post := pane.position + pane.size * share
+		var spot := Vector2(middle.x, post.y) if tall_way else Vector2(post.x, middle.y)
+		box(parent, Rect2(spot - Vector2(0.08, 0.08), Vector2(0.16, 0.16)), SILL, height - SILL, frame)
+
+
 ## One wall, in the stone and colors of its area.
 static func wall(parent: Node3D, arena: Arena, r: Rect2, height: float) -> void:
+	for pane in panes(arena):
+		if height > SILL and r.encloses(pane):
+			_wall_with_window(parent, arena, r, pane, height)
+			return
 	var usual := Color(str(arena.data.get("wall", "565d68")))
 	var looks: Dictionary = arena.data.get("surface", {})
 	var own := Themes.wall_color(arena, r.get_center(), usual)
@@ -174,7 +216,7 @@ static func _hides_room(arena: Arena, r: Rect2) -> bool:
 
 
 static func gate_color(key: String) -> Color:
-	return {"": Color("59d185"), "1": Color("f0c838"), "2": Color("4fa3ff"), Shrines.KEY: ShrineView.RED}[key]
+	return {Locker.KEY: Color("a08aff"), "": Color("59d185"), "1": Color("f0c838"), "2": Color("4fa3ff"), Shrines.KEY: ShrineView.RED}[key]
 
 
 ## One node for each gate, with its light strip in the key's color. An open one sinks into the floor.
@@ -366,6 +408,8 @@ static func _person(parent: Node3D, n: Dictionary) -> void:
 		_glow(box(parent, Rect2(n.pos + Vector2(-0.3, 0.32), Vector2(0.6, 0.12)), 0.85, 0.6, Color("c9a13c")), color, 1.2)
 	elif n.role == "lift":
 		ExchangeView.lift(parent, n.pos, color)
+	elif n.role == "light":
+		AscentView.terminal(parent, n.pos)
 	elif n.role == "loom":
 		Scenery.loom(parent, n.pos, Color("39434d") if Loom.is_off() else color)
 	else:

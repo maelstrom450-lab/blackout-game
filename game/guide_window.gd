@@ -10,6 +10,7 @@ var _tabs: Array[Button] = []
 var _page: VBoxContainer
 var _scroll: ScrollContainer
 var _key := ""
+var _shown := ""  # the class whose arch classes are on the page
 
 
 func _init() -> void:
@@ -46,7 +47,7 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var p := main.player()
-	var fresh := "%d %s %s %d %d" % [topic, p.origin, p.arch, p.rank(), p.skills.size()]
+	var fresh := "%d %s %s %d %d %s %s" % [topic, p.origin, p.arch, p.rank(), p.skills.size(), _shown, p.attributes]
 	if not visible or fresh == _key:
 		return
 	_key = fresh
@@ -63,6 +64,8 @@ func refresh() -> void:
 	match str(t.get("list", "")):
 		"skills":
 			_skills(p)
+		"arch":
+			_arch(p, _shown if _shown else p.origin)
 		"places":
 			_places(p)
 		"keys":
@@ -101,20 +104,76 @@ func _skills(p: SimActor) -> void:
 		for s: String in mine:
 			_line(GameData.stat_name(s), "%s%s" % ["" if p.knows(s) else source(p, s) + ". ", GameData.origins[p.origin].get("skill_text", {}).get(s, GameData.skills[s].text)], 100, Ui.GOOD if p.knows(s) else Color("ffd27a"))
 
+## What each class can become: what it is good at, what it asks for and what it gives. Yours first, and the others a click away.
+func _arch(p: SimActor, origin: String) -> void:
+	var row := Ui.row(_page, 6)
+	for o: String in GameData.origins:
+		var b := Ui.button(row, GameData.origins[o].name, func() -> void:
+			_shown = o
+			refresh())
+		b.add_theme_color_override("font_color", Color("ffd23f") if o == origin else Color("c9d3dc"))
+	var from: String = GameData.rank_names[int(GameData.path_rules.from_rank)]
+	if origin == "paragon":
+		_entry("Paragon", GameData.path_rules.paragon_text, Color("ffd23f"))
+		_wrap(_page, "Any class can become one, by beating the Gatekeeper instead of choosing an arch class.", WIDE, Color("ffb27a"))
+		Ui.label(_page, "", 4)
+		Ui.label(_page, "Signature moves, two of these", 15, Color("8fc4e8"))
+		var one := p if p.origin == "paragon" else ActorFactory.player("paragon")
+		for s: String in GameData.path_rules.signatures:
+			_line(Paths.name_of(s), "%s. %s" % [source(one, s), Paths.text_of(s)], 100, Ui.GOOD if Paths.has(one, s) else Color("ffd27a"))
+		return
+	_wrap(_page, "At %s, after %s, Captain Varn lets you choose one of these for good. The numbers are the highest you can raise something to, before and after." % [from, GameData.maps[GameData.path_rules.after_wing].name], WIDE)
+	Ui.label(_page, "", 4)
+	for id: String in GameData.paths:
+		if GameData.paths[id].origin != origin:
+			continue
+		var def: Dictionary = GameData.paths[id]
+		_entry(def.name, def.text, Color("ffd23f"))
+		var needs: Array[String] = []
+		for stat: String in def.needs:
+			needs.append("%s %d" % [GameData.stat_name(stat), int(def.needs[stat])] + (" (yours is %d)" % p.stat_base(stat) if p.origin == origin and p.arch == "" else ""))
+		_line("Asks for", ", ".join(needs), 100)
+		for l: Array in arch_lines(origin, id):
+			_line(l[0], l[1], 100, l[2])
+		Ui.label(_page, "", 8)
+
+
+## [what, text, color] for each thing an arch class changes.
+static func arch_lines(origin: String, id: String) -> Array:
+	var before := ActorFactory.player(origin)
+	var after := ActorFactory.player(origin)
+	after.arch = id
+	var stats: Array[String] = []
+	for stat: String in GameData.sheets.stats + ["health", "charge"]:
+		stats.append("%s %d to %d" % [GameData.stat_name(stat), before.stat_cap(stat), after.stat_cap(stat)])
+	var skills: Array[String] = []
+	for s: String in GameData.skills:
+		if source(after, s) != "" and after.stat_cap(s) > 90:
+			skills.append("%s %d" % [GameData.stat_name(s), after.stat_cap(s)])
+	var out := [["Attributes", ", ".join(stats), Color("8fc4e8")], ["Best skills", ", ".join(skills), Color("8fc4e8")]]
+	for s: String in GameData.skills:
+		var way := source(after, s)
+		if source(before, s) == "As a %s" % GameData.paths[id].name:
+			out.append([GameData.stat_name(s), GameData.skills[s].text, Color("ffd27a")])
+		elif way.begins_with("From") and source(before, s).begins_with("As a %s, at" % GameData.paths[id].name):
+			out.append([GameData.stat_name(s), "%s. %s" % [way, GameData.skills[s].text], Color("ffd27a")])
+	return out
+
+
 ## Where a class learns a skill: "Known", a quest, a promotion, or "" for never.
 static func source(p: SimActor, skill: String) -> String:
-	if p.knows(skill):
+	if Paths.has(p, skill):
 		return "Known"
 	if skill in GameData.origins[p.origin].get("never_learns", []):
 		return ""
 	for id: String in GameData.quests:
 		var q: Dictionary = GameData.quests[id]
-		if (not q.has("only") or p.origin in q.only) and (q.reward.get("skill", "") == skill or skill in Quests.also(q.reward)):
-			if q.has("paths") and not p.arch in q.paths:
+		if (not q.has("only") or p.origin in q.only or p.origin == "paragon" and not q.has("no_paragon")) and (Paths.lesson(q) == skill or skill in Quests.also(q.reward)):
+			if q.has("paths") and not p.arch in q.paths and not Paths.is_pick(p, skill):
 				if p.arch == "":
 					return "As a %s, at %s" % [GameData.paths[q.paths[0]].name, GameData.rank_names[int(q.rank)]]
 				continue
-			return "From %s, for %s, at %s" % [Quests.giver(id).name, q.name, GameData.rank_names[int(q.rank)]]
+			return "From %s, for %s, at %s" % [Quests.giver(id).name, q.name, GameData.rank_names[Quests.rank_for(p, id)]]
 	for id: String in GameData.paths:
 		if GameData.paths[id].origin == p.origin and p.arch in ["", id] and skill in GameData.paths[id].skills:
 			return "As a %s" % GameData.paths[id].name

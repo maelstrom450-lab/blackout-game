@@ -7,7 +7,7 @@
   "sharpen": {"kind": "buff", "charge": 15, "cooldown": 1.0, "duration": 600, "paragon": {"weapon_value": {"per": 6, "flat": 3}}, "mods": {"weapon_value": {"per": 4, "flat": 4}}},
   "lamp": {"kind": "buff", "charge": 5, "cooldown": 1.0, "duration": 600, "mods": {"light_radius": {"per": 10, "flat": 13}}},
   "mend": {"kind": "mend", "charge": 25, "cooldown": 2.0, "heal_per_power": 2.5, "regen_per_power": 1.875, "duration": 20, "sickness_time": 60, "sickness_step": 0.25, "sickness_max": 3, "mods": {}},
-  "rush": {"kind": "rush", "origins": ["bruiser", "paragon"], "endurance": 15, "cooldown": 6.0, "range": 9.0, "speed": 24.0, "stun": 0.8},
+  "rush": {"kind": "rush", "origins": ["bruiser"], "pick_quest": "first_through", "endurance": 15, "cooldown": 6.0, "range": 9.0, "speed": 24.0, "stun": 0.8, "text": "Charge at an enemy up to 9 m away, hit it and stun it for a moment"},
   "sweep": {"kind": "sweep", "endurance": 15, "cooldown": 5.0, "radius": 2.8, "damage": 0.85},
   "blast": {"kind": "blast", "charge": 5, "charge_per_power": 4, "cooldown": 6.0, "cast_time": 0.5, "parry_loads": 0.5, "load_gap": 0.4, "aim_time": 0.7, "damage_per_power": 2.0, "splash_radius": 2.5, "splash_share": 0.5, "range": 10.0, "cover_share": 0.5, "armor_edge": 5},
   "slow": {"kind": "debuff", "charge": 20, "cooldown": 4.0, "enemy_cooldown": 4.0, "aim_time": 0.8, "range": 10.0, "duration": 15, "duration_per": 0.25, "mods": {"slow": {"per": 2.25, "flat": 30}}},

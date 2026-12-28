@@ -71,6 +71,9 @@ static func dispel_chance(power: int, against: int) -> float:
 ## A few seconds later you are at the station, from the far end of town as well. Fighting doesn't stop it, dying does.
 static func recall(sim: Simulation, a: SimActor) -> void:
 	var def: Dictionary = GameData.routines.recall
+	if sim.arena and sim.arena.no_magic.has_point(a.pos):
+		sim._reject(a, "Nothing reaches you in here. " + ("Take the light, or leave through the door" if Locker.won(sim) else "You win, or you die"))
+		return
 	var cost := a.charge_cost("recall")
 	if sim.arena == null:
 		return

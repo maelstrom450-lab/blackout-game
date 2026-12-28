@@ -90,7 +90,7 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> void:
 ## A car about four meters long. Wrecks have no glass and no wheels to speak of.
 static func car(row: Themes.Row, paint: Color, wreck: bool, watching := false) -> void:
 	var body := paint.darkened(0.35) if wreck else paint
-	var way := 1.0 if row.pick(3.0) % 2 else -1.0
+	var way := -1.0 if watching or row.pick(3.0) % 2 == 0 else 1.0
 	var up := 0.18 if wreck else 0.3
 	row.box(0, 0, up, Vector3(3.7, 0.46, 1.62), body)
 	row.box(0, 0, up + 0.05, Vector3(3.82, 0.14, 1.5), DARK)
@@ -547,13 +547,13 @@ static func _lot(parent: Node3D, d: Detail, arena: Arena) -> void:
 			d.box(Vector3(_tile(arena, 7 + k * 4, 0).x, 0.012, z), Vector3(2.2, 0.01, 0.1), Color("8a8890"))
 	var left := _tile(arena, 17, 4)
 	for i in 5:  # the frame that holds the screen
-		var x := left.x + i * 14.0
+		var x := _tile(arena, 31, 0).x + (i - 2) * 5.0
 		d.box(Vector3(x, 4.0, left.y - 1.5), Vector3(0.5, 8.0, 0.5), Color("3a3444"))
 		d.box(Vector3(x, 3.0, left.y - 2.6), Vector3(0.3, 7.0, 0.3), Color("2c2834"), 0.0, 0.35)
 	for up: float in [1.2, 9.2]:
-		d.box(Vector3(_tile(arena, 31, 0).x, up, left.y - 1.3), Vector3(57.0, 0.3, 0.5), Color("4a4458"))
-	for i in 29:
-		d.lit(Vector3(_tile(arena, 31, 0).x - 28.0 + i * 2.0, 9.5, left.y - 1.0), Vector3(0.22, 0.22, 0.22), Color("ffd060") if i % 2 else Color("ff5a9a"), 1.7)
+		d.box(Vector3(_tile(arena, 31, 0).x, up, left.y - 1.3), Vector3(21.0, 0.3, 0.5), Color("4a4458"))
+	for i in 11:
+		d.lit(Vector3(_tile(arena, 31, 0).x - 10.0 + i * 2.0, 9.5, left.y - 1.0), Vector3(0.22, 0.22, 0.22), Color("ffd060") if i % 2 else Color("ff5a9a"), 1.7)
 	for i in 3:  # popcorn, still warm
 		var at := _tile(arena, 30 + i * 3, 33)
 		d.box(Vector3(at.x, 1.2, at.y), Vector3(0.7, 0.5, 0.5), Color("c8322c"))
@@ -971,7 +971,7 @@ func _rotor(at: Vector2) -> void:
 ## The screen, its flicker on the lot, and the beam from the booth.
 func _projector() -> void:
 	var at := _tile(_arena, 31, 4)
-	var sheet := RoomBuilder.box(self, Rect2(at.x - 27.5, at.y - 1.2, 55.0, 0.1), 1.4, 7.6, Color("76728a"))
+	var sheet := RoomBuilder.box(self, Rect2(at.x - 10.0, at.y - 1.2, 20.0, 0.1), 1.4, 7.6, Color("76728a"))
 	_screen = sheet.material_override
 	RoomBuilder._glow_material(_screen, Color("6a70a0"), 0.4)
 	_shine = OmniLight3D.new()

@@ -1422,15 +1422,6 @@ func _check_promotion() -> void:
 	await wait(0.4)
 	await talk("quests", "q")
 	await shot("9_promotion")
-	if origin == "bruiser":
-		p.origin = "paragon"
-		await wait(0.3)
-		await shot("9_borrow")
-		await press("Learn Breach")
-		check(p.knows("breach") and p.signature == "breach", "A Paragon borrows a move")
-		p.origin = "bruiser"
-		p.skills.erase("breach")
-		await wait(0.3)
 	var path: String = {"bruiser": "headliner", "operator": "blademaster", "breaker": "dronemaster"}[origin]
 	check(Paths.lacking(p, path) != "", "Promotion asks for more of its main stats")
 	for need: String in GameData.paths[path].needs:

@@ -223,6 +223,8 @@ static func drop_from(sim: Simulation, e: SimActor) -> void:
 		items.append_array(Heist.spoils(e))
 	elif Errands.kind(sim) == "exchange":
 		items.append_array(Exchange.spoils(sim, e))
+	if Locker.here(sim):
+		items = Locker.as_sold(sim, items)
 	place(sim, e.pos, e.display_name, items)
 
 

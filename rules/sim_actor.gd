@@ -12,7 +12,7 @@ var is_player := false
 var group := 0  # players with the same number share XP and quests
 var origin := ""
 var arch := ""  # the arch class chosen at promotion
-var signature := ""  # the one move a Paragon borrowed
+var signature := ""  # the move a Paragon borrowed before quests taught them
 var owner_id := 0  # drones follow their owner
 var order_id := 0  # the enemy a drone was sent at
 var drone_power := 0  # the skill a drone was built with
@@ -104,6 +104,8 @@ var spell_left := 0
 var spell_of := 0
 var spells: Array = []  # and what waits: the routine, on whom, whether it is from renewing all buffs
 var cooldowns: Dictionary = {}
+var move_wait := 0  # ticks until the next move or spell, after an instant move
+var next_move: Array = []  # what was asked for meanwhile: the routine and on whom
 var flash_ticks := 0
 var combat_ticks := 0  # above zero means in combat
 var sickness := 0  # stacks that weaken repeated heals
@@ -125,6 +127,7 @@ var home := Vector2.ZERO
 var path: Array[Vector2] = []
 var waits := false  # stands still until someone acts against it
 var machine_share := 1.0  # how much of a drone's damage gets through
+var said_yes := false  # said yes at the terminal behind the Gatekeeper
 var past_door := false  # inside the room no magic gets into
 var wait_ticks := 0
 var lost_ticks := 0
@@ -617,7 +620,9 @@ func can_use(routine: String) -> bool:
 	var def: Dictionary = GameData.routines[routine]
 	if def.has("quest"):  # taught once, never raised
 		return quests_done.has(def.quest)
-	return origin in def.origins if def.has("origins") else knows(routine)
+	if def.has("origins"):  # one class has it from the start, and a Paragon may pick it up
+		return origin in def.origins or origin == "paragon" and quests_done.has(def.get("pick_quest", ""))
+	return knows(routine)
 
 func stance() -> Stance:
 	if attacking or cast_routine != "" or spell != "" or dash_target != 0:

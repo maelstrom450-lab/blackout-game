@@ -137,7 +137,7 @@ func _show_order(p: SimActor) -> void:
 	for id in path:
 		if p.quests_done.has(id) and not _finished:
 			continue
-		var rank := int(Quests.quest(id).rank)
+		var rank := Quests.rank_for(p, id)
 		if rank != at:
 			at = rank
 			var shade := Ui.GOLD if at <= p.rank() else Ui.DIM

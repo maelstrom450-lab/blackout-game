@@ -27,6 +27,7 @@
       "paragon": ["For a Paragon", "Everything costs more and stops at 90. The Lanternbrand is a two-handed sword, so put your points into Two-Hand and leave Shield alone. A one-hander and a shield work too, but then you fight without it. Pick one of the two, and raise the rest slowly."]
     }},
     {"name": "Staying alive", "text": [
+      ["One move at a time", "A move that costs endurance happens at once, and then your other moves and spells wait half a second. Press the next one early and it follows by itself. You keep swinging and walking meanwhile."],
       ["Healing", "You heal in full while standing still, at a quarter while walking and at an eighth while fighting. Recovery speeds up health, Focus speeds up Charge, and Rest speeds up endurance."],
       ["Mend", "Heals one person at once, but each use soon after another heals less, and you miss one swing. The Heal type key switches it to slow healing that keeps going in a fight. Choose before you head out: you can only switch on safe ground. The slow kind also counts how strong a caster your class is. It is one or the other: nobody can be healed at once while a slow heal is on them."],
       ["Med Gels", "Red Glowcaps heal a little. Put one in an Empty Vial, 4 credits, and it becomes a Med Gel. Ten of a kind share one slot."],
@@ -84,6 +85,7 @@
       ["Beacons", "There are six, worth 6,000 to 10,000 XP, but never more than a tenth of all the XP you have earned. So they pay more if you come later."]
     ]},
     {"name": "Your skills", "list": "skills"},
+    {"name": "Arch classes", "list": "arch"},
     {"name": "Places by rank", "list": "places"},
     {"name": "Keys", "list": "keys"}
   ],

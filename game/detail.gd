@@ -105,8 +105,9 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 		var h := 0.45 if RoomBuilder._hides_room(arena, r) else 1.5
 		for y in int(r.size.y / Arena.CELL):
 			for x in int(r.size.x / Arena.CELL):
-				heights[_tile(arena, r.position + Vector2(x + 0.5, y + 0.5) * Arena.CELL)] = h
-		if look != "town":
+				var spot := r.position + Vector2(x + 0.5, y + 0.5) * Arena.CELL
+				heights[_tile(arena, spot)] = 0.45 if RoomBuilder.panes(arena).any(func(p: Rect2) -> bool: return p.has_point(spot)) else h
+		if look != "town" and not RoomBuilder.panes(arena).any(func(p: Rect2) -> bool: return r.encloses(p)):
 			var top := h + (0.1 if arena.data.get("surface", {}).has("cap") else 0.0)
 			var own := Themes.wall_color(arena, r.get_center(), wall)
 			things._panels(r, top, style, own)

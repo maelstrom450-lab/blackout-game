@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228180647,
+                         "day":  "2026-12-28",
+                         "notes":  "• Special bonuses only come on weapons, shields, helmets, hoods, vests and coats, as in the original. New cloaks, mantles, bracers, gloves, boots and shoes are always plain. What you already have stays as it is.\n• The Amp shop no longer sells those plain pieces, and says what you really get: at least one random bonus.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228175028,
                          "day":  "2026-12-28",
                          "notes":  "• Beacons have a list. A new tab in the quest log shows every beacon by area, and which ones you have lit.\n• Pick your Med Gel and your Cell. Right-click either button and choose which kind it uses. The number on it then counts only that kind. Until you pick, it uses the biggest first, as before.\n• Nothing can be added to the Lanternbrand. No chips, no honing, no Loom work, and anything already on one is gone. Only shrines make it stronger. Its second look, from 4 shrines on, is much easier to see.\n• Top of the Class takes turns with its two big attacks and swings in between.\n• The Moth flies to a lamp only twice, at 60% and 30% of its health, and too fast to hit it all the way. Stand in its way, or hit it at the lamp.\n• The Listener in Cold Site 4 no longer casts Curse. It still slows you.\n• Far less flickering on signs, walls and floors, in every area.\n• Everyone who plays together needs this update."

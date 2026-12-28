@@ -83,6 +83,33 @@ static func land(sim: Simulation, a: SimActor) -> void:
 		_begin(sim, a, next[0], next[1])
 
 
+## Moves happen at once, so a short pause follows each of them. The last thing you ask for meanwhile comes right after it.
+static func holds(sim: Simulation, a: SimActor, routine: String, target: SimActor) -> bool:
+	if not a.is_player or a.move_wait <= 0 or a.stun_ticks > 0 or not paused(a, routine) or not a.can_use(routine) or int(a.cooldowns.get(routine, 0)) > a.move_wait:
+		return false
+	if not GameData.routines[routine].has("endurance") and (a.spell != "" or not takes_time(sim, a, routine, target)):
+		return false  # it waits behind the spell under way, or takes no time at all
+	a.next_move = [routine, target.id if target else 0]
+	return true
+
+
+## What the pause covers: moves and spells, not the lamp, Recall or a look at someone.
+static func paused(a: SimActor, routine: String) -> bool:
+	var def: Dictionary = GameData.routines.get(routine, {})
+	return a.move_wait > 0 and (def.has("endurance") or float(def.get("charge", 0.0)) > 0.0) and not routine in ["lamp", "recall", "identify"]
+
+
+static func pause(sim: Simulation, a: SimActor) -> void:
+	if a.move_wait <= 0:
+		return
+	a.move_wait -= 1
+	if a.move_wait == 0 and a.next_move:
+		var next := a.next_move
+		a.next_move = []
+		sim._request_cast(a, next[0], sim.find(next[1]))
+
+
 static func stop(a: SimActor) -> void:
+	a.next_move = []
 	a.spell = ""
 	a.spells.clear()

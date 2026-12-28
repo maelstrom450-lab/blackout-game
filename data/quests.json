@@ -15,7 +15,7 @@
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "undercity_boss",
     "reactor_clear", "reactor_find",
-    "gatekeeper", "longest_jump", "open_line",
+    "gatekeeper", "first_through", "deep_cut", "short_fuse", "longest_jump", "open_line", "whole_choir", "second_knock",
     "reactor_boss",
     "docks_clear", "docks_find", "docks_boss",
     "vault_clear", "vault_find", "vault_boss",
@@ -67,7 +67,7 @@
       "reward": {"xp_share": 0.12, "credits": 160, "skill": "recovery", "also": ["focus", "rest"]}
     },
     "last_act_bruiser": {
-      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["bruiser"],
+      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["bruiser"], "no_paragon": true,
       "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Taunt, darling: how to make a whole room look at you.",
       "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
       "reward": {"xp_share": 0.14, "credits": 180, "skill": "taunt"}
@@ -177,7 +177,7 @@
       "reward": {"xp_share": 0.2, "credits": 50, "skill": "slow"}
     },
     "roar": {
-      "giver": "orrin", "name": "Louder than the furnaces", "rank": 4, "only": ["bruiser"],
+      "giver": "orrin", "name": "Louder than the furnaces", "rank": 4, "only": ["bruiser"], "no_paragon": true,
       "text": "Half of a fight is making them flinch. The other half is your shield. The foundry's crew carry signal horns, the loud kind. Bring me five, and I'll teach you Warcry and how to use a shield.",
       "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Signal horn", "chance": 0.5},
       "reward": {"xp_share": 0.08, "credits": 150, "skill": "warcry", "also": ["shielding"]}
@@ -244,7 +244,7 @@
     },
     "longest_jump": {
       "giver": "orrin", "name": "The longest jump", "rank": 14, "only": ["operator"], "paths": ["blademaster"],
-      "text": "Two blades, and you still walk up to people. I can teach you Breach: one leap, and you land in the middle of them. The reactor's crew wear jump springs in their boots. Bring me five pairs, and leave the crew where you found them.",
+      "text": "All that steel, and you still walk up to people. I can teach you Breach: one leap, and you land in the middle of them. The reactor's crew wear jump springs in their boots. Bring me five pairs, and leave the crew where you found them.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Jump spring", "chance": 0.5},
       "reward": {"xp_share": 0.2, "credits": 900, "skill": "breach"}
     },
@@ -254,9 +254,39 @@
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Arc coil", "chance": 0.5},
       "reward": {"xp_share": 0.2, "credits": 900, "skill": "arc_field"}
     },
+    "whole_choir": {
+      "giver": "orrin", "name": "The whole choir", "rank": 14, "only": ["paragon"],
+      "text": "You have a bit of everybody in you. Time all of them shouted at once. The reactor's crew call each other over the turbines with throat mikes. Bring me five, and I'll teach you Warcry.",
+      "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Throat mike", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "warcry"}
+    },
+    "first_through": {
+      "giver": "orrin", "name": "First through the door", "rank": 13, "only": ["paragon"],
+      "text": "Bruisers don't walk into a fight. They arrive. You can learn that too, if you stop thinking about the door. Go into the Undercity Blocks and be the first one through, fifteen times. Then I'll teach you Rush.",
+      "goal": {"kind": "kill", "map": "undercity", "count": 15},
+      "reward": {"xp_share": 0.2, "credits": 900, "move": "rush"}
+    },
+    "deep_cut": {
+      "giver": "orrin", "name": "The deep cut", "rank": 13, "only": ["paragon"],
+      "text": "A clean hit is over when it lands. A mean one keeps going. Practice on twenty in the Undercity Blocks, and come back with your blade dirty. Then I'll teach you Rend.",
+      "goal": {"kind": "kill", "map": "undercity", "count": 20},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "rend"}
+    },
+    "short_fuse": {
+      "giver": "teodor", "name": "Short fuse", "rank": 13, "only": ["paragon"],
+      "text": "Your nerves are slower than your hands. I can fix that, and it only tingles for a week. The reactor's crew run on pacer chips. Bring me five, and you'll learn Quicken.",
+      "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Pacer chip", "chance": 0.5},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "quicken"}
+    },
+    "second_knock": {
+      "giver": "orrin", "name": "The second knock", "rank": 14, "only": ["paragon"],
+      "text": "Hit something hard enough and it gets hit again, a moment after you have let go. Most people never notice. Beat twenty in the Reactor Ring, and pay attention. After that I can teach you Aftershock.",
+      "goal": {"kind": "kill", "map": "reactor", "count": 20},
+      "reward": {"xp_share": 0.2, "credits": 900, "skill": "aftershock"}
+    },
     "gatekeeper": {
       "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_3",
-      "text": "This one is only for people who want to become a Paragon: to start over and learn every class's skills. For that you must beat the Gatekeeper, past the Threshold. Everything you wear and carry stays at the door, so bring credits: a trader inside sells new gear. Your buffs end at his door too. He won't attack until you do. Go before you choose what you become, because afterwards it is too late.",
+      "text": "This one is only for people who want to become a Paragon: to start over and learn every class's skills. For that you must beat the Gatekeeper, past the Threshold. Everything you wear and carry stays at the door, so bring credits: a trader inside sells new gear. Your buffs end at his door too. He won't attack until you do, but his door shuts behind you, and you can't recall: you win, or you die. If you die anywhere in there, you wake up at home and what you bought is gone. If you win, read the terminal in his room. Go before you choose what you become, because afterwards it is too late.",
       "goal": {"kind": "kill", "map": "threshold", "count": 1, "tier": "boss"},
       "reward": {"xp_share": 0.2, "credits": 1500}
     },

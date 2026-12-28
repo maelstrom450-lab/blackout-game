@@ -129,6 +129,8 @@ func _step() -> void:
 	speaker = 0
 	if place:
 		Errands.step(self)
+	if arena and arena.no_magic.has_area():
+		Locker.step(self)
 	_remove_dead()
 	if _going_home:
 		_going_home = false
@@ -607,6 +609,7 @@ func _update(a: SimActor) -> void:
 				return
 	_update_wind_up(a)
 	if a.is_player:
+		Spells.pause(self, a)
 		Spells.step(self, a)
 	_update_attack(a)
 	if active and a.buff_sum("arc_field") > 0:
@@ -1000,7 +1003,7 @@ func _pay_damage(by: SimActor, t: SimActor, damage: float) -> void:
 
 ## With enough luck, a killing blow sometimes leaves you at half health in a safe place instead.
 func _lucky(t: SimActor) -> bool:
-	if not t.is_player or not respawn_players or t.luck < int(GameData.num("luck_needed")) or Shaft.here(self) or rng.randf() >= GameData.num("luck_chance"):
+	if not t.is_player or not respawn_players or t.luck < int(GameData.num("luck_needed")) or Shaft.here(self) or Locker.here(self) or rng.randf() >= GameData.num("luck_chance"):
 		return false
 	@warning_ignore("integer_division")
 	t.luck = t.luck / 2
@@ -1040,11 +1043,13 @@ func _check_death(t: SimActor, killer: SimActor) -> void:
 		var free := mini(t.xp_free, lost * 10)
 		t.xp_total -= lost * 10
 		t.xp_free -= free
-		Remains.leave(self, t, Site.body_spot(self, t.pos), lost * 10, free)
+		Remains.leave(self, t, arena.spawn if Locker.here(self) and arena.no_magic.has_point(t.pos) else Site.body_spot(self, t.pos), lost * 10, free)
 		_send_back(t)
 		t.hp = t.health_max
 		if Shaft.here(self):
 			Shaft.lost(self)
+		if Locker.here(self):
+			Locker.lost(self, t)
 		return
 	t.alive = false
 	killer.kills += 1
@@ -1138,10 +1143,15 @@ func _grant_xp(a: SimActor, tenths: int) -> void:
 # --- Routines ---------------------------------------------------------------
 
 func _request_cast(a: SimActor, routine: String, target: SimActor) -> void:
+	if Spells.holds(self, a, routine, target):
+		return
 	if Spells.takes_time(self, a, routine, target):
 		Spells.ask(self, a, routine, target)
-	else:
-		cast_now(a, routine, target)
+		return
+	var ready := not a.cooldowns.has(routine)
+	cast_now(a, routine, target)
+	if a.is_player and ready and a.cooldowns.has(routine) and GameData.routines[routine].has("endurance"):
+		a.move_wait = GameData.ticks(GameData.num("move_pause"))
 
 
 func cast_now(a: SimActor, routine: String, target: SimActor) -> void:
@@ -1850,19 +1860,22 @@ func _maybe_call(e: SimActor, t: SimActor) -> void:
 	var help: Dictionary = GameData.enemies.help
 	if e.called or arena.spawns.is_empty() or not e.tier in help.tiers or e.rank() < int(help.from_rank) or e.hp > e.health_max * float(help.below_health):
 		return
+	var near: Array[SimActor] = []
+	for o in actors:
+		if o != e and o.alive and o.team == e.team and not o.waits and o.mind in [SimActor.Mind.WANDER, SimActor.Mind.RETURN] and o.tier != "boss" and o.pos.distance_to(e.pos) <= float(help.range):
+			near.append(o)
+	if near.is_empty():
+		return  # nobody shouts to an empty room
 	e.called = true
 	if rng.randf() >= float(help.chance) or Contracts.mod(self, "no_help", 0.0) > 0.0:
 		return
-	var near: Array[SimActor] = []
-	for o in actors:
-		if o != e and o.alive and o.team == e.team and o.mind == SimActor.Mind.WANDER and o.tier != "boss" and o.pos.distance_to(e.pos) <= float(help.range):
-			near.append(o)
 	near.sort_custom(func(x: SimActor, y: SimActor) -> bool: return x.pos.distance_squared_to(e.pos) < y.pos.distance_squared_to(e.pos))
 	for o in near.slice(0, int(help.most)):
 		o.mind = SimActor.Mind.CHASE
 		o.target_id = t.id
 		o.path.clear()
 		o.lost_ticks = 0
+		o.ignore_ticks = 0
 	_emit("call", {"actor": e.id, "name": e.display_name, "count": mini(near.size(), int(help.most))})
 
 

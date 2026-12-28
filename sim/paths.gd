@@ -17,9 +17,39 @@ static func has_labs(a: SimActor) -> bool:
 	return a.wings.has(GameData.path_rules.after_wing) or a.quests_done.has(GameData.path_rules.paragon_after)
 
 
-## A Paragon who is back at this rank learns one move of another class.
-static func can_borrow(a: SimActor) -> bool:
-	return a.origin == "paragon" and a.signature == "" and a.rank() >= int(GameData.path_rules.from_rank) and has_labs(a)
+## The moves of the arch classes. A Paragon learns only a few of them, from quests, when others choose an arch class.
+static func is_pick(a: SimActor, skill: String) -> bool:
+	return a.origin == "paragon" and skill in GameData.path_rules.signatures
+
+
+## What a quest teaches: a skill, or a move that has no level.
+static func lesson(q: Dictionary) -> String:
+	return q.reward.get("skill", q.reward.get("move", ""))
+
+
+static func has(a: SimActor, s: String) -> bool:
+	return a.knows(s) or GameData.routines.has(s) and a.can_use(s)
+
+
+static func name_of(s: String) -> String:
+	return GameData.stat_name(s) if GameData.skills.has(s) else GameData.move_name(s)
+
+
+static func text_of(s: String) -> String:
+	return str((GameData.skills if GameData.skills.has(s) else GameData.routines)[s].text)
+
+
+## How many of them a Paragon knows or is working for, apart from this one.
+static func picked(a: SimActor, but := "") -> int:
+	var out := 0
+	for s: String in GameData.path_rules.signatures:
+		if s != but and (has(a, s) or a.quests.keys().any(func(q: String) -> bool: return lesson(GameData.quests[q]) == s)):
+			out += 1
+	return out
+
+
+static func may_pick(a: SimActor, skill: String) -> bool:
+	return has(a, skill) or picked(a, skill) < int(GameData.path_rules.picks)
 
 
 ## What a path still asks for: your own points in its two main stats. Gear and buffs do not count.
@@ -43,12 +73,12 @@ static func open_to(a: SimActor) -> Array[String]:
 	return out
 
 
-## A new Private with every basic skill. What was worn goes to storage, or stays in the pack if that is full.
+## A new Private with every basic skill, who has the Cold Sites and their perk points ahead again, as in the original. What was worn goes to storage, or stays in the pack if that is full.
 static func _start_over(sim: Simulation, a: SimActor) -> void:
 	var fresh := ActorFactory.player("paragon")
 	fresh.id = a.id
 	fresh.display_name = "Paragon" if a.display_name == a.class_title() else a.display_name
-	for key: String in ["credits", "face", "found", "shrines", "explored", "wings", "perks", "offer_seed", "contracts_done", "depth_best", "kills", "deaths", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
+	for key: String in ["credits", "face", "found", "shrines", "explored", "offer_seed", "contracts_done", "depth_best", "kills", "deaths", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
 		fresh.set(key, a.get(key))
 	fresh.pack = a.pack
 	fresh.storage = a.storage
@@ -71,14 +101,18 @@ static func grow_blade(a: SimActor) -> void:
 	a.touch()
 
 
+## Out of the Gatekeeper's room and into a new life, at the starting spot of the Station.
+static func ascend(sim: Simulation, a: SimActor) -> void:
+	Locker.give_back(a)
+	_start_over(sim, a)
+	sim.send_home(sim.find(a.id))
+
+
 static func promote(sim: Simulation, a: SimActor, id: String) -> void:
-	var who := sim.arena.near(sim.arena.npcs, a.pos) if sim.arena else {}
-	if not who.is_empty() and who.key == GameData.path_rules.giver and can_borrow(a) and id in GameData.path_rules.signatures and not a.knows(id):
-		a.signature = id
-		a.skills[id] = int(GameData.quest_rules.new_skill)
-		a.touch()
-		sim._emit("quest", {"actor": a.id, "text": "You learned %s" % GameData.stat_name(id), "detail": str(GameData.skills[id].text), "skill": id})
+	if id == "light":
+		Locker.ask(sim, a)
 		return
+	var who := sim.arena.near(sim.arena.npcs, a.pos) if sim.arena else {}
 	if who.is_empty() or who.key != GameData.path_rules.giver or not can_choose(a) or not id in open_to(a):
 		sim._reject(a, "You can't choose that here")
 		return

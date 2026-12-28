@@ -21,7 +21,7 @@ func build() -> void:
 func refresh() -> void:
 	var p := main.player()
 	var ids := Quests.from(p, npc.key)
-	var fresh := str(ids) + str(p.quests) + p.origin + p.arch + p.signature + str(Paths.can_borrow(p)) + str(p.attributes) + str(p.wings.size())
+	var fresh := str(ids) + str(p.quests) + p.origin + p.arch + str(p.attributes) + str(p.wings.size())
 	if fresh == _key:
 		return
 	_key = fresh
@@ -43,16 +43,8 @@ func refresh() -> void:
 			l.custom_minimum_size.x = 530
 	elif npc.key == GameData.path_rules.giver and Paths.unpromoted(p) and p.rank() >= int(GameData.path_rules.from_rank):
 		Ui.label(_list, "Beat %s, and you can choose what you become. Warden Teel has the way down." % GameData.maps[GameData.path_rules.after_wing].name, 14, Color("ffd27a"))
-	if npc.key == GameData.path_rules.giver and Paths.can_borrow(p):
-		Ui.label(_list, "Learn one move from another class. This is for good.", 15, Color("ffd27a"))
-		for id: String in GameData.path_rules.signatures:
-			if p.knows(id):
-				continue
-			var top := Ui.row(Ui.panel(_list))
-			var l := Ui.label(top, "%s: %s" % [GameData.stat_name(id), GameData.skills[id].text], 13, Color("cbd6df"))
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			Ui.button(top, "Learn " + GameData.stat_name(id), func() -> void: main.command(SimCommand.Type.PROMOTE, id))
+	if npc.key == GameData.path_rules.giver and Paths.unpromoted(p) and p.rank() < int(GameData.path_rules.from_rank):
+		Ui.label(_list, "At %s you choose an arch class here. The Field guide shows them all, under Arch classes." % GameData.rank_names[int(GameData.path_rules.from_rank)], 13, Ui.DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if ids.is_empty():
 		Ui.label(_list, "Nothing for you right now. Come back at a higher rank.", 14, Ui.DIM)
 	for id in ids:
@@ -75,7 +67,10 @@ static func entry(parent: Node, p: SimActor, id: String, main: GameMain, at_give
 			Ui.button(top, "Drop", func() -> void: main.command(SimCommand.Type.QUEST_DROP, id))
 	elif at_giver:
 		Ui.button(top, "Accept", func() -> void: main.command(SimCommand.Type.QUEST_ACCEPT, id))
-	for line: Array in [[q.text, Color("cbd6df")], [Quests.goal_text(id), Color("8fc4e8")], ["Reward: " + Quests.reward_text(p, id), Ui.GOOD]]:
+	var lines := [[q.text, Color("cbd6df")], [Quests.goal_text(id), Color("8fc4e8")], ["Reward: " + Quests.reward_text(p, id), Ui.GOOD]]
+	if Paths.is_pick(p, Paths.lesson(q)):
+		lines.append(["This is one of the %d signature moves a Paragon can learn, for good. %s: %s" % [int(GameData.path_rules.picks), Paths.name_of(Paths.lesson(q)), Paths.text_of(Paths.lesson(q))], Color("ffb27a")])
+	for line: Array in lines:
 		var l := Ui.label(box, line[0], 13, line[1])
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 530

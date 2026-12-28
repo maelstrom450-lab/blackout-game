@@ -26,6 +26,8 @@ static func carrier(arena: Arena, key: String) -> String:
 
 ## Why this gate won't open for you here, or nothing if it will.
 static func blocked(arena: Arena, a: SimActor, g: Dictionary) -> String:
+	if g.key == Locker.KEY:
+		return "" if (a.pos - (g.pos as Vector2)).dot(g.inward) < 0.0 else "Shut until one of you is dead"
 	if (a.pos - (g.pos as Vector2)).dot(g.inward) > 0.0:
 		return ""
 	if g.key == Shrines.KEY:
@@ -42,11 +44,15 @@ static func use(sim: Simulation, a: SimActor) -> void:
 	if g.is_empty():
 		return
 	var why := blocked(sim.arena, a, g)
+	if g.key == Locker.KEY and why == "":
+		why = Locker.busy(sim, a)
 	if why != "":
 		sim._reject(a, why)
 		return
 	sim.arena.set_gate(g, true)
-	if g.key == Shrines.KEY:  # it shuts again when everyone leaves the area
+	if g.key == Locker.KEY:
+		sim._emit("info", {"sound": "door", "text": "The last door is open. Nobody is forcing you"})
+	elif g.key == Shrines.KEY:  # it shuts again when everyone leaves the area
 		sim._emit("info", {"sound": "door", "text": "The red door knows you"})
 	elif g.key == "":
 		a.opened[g.id] = true
@@ -67,7 +73,7 @@ static func restore(sim: Simulation) -> void:
 ## Whoever holds them shut comes back with the boss.
 static func relock(sim: Simulation) -> void:
 	for g in sim.arena.gates:
-		if g.key != "":
+		if g.key != "" and g.key != Locker.KEY:
 			sim.unlocked.erase(g.id)
 			sim.arena.set_gate(g, false)
 	for n in sim.arena.spawns.size():

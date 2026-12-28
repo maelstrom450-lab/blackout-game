@@ -47,6 +47,7 @@ func sturdy(a: SimActor, health := 99999) -> void:
 
 
 func order(sim: Simulation, a: SimActor, type: SimCommand.Type, key := "", target := 0, value := 0) -> void:
+	a.move_wait = 0
 	sim.send(SimCommand.make(type, a.id, key, target, value))
 	sim.step()
 	while type == SimCommand.Type.CAST and a.spell != "":  # no waiting for the hands, except where that is the test
@@ -1352,6 +1353,20 @@ func _test_hexes() -> void:
 		map._maybe_call(hurt, walker)
 		came = came or pal.mind == SimActor.Mind.CHASE
 	check(came, "A hurt enemy brings a friend")
+	for far in map.actors:
+		if far != hurt and far.team == 1:
+			far.pos = hurt.pos + Vector2(40, 0)
+	map.events.clear()
+	hurt.called = false
+	for i in 20:
+		map._maybe_call(hurt, walker)
+	check(not hurt.called and not map.events.any(func(ev: Dictionary) -> bool: return ev.type == "call"), "With nobody in earshot it does not shout")
+	pal.pos = hurt.pos + Vector2(1, 0)
+	pal.mind = SimActor.Mind.RETURN
+	for i in 20:
+		hurt.called = false
+		map._maybe_call(hurt, walker)
+	check(pal.mind == SimActor.Mind.CHASE and map.events.any(func(ev: Dictionary) -> bool: return ev.type == "call" and ev.count == 1), "One on its way back to its spot hears it too")
 
 
 ## Every place has people of its own, first kills count by kind, and danger is judged the way fights go.
@@ -1679,6 +1694,10 @@ func _test_shrines() -> void:
 		var room := range(-2, 3).all(func(x: int) -> bool: return arena.is_open(Vector2i((spot.pos + Vector2(g.inward.y, g.inward.x).abs() * x).floor())))
 		check_quiet(room and not arena.is_open(Vector2i(g.pos.floor())), "%s: the room is open and its door shut" % map)
 		check_quiet(arena.find_way(arena.spawn, spot.pos).is_empty() or not arena.walkable(front, spot.pos, false), "%s: only the door leads in" % map)
+		if map.begins_with("wing") or map in ["foundry", "dam"]:  # you can have it before the boss, without opening a thing
+			check_quiet(not arena.find_way(arena.spawn, front).is_empty(), "%s: the red door is behind a locked one" % map)
+		for s in arena.spawns:
+			check_quiet(s.tier != "boss" or not arena.sees(s.pos, front) or s.pos.distance_to(front) > 35.0, "%s: the red door is in the boss's room" % map)
 		for h in arena.gates:
 			arena.set_gate(h, true)
 		check_quiet(arena.walkable(front, spot.pos, false), "%s: with the door open you can walk in from %s" % [map, str(front)])
@@ -1793,20 +1812,44 @@ func _test_promotion() -> void:
 	old.quests_done.gatekeeper = 1
 	old.credits = 500
 	old.found = {"drains 0": true, "drains 1": true}
+	old.perks.health = 1
 	var worn := old.worn.size()
 	order(sim, old, SimCommand.Type.PROMOTE, "paragon")
 	var again := sim.find(old.id)
 	check(again.origin == "paragon" and again.rank() == 0 and again.credits == 500 and again.storage.size() == worn, "A Paragon starts over, with credits and old gear in storage")
-	check(again.main_item().weapon_value() == 15 and again.knows("mend") and again.can_use("rush"), "The Lanternbrand starts at 15, and every basic skill is known")
+	check(again.main_item().weapon_value() == 15 and again.knows("mend") and not again.can_use("rush"), "The Lanternbrand starts at 15, and every basic skill is known, but not Rush")
+	check(again.wings.is_empty() and again.perks.is_empty() and Descent.points(again) == 0 and Descent.next(again) == "wing_1", "The Cold Sites and their perk points start over too")
 	check(again.stat_cap("blades") == 90 and again.stat_cap("muscle") == 90 and int(again.aptitude("blades").d) == 6, "Stats stop at 90 and cost more")
 	again.quests_done.gatekeeper = 1
 	again.xp_total = GameData.rank_xp[14] * 10
 	check(not Paths.can_choose(again), "Only once")
-	check(Quests.mark(again, "q") == "?", "The Captain has a move to teach a Paragon")
 	order(sim, again, SimCommand.Type.PROMOTE, "arc_field")
-	order(sim, again, SimCommand.Type.PROMOTE, "breach")
-	check(again.knows("arc_field") and not again.knows("breach") and SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(again)))).signature == "arc_field", "It learns Arc Field, and only that")
+	check(not again.knows("arc_field"), "Nobody hands a Paragon a signature move, there are quests for them")
+	var taught := {}
+	for id: String in GameData.quests:
+		var skill := Paths.lesson(GameData.quests[id])
+		if Quests.is_open(again, id) and Paths.is_pick(again, skill):
+			taught[skill] = id
+	check(taught.size() == GameData.path_rules.signatures.size(), "Each signature move has a quest at Colonel: %s" % ", ".join(taught.keys()))
+	again.quests_done[taught.rush] = 1
+	check(again.can_use("rush") and Paths.picked(again) == 1 and not Quests.is_open(again, taught.rush) and Quests.rank_for(again, taught.rush) == 13, "A Paragon who does the quest for Rush can use it, and it is one of the two")
+	check(GuideWindow.source(again, "rush") == "Known", "The preview knows it too")
+	again.quests_done.erase(taught.rush)
+	var tough := ActorFactory.player("bruiser")
+	check(tough.can_use("rush") and not Quests.suits(tough, GameData.quests[taught.rush]), "Bruisers have Rush from the start and need no quest for it")
+	again.quests[taught.breach] = 0
+	again.skills.arc_field = 4
+	again.touch()
+	check(Quests.is_open(again, taught.warcry) == false and Quests.suits(again, GameData.quests[taught.breach]) and Quests.path(again).has(taught.breach) and not Quests.path(again).has(taught.rend), "Two are the most, and a quest under way counts")
+	again.quests.clear()
+	check(Quests.is_open(again, taught.warcry), "Dropping it gives the choice back")
+	again.xp_total = GameData.rank_xp[12] * 10
+	again.touch()
+	check(not taught.values().any(func(id: String) -> bool: return Quests.is_open(again, id)), "None of them before Lieutenant Colonel, not even Precision")
+	again.xp_total = GameData.rank_xp[14] * 10
+	again.touch()
 	_test_old_paragon()
+	_test_paragon_moves()
 	var copy := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(again))))
 	check(copy.origin == "paragon" and copy.main_item().weapon_value() == 15, "A Paragon is saved")
 	var field := Simulation.new(5, true, true)
@@ -1836,6 +1879,50 @@ func _test_promotion() -> void:
 	for i in 120:
 		j.step()
 	check(not victim.alive and big.kills == 1, "Bleeding can kill, and counts as yours")
+
+
+## Taunt, Rush and early Warcry went back to the Bruiser alone.
+func _test_paragon_moves() -> void:
+	var had := ActorFactory.newcomer("paragon")
+	had.xp_total = GameData.rank_xp[14] * 10
+	had.xp_free = 50
+	had.wings.wing_3 = true
+	var paid := 0
+	for s: String in {"taunt": 20, "warcry": 31}:
+		had.skills[s] = int(GameData.quest_rules.new_skill)
+		while had.stat_base(s) < int({"taunt": 20, "warcry": 31}[s]):
+			paid += had.raise_cost(s) * 10
+			had.skills[s] += 1
+	had.quests = {"roar": 2, "lights_on": 0}
+	had.quests_done.one_good_cut = 1
+	had.skills.precision = 9
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.pack_actor(had)))
+	saved.version = 14
+	var now := SaveGame.unpack_actor(saved)
+	check(not now.knows("taunt") and not now.knows("warcry") and not now.can_use("rush") and paid > 0 and now.xp_free == 50 + paid and now.xp_total == had.xp_total, "An older Paragon loses Taunt, Warcry and Rush and gets %d XP back" % (paid / 10))
+	check(now.quests.keys() == ["lights_on"] and now.wings.has("wing_3"), "The quest for Warcry goes with it, and what they did in the Cold Sites stays")
+	var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(now))))
+	check(again.xp_free == now.xp_free, "Only once")
+	check(not Quests.is_open(now, "roar") and not Quests.is_open(now, "last_act_bruiser") and Quests.is_open(now, "last_act_operator") and Quests.is_open(now, "whole_choir"), "Warcry has a quest of its own at Colonel")
+	check(now.knows("precision"), "Someone at Colonel keeps Precision")
+	saved.xp_total = GameData.rank_xp[11] * 10
+	var low := SaveGame.unpack_actor(saved)
+	check(not low.knows("precision") and low.xp_free > now.xp_free and not low.quests_done.has("one_good_cut"), "A lower one gives it back and can do the quest again later")
+	now.xp_total = GameData.rank_xp[13] * 10
+	now.touch()
+	check(not Quests.is_open(now, "whole_choir") and not Quests.is_open(ActorFactory.typical("bruiser", 15), "whole_choir"), "Not sooner, and for nobody else")
+	var sim := Simulation.new(6, true, false, "station")
+	sim.add(now, Vector2.ZERO)
+	for s in Quests._new_skills(now, GameData.quests.whole_choir.reward):
+		now.skills[s] = int(GameData.quest_rules.new_skill)
+	check(SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(now)))).knows("warcry"), "and once learned it stays")
+	var strong := ActorFactory.newcomer("bruiser")
+	strong.skills.taunt = 20
+	strong.skills.warcry = 20
+	saved = JSON.parse_string(JSON.stringify(SaveGame.pack_actor(strong)))
+	saved.version = 14
+	var bruiser := SaveGame.unpack_actor(saved)
+	check(bruiser.stat_base("taunt") == 20 and bruiser.stat_base("warcry") == 20 and bruiser.can_use("rush"), "A Bruiser keeps all three")
 
 
 ## A Paragon from before the Lanternbrand took both hands gets back what One-Hand and Shield cost, once, and keeps all gear.
@@ -2247,7 +2334,42 @@ func _test_tempo() -> void:
 
 
 ## Toxin, Aftershock, Quicken, Arc Field, Taunt, Breach, Bracing and Patchwork.
+## Half a second between instant moves, and an early press is kept.
+func _move_pause() -> void:
+	var sim := Simulation.new(5)
+	var p := sim.add(ActorFactory.typical("bruiser", 6), Vector2.ZERO)
+	var e := sim.add(ActorFactory.enemy("elite", 14), Vector2(1.4, 0))
+	e.mind = SimActor.Mind.NONE
+	p.skills.sweep = 40
+	p.skills.taunt = 40
+	p.touch()
+	p.endurance = 100.0
+	p.charge = p.charge_max
+	sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, "sweep"))
+	sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, "taunt"))
+	sim.send(SimCommand.make(SimCommand.Type.ATTACK, p.id, "", e.id))
+	sim.step()
+	check(p.cooldowns.has("sweep") and not p.cooldowns.has("taunt") and p.attacking, "Two moves at once: the second waits, and you keep swinging")
+	var ticks := 0
+	while not p.cooldowns.has("taunt") and ticks < 40:
+		sim.step()
+		ticks += 1
+	check(absi(ticks - 10) <= 1, "The early press follows after half a second (%.2f)" % (ticks * Simulation.DT))
+	for i in 10:
+		sim.step()
+	sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, "sweep"))
+	sim.step()
+	check(p.next_move.is_empty(), "A move with its own cooldown still running is refused, not kept")
+	p.move_wait = 10
+	sim.send(SimCommand.make(SimCommand.Type.CAST, p.id, "plating", p.id))
+	sim.step()
+	check(p.spell == "" and p.next_move == ["plating", p.id], "Spells wait for it too")
+	sim._stun(p, 0.2)
+	check(p.next_move.is_empty(), "A stun calls it off")
+
+
 func _test_signature() -> void:
+	_move_pause()
 	var sim := Simulation.new(5)
 	sim.regen_enabled = false
 	var p := sim.add(ActorFactory.typical("operator", 10), Vector2.ZERO)
@@ -6322,6 +6444,109 @@ func _test_threshold() -> void:
 	check(keeper.mind == SimActor.Mind.CHASE, "and any spell against him starts it too")
 	sim.travel("station")
 	check(p.main_item().id == weapon and p.worn.size() == worn.size() and p.left.is_empty() and p.pack.size() == worn.size() + 1, "Outside, your own gear is back on and the new set is in your pack")
+	_threshold_end()
+
+
+## His room lets nobody out until one of them is dead, and after the win a light makes you a Paragon.
+func _threshold_end() -> void:
+	var sim := Simulation.new(6, true, false, "station")
+	var p := sim.add(ActorFactory.typical("bruiser", 13), Vector2.ZERO)
+	var worn := p.worn.duplicate()
+	var weapon := p.main_item().id
+	sim.travel("threshold")
+	p.worn.main = Item.make("blade", 2)
+	p.touch()
+	for a in sim.actors:
+		if a.team == 1 and a.tier != "boss":
+			a.alive = false
+	sim.step()
+	var keeper := Gates.guard(sim)
+	var doors := sim.arena.gates.filter(func(g: Dictionary) -> bool: return g.key == Locker.KEY)
+	check(doors.size() > 0 and doors.all(func(g: Dictionary) -> bool: return not g.open) and sim.arena.tall.has(doors[0].rect), "His door is shut until someone opens it")
+	var front: Vector2 = doors[0].pos - doors[0].inward * 1.8
+	p.pos = front
+	order(sim, p, SimCommand.Type.OPEN_GATE)
+	for i in 40:
+		sim.step()
+	check(doors[0].open, "It stays open while you stand in front of it")
+	var hunter := keeper  # nobody else is left in this test
+	var was := [hunter.pos, hunter.mind]
+	hunter.pos = front
+	hunter.mind = SimActor.Mind.CHASE
+	check(Locker.busy(sim, p) != "", "It won't open while something is after you")
+	hunter.pos = was[0]
+	hunter.mind = was[1]
+	p.pos = front - doors[0].inward * 3.0
+	for i in 3:
+		sim.step()
+	check(not doors[0].open, "and shuts when you walk away")
+	p.pos = front
+	order(sim, p, SimCommand.Type.OPEN_GATE)
+	sim.apply_buff(p, p, "sharpen", 40)
+	p.pos = doors[0].pos
+	sim.step()
+	p.pos = keeper.pos + Vector2(1.2, 0.4)
+	for i in 3:
+		sim.step()
+	p.hp = p.health_max
+	p.charge = p.charge_max
+	order(sim, p, SimCommand.Type.CAST, "sharpen", p.id)
+	order(sim, p, SimCommand.Type.CAST, "plating", p.id)
+	for i in 1800:
+		sim.step()
+	check(p.hp == p.health_max and keeper.mind != SimActor.Mind.CHASE and keeper.pos.distance_to(keeper.home) < 0.6, "He waits for a minute and a half, with you right in front of him and casting")
+	check(doors.size() > 0 and doors.all(func(g: Dictionary) -> bool: return not g.open), "His %d doors shut behind you" % doors.size())
+	p.cooldowns.clear()
+	p.charge = p.charge_max
+	order(sim, p, SimCommand.Type.CAST, "recall", p.id)
+	check(p.find_buff("recall") == null, "No Recall in there")
+	p.pos = sim.arena.npcs[-1].pos + Vector2(0, 1)
+	order(sim, p, SimCommand.Type.PROMOTE, "light")
+	check(not p.said_yes, "The terminal is dead while he lives")
+	keeper.hp = 0.0
+	sim._check_death(keeper, p)
+	for i in 45:
+		sim.step()
+	check(Locker.won(sim) and doors.all(func(g: Dictionary) -> bool: return g.open) and p.quests_done.has("gatekeeper") and sim.arena.is_safe(p.pos), "He is dead: the doors open, the room is safe and there is nothing to hand in")
+	p.pos = sim.arena.light
+	sim.step()
+	check(p.origin == "bruiser", "The light alone does nothing")
+	p.pos = sim.arena.npcs[-1].pos + Vector2(0, 1)
+	order(sim, p, SimCommand.Type.PROMOTE, "light")
+	check(p.said_yes and sim.arena.npcs[-1].pos.distance_to(sim.arena.light) > 2.0, "You have to say yes at the terminal first")
+	var bought := p.worn.size()
+	p.pos = sim.arena.light
+	sim.step()
+	sim.step()
+	var risen := sim.find(p.id)
+	check(risen.origin == "paragon" and risen.rank() == 0 and sim.arena.map_id == "station" and risen.pos.distance_to(sim.arena.spawn) < 4.0, "Then it takes you to the Station as a Paragon and a Private")
+	check(risen.left.is_empty() and (risen.storage + risen.pack).any(func(i: Item) -> bool: return i.id == weapon) and (risen.storage + risen.pack).size() >= worn.size() + bought, "with your old gear and the new set put away")
+	sim = Simulation.new(7, true, false, "station")
+	p = sim.add(ActorFactory.typical("bruiser", 13), Vector2.ZERO)
+	bought = p.worn.size()
+	sim.cleared["threshold 3"] = 1 << 30
+	sim.travel("threshold")
+	sim.travel("station")
+	check(not sim.cleared.has("threshold 3"), "Who leaves and comes back starts over")
+	sim.travel("threshold")
+	p.pack.append(Item.make("med_gel", 1))
+	var foe := sim.add(ActorFactory.enemy("elite", 13), p.pos)
+	var before := sim.loot.size()
+	for i in 300:
+		Gear.drop_from(sim, foe)
+	var odd: Array[String] = []
+	var found := 0
+	for pile in sim.loot.slice(before):
+		for item: Item in pile.items:
+			found += 1
+			if not item.family in GameData.gear.shop.stock or item.tier > 4 or item.mods:
+				odd.append(item.title())
+	check(found > 20 and odd.is_empty(), "Enemies in there drop only what the trader sells: %d things, odd ones %s" % [found, odd])
+	p.hp = 0.0
+	p.luck = 100000
+	sim._check_death(p, foe)
+	sim.step()
+	check(sim.arena.map_id == "station" and p.alive and p.worn.size() == bought and p.pack.is_empty() and p.left.is_empty(), "Whoever dies there wakes up at home with their own gear, and what they bought is gone")
 
 
 func _test_lastlab() -> void:
