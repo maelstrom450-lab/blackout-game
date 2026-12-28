@@ -33,7 +33,7 @@ func _ready() -> void:
 	var top := Ui.row(v)
 	grab_by(top)
 	Ui.label(top, "Quests", 19, Ui.GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for name_: String in ["My quests", "Recommended order", "Shrines"]:
+	for name_: String in ["My quests", "Recommended order", "Red doors"]:
 		var page := _tabs.size()
 		_tabs.append(Ui.button(top, name_, func() -> void:
 			_page = page as Page
@@ -262,7 +262,7 @@ func _say(text: String, size_ := 13, color := Color.WHITE) -> void:
 	l.custom_minimum_size.x = 320
 
 
-# --- A Paragon's shrines ---------------------------------------------------------
+# --- The red doors, for a Paragon ---------------------------------------------------------
 
 ## Every shrine from the easiest to the hardest, and what they have given so far.
 func _show_shrines(p: SimActor) -> void:
@@ -284,4 +284,4 @@ func _show_shrines(p: SimActor) -> void:
 		if marks:
 			Ui.rank(row, marks[0], marks[1], Ui.DIM if has else Threat.COLORS[Threat.of_place(p.rank(), map)], 15)
 		Ui.label(row, GameData.maps[map].name, 14, Ui.DIM if has else Color.WHITE)
-	_count.text = "%d of %d shrines found" % [p.shrines.size(), GameData.shrines.places.size()]
+	_count.text = "%d of %d red doors found" % [p.shrines.size(), GameData.shrines.places.size()]

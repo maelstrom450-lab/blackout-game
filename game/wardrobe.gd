@@ -548,6 +548,216 @@ func _named(a: SimActor, color: Color) -> void:
 				for k in 3:
 					s.on("fore_r" if side > 0.0 else "fore_l").bar(Vector3(-0.04 + k * 0.04, -0.3, 0), Vector3(-0.06 + k * 0.06, -0.68, -0.08), 0.03, Color("d8c8ff"), "chrome", 1.8, 0.003)
 			s.on("main", Vector3.ZERO)
+		"listener":  # headphones big enough for a whole city, and dishes that turn to you
+			w = 1.2
+			skin = Color("c8c0d8")
+			_frame(Color("4a4478"), Color("26243a"), 1.15, 1.1)
+			_arm(1.0, "sleeve", Color("4a4478"), Color("8a7cff"), 1.1)
+			_arm(-1.0, "chrome", CHROME, Color("8a7cff"), 1.15)
+			_head("bald", DARK)
+			_mask(Color("2c2a44"), Color("8a7cff"))
+			s.on("head").block(Vector3(0.24, 0.06, 0.05), Vector3(0, 0.19, -0.125), Color("1a1828"), "cloth")
+			s.hoop(0.19, 0.03, Vector3(0, 0.2, 0.01), Color("2c2a44"), "metal", 0.0, Vector3(90, 0, 0), 16)
+			for side: float in [-1.0, 1.0]:
+				s.on("head").bar(Vector3(side * 0.1, 0.16, 0), Vector3(side * 0.2, 0.16, 0), 0.115, Color("2c2a44"), "metal").bar(Vector3(side * 0.2, 0.16, 0), Vector3(side * 0.215, 0.16, 0), 0.075, Color("8a7cff"), "metal", 3.0)
+				s.on("torso").bar(Vector3(side * 0.2, 0.36, 0.16), Vector3(side * 0.42, 0.86, 0.24), 0.025, STEEL, "chrome")
+				s.tube([[0.0, 0.03, 0.03], [0.05, 0.13, 0.13], [0.09, 0.21, 0.21]], Color("8c88b8"), "metal", 0.0, Transform3D(Sculpt.FORWARD, Vector3(side * 0.44, 0.92, 0.2)), 14, 2.0)
+				s.ball(Vector3(0.05, 0.05, 0.05), Vector3(side * 0.44, 0.92, 0.06), Color("8a7cff"), "metal", 3.6)
+			_skirt(Color("3a3560"), 0.75, 60.0, Color("8a7cff"))
+			_collar(Color("3a3560"), Color("8a7cff"))
+			for i in 5:  # reels of tape across the chest
+				s.on("torso").bar(Vector3(-0.2 + i * 0.1, 0.42 - i * 0.05, -0.17), Vector3(-0.2 + i * 0.1, 0.42 - i * 0.05, -0.2), 0.045, Color("b8a078"), "metal", 0.2)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.14), Vector3(0, 0, -0.95), 0.035, STEEL, "chrome").ball(Vector3(0.12, 0.12, 0.16), Vector3(0, 0, -1.02), Color("2c2a44"), "metal").hoop(0.12, 0.018, Vector3(0, 0, -0.96), Color("8a7cff"), "metal", 2.6, Vector3(90, 0, 0), 14)
+		"archivist":  # a coat full of tape
+			w = 0.95
+			_frame(Color("6a5a48"), Color("2e2a30"), 0.92, 1.04)
+			_arm(1.0, "sleeve", Color("6a5a48"), Color("4fd0ff"), 0.9)
+			_arm(-1.0, "sleeve", Color("6a5a48"), Color("4fd0ff"), 0.9)
+			_head("bun", Color("b8b0a8"))
+			_goggles(Color("4fd0ff"))
+			_skirt(Color("5a4c3e"), 0.7, 50.0, Color("4fd0ff"))
+			for side: float in [-1.0, 1.0]:
+				s.on("torso").bar(Vector3(side * 0.13, 0.3, 0.14), Vector3(side * 0.13, 0.3, 0.22), 0.16, Color("2c2824"), "metal").bar(Vector3(side * 0.13, 0.3, 0.22), Vector3(side * 0.13, 0.3, 0.235), 0.05, Color("4fd0ff"), "metal", 2.6)
+			s.on("main", Vector3.ZERO)
+			_blade(0.6, 0.12, Color("a8d8e8"), 0.7)
+		"choirmaster":
+			w = 1.25
+			_frame(Color("5a2340"), Color("241a26"), 1.2, 1.08)
+			_arm(1.0, "sleeve", Color("5a2340"), Color("ff5a9c"), 1.15)
+			_arm(-1.0, "sleeve", Color("5a2340"), Color("ff5a9c"), 1.15)
+			_head("short", Color("e8e4ec"))
+			_visor(Color("ff5a9c"))
+			_skirt(Color("6a2a4c"), 0.84, 1.0, Color("ff5a9c"))
+			_collar(Color("f0e8ec"), Color("ff5a9c"))
+			_cape(Color("401a30"), Color("ff5a9c"), 1.0)
+			for i in 6:  # the pipes of an organ on his back
+				var x := (i - 2.5) * 0.085
+				s.on("torso").bar(Vector3(x, 0.3, 0.2), Vector3(x, 0.86 + (2.5 - absf(i - 2.5)) * 0.13, 0.22), 0.034, Color("d8b060"), "chrome", 0.2)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.1), Vector3(0, 0, -1.2), 0.028, Color("f0e8ec"), "chrome", 0.3, 0.012)
+		"commandant":  # more medals than men
+			w = 1.42
+			_frame(Color("4a5038"), Color("23261e"), 1.4, 1.1)
+			_arm(1.0, "chrome", Color("8a8a60"), Color("ffd23f"), 1.5)
+			_arm(-1.0, "sleeve", Color("4a5038"), Color("ffd23f"), 1.45)
+			_head("bald", DARK)
+			_mask(Color("34382a"), Color("ffd23f"))
+			_eyes(Color("ffd23f"), 4.0)
+			_prop("cap", Color("5a6044"))
+			_chest(Color("6a7050"), Color("ffd23f"), true)
+			_pad(1.0, Color("c8a040"), 1.45, Color("ffd23f"))
+			_pad(-1.0, Color("c8a040"), 1.45, Color("ffd23f"))
+			_skirt(Color("4a5038"), 0.8, 70.0, Color("c8a040"))
+			_cape(Color("2e3224"), Color("c8a040"), 1.1)
+			_belt(LEATHER, Color("ffd23f"), 3)
+			for i in 9:
+				s.on("torso").block(Vector3(0.05, 0.06, 0.03), Vector3(-0.2 + i % 3 * 0.068, 0.45 - i / 3 * 0.085, -0.265), [Color("ffd860"), Color("d8483c"), Color("6ab0ff")][i % 3], "metal", 0.7)
+			s.on("head").ball(Vector3(0.05, 0.07, 0.05), Vector3(0, 0.45, 0), Color("ffd23f"), "metal", 5.0)
+			s.on("main", Vector3.ZERO)
+			_blade(1.15, 0.1, Color("e8e0b8"), 0.8)
+		"lamp sergeant":
+			w = 1.3
+			_frame(Color("565c46"), Color("26291f"), 1.3, 1.04)
+			_arm(1.0, "suit", Color("6a7050"), Color("ffd23f"), 1.35)
+			_arm(-1.0, "suit", Color("6a7050"), Color("ffd23f"), 1.35)
+			_head("none", DARK)
+			_helmet(Color("565c46"), Color("ffd23f"))
+			_chest(Color("6a7050"), Color("ffd23f"), true)
+			_pad(1.0, Color("565c46"), 1.25, Color("ffd23f"))
+			_pad(-1.0, Color("565c46"), 1.25, Color("ffd23f"))
+			s.on("torso").bar(Vector3(0, 0.4, 0.2), Vector3(0, 1.02, 0.24), 0.03, STEEL, "metal")  # the lamp his squad stands by
+			s.tube([[0.0, 0.11, 0.11], [0.03, 0.12, 0.12], [0.2, 0.1, 0.1], [0.24, 0.03, 0.03]], Color("ffd23f"), "metal", 5.0, Transform3D(Basis.IDENTITY, Vector3(0, 1.02, 0.24)), 12, 2.0)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.12), Vector3(0, 0, -0.72), 0.04, DARK, "leather").bar(Vector3(0, 0, -0.45), Vector3(0, 0, -0.7), 0.05, Color("ffd23f"), "metal", 2.4)
+		"drill master":
+			w = 1.36
+			_frame(Color("7a3a34"), Color("2a2220"), 1.35, 1.06)
+			_arm(1.0, "bare", skin, color, 1.5)
+			_arm(-1.0, "chrome", CHROME, Color("ff5a9c"), 1.5)
+			_head("short", Color("c8c0b8"))
+			_eyes(Color("ff5a9c"), 3.0)
+			s.on("head").tube([[0.27, 0.27, 0.29], [0.295, 0.28, 0.3]], Color("5a4a30"), "leather", 0.0, Transform3D.IDENTITY, 14, 2.0).tube([[0.28, 0.13, 0.15], [0.44, 0.09, 0.11]], Color("5a4a30"), "leather", 0.0, Transform3D.IDENTITY, 10, 2.0)
+			_chest(Color("5c4440"), Color("ff5a9c"), false)
+			_belt(LEATHER, Color("ffd860"), 4)
+			_pad(1.0, Color("8a4a40"), 1.3, Color("ff5a9c"))
+			s.on("torso").block(Vector3(0.05, 0.1, 0.05), Vector3(0.02, 0.36, -0.25), Color("e8e8f0"), "chrome", 0.6)  # the whistle
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.1), Vector3(0, 0, -0.85), 0.035, Color("5a3a22"), "leather").ball(Vector3(0.07, 0.07, 0.07), Vector3(0, 0, -0.87), Color("ffd860"), "chrome", 0.6)
+		"foreman noon":  # the sun is on his back and has been for years
+			w = 1.35
+			skin = Color("a8603a")
+			_frame(Color("c8743a"), Color("4a3426"), 1.32, 1.08)
+			_arm(1.0, "bare", skin, color, 1.45)
+			_arm(-1.0, "chrome", Color("d8a860"), Color("ffb03a"), 1.45)
+			_head("bald", DARK)
+			_goggles(Color("fff0b0"))
+			_prop("helmet", color)
+			_chest(Color("8a5a34"), Color("ffc45a"), true)
+			_belt(LEATHER, Color("ffc45a"), 5)
+			_pad(1.0, Color("d8a040"), 1.35, Color("ffc45a"))
+			s.on("torso").bar(Vector3(0, 0.62, 0.24), Vector3(0, 0.62, 0.29), 0.3, Color("ffe8a0"), "metal", 3.2)
+			s.hoop(0.33, 0.035, Vector3(0, 0.62, 0.26), Color("d8a040"), "metal", 0.4, Vector3(90, 0, 0), 20)
+			for i in 12:
+				var turn := i * TAU / 12.0
+				s.bar(Vector3(cos(turn) * 0.36, 0.62 + sin(turn) * 0.36, 0.26), Vector3(cos(turn) * (0.58 if i % 2 else 0.5), 0.62 + sin(turn) * (0.58 if i % 2 else 0.5), 0.26), 0.04, Color("ffb03a"), "metal", 2.4, 0.006)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.14), Vector3(0, 0, -0.5), 0.045, DARK, "leather").bar(Vector3(0, 0, -0.5), Vector3(0, 0, -1.15), 0.055, Color("ff9a3a"), "metal", 3.6, 0.03)
+		"pump keeper":
+			w = 1.4
+			_frame(Color("3f6a78"), Color("25323a"), 1.38, 1.03)
+			_arm(1.0, "bare", skin, color, 1.5)
+			_arm(-1.0, "bare", skin, color, 1.5)
+			_head("bald", DARK)
+			_mask(Color("2c4048"), Color("4fd0ff"))
+			_goggles(Color("4fd0ff"))
+			_prop("tank", color)
+			_belt(LEATHER, Color("4fd0ff"), 5)
+			s.on("skirt", Vector3(0, 0.04, 0)).block(Vector3(0.4, 0.56, 0.04), Vector3(0, -0.26, -0.19), Color("2a2a2e"), "leather", 0.0, Vector3(5, 0, 0))
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.14), Vector3(0, 0, -0.95), 0.045, Color("c0392b"), "metal").block(Vector3(0.24, 0.09, 0.12), Vector3(0.04, 0, -1.0), STEEL, "chrome").block(Vector3(0.09, 0.09, 0.16), Vector3(0.13, 0, -1.1), STEEL, "chrome")
+		"surveyor":
+			w = 1.0
+			skin = Color("9a5636")
+			_frame(Color("d8b05a"), Color("5a4630"), 0.98, 1.03)
+			_arm(1.0, "sleeve", Color("d8b05a"), Color("ffd23f"), 0.95)
+			_arm(-1.0, "bare", skin, color, 0.95)
+			_head("wild", Color("2a1a14"))
+			_goggles(Color("ff7a3c"))
+			_skirt(Color("b88a40"), 0.6, 70.0, Color("ffd23f"))
+			_belt(LEATHER, Color("ffd23f"), 3)
+			s.on("torso").bar(Vector3(-0.2, 0.05, 0.16), Vector3(0.2, 0.55, 0.2), 0.055, Color("6b5038"), "leather").bar(Vector3(0, 0.36, -0.17), Vector3(0, 0.36, -0.24), 0.075, Color("ffe8a0"), "chrome", 1.8)
+			s.on("main", Vector3.ZERO)
+			for i in 3:
+				s.bar(Vector3(0, 0, 0.05), Vector3((i - 1) * 0.1, (i % 2) * 0.1 - 0.03, -1.0), 0.022, Color("d8b05a"), "metal")
+			s.block(Vector3(0.14, 0.14, 0.14), Vector3(0, 0, 0.06), Color("2b3440"), "metal")
+		"shift lit", "shift dark":  # one coat, two sides, and he turns it when the lights do
+			var day := a.look == "shift lit"
+			var bright := Color("ffb84a") if day else Color("9a7cff")
+			var cloth := Color("d8c8a0") if day else Color("2a2448")
+			w = 1.25
+			skin = Color("d8b090") if day else Color("8a88b0")
+			_frame(cloth, cloth.darkened(0.5), 1.18, 1.12)
+			_arm(1.0, "sleeve", cloth, bright, 1.15)
+			_arm(-1.0, "sleeve", Color("2a2448") if day else Color("d8c8a0"), bright, 1.15)
+			_head("short", Color("2a2420"))
+			_eyes(bright, 3.4 if day else 6.0)
+			_prop("hat", bright)
+			_tie(bright)
+			_skirt(cloth, 0.75, 60.0, bright)
+			_collar(cloth.darkened(0.2), bright)
+			for side: float in [-1.0, 1.0]:  # a clock on each shoulder, and they do not agree
+				s.on("torso").bar(Vector3(side * 0.3, 0.6, -0.08), Vector3(side * 0.3, 0.6, -0.14), 0.14, Color("6b5038"), "leather").bar(Vector3(side * 0.3, 0.6, -0.14), Vector3(side * 0.3, 0.6, -0.15), 0.115, Color("fff4d8"), "metal", 1.2 if day else 0.5)
+				s.bar(Vector3(side * 0.3, 0.6, -0.16), Vector3(side * 0.3 + (0.07 if side > 0.0 else -0.02), 0.6 + (0.02 if side > 0.0 else 0.08), -0.16), 0.01, Color("1c1c20"))
+			s.on("main", Vector3.ZERO).block(Vector3(0.12, 0.02, 1.15), Vector3(0, 0, -0.55), STEEL, "chrome", 0.2)
+			for i in 9:
+				s.block(Vector3(0.06 if i % 2 else 0.1, 0.03, 0.012), Vector3(0, 0, -0.1 - i * 0.11), bright, "metal", 1.4)
+		"day foreman", "night foreman":
+			var day := a.look == "day foreman"
+			var bright := Color("ff9a2c") if day else Color("9a6cff")
+			w = 1.25
+			_frame(Color("c89a50") if day else Color("3a3460"), Color("3a3228") if day else Color("1e1c30"), 1.22, 1.02)
+			_arm(1.0, "bare" if day else "sleeve", skin if day else Color("3a3460"), bright, 1.3)
+			_arm(-1.0, "chrome", CHROME, bright, 1.3)
+			_head("short", HAIR[dice.randi() % HAIR.size()])
+			if day:
+				_goggles(bright)
+				_prop("helmet", color)
+			else:
+				_mask(Color("26243a"), bright)
+				_eyes(bright, 4.0)
+				_hood(Color("2c2848"), bright)
+			_straps(bright)
+			_belt(LEATHER, bright, 4)
+			for y: float in [0.14, 0.4]:  # a stripe that shows up in headlights
+				s.on("torso").hoop(0.21, 0.02, Vector3(0, y, 0), bright, "cloth", 1.2)
+			s.on("main", Vector3.ZERO)
+			if day:
+				s.block(Vector3(0.18, 0.26, 0.42), Vector3(0, -0.16, -0.12), Color("a83a2c"), "metal").bar(Vector3(0, 0.02, 0.08), Vector3(0, 0.02, -0.3), 0.025, STEEL)
+			else:
+				s.bar(Vector3(0, 0, 0.12), Vector3(0, 0, -0.55), 0.055, DARK, "metal").bar(Vector3(0, 0, -0.55), Vector3(0, 0, -0.68), 0.09, Color("c8b8ff"), "metal", 3.6)
+		"old pressure", "chief diver":  # a brass suit from before anyone had a better idea
+			var old := a.look == "old pressure"
+			var brass := Color("b8863a") if old else Color("7a8a90")
+			var bright := Color("7ff0ff") if old else Color("ff5a9c")
+			w = 1.5 if old else 1.28
+			_frame(Color("4a5a50") if old else Color("2c4450"), Color("2c3630"), 1.5 if old else 1.28, 1.08 if old else 1.02)
+			for side: float in [-1.0, 1.0]:
+				_arm(side, "suit", Color("5a6a5c") if old else Color("34505e"), bright, 1.6 if old else 1.35)
+				_pad(side, brass, 1.5 if old else 1.2, bright)
+				s.on("shin_r" if side > 0.0 else "shin_l").block(Vector3(0.2, 0.12, 0.36), Vector3(0, -0.47, -0.04), brass.darkened(0.3), "metal")
+			_head("none", DARK)
+			_chest(brass.darkened(0.2), bright, false)
+			s.on("torso").hoop(0.2, 0.045, Vector3(0, 0.56, 0), brass, "metal", 0.1, Vector3.ZERO, 18)
+			s.on("head").ball(Vector3(0.24, 0.25, 0.24), Vector3(0, 0.17, 0), brass, "chrome", 0.05, 18)
+			for spot: Array in [[Vector3(0, 0.18, -0.2), Vector3(0, 0, -1), 0.12], [Vector3(0.19, 0.2, -0.06), Vector3(1, 0, -0.3), 0.075], [Vector3(-0.19, 0.2, -0.06), Vector3(-1, 0, -0.3), 0.075], [Vector3(0, 0.35, -0.13), Vector3(0, 0.8, -0.6), 0.065]]:
+				var out: Vector3 = (spot[1] as Vector3).normalized()
+				s.bar(spot[0], spot[0] + out * 0.05, float(spot[2]) * 1.25, brass.darkened(0.25), "metal").bar(spot[0] + out * 0.05, spot[0] + out * 0.06, spot[2], bright, "metal", 2.6)
+			for x: float in [-0.12, 0.12]:
+				s.on("torso").tube([[0.0, 0.06, 0.06], [0.05, 0.1, 0.1], [0.5, 0.1, 0.1], [0.56, 0.04, 0.04]], brass.darkened(0.35), "metal", 0.0, Transform3D(Basis.IDENTITY, Vector3(x, 0, 0.27)), 12, 2.0)
+				s.bar(Vector3(x, 0.54, 0.27), Vector3(x * 1.4, 0.74, 0.12), 0.03, Color("20262a"), "leather")
+			_belt(LEATHER, bright, 6)
+			s.on("main", Vector3.ZERO)
+			if old:  # an anchor
+				s.bar(Vector3(0, 0, 0.2), Vector3(0, 0, -1.1), 0.05, STEEL.darkened(0.3), "metal").bar(Vector3(-0.2, 0, -0.1), Vector3(0.2, 0, -0.1), 0.04, STEEL.darkened(0.3), "metal")
+				for side: float in [-1.0, 1.0]:
+					s.bar(Vector3(0, 0, -1.12), Vector3(side * 0.3, 0, -0.9), 0.055, STEEL.darkened(0.3), "metal").bar(Vector3(side * 0.3, 0, -0.9), Vector3(side * 0.36, 0, -0.68), 0.06, STEEL.darkened(0.2), "metal", 0.0, 0.01)
+			else:
+				_blade(0.95, 0.09, Color("9fe8ff"), 1.0)
 		"target dummy":  # plywood and padding, with a target on the chest
 			_mannequin(Color("c8a070"))
 			for ring: Array in [[0.2, Color("e8e4dc")], [0.13, Color("c8322c")], [0.06, Color("e8e4dc")]]:

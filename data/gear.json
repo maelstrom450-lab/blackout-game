@@ -61,6 +61,7 @@
     "rigged_belt": {"name": "Rigged Belt", "slot": "belt", "bonus": true, "single": true, "price": 4.0, "text": "Homemade, and stronger than it looks"},
     "pendant": {"name": "Pendant", "slot": "neck", "bonus": true, "price": 2.0},
     "dreamer_collar": {"name": "Dreamer's Collar", "slot": "neck", "single": true, "regen": {"charge_fighting": 0.125, "charge_braced": 0.5}, "price": 4.0, "text": "Doubles the Charge you get back in a fight. Standing your ground, you get all of it"},
+    "dead_channel": {"name": "Dead Channel", "slot": "neck", "single": true, "mods": {"resistance": 20}, "price": 0.1, "text": "A jammer the size of a coin, on a cable. Whatever they try to put into your head, it mostly hears static"},
     "deadman_tag": {"name": "Deadman Tag", "slot": "neck", "single": true, "regen": {"always": 0.125}, "price": 0.1, "text": "You always get back an extra eighth of your full recovery, Health, Endurance and Charge alike. While you fight, that doubles Health and Charge"},
     "belt": {"name": "Belt", "slot": "belt", "bonus": true, "price": 2.0},
     "chip": {"name": "Echo Chip", "slot": "none", "chip": true, "single": true, "text": "Adds its level to one skill. Tinker Brask can set it into a piece of gear, for good"},

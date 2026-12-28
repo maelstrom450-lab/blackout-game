@@ -33,6 +33,8 @@ var caches: Dictionary = {}  # opened cache to the tick it refills
 var power_until: Dictionary = {}  # map to the tick its lights go out
 var depth := 1  # the Shaft: the next boss
 var place: Dictionary = {}  # what is going on in a place with a job of its own, see Errands
+var entrances := false  # whether big bosses introduce themselves, see Entrances
+var entrance: Dictionary = {}
 var shared := false  # several players, some in other areas: see World
 var came_from := ""
 var item_id := 0  # the next item made here, when shared
@@ -118,6 +120,9 @@ func _step() -> void:
 		a.prev_pos = a.pos
 	var people: Array[SimActor] = actors.filter(func(a: SimActor) -> bool: return a.is_player)
 	for a in actors:
+		if entrance and Entrances.holds(self, a):
+			a.moving = false
+			continue
 		if a.alive and not _asleep(a, people):
 			speaker = a.id if a.is_player else a.owner_id
 			_update(a)
@@ -198,6 +203,7 @@ func travel(map: String, to_start := false) -> void:
 				if arena.data.has("leave_gear"):
 					Locker.leave_gear(self, p)
 	place = {}
+	entrance = {}
 	if arena.data.has("contract"):
 		contract = arena.data.contract
 	for i in range(actors.size() - 1, -1, -1):
@@ -341,8 +347,8 @@ func _check_groups() -> void:
 			continue  # never return right on top of someone
 		groups.append({"spawn": n, "ids": _place_group(s.tier, int(s.rank), int(s.count), s.get("style", "melee"), s.pos, s.get("name", ""), s.get("folk", ""))})
 		for id: int in groups[-1].ids:
-			if s.has("hex"):
-				ActorFactory.teach_hex(find(id), s.hex)
+			for hex: String in ([] if not s.has("hex") else s.hex if s.hex is Array else [s.hex]):
+				ActorFactory.teach_hex(find(id), hex)
 			if s.has("look"):
 				ActorFactory.give_look(find(id), s.look)
 			if s.tier == "boss" and arena.data.has("keeper"):
@@ -373,6 +379,11 @@ func _reject(a: SimActor, reason: String) -> void:
 func _apply(c: SimCommand) -> void:
 	var a := find(c.actor_id)
 	if a == null or not a.alive:
+		return
+	if c.type == SimCommand.Type.SKIP:
+		Entrances.skip(self, a)
+		return
+	if entrance and Entrances.holds(self, a) and not c.type in [SimCommand.Type.MOVE, SimCommand.Type.STOP_ATTACK]:
 		return
 	if Gear.handle(self, a, c) or Trade.handle(self, a, c) or Quests.handle(self, a, c):
 		return
@@ -638,7 +649,7 @@ func _speed_share(a: SimActor, t: SimActor) -> float:
 		return maxf(0.3, 1.0 - a.buff_sum("slow") / 150.0) * (float(GameData.errands.showroom.creeps) if a.habit in ["model", "display"] else 1.0)
 	if a.habit == "limp":
 		return float(Fighters.habits(a).corner.speed)
-	var share := a.move_share() * (float(GameData.routines.sneak.speed) if a.sneaking else 1.0)
+	var share := a.move_share() * (float(GameData.routines.sneak.speed) if a.sneaking else 1.0) * (float(GameData.errands.coldsite.noon.slowed) if a.cooldowns.has("hot") else 1.0)
 	if a.team == 1 and t and a.pos.distance_to(t.pos) > GameData.num("melee_sprint_distance"):
 		return GameData.num("melee_sprint") * share
 	return share
@@ -724,6 +735,7 @@ func _tick_timers(a: SimActor) -> void:
 	a.combat_ticks = maxi(0, a.combat_ticks - 1)
 	a.stun_ticks = maxi(0, a.stun_ticks - 1)
 	a.acted_ticks = maxi(0, a.acted_ticks - 1)
+	a.shot_wait = maxi(0, a.shot_wait - 1)
 	a.combo_ticks = maxi(0, a.combo_ticks - 1)
 	a.sickness_ticks = maxi(0, a.sickness_ticks - 1)
 	if a.sickness_ticks == 0:
@@ -1602,6 +1614,8 @@ func _land_blast(a: SimActor, t: SimActor) -> void:
 		if o != t and o.alive and o.team == t.team and not Fighters.NOT_NOW.has(o.habit) and o.pos.distance_to(t.pos) <= float(def.splash_radius) * a.path_mod("blast_radius", 1.0) \
 				and (arena == null or (arena.sees(t.pos, o.pos) and not arena.is_safe(o.pos))):
 			struck.append(o)
+	if a.team == 1:
+		t.shot_wait = GameData.ticks(GameData.tuning.resist.turn)
 	for o in struck:
 		_mark_combat(a, o)
 		var cover := in_cover(a, o)
@@ -1661,6 +1675,8 @@ func _next_foe(e: SimActor) -> SimActor:
 ## Wakes an enemy and the packmates who can see it. A boss only joins when it notices you itself.
 func _notice(e: SimActor, p: SimActor) -> void:
 	p = _blames(e, p)
+	if e.tier == "boss" or e.look:
+		Entrances.start(self, e, p)
 	_emit("notice", {"actor": e.id, "name": e.display_name})
 	for o in actors:
 		if o.alive and o.team == e.team and not o.mind in [SimActor.Mind.CHASE, SimActor.Mind.ERRAND] and (o == e or
@@ -1777,13 +1793,13 @@ func _chase(e: SimActor) -> void:
 		e.path.clear()
 		_emit("wind_up", {"actor": e.id, "radius": GameData.routines.slam.radius, "seconds": GameData.routines.slam.wind_up})
 		return
-	if in_sight and gap <= float(GameData.routines.blast.range) and e.has_gun() and Forecast.uses_blast(e, t) and blast_blocked(e, t) == "":
+	if in_sight and gap <= float(GameData.routines.blast.range) and e.has_gun() and Forecast.uses_blast(e, t) and blast_blocked(e, t) == "" and not _someone_casts(e, t, "blast"):
 		_cast_blast(e, t)
 		return
 	if (e.wards or e.heals_below > 0.0) and _ward(e):
 		return
 	for hex: String in ["slow", "curse"]:
-		if in_sight and e.knows(hex) and t.find_buff(hex) == null and hex_blocked(e, t, hex) == "":
+		if in_sight and e.knows(hex) and t.find_buff(hex) == null and not Rules.gives_up(hex, e.skill_total(hex), t.skill_total("resistance")) and hex_blocked(e, t, hex) == "" and not _someone_casts(e, t, hex):
 			_start_hex(e, t, hex)
 			return
 	_maybe_call(e, t)
@@ -1797,6 +1813,13 @@ func _chase(e: SimActor) -> void:
 		e.path = [t.pos]
 	elif (tick + e.id) % 4 == 0 or e.path.is_empty():
 		e.path = arena.find_path(e.pos, t.pos)
+
+
+## Enemies take turns: nobody starts what a friend is already casting at the same person. After a shot they also wait a moment.
+func _someone_casts(e: SimActor, t: SimActor, routine: String) -> bool:
+	if routine == "blast" and t.shot_wait > 0:
+		return true
+	return actors.any(func(o: SimActor) -> bool: return o != e and o.alive and o.team == e.team and o.cast_routine == routine and o.cast_target == t.id)
 
 
 ## Some protect themselves as well as any player: one routine every two seconds, while their Charge lasts.
@@ -1925,7 +1948,7 @@ func _place_group(tier: String, rank: int, count: int, style: String, spot: Vect
 		var offset := Vector2.ZERO if i == 0 else Vector2(1.5, 0).rotated(TAU * i / count)
 		# Mixed groups are melee, with one gunner now and then.
 		var gun := style == "guns" or (style == "mixed" and i == count - 1 and rank >= int(GameData.enemies.gunners_from) and rng.randf() < GameData.num("gunner_chance"))
-		var e := add(ActorFactory.enemy(tier, rank, gun, rng), Arena.center(arena.nearest_open(spot + offset)))
+		var e := add(ActorFactory.enemy(tier, rank, gun, rng, Folk.breed(arena, tier)), Arena.center(arena.nearest_open(spot + offset)))
 		e.facing = Vector2.RIGHT.rotated(rng.randf() * TAU)
 		Folk.settle(e, Folk.place_of(arena), named != "", crew)
 		var variants: Dictionary = GameData.enemies.variants

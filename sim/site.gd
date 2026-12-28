@@ -218,7 +218,7 @@ static func won(sim: Simulation, p: SimActor) -> void:
 ## Someone who was not on the map a moment ago: one of the locals, or somebody with a name and a look.
 ## A refill pays half and drops nothing, so nobody can live off a machine that makes more of them.
 static func spawn(sim: Simulation, tier: String, rank: int, at: Vector2, look := "", name := "", refill := true) -> SimActor:
-	var e := sim.add(ActorFactory.enemy(tier, rank), Arena.center(sim.arena.nearest_open(at)))
+	var e := sim.add(ActorFactory.enemy(tier, rank, false, null, Folk.breed(sim.arena, tier)), Arena.center(sim.arena.nearest_open(at)))
 	Folk.settle(e, Folk.place_of(sim.arena), name != "")
 	if look:
 		ActorFactory.give_look(e, look)

@@ -51,6 +51,7 @@ Copy-Item ($Godot -replace '_console\.exe$', '.exe') "$out\Blackout.exe" -Force
 $libraries = Get-ChildItem "$root\addons" -Recurse -Filter *.dll -ErrorAction SilentlyContinue | Where-Object { $_.FullName -match 'win64' }
 $libraries | Copy-Item -Destination $out -Force
 if (Test-Path "$root\addons\godotsteam") { "480" | Out-File "$out\steam_appid.txt" -Encoding ascii -NoNewline }
+Copy-Item "$root\docs\Blackout Walkthrough.pdf" $out  # for new players, who can waste a lot of XP without it
 Compress-Archive "$out\*" "$To\Blackout.zip" -Force
 # The files for the download page.
 $upload = "$To\upload"

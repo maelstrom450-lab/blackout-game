@@ -33,18 +33,32 @@ func _picture(id: String) -> void:
 	game.camera.far = diagonal * 5.0
 	# Centered on the part of the map that is really there.
 	var used := Rect2()
+	var least := Vector2(INF, INF)  # the same on the screen: to the right, and down
+	var most := -least
 	var rows: Array = GameData.plans[id].rows
 	for y in rows.size():
 		for x in str(rows[y]).length():
 			if rows[y][x] != " ":
 				var tile := Rect2(Vector2(x, y) * Arena.CELL - Vector2(arena.half, arena.half), Vector2(Arena.CELL, Arena.CELL))
 				used = used.merge(tile) if used.has_area() else tile
+				var c := tile.get_center()
+				var on := Vector2(c.x - c.y, (c.x + c.y) * 0.57735) * sqrt(0.5)
+				least = least.min(on)
+				most = most.max(on)
 	var across := (used.size.x + used.size.y) * sqrt(0.5)
 	game.camera.position = back + GameMain.to_world(used.get_center())
 	game.camera.size = maxf(across / 1.6, across * 0.62) * 1.06
 	diagonal = across * 1.05
+	if GameData.maps[id].get("errand", "") == "coldsite":
+		var mid := (least + most) / 2.0 / sqrt(0.5)
+		var sum := mid.y / 0.57735
+		game.camera.position = back + Vector3((sum + mid.x) / 2.0, 0, (sum - mid.x) / 2.0)
+		game.camera.size = maxf((most.x - least.x) / 1.7778, most.y - least.y) + 9.0
+		diagonal = game.camera.size * 1.7
 	print("%s half=%.0f cell=%.1f enemies=%d relays=%d caches=%d" % [id, arena.half, Arena.CELL, game.sim.actors.filter(func(a: SimActor) -> bool: return a.team == 1).size(), arena.relays.size(), arena.caches.size()])
 	for child in game._world.get_children():
+		if child is Atmosphere:
+			child.visible = false  # clouds would lie over everything
 		if child is WorldEnvironment and arena.data.has("inside"):
 			child.environment.ambient_light_energy = 2.2
 		elif child is WorldEnvironment and not arena.lit:
@@ -60,23 +74,30 @@ func _picture(id: String) -> void:
 			print("  enemy ", a.display_name, " rank ", a.rank(), " at ", a.pos)
 			if a.look in ["thief", "gardener", "inspector", "dunn", "nell", "marrow", "butcher"] or a.display_name == "Old Rust" or a.tier == "boss" or a.holds_key or a.gate_key != "":
 				_label(game, a.pos, a.display_name + (" (boss)" if a.tier == "boss" else " (key)" if a.look == "" else ""), Color("ff8a70"), diagonal)
-	for l in arena.landmarks:
+	for l in ([] as Array[Dictionary] if Errands.kind(game.sim) == "coldsite" else arena.landmarks):
 		print("  landmark ", l)
 		_label(game, l.pos, str(l.get("name", "Landmark")), Color("8fe8ff"), diagonal)
 	for s in arena.switches:
 		_label(game, s.pos, s.name, Color("ffb13c"), diagonal)
 	for l: Dictionary in arena.marks.get("lever", []):
 		_label(game, l.pos, "Shutter lever", Color("ffb13c"), diagonal)
-	for l: Dictionary in arena.marks.get("lamp", []):
+	for l: Dictionary in ([] if Errands.kind(game.sim) == "coldsite" else arena.marks.get("lamp", [])):
 		_label(game, l.pos, "Hob's lamp", Color("ffd23f"), diagonal)
-	for kind: Array in [["bell", "Counter bell"], ["window", "Ticket window"], ["bag", "Lost property: helmet"], ["bench", "Bench"], ["light", "Light switch"], ["butcher", "Knife block"]]:
+	for kind: Array in [["bell", "Counter bell"], ["window", "Ticket window"], ["bag", "Lost property: helmet"], ["bench", "Bench"], ["light", "Light switch"], ["butcher", "Knife block"], ["radio", "Transmitter"], ["cell", "Power cell"], ["shutter", "Shutter crank"], ["wheel", "Water wheel"], ["switch", "Light switch"], ["clock", "Clock"],
+			["valve1", "Valve 1"], ["valve2", "Valve 2"], ["valve3", "Valve 3"], ["box", "Black box"], ["shelf", "Shelf"], ["override", "Boss door"]]:
 		for l: Dictionary in arena.marks.get(kind[0], []):
 			_label(game, l.pos, kind[1], Color("ffe3a0"), diagonal)
+	if Errands.kind(game.sim) == "coldsite":
+		for n in 3:
+			for id_of: int in game.sim.place.who[n]:
+				var e := game.sim.find(id_of)
+				if e:
+					_label(game, e.pos, e.display_name, Color(str(ColdSite.tasks(game.sim)[n].color)), diagonal)
 	for pile: Dictionary in game.sim.place.get("piles", []):
 		_label(game, pile.pos, {"good": "Bearing", "hound": "Hound!", "junk": "Parts"}[pile.kind], {"good": Color("9fe8ff"), "hound": Color("ff7a90"), "junk": Color("d8b070")}[pile.kind], diagonal)
-	for r in arena.relays:
+	for r in ([] as Array[Dictionary] if Errands.kind(game.sim) == "coldsite" else arena.relays):
 		_label(game, r.pos, "Relay", Color("ffb070"), diagonal)
-	for c in arena.caches:
+	for c in ([] as Array[Dictionary] if Errands.kind(game.sim) == "coldsite" else arena.caches):
 		_label(game, c.pos, "Cache", Color("ffe080"), diagonal)
 	await get_tree().create_timer(0.3).timeout
 	await RenderingServer.frame_post_draw
@@ -86,4 +107,9 @@ func _picture(id: String) -> void:
 
 
 func _label(game: GameMain, at: Vector2, text: String, color: Color, diagonal: float) -> void:
-	RoomBuilder._sign(game._world, at, text, color, 3.0).pixel_size = diagonal * 0.00022
+	var l := RoomBuilder._sign(game._world, at, text, color, 3.0)
+	l.remove_from_group(Nameplates.GROUP)  # drawn in the picture itself, not on the screen
+	l.layers = 1
+	l.render_priority = 60  # over the water
+	l.outline_render_priority = 59
+	l.pixel_size = diagonal * (0.00034 if GameData.maps[game.sim.arena.map_id].get("errand", "") == "coldsite" else 0.00022)

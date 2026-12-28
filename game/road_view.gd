@@ -298,7 +298,7 @@ static func _banks(parent: Node3D, arena: Arena, rows: Array) -> void:
 		var parts: Array[Rect2] = []
 		arena._merge(out, kind, parts)
 		for r in parts:
-			Surface.box(parent, r, 0.0, 0.4 if kind == "L" else 1.42, "grass", Color("3c4430"), 1.4, 0.0, 0.9)
+			Surface.box(parent, r, 0.0, 0.43 if kind == "L" else 1.42, "grass", Color("3c4430"), 1.4, 0.0, 0.9)  # just above the mist, which lies at 0.35 and 0.4
 
 
 ## Pines on the banks. Tall ones only where they hide nothing, and bushes everywhere else.

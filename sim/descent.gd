@@ -37,7 +37,8 @@ static func blocked(a: SimActor, map: String) -> String:
 	var n := int(rules.get("wing", 0))
 	if n <= 1:
 		return ""
-	var above := wings()[n - 2]
+	var all := wings()  # the numbers have gaps until every site is built
+	var above := all[maxi(0, all.find(map) - 1)]
 	if n >= int(GameData.path_rules.arch_from_wing) and Paths.unpromoted(a) and not a.wings.has(map):
 		return "Choose your path first, with Captain Varn"
 	return "" if a.wings.has(above) else "Beat %s first" % GameData.maps[above].name

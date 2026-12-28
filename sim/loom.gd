@@ -3,7 +3,7 @@ extends RefCounted
 ## A machine that imprints an attribute on gear, or overloads it and hopes. Once each for every item.
 
 
-## Switched off until it is balanced again (Jacob, 2026-12-27): +2 on every piece for a few credits was far too much.
+## Switched off until it is balanced again: +2 on every piece for a few credits was far too much.
 static func is_off() -> bool:
 	return GameData.gear.loom.get("off", false)
 

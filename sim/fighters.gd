@@ -3,7 +3,7 @@ extends RefCounted
 ## Habits you can learn: a wide swing to step out of, a guard to wait out or walk around, a corner to keep someone from.
 ## The numbers for each are with their look in errands.json.
 
-const NOT_NOW := {"waits": "Say you're ready first", "done": "The bout is over", "exhibit": "You can't fight this one yet. Start the demonstration first", "colleague": "You have their job now, so the copies leave you alone", "suspect": "Accuse this one first, if you are sure", "runner": "Too fast to hit. Get in the way instead", "gave up": "The Runner gave up. Let it go", "display": "This one can't be broken. Just keep it in front of you"}
+const NOT_NOW := {"waits": "Say you're ready first", "done": "The bout is over", "exhibit": "You can't fight this one yet. Start the demonstration first", "colleague": "You have their job now, so the copies leave you alone", "suspect": "Accuse this one first, if you are sure", "runner": "Too fast to hit. Get in the way instead", "gave up": "The Runner gave up. Let it go", "display": "This one can't be broken. Just keep it in front of you", "still": "Off duty, and nothing can hurt them. Use this hall's light switch"}
 
 
 static func habits(e: SimActor) -> Dictionary:
@@ -150,7 +150,9 @@ static func _guard(sim: Simulation, e: SimActor, def: Dictionary) -> void:
 		var up := e.habit != "guard"
 		e.habit = "guard" if up else ""
 		e.cooldowns.stance = GameData.ticks(def.holds if up else def.opens)
-		sim._emit("habit", {"actor": e.id, "habit": "guard" if up else "opens", "text": "%s %s" % [e.display_name, "raises her guard. Wait, or get behind her" if up else "drops her guard and comes at you"]})
+		sim._emit("habit", {"actor": e.id, "habit": "guard" if up else "opens", "text": "%s %s" % [e.display_name, def.get("says", ["raises her guard. Wait, or get behind her", "drops her guard and comes at you"])[0 if up else 1]]})
+		if not up and def.has("then_wide"):
+			e.cooldowns.erase("wide")
 	if e.habit == "guard":
 		e.attack_progress = 0.0
 

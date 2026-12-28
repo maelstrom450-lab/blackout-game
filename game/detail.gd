@@ -5,7 +5,7 @@ extends RefCounted
 
 const STYLES := {
 	"street": ["town", "mall", "blocks", "canal", "burnt", "yard", "tickets", "gym", "depot", "butcher", "drivein", "motel", "mile19"],
-	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam", "live"],
+	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam", "live", "army", "noon", "shift", "waterline"],
 	"clean": ["cleanroom", "showroom", "payroll", "spire", "vault", "archive", "den", "coldracks", "glasscore", "crypt"],
 	"old": ["baths", "theatre", "threshold", "house", "glass", "hush"],
 }

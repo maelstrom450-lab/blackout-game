@@ -5,9 +5,9 @@ Add-Type -AssemblyName System.Drawing
 $px = 26; $sides = @(@(0,-1),@(0,1),@(-1,0),@(1,0))
 $paint = @{ '#'='2b323b'; '.'='565f69'; '='='8a6a3c'; 'o'='c2541d'; '~'='1f6f78'; 'x'='a07a45'; 'T'='b9c2cc'; '1'='e0c22e'; '2'='4fa3ff'; 'S'='59d185'; 'b'='46505c'; ','='8a8272'; ':'='34443a'; '+'='b48e4e'; 'v'='8fc7cf'; 'd'='c98a2b' }
 function New-Color($h){ [Drawing.ColorTranslator]::FromHtml("#$h") }
-$plain = $px
+$plain = $px; $base = $paint.Clone()
 foreach ($file in Get-ChildItem "$PSScriptRoot\$Only.plan") {
-    $g = $null; $labels = @(); $things = @(); $enemies = @(); $shorts = @(); $doors = @(); $names = @{}; $name = ''; $about = ''; $ranks = ''; $called = ''; $open = $false; $draft = $false; $export = $false; $paint['o'] = 'c2541d'; $paint[':'] = '34443a'; $px = $plain; $quests = @(); $ways = @(); $marks = [ordered]@{}; $paths = @(); $stops = @(); $says = @{}; $links = @(); $many = $false
+    $paint = $base.Clone(); $g = $null; $labels = @(); $things = @(); $enemies = @(); $shorts = @(); $doors = @(); $names = @{}; $name = ''; $about = ''; $ranks = ''; $called = ''; $open = $false; $draft = $false; $export = $false; $paint['o'] = 'c2541d'; $paint[':'] = '34443a'; $px = $plain; $quests = @(); $ways = @(); $marks = [ordered]@{}; $paths = @(); $stops = @(); $says = @{}; $links = @(); $many = $false
     foreach ($line in Get-Content $file.FullName) {
         if ($line -match '^# (.*)') { $about = $Matches[1]; continue }
         $p = $line.Trim() -split '\s+'; if (-not $p[0]) { continue }
@@ -148,7 +148,7 @@ foreach ($file in Get-ChildItem "$PSScriptRoot\$Only.plan") {
         foreach ($i in '2','3','T','o') { if ($says[$i] -and $used.Contains($i)) { $key += ,$says[$i] } }
         foreach ($i in @(("1","Locked","e0c22e"),("S","Shortcut, opens from the far side","59d185"),("=","Blocks the way, not the view","8a6a3c"),("x","Crates and wrecks","a07a45"),(":","Ferns to hide in","3f8a4c"),("v","Broken glass, loud","8fc7cf"),("~","Shallow water, loud","1f6f78"),("d","Shutter you can drop","c98a2b")) + $(if ($open) { ,@(",","Safe street","8a8272") + ,@("o","Deep water, no way across","1d4f8a") })) { if ($used.Contains($i[0])) { if ($says[$i[0]]) { $key += ,$says[$i[0]] } else { $key += ,@($i[1],$i[2]) } } }
         if ($names["B"]) { $key += ,@("B $($names["B"])","ff2020") }
-        if ($enemies) { $key += ,@("Enemies (x = how many)","8a4a4a") } }
+        if ($enemies | Where-Object Tier -ne "boss") { $key += ,@("Enemies (x = how many)","b83a3a") }; if ($enemies | Where-Object Tier -eq "elite") { $key += ,@("Elite","c0307a") } }
     foreach ($i in $key) {
         $z=$c.MeasureString([string]$i[0],$small).Width; if ($x+$z+24 -gt $w*$px) { $x=10; $y+=24 }
         $c.FillRectangle((New-Object Drawing.SolidBrush (New-Color $i[1])),$x,$y+3,13,13); $c.DrawString($i[0],$small,$gray,$x+16,$y); $x+=$z+28 }

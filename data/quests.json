@@ -7,7 +7,7 @@
     "two_choirs", "hot_water", "last_act_bruiser", "last_act_operator", "last_act_breaker", "keepers_lamp", "foundry_clear", "foundry_find",
     "lights_on", "fair_price", "roar", "bright_idea", "heavy_air", "one_surge",
     "foundry_boss", "sweet_dreams", "long_road", "feature", "road_mail", "night_work", "nine_shops",
-    "archive_clear", "archive_find", "clean_hands", "thick_skin", "slow_water",
+    "static", "archive_clear", "archive_find", "clean_hands", "thick_skin", "slow_water",
     "no_vacancy", "lost_bags", "cracks", "bad_words", "last_class",
     "windfall", "straw_men", "high_beams", "last_cup",
     "archive_boss",
@@ -193,6 +193,12 @@
       "text": "Every plate has a weak spot. The guards in the archive wear ones that have already split there. Bring me five of those split plates, and I'll teach you Sunder: a hit that cracks armor.",
       "goal": {"kind": "collect", "map": "archive", "count": 5, "item": "Split plate", "chance": 0.5},
       "reward": {"xp_share": 0.15, "credits": 400, "skill": "sunder"}
+    },
+    "static": {
+      "giver": "teodor", "name": "Nothing but static", "rank": 6,
+      "text": "The people in the Sunken Archive cast before they swing. I can build something against that: a jammer you wear around your neck. The Dream Den has the parts. The staff there wear a small coil behind one ear, to keep the dreams out of their own heads. Bring me six of those coils, and the first one I build is yours.",
+      "goal": {"kind": "collect", "map": "dreamden", "count": 6, "item": "Ear coil", "chance": 0.5},
+      "reward": {"xp_share": 0.1, "credits": 0, "item": {"family": "dead_channel", "tier": 0, "mods": {"resistance": 20}}}
     },
     "clean_hands": {
       "giver": "m", "name": "Clean hands", "rank": 6, "only": ["breaker"],

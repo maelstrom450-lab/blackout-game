@@ -92,6 +92,16 @@ static func repair_chance(skill: int, power: int) -> float:
 	return minf(1.0, (best + 1) / 20.0)
 
 
+## An enemy does not even try with odds this poor, as in the original. This is what makes Resistance a gate.
+static func gives_up(hex: String, power: int, resistance: int) -> bool:
+	return resistance >= gate(hex, power)
+
+
+## The Resistance that stops a caster of this skill from trying.
+static func gate(hex: String, power: int) -> int:
+	return ceili(power * float(GameData.tuning.resist.gives_up[hex]))
+
+
 ## How likely Slow, Curse and the like get past someone's Resistance, in percent. The original's formula, in twentieths.
 ## `against` is what each point of Resistance counts for; players casting get one twentieth extra.
 static func land_percent(ease: float, power: int, resistance: int, against: float, by_player: bool) -> float:

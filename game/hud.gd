@@ -226,7 +226,7 @@ func _default_layout() -> void:
 		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
-		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(0, 252)]}
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
@@ -1165,11 +1165,14 @@ func _target_notes(p: SimActor, t: SimActor) -> Array[String]:
 	if p.rank() == 0 and not (main.engaged or main.after_us(t)):
 		notes.append("Click it again to fight")
 	var casts: Array[String] = []
+	var need := 0
 	for hex: String in ["slow", "curse"]:
 		if t.knows(hex):
 			casts.append(GameData.stat_name(hex))
+			need = maxi(need, Rules.gate(hex, t.skill_total(hex)))
 	if casts:
-		notes.append("Casts " + " and ".join(casts))
+		var have := p.skill_total("resistance")
+		notes.append("You resist its " + " and ".join(casts) if have >= need else "Casts %s, Resistance %d stops it" % [" and ".join(casts), need])
 	var angle := main.sim.position_penalty(p, t)
 	if angle:
 		notes.append("%s it: +%d to hit" % ["Behind" if angle >= int(GameData.num("back_penalty")) else "Beside", angle])

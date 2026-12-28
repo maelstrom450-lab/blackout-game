@@ -121,6 +121,7 @@ static func think(sim: Simulation, d: SimActor) -> void:
 	d.natural.tactics = owner.skill_total("tactics")
 	Signature.patch(sim, d, owner)
 	var t := _pick(sim, d, owner)
+	d.lost_ticks = 0 if t == null or _in_view(sim, d, owner, t) else d.lost_ticks + 1
 	d.attacking = t != null
 	d.target_id = t.id if t else 0
 	if t:
@@ -144,20 +145,30 @@ static func _fair(sim: Simulation, d: SimActor, owner: SimActor, t: SimActor) ->
 		and not sim.arena.is_safe(t.pos) and not sim.arena.is_safe(owner.pos) and t.pos.distance_to(owner.pos) <= float(GameData.routines.drone.roam)
 
 
+## It fights what you can see, or what stands right beside it, never something a room away.
+static func _in_view(sim: Simulation, d: SimActor, owner: SimActor, t: SimActor) -> bool:
+	return sim.arena.sees(owner.pos, t.pos) or t.pos.distance_to(d.pos) <= float(GameData.routines.drone.beside) and sim.arena.sees(d.pos, t.pos)
+
+
+## Someone it already goes for may step out of view for a moment.
+static func _keeps(sim: Simulation, d: SimActor, owner: SimActor, t: SimActor) -> bool:
+	return _fair(sim, d, owner, t) and (_in_view(sim, d, owner, t) or d.target_id == t.id and d.lost_ticks < GameData.ticks(GameData.routines.drone.forgets_in))
+
+
 ## Your order first, then whom it is already fighting, then whom you fight, then the nearest one after either of you.
 static func _pick(sim: Simulation, d: SimActor, owner: SimActor) -> SimActor:
 	var ordered := sim.find(d.order_id)
-	if _fair(sim, d, owner, ordered):
+	if _keeps(sim, d, owner, ordered):
 		return ordered
 	d.order_id = 0
 	var now := sim.find(d.target_id)
-	if _fair(sim, d, owner, now) and now.combat_ticks > 0:
+	if _keeps(sim, d, owner, now) and now.combat_ticks > 0:
 		return now
 	var yours := sim.find(owner.target_id)
-	if owner.attacking and _fair(sim, d, owner, yours):
+	if owner.attacking and _fair(sim, d, owner, yours) and _in_view(sim, d, owner, yours):
 		return yours
 	var best: SimActor = null
 	for o in sim.actors:
-		if o.team != d.team and o.target_id in [owner.id, d.id] and o.attacking and _fair(sim, d, owner, o) and (best == null or o.pos.distance_squared_to(owner.pos) < best.pos.distance_squared_to(owner.pos)):
+		if o.team != d.team and o.target_id in [owner.id, d.id] and o.attacking and _fair(sim, d, owner, o) and _in_view(sim, d, owner, o) and (best == null or o.pos.distance_squared_to(owner.pos) < best.pos.distance_squared_to(owner.pos)):
 			best = o
 	return best

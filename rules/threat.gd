@@ -61,6 +61,16 @@ static func advice(map: String) -> String:
 	return "" if r.is_empty() else "Recommended: " + names(r[0], r[1])
 
 
+## The Resistance that stops every ordinary caster in a place, or 0 where there are none or nobody has worked it out.
+static func gate(map: String) -> int:
+	return int(GameData.breeds.gates.get(map, 0))
+
+
+static func gate_words(map: String, resistance: int) -> String:
+	var need := gate(map)
+	return "" if need == 0 else "Casters here. Resistance %d stops them, you have %d" % [need, resistance]
+
+
 ## What a place is for someone of this rank, on the same scale as an enemy.
 static func of_place(rank: int, map: String) -> int:
 	var r := ranks(map)

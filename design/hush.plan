@@ -1,0 +1,114 @@
+# Enemies near a running transmitter take half damage: switch it off. Do the three jobs in any order, and the Listening Room in the middle opens.
+zone Cold Site 4: The Hush
+named Sergeant Major
+ranks 8 8
+scale 17
+size 80 70
+mark K1 D e0c22e Door to the boss, opens after the three jobs
+mark radio T ff8a3c Transmitter, F switches it off
+mark tape A 4fd0ff Archivist with a tape
+mark choir M c0307a The Choirmaster
+mark note N 5f6a76 Note to read
+paint : 7a4a30 Reach of a transmitter
+paint = 6a5a48 Tape shelves and desks, you can see over them
+name B The Listener
+room 35 62 11 7 Reception
+hall 39 58 3 4
+room 33 50 15 8 Switchboard
+hall 39 47 3 3
+room 28 22 25 25 The Ring
+fill # 31 25 19 19
+room 34 28 13 13 The Listening Room
+corner 34 28 13 13 4
+fill . 39 41 3 2
+gate 1 39 43 3 1
+hall 24 33 4 3
+room 17 30 7 9 Echo Room
+hall 19 26 3 4
+room 2 14 22 12 Studio One
+hall 4 26 3 4
+room 2 30 11 14 Studio Two
+hall 6 44 3 3
+room 2 47 18 12 Studio Three
+hall 20 52 12 2
+short S 32 52 1 2 31 52
+hall 53 33 4 3
+room 57 30 9 9 Sorting Room
+hall 66 33 3 3
+room 69 26 9 12 Reading Room
+hall 60 39 3 3
+room 56 42 22 11 Tape Archive
+hall 72 53 3 3
+room 60 56 18 11 Cold Vault
+hall 49 56 11 2
+short S 48 56 1 2 49 56
+hall 39 18 3 4
+room 32 11 17 7 Waiting Room
+hall 49 13 4 3
+room 53 9 18 12 Choir Stalls
+hall 62 6 3 3
+room 52 1 19 5 Green Room
+hall 49 2 3 3
+room 32 1 17 8 The Booth
+short S 39 9 3 2 39 8
+fill : 4 17 7 7
+fill : 4 34 7 7
+fill : 5 50 7 7
+fill = 14 17 1 6
+fill = 18 17 1 6
+fill = 14 49 4 1
+fill = 14 55 4 1
+fill = 60 44 1 7
+fill = 64 44 1 7
+fill = 68 44 1 7
+fill = 64 58 1 6
+fill = 68 58 1 6
+fill = 72 28 3 1
+fill = 72 34 3 1
+fill = 56 12 5 1
+fill = 56 16 5 1
+fill = 64 12 5 1
+fill = 64 16 5 1
+fill = 36 5 3 1
+fill = 42 5 3 1
+put @ 40 66
+put K1 37 45
+put radio 7 20 7 37 8 53 40 30 36 36 44 36
+put tape 76 27 76 51 62 65
+put choir 40 3
+put note 43 66 22 31 21 15 10 48 64 31 58 57 47 12 53 2
+put C 2 15 12 43 77 36 69 20 77 66
+put L 2 58 77 26 33 1
+enemy g1 29 33 regular 8 1
+enemy g2 51 23 regular 8 1
+enemy g3 51 45 regular 8 1
+enemy g4 29 23 regular 8 1
+enemy g5 36 53 regular 8 1
+enemy g6 45 53 regular 8 1
+enemy g7 20 36 regular 8 1
+enemy g8 17 19 regular 8 2
+enemy g9 6 23 regular 8 2
+enemy g10 21 24 elite 8 1
+enemy g11 5 32 regular 8 1
+enemy g12 8 40 regular 8 2
+enemy g13 5 57 regular 8 2
+enemy g14 13 52 elite 8 1
+enemy g15 18 49 regular 8 1
+enemy g16 62 36 regular 8 1
+enemy g17 72 31 regular 8 2
+enemy g18 62 48 regular 8 2
+enemy g19 70 46 regular 8 2
+enemy g20 75 43 regular 8 1
+enemy g21 66 62 regular 8 2
+enemy g22 74 60 elite 8 1
+enemy g23 70 65 regular 8 1
+enemy g24 36 14 regular 8 1
+enemy g25 45 15 regular 8 1
+enemy g26 58 14 regular 8 2
+enemy g27 66 14 regular 8 2
+enemy g28 69 10 regular 8 1
+enemy g29 60 3 regular 8 2
+enemy g30 36 7 regular 8 1
+enemy g31 44 7 regular 8 1
+enemy B 40 34 boss 8 1
+put R 42 64 5 18 72 55 45 13 51 34

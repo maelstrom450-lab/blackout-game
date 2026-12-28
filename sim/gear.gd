@@ -251,7 +251,7 @@ static func variant_reward(rng: RandomNumberGenerator, variant: String, tier: in
 	return item
 
 
-## A ring or a belt. Necklaces only come from quests and special places, as in the original (Jacob, 2026-12-27). Implants could be among it (`implant_share`), but are too strong to drop until they are reworked (Jacob, 2026-12-27).
+## A ring or a belt. Necklaces only come from quests and special places, as in the original. Implants could be among it (`implant_share`), but are too strong to drop until they are reworked.
 static func roll_good(rng: RandomNumberGenerator, tier: int) -> Item:
 	if rng.randf() < float(GameData.gear.loot.implant_share):
 		return Item.make(GameData.gear.implants[rng.randi_range(0, GameData.gear.implants.size() - 1)])
@@ -264,7 +264,7 @@ static func roll_good(rng: RandomNumberGenerator, tier: int) -> Item:
 
 
 ## The original's random belt, by its formula: more bonuses and bigger ones with rank, and it asks for base attributes to match.
-## Health is as rare as there. Stricter than there: no attribute twice, so a belt never beats the rings of its rank by much (Jacob, 2026-12-27).
+## Health is as rare as there. Stricter than there: no attribute twice, so a belt never beats the rings of its rank by much.
 static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 	var rules: Dictionary = GameData.gear.rigged
 	var below := func(n: int) -> int: return rng.randi_range(0, maxi(n - 1, 0))

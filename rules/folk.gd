@@ -44,6 +44,13 @@ static func settle(e: SimActor, place: String, named: bool, crew := "") -> void:
 	ActorFactory._fill(e)
 
 
+## The family this kind of enemy comes from here, "own" for one with the usual stats in such a place, or "". Contracts borrow a place's looks but bring their own ranks.
+static func breed(arena: Arena, tier: String) -> String:
+	if arena == null or arena.data.has("contract"):
+		return ""
+	return GameData.breeds.places[arena.map_id].get(GameData.folk.roles.get(tier, ""), "own") if GameData.breeds.places.has(arena.map_id) else ""
+
+
 static func has_ranks(e: SimActor) -> bool:
 	return e.folk != "" and GameData.folk.sets.has(e.folk.left(e.folk.rfind(" ")))
 

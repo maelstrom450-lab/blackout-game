@@ -61,7 +61,7 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 		Surface.box(parent, ring, 0.0, 0.03, "paving", Color("575070"), 1.3, 0.35, 0.4)
 		for edge: Rect2 in [Rect2(ring.position, Vector2(ring.size.x, 0.12)), Rect2(ring.position.x, ring.end.y - 0.12, ring.size.x, 0.12), Rect2(ring.position, Vector2(0.12, ring.size.y)), Rect2(ring.end.x - 0.12, ring.position.y, 0.12, ring.size.y)]:
 			_glow(box(parent, edge, 0.03, 0.03, Color("8f78e0")), Color("a08aff"), 1.1)
-	for s in ([] as Array[Dictionary] if arena.data.has("veils") or RoadView.look_of(arena) == "road" else arena.spawns):
+	for s in ([] as Array[Dictionary] if arena.data.has("veils") or RoadView.look_of(arena) == "road" or arena.data.get("look", "") == "shift" else arena.spawns):
 		_lamp(parent, s.pos, light_color.lerp(Color.WHITE, 0.35), 12.0, 2.2, false)
 	for e in arena.exits:
 		if e.has("next"):  # RiftView draws that one

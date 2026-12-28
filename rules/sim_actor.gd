@@ -96,6 +96,7 @@ var attacking := false
 var attack_progress := 0.0
 var cast_routine := ""
 var cast_target := 0
+var shot_wait := 0  # ticks until the next enemy may aim at this one
 var cast_left := 0
 var spell := ""  # what a player is casting now
 var spell_target := 0
@@ -467,7 +468,7 @@ func stands_ground() -> bool:
 ## Weapon skill turns blows aside as well as landing them. The Shield skill and Tactics add to that.
 func parry_total() -> int:
 	var braced := int(GameData.origins[origin].get("standing_parry", 0)) if stands_ground() else 0
-	return maxi(0, braced + floori(fighting_skill() * (1.0 + parry_bonus)) + tactics_bonus() + shield_bonus() + int(item_sum("parry")) + buff_sum("to_parry") + shrine_gift("to_parry"))
+	return maxi(0, braced + floori(fighting_skill() * (1.0 + parry_bonus + (float(GameData.errands.coldsite.army.drilled) if cooldowns.has("drilled") else 0.0))) + tactics_bonus() + shield_bonus() + int(item_sum("parry")) + buff_sum("to_parry") + shrine_gift("to_parry"))
 
 
 ## The most Muscle can add to a swing. Each swing adds anything from nothing to this.
@@ -566,7 +567,7 @@ func cannot_use(item: Item) -> String:
 	return "Needs " + " and ".join(missing) if missing else ""
 
 
-## An enemy wears the best its attributes and its skill allow, by the same rules as a player (Jacob, 2026-12-27).
+## An enemy wears the best its attributes and its skill allow, by the same rules as a player.
 func _suits(item: Item) -> bool:
 	if sheet.is_empty():
 		return true

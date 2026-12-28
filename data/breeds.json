@@ -1,0 +1,83 @@
+{
+  "places": {
+    "archive": {"weak": "spellcaster", "regular": "warden", "elite": "warden"},
+    "mile19": {"weak": "lost_soul", "regular": "undead", "elite": "undead"},
+    "wing_noon": {"weak": "bones", "regular": "skeleton"},
+    "undercity": {"weak": "ratling", "regular": "lizard_knight", "elite": "lizard_knight"},
+    "academy": {"weak": "ratling", "regular": "riot", "elite": "riot"},
+    "exchange3": {"weak": "greenling", "regular": "lizard_knight", "elite": "greenling"},
+    "reactor": {"weak": "gargoyle", "regular": "gargoyle_knight", "elite": "gargoyle_knight"}
+  },
+  "gates": {"archive": 63, "wing_noon": 63, "exchange3": 78, "reactor": 117},
+  "families": {
+    "spellcaster": {
+      "6": {"xp": 207353, "health": 90, "charge": 250, "hit": 42, "weapon": 12, "armor": 18, "resistance": 26, "immunity": 0, "stats": [16, 24, 24, 16, 16], "hexes": {"slow": 26, "curse": 26}, "knows": {"recovery": 20, "focus": 20, "finesse": 26}, "casts": {"plating": 26, "sharpen": 26, "overclock": 26, "barrier": 26, "mend": 26}},
+      "7": {"xp": 306755, "health": 100, "charge": 300, "hit": 43, "weapon": 12, "armor": 18, "resistance": 30, "immunity": 0, "stats": [18, 25, 25, 16, 16], "hexes": {"slow": 30, "curse": 30}, "knows": {"recovery": 20, "focus": 30, "finesse": 30}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "barrier": 30, "mend": 30}},
+      "8": {"xp": 476646, "health": 160, "charge": 310, "hit": 43, "weapon": 12, "armor": 18, "resistance": 35, "immunity": 0, "stats": [25, 25, 25, 18, 18], "hexes": {"slow": 35, "curse": 35}, "knows": {"recovery": 25, "focus": 35, "finesse": 35}, "casts": {"plating": 35, "sharpen": 35, "overclock": 35, "barrier": 35, "mend": 35}}
+    },
+    "warden": {
+      "6": {"xp": 237093, "health": 180, "charge": 80, "hit": 65, "weapon": 36, "armor": 24, "resistance": 24, "immunity": 0, "stats": [12, 12, 12, 30, 40], "knows": {"recovery": 24, "finesse": 4}, "casts": {"plating": 16, "sharpen": 16, "overclock": 16, "mend": 16}},
+      "7": {"xp": 300007, "health": 180, "charge": 80, "hit": 69, "weapon": 36, "armor": 30, "resistance": 24, "immunity": 0, "stats": [12, 12, 12, 40, 40], "knows": {"recovery": 24, "finesse": 4}, "casts": {"plating": 16, "sharpen": 16, "overclock": 16, "mend": 16}},
+      "8": {"xp": 679362, "health": 250, "charge": 250, "hit": 81, "weapon": 32, "armor": 36, "resistance": 30, "immunity": 0, "stats": [35, 35, 35, 35, 35], "hexes": {"slow": 30}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30}}
+    },
+    "skeleton": {
+      "7": {"xp": 287437, "health": 200, "charge": 150, "hit": 58, "weapon": 16, "armor": 12, "resistance": 15, "immunity": 0, "stats": [30, 30, 30, 30, 30], "knows": {"recovery": 10, "focus": 20}, "casts": {"plating": 20, "sharpen": 20, "overclock": 20}},
+      "8": {"xp": 679362, "health": 250, "charge": 250, "hit": 81, "weapon": 32, "armor": 36, "resistance": 30, "immunity": 0, "stats": [35, 35, 35, 35, 35], "hexes": {"slow": 30}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30}}
+    },
+    "bones": {
+      "8": {"xp": 287437, "health": 200, "charge": 150, "hit": 58, "weapon": 16, "armor": 12, "resistance": 15, "immunity": 0, "stats": [30, 30, 30, 30, 30], "knows": {"recovery": 10, "focus": 20}, "casts": {"plating": 20, "sharpen": 20, "overclock": 20}}
+    },
+    "lost_soul": {
+      "8": {"xp": 650265, "health": 200, "charge": 200, "hit": 67, "weapon": 32, "armor": 30, "resistance": 60, "immunity": 0, "stats": [30, 30, 30, 40, 40], "knows": {"recovery": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "mend": 30}},
+      "9": {"xp": 758209, "health": 200, "charge": 200, "hit": 82, "weapon": 34, "armor": 30, "resistance": 60, "immunity": 0, "stats": [30, 30, 30, 40, 40], "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "mend": 30}}
+    },
+    "undead": {
+      "8": {"xp": 719456, "health": 200, "charge": 200, "hit": 72, "weapon": 37, "armor": 35, "resistance": 60, "immunity": 15, "stats": [30, 30, 30, 40, 40], "knows": {"recovery": 15, "focus": 10}, "casts": {"plating": 35, "sharpen": 35, "overclock": 35, "mend": 35}},
+      "9": {"xp": 758209, "health": 200, "charge": 200, "hit": 82, "weapon": 34, "armor": 30, "resistance": 60, "immunity": 0, "stats": [30, 30, 30, 40, 40], "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "mend": 30}}
+    },
+    "greenling": {
+      "7": {"xp": 301696, "health": 180, "charge": 180, "hit": 63, "weapon": 24, "armor": 30, "resistance": 30, "immunity": 0, "stats": [30, 30, 30, 30, 30], "hexes": {"slow": 10}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30}},
+      "8": {"xp": 576203, "health": 220, "charge": 220, "hit": 75, "weapon": 24, "armor": 30, "resistance": 36, "immunity": 0, "stats": [36, 36, 36, 36, 36], "hexes": {"slow": 16}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 36, "sharpen": 36, "overclock": 36}},
+      "9": {"xp": 768840, "health": 240, "charge": 240, "hit": 82, "weapon": 24, "armor": 30, "resistance": 39, "immunity": 0, "stats": [39, 39, 39, 39, 39], "hexes": {"slow": 19}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 39, "sharpen": 39, "overclock": 39}},
+      "10": {"xp": 1341581, "health": 280, "charge": 280, "hit": 95, "weapon": 32, "armor": 30, "resistance": 45, "immunity": 0, "stats": [45, 45, 45, 45, 45], "hexes": {"slow": 25}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 45, "sharpen": 45, "overclock": 45}},
+      "11": {"xp": 2411808, "health": 320, "charge": 320, "hit": 107, "weapon": 32, "armor": 30, "resistance": 51, "immunity": 0, "stats": [51, 51, 51, 51, 51], "hexes": {"slow": 31}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 51, "sharpen": 51, "overclock": 51}},
+      "12": {"xp": 3535076, "health": 360, "charge": 360, "hit": 124, "weapon": 36, "armor": 36, "resistance": 56, "immunity": 0, "stats": [56, 56, 56, 56, 56], "hexes": {"slow": 46}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 56, "sharpen": 56, "overclock": 56}},
+      "13": {"xp": 5181492, "health": 400, "charge": 400, "hit": 141, "weapon": 40, "armor": 42, "resistance": 60, "immunity": 0, "stats": [60, 60, 60, 60, 60], "hexes": {"slow": 60}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 60, "sharpen": 60, "overclock": 60}}
+    },
+    "ratling": {
+      "5": {"xp": 174214, "health": 150, "charge": 150, "hit": 41, "weapon": 16, "armor": 24, "resistance": 26, "immunity": 0, "stats": [26, 26, 26, 26, 26], "knows": {"recovery": 10}, "casts": {"plating": 26, "sharpen": 26, "mend": 13}},
+      "6": {"xp": 292585, "health": 180, "charge": 180, "hit": 48, "weapon": 16, "armor": 24, "resistance": 30, "immunity": 0, "stats": [30, 30, 30, 30, 30], "knows": {"recovery": 10}, "casts": {"plating": 30, "sharpen": 30, "mend": 15}},
+      "7": {"xp": 369173, "health": 195, "charge": 195, "hit": 51, "weapon": 24, "armor": 30, "resistance": 32, "immunity": 0, "stats": [32, 32, 32, 32, 32], "knows": {"recovery": 10}, "casts": {"plating": 32, "sharpen": 32, "mend": 16}},
+      "8": {"xp": 566254, "health": 238, "charge": 238, "hit": 64, "weapon": 30, "armor": 30, "resistance": 34, "immunity": 0, "stats": [26, 36, 31, 36, 31], "knows": {"recovery": 12, "focus": 8}, "casts": {"plating": 34, "sharpen": 34, "overclock": 18, "mend": 20}},
+      "9": {"xp": 868547, "health": 280, "charge": 280, "hit": 78, "weapon": 35, "armor": 30, "resistance": 35, "immunity": 0, "stats": [20, 40, 30, 40, 30], "knows": {"recovery": 15, "focus": 15}, "casts": {"plating": 35, "sharpen": 35, "overclock": 35, "mend": 25}},
+      "10": {"xp": 1334136, "health": 290, "charge": 290, "hit": 92, "weapon": 38, "armor": 30, "resistance": 48, "immunity": 0, "stats": [35, 45, 40, 45, 40], "knows": {"recovery": 12, "focus": 22}, "casts": {"plating": 32, "sharpen": 32, "overclock": 32, "barrier": 15, "mend": 12}},
+      "11": {"xp": 2049307, "health": 300, "charge": 300, "hit": 105, "weapon": 42, "armor": 30, "resistance": 60, "immunity": 0, "stats": [50, 50, 50, 50, 50], "knows": {"recovery": 10, "focus": 30}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "barrier": 30}}
+    },
+    "lizard_knight": {
+      "9": {"xp": 758209, "health": 200, "charge": 200, "hit": 82, "weapon": 34, "armor": 30, "resistance": 60, "immunity": 0, "stats": [30, 30, 30, 40, 40], "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "mend": 30}},
+      "10": {"xp": 1286455, "health": 325, "charge": 102, "hit": 95, "weapon": 33, "armor": 36, "resistance": 45, "immunity": 0, "stats": [38, 38, 38, 50, 50], "knows": {"recovery": 10, "focus": 5}, "casts": {"plating": 15, "sharpen": 15, "overclock": 15, "mend": 15}},
+      "11": {"xp": 2182731, "health": 450, "charge": 5, "hit": 108, "weapon": 32, "armor": 42, "resistance": 30, "immunity": 0, "stats": [45, 45, 45, 60, 60], "knows": {"recovery": 10}, "casts": {}},
+      "12": {"xp": 3379200, "health": 525, "charge": 152, "hit": 118, "weapon": 32, "armor": 42, "resistance": 45, "immunity": 0, "stats": [55, 55, 55, 62, 62], "knows": {"recovery": 20}, "casts": {}},
+      "13": {"xp": 5231516, "health": 600, "charge": 300, "hit": 129, "weapon": 32, "armor": 42, "resistance": 60, "immunity": 0, "stats": [65, 65, 65, 65, 65], "knows": {"recovery": 30}, "casts": {}}
+    },
+    "riot": {
+      "7": {"xp": 270530, "health": 220, "charge": 10, "hit": 65, "weapon": 30, "armor": 40, "resistance": 25, "immunity": 0, "stats": [12, 12, 12, 26, 40], "knows": {"recovery": 10}, "casts": {}},
+      "8": {"xp": 455944, "health": 278, "charge": 9, "hit": 76, "weapon": 30, "armor": 40, "resistance": 26, "immunity": 0, "stats": [20, 20, 20, 34, 45], "knows": {"recovery": 10}, "casts": {}},
+      "9": {"xp": 768436, "health": 335, "charge": 8, "hit": 86, "weapon": 31, "armor": 41, "resistance": 28, "immunity": 0, "stats": [28, 28, 28, 43, 50], "knows": {"recovery": 10}, "casts": {}},
+      "10": {"xp": 1295102, "health": 392, "charge": 6, "hit": 97, "weapon": 32, "armor": 42, "resistance": 29, "immunity": 0, "stats": [37, 37, 37, 52, 55], "knows": {"recovery": 10}, "casts": {}},
+      "11": {"xp": 2182731, "health": 450, "charge": 5, "hit": 108, "weapon": 32, "armor": 42, "resistance": 30, "immunity": 0, "stats": [45, 45, 45, 60, 60], "knows": {"recovery": 10}, "casts": {}}
+    },
+    "gargoyle": {
+      "11": {"xp": 2049099, "health": 300, "charge": 300, "hit": 105, "weapon": 42, "armor": 30, "resistance": 60, "immunity": 0, "stats": [50, 50, 50, 50, 50], "knows": {"recovery": 10, "focus": 30}, "casts": {"plating": 30, "sharpen": 30, "overclock": 30, "barrier": 30}},
+      "12": {"xp": 3435653, "health": 400, "charge": 400, "hit": 119, "weapon": 42, "armor": 30, "resistance": 60, "immunity": 0, "stats": [57, 57, 57, 57, 57], "knows": {"recovery": 10, "focus": 30}, "casts": {"plating": 40, "sharpen": 40, "overclock": 40, "barrier": 40}},
+      "13": {"xp": 4621955, "health": 500, "charge": 500, "hit": 126, "weapon": 42, "armor": 30, "resistance": 60, "immunity": 0, "stats": [60, 60, 60, 60, 60], "knows": {"recovery": 10, "focus": 30}, "casts": {"plating": 50, "sharpen": 50, "overclock": 50, "barrier": 50}},
+      "14": {"xp": 6899012, "health": 500, "charge": 750, "hit": 94, "weapon": 66, "armor": 30, "resistance": 60, "immunity": 0, "stats": [65, 75, 75, 40, 40], "hexes": {"curse": 45}, "knows": {"recovery": 10, "focus": 60}, "casts": {"plating": 65, "sharpen": 65, "overclock": 70, "barrier": 65, "mend": 30}}
+    },
+    "gargoyle_knight": {
+      "12": {"xp": 4300736, "health": 500, "charge": 10, "hit": 137, "weapon": 70, "armor": 70, "resistance": 60, "immunity": 0, "stats": [35, 35, 35, 75, 75], "knows": {"recovery": 30}, "casts": {}},
+      "13": {"xp": 5672554, "health": 500, "charge": 10, "hit": 150, "weapon": 70, "armor": 70, "resistance": 60, "immunity": 0, "stats": [40, 40, 40, 80, 80], "knows": {"recovery": 30}, "casts": {}},
+      "14": {"xp": 6974966, "health": 750, "charge": 400, "hit": 143, "weapon": 64, "armor": 46, "resistance": 75, "immunity": 40, "stats": [60, 60, 60, 72, 72], "knows": {"recovery": 30, "focus": 30}, "casts": {"plating": 40, "sharpen": 40, "overclock": 65, "barrier": 40, "mend": 5}},
+      "15": {"xp": 10388618, "health": 900, "charge": 550, "hit": 148, "weapon": 64, "armor": 46, "resistance": 80, "immunity": 65, "stats": [65, 65, 65, 80, 80], "knows": {"recovery": 50, "focus": 50}, "casts": {"plating": 45, "sharpen": 50, "overclock": 70, "barrier": 60, "mend": 15}}
+    }
+  }
+}

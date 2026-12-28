@@ -46,6 +46,8 @@
       ["The Cold Rift", "The tear in the air on the market square, right outside the station, always takes you to your next site. Warden Teel's One surge wakes it. Beat a site's boss and it counts as complete: a few seconds later you are back at the station."],
       ["Three jobs", "Do them in any order. Finished ones stay finished, even if you die or leave. Dying sends you to the start of the site. After all three, the boss's room opens."],
       ["Read the notes", "Sheets on glowing stands tell you how a place works: one by the entrance, one for each job, one by the boss's door. They stay in your journal (J)."],
+      ["From Cold Site 4 on", "Each site has one rule of its own. You read it at the entrance and it stays under To do. The map marks all three jobs from the start, and every target once you are there."],
+      ["The five new sites", "4 The Hush and 5 Standing Army are for a Sergeant Major, 6 High Noon and 7 Double Shift for a Second Lieutenant, 8 The Waterline for a First Lieutenant."],
       ["Alone with the boss", "Only one person may go in. Watch for the marked swing, and don't let the boss reach whatever heals it."],
       ["Before you go", "Repair everything, bring three Med Gels or more, and cast your buffs at the door."]
     ]},

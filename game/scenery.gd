@@ -17,6 +17,8 @@ static func low(parent: Node3D, r: Rect2, arena: Arena, color: Color) -> bool:
 	if RoadView.look_of(arena) in RoadView.LOOKS:
 		RoadView.low(parent, r, arena)
 		return true
+	if arena.data.get("errand", "") == "coldsite" and ColdSiteView.low(parent, r, arena):
+		return true
 	if Themes.low(parent, r, arena):
 		return true
 	if r in arena.crates:
@@ -81,7 +83,9 @@ static func low(parent: Node3D, r: Rect2, arena: Arena, color: Color) -> bool:
 static func dress(parent: Node3D, arena: Arena) -> void:
 	for r in ([] as Array[Rect2] if arena.data.has("subway") or RoadView.look_of(arena) in RoadView.LOOKS else arena.trains):
 		_track(parent, r)
-	for r in arena.water:
+	if arena.data.get("errand", "") == "coldsite":
+		ColdSiteView.dress(parent, arena)
+	for r in ([] as Array[Rect2] if arena.data.get("errand", "") == "coldsite" else arena.water):
 		_water(parent, r, {"road": Color("0f3038"), "dam": Color("14505e")}.get(RoadView.look_of(arena), Color("24807a")))
 	for r in arena.pits:
 		if arena.gates.any(func(g: Dictionary) -> bool: return g.rect == r):

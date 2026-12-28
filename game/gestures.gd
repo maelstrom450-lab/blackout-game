@@ -8,6 +8,8 @@ extends RefCounted
 ## Each move is {long: seconds, held: whether it waits for something to end it, keys: [[share of the time, pose], ...]}.
 
 const MOVES := {
+	# Shows itself, on its own card. See BossIntro.
+	"show": {"long": 1.0, "held": true, "keys": [[0.35, {"main": Vector3(0.36, 0.1, -0.34), "aim": Vector3(78, 0, 14), "off": Vector3(-0.34, -0.12, -0.3), "lean": -0.1, "twist": 0.12, "head": 0.02}], [0.95, {"main": Vector3(0.36, 0.15, -0.34), "aim": Vector3(84, 0, 10), "off": Vector3(-0.34, -0.1, -0.3), "lean": -0.04, "twist": 0.16, "head": 0.05}]]},
 	# With the weapon. The blow lands at once, so these strike first and recover slowly.
 	"finish": {"long": 0.5, "keys": [[0.1, {"lean": -0.22, "sink": 0.1, "split": 0.55, "head": 0.1}], [0.5, {"lean": -0.26, "sink": 0.12, "split": 0.6, "head": 0.12}]]},
 	"spin": {"long": 0.5, "keys": [

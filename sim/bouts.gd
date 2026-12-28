@@ -68,6 +68,7 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 	e.target_id = a.id
 	e.lost_ticks = 0
 	e.cooldowns.wide = GameData.ticks(1.0)
+	Entrances.start(sim, e, a)
 	sim._emit("bell", {"actor": e.id, "text": "Bout %d: %s. %s" % [what.bout + 1, e.display_name, fighters()[what.bout].hint]})
 
 

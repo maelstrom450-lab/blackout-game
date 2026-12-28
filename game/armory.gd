@@ -42,7 +42,7 @@ static func shelves(p: SimActor, page: String, which: Show) -> Array[Dictionary]
 					shelf.entries.append(entry(Item.make(family)))
 			"special_necks":
 				shelf.wide = true
-				shelf.entries = [_paid_out(p, "dreamer_collar"), entry(Item.make("deadman_tag"))]
+				shelf.entries = [_paid_out(p, "dreamer_collar"), _paid_out(p, "dead_channel"), entry(Item.make("deadman_tag"))]
 			"lamplighter_belt":
 				shelf.wide = true
 				shelf.entries = [_paid_out(p, kind)]

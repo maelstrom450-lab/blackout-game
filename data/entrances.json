@@ -1,0 +1,23 @@
+{
+  "long": 3.2, "short": 1.0, "reach": 24.0,
+  "bosses": {
+    "sterilizer": {"title": "The Sterilizer", "words": "Missed a spot", "where": "Cleanroom Nine", "hue": "3fc8d8", "back": "bubbles", "cut": "wipe", "near": 1.6},
+    "closer": {"title": "The Closer", "words": "Everything must go", "where": "The Showroom", "hue": "d84a9a", "back": "tags", "cut": "shut"},
+    "replacement": {"title": "Your Replacement", "words": "Better at being you", "where": "Payroll", "hue": "6a9a58", "back": "sheets", "cut": "split"},
+    "listener": {"title": "The Listener", "words": "Go on. I'm recording", "where": "The Hush", "hue": "6a5ad0", "back": "waves", "cut": "static", "near": 1.1},
+    "commandant": {"title": "The Commandant", "words": "At ease was never an order", "where": "Standing Army", "hue": "c8a020", "back": "ranks", "cut": "split", "near": 1.12},
+    "foreman noon": {"title": "Foreman Noon", "words": "Nobody leaves before sundown", "where": "High Noon", "hue": "f08a20", "back": "rays", "cut": "burn", "near": 1.12},
+    "shift lit": {"title": "The Shift Manager", "words": "You're late. Both of you", "where": "Double Shift", "hue": "5a5a8c", "back": "halves", "cut": "lights", "near": 1.1},
+    "old pressure": {"title": "Old Pressure", "words": "Everything sinks", "where": "The Waterline", "hue": "1f7a90", "back": "depth", "cut": "flood", "near": 1.2},
+    "butcher": {"title": "The Butcher", "words": "Nothing goes to waste", "where": "Butcher's Hall", "hue": "c01822", "back": "hooks", "cut": "split"},
+    "Sump Warden": {"title": "The Sump Warden", "words": "It all drains down to me", "where": "The Drains", "hue": "5a7a3a", "back": "bubbles", "cut": "flood", "near": 1.1},
+    "marrow": {"title": "Marrow", "words": "Last bout of the night", "where": "The Old Gym", "hue": "b8542a", "back": "bars", "cut": "drop", "near": 1.05},
+    "Foreman Null": {"title": "Foreman Null", "words": "Nobody clocks out", "where": "The Foundry", "hue": "c8501c", "back": "smoke", "cut": "burn", "near": 1.1},
+    "reverie": {"title": "Madam Reverie", "words": "You were dreaming of me", "where": "The Dream Den", "hue": "b03a9a", "back": "waves", "cut": "static"},
+    "The Last Curator": {"title": "The Last Curator", "words": "Please don't touch", "where": "The Archive", "hue": "35589a", "back": "frames", "cut": "shut", "near": 1.1},
+    "Mother Ash": {"title": "Mother Ash", "words": "Come in and get warm", "where": "Undercity Blocks", "hue": "8a3420", "back": "smoke", "cut": "burn", "near": 1.1},
+    "The Gatekeeper": {"title": "The Gatekeeper", "words": "Leave everything at the door", "where": "The Threshold", "hue": "4a5a78", "back": "bars", "cut": "split", "near": 1.1},
+    "top": {"title": "Top of the Class", "words": "Pencils down", "where": "The Academy", "hue": "2c6a58", "back": "ranks", "cut": "shut", "near": 1.15},
+    "moth": {"title": "The Moth", "words": "It only wants the light", "where": "The Long Road", "hue": "8a7a4a", "back": "moths", "cut": "lights", "near": 1.7}
+  }
+}

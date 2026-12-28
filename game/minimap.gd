@@ -129,13 +129,16 @@ func _draw() -> void:
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
 	for r in arena.safe_too:
 		draw_rect(r, Color("1f4a39"))
-	for r in arena.greens:
+	var laws := Errands.kind(main.sim) == "coldsite"
+	for part: Array in ColdSiteView.ground(main.sim) if laws else []:
+		draw_rect(part[0], part[1])
+	for r in ([] as Array[Rect2] if laws else arena.greens):
 		draw_rect(r, Color("2c4a34"))
 	for r in arena.veils:
 		draw_rect(r, Color("6e3a42"))
 	for r in arena.interiors:
 		draw_rect(r, Color("8a5c30"))
-	for r in arena.water:
+	for r in ([] as Array[Rect2] if laws else arena.water):
 		draw_rect(r, Color("1c4a4c"))
 	for r in arena.low:
 		draw_rect(r, Color("3f4c58"))
@@ -200,8 +203,8 @@ func _draw() -> void:
 			if seen.has(Explore.square(arena, pile.pos)) and not Digs.is_dug(main.sim, pile):
 				draw_circle(pile.pos, 0.8, Color("b08a5a"))
 	for s in Errands.spots(main.sim) + (Road.spots(main.sim, p) if Errands.kind(main.sim) == "road" else ([] as Array[Dictionary])):
-		if not arena.data.has("ranks") or p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
-			draw_circle(s.pos, 0.9, Color(str(s.color)) if s.on or arena.data.has("way_out") or arena.map_id == "longroad" else Color("4a535e"))
+		if not arena.data.has("ranks") or s.has("far") or p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
+			draw_circle(s.pos, 1.6 if s.has("far") else 0.9, Color(str(s.color)) if s.on or arena.data.has("way_out") or arena.map_id == "longroad" else Color("4a535e"))
 	for s in arena.stairs:  # three steps
 		if p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)) and not Stairs.unknown(main.sim, p, s):
 			for i in 3:

@@ -31,6 +31,9 @@ static func make(for_main: GameMain, world: Node3D) -> SiteView:
 			v._build_showroom()
 		"payroll":
 			v._build_payroll()
+		"coldsite":
+			v._score_board(v._arena.marks.override[0].pos)
+			ColdSiteView.make(for_main, world)
 	v._build_notes()
 	return v
 
@@ -443,6 +446,8 @@ func _process(delta: float) -> void:
 			_show_showroom(delta)
 		"payroll":
 			_show_payroll(delta)
+		"coldsite":
+			_show_board()
 
 
 func show_event(e: Dictionary) -> void:

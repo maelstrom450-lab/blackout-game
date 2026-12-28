@@ -45,6 +45,56 @@
     {"title": "Try it yourself", "by": "Lounge menu", "text": ["The customer pod in the Lounge: one dream, no refunds. It finds the thing you're afraid of and lets you fight it, alone.", "Win, and you wake up in a pod on the private floor. Lose, and you wake up where you lay down, a little pale."]},
     {"title": "Mixing desk, settings", "by": "The sound man", "text": ["Whatever room the desk plays to, the pods there stay calm. Sleepers who wake up anywhere else walk to it and lie down again.", "She feeds on the pods around her. Every few seconds they heal her, and when she is hurt she wakes whoever is in them. Pull a plug, and that pod is no use to her.", "Play the dream in her own suite, and nobody comes when she calls."]}
   ]},
+  "wing_4": {"kind": "Transcript", "color": "a8a8ff", "notes": [
+    {"title": "Notice to visitors", "by": "Reception", "text": ["Everything said in this building is recorded. By coming in you agree to be a file.", "The transmitters shield our staff. Blows land at half their strength near a running one. Please don't switch them off."]},
+    {"title": "Echo Room, take 4,011", "by": "Studio log", "text": ["We played the city back to itself tonight. Every call at once.", "It sounded like rain. Then the rain asked who was listening."]},
+    {"title": "Studio One, last session", "by": "Studio log", "text": ["The singer stopped an hour ago. The tape still has her voice on it, and the tape is still running.", "Nobody wants to be the one who turns it off."]},
+    {"title": "Recording Hall, complaint", "by": "Night engineer", "text": ["Three transmitters for one floor is too many. My teeth hum.", "I asked them to switch off just one. They wrote down that I had asked."]},
+    {"title": "Sorting Room, rules", "by": "The Archivists", "text": ["Laughter goes left. Lies go right. Silence goes in the vault.", "The vault is full."]},
+    {"title": "Overdue tape", "by": "The Archivists", "text": ["Three of us still carry a tape. We don't put them down, because then they would be finished.", "If you want them, you will have to take them."]},
+    {"title": "Waiting Room, on the wall", "by": "Somebody's fingernail", "text": ["He makes them practice until they all breathe together.", "Then he makes them stop."]},
+    {"title": "Contract, page one", "by": "Green Room", "text": ["The artist grants the company the use of their voice, forever.", "The artist keeps the right to remain silent. That has never been tested."]}
+  ]},
+  "wing_army": {"kind": "Standing order", "color": "e8d070", "notes": [
+    {"title": "Order of the day", "by": "Guard House", "text": ["The men are dismissed. The suits will hold the building until the men return.", "Each squad follows its sergeant's yellow lamp. Without the lamp they forget how to block."]},
+    {"title": "Fitting, suit 212", "by": "Fitting Hall", "text": ["Chest, arms and legs fit. The head is loose.", "Later, in other ink: there is no head."]},
+    {"title": "Paint Shop, colors", "by": "The painter", "text": ["Green for the line, gray for the guard, yellow for whoever gives orders.", "I ran out of yellow after three."]},
+    {"title": "Assembly Line, count", "by": "The clerk", "text": ["Forty suits made this week. Forty-one stood for the roll call.", "I counted again. Forty-two."]},
+    {"title": "Cable Room, warning", "by": "Maintenance", "text": ["Each power cell feeds the two suits beside it. Pull the cell and they fall over.", "They fall over eventually. First they come and ask why."]},
+    {"title": "Letter home", "by": "Private Aldo Reyes", "text": ["They sent us home early and I left my boots in the locker. I'll get them tomorrow.", "It was never posted."]},
+    {"title": "Barracks, bunk list", "by": "The quartermaster", "text": ["Sixty beds, sixty blankets, no sleepers. Every morning the beds are made.", "I live alone here."]},
+    {"title": "On surrender", "by": "The Commandant", "text": ["I have read the chapter on surrender. It is one page, and I have had it removed.", "When I light my lamp, nothing gets past my guard. When I put it out, stand somewhere else."]}
+  ]},
+  "wing_noon": {"kind": "Test report", "color": "ffd070", "notes": [
+    {"title": "Safety briefing", "by": "Airlock", "text": ["Stay in the light too long and you slow down. Cool off in any shade before you go on.", "The test takes one hour. Bring a hat."]},
+    {"title": "Briefing, second page", "by": "Project office", "text": ["If the lamp is on for longer than an hour, close the three roof shutters by hand.", "Nobody has asked who does that when the floor is on fire."]},
+    {"title": "Glass Field, sample 9", "by": "The surveyors", "text": ["This was sand at breakfast.", "It is very beautiful, and it is spreading."]},
+    {"title": "Pipe Gallery, pressure", "by": "The Pump Keeper", "text": ["No water, no steam. No steam, no pressure. No pressure, no blame.", "I have closed the wheel and I am sitting on it."]},
+    {"title": "To whoever is thirsty", "by": "The Pump Keeper", "text": ["There is water. I am keeping it for later.", "It has been later for some time."]},
+    {"title": "Crater Edge, distance", "by": "The surveyors", "text": ["We measure the lamp every day. It isn't getting closer.", "We are."]},
+    {"title": "Upper Camp, diary", "by": "The surveyors", "text": ["Day 212 of the one-hour test. Shadows are rationed.", "Each of us keeps one lens. If the light goes out, we will need to prove it was there."]},
+    {"title": "Lower Camp, last page", "by": "The surveyors", "text": ["The foreman turns it up when he is angry. The whole room goes white.", "We used to stand behind the pillars. He doesn't like that."]}
+  ]},
+  "wing_shift": {"kind": "Memo", "color": "ffe0a0", "notes": [
+    {"title": "Welcome to your shift", "by": "The Shift Manager", "text": ["The day crew works when the lights are on. The night crew works when they are off. The other crew stands still, and nothing can happen to it.", "Every hall has a switch. Please don't touch it."]},
+    {"title": "Locker Hall, found", "by": "Lost property", "text": ["Whoever keeps moving my lunch: I know you exist.", "Below, in other handwriting: whoever keeps moving my lunch."]},
+    {"title": "Day Canteen, menu", "by": "The kitchen", "text": ["Monday: soup. Tuesday: soup. The soup is always warm when we arrive.", "We don't talk about that."]},
+    {"title": "Night Canteen, menu", "by": "The kitchen", "text": ["Monday: soup. Tuesday: soup. The soup is always half gone when we arrive.", "We don't talk about that."]},
+    {"title": "Production, day", "by": "Day foreman", "text": ["We build nine hundred a day. Every morning the shelves are empty again.", "I am proud of my crew."]},
+    {"title": "Production, night", "by": "Night foreman", "text": ["We take apart nine hundred a night. Every evening there are more.", "I am proud of my crew."]},
+    {"title": "Overtime request", "by": "Time Office", "text": ["Two people with the same name have asked for the same day off.", "Refused. Somebody has to be here."]},
+    {"title": "Clock Room, note to self", "by": "The Shift Manager", "text": ["As long as the clocks run, nobody meets. In the light I am strict. In the dark I am worse.", "If both crews ever saw each other, one of them would have to be fired."]}
+  ]},
+  "wing_waterline": {"kind": "Wet page", "color": "90e0f0", "notes": [
+    {"title": "Harbor Lift, instructions", "by": "Building services", "text": ["Below the lift there is water. Your air runs down in it, and the blue bells give it back.", "The valves in the Locks drain the lower floors. Nobody has been down to turn them."]},
+    {"title": "Lock log", "by": "The lock keeper", "text": ["Closed all three valves at 02:10, to save the servers.", "Closed the door at 02:12, to save myself."]},
+    {"title": "Drowned Office, reminder", "by": "Human resources", "text": ["The evacuation drill has been moved to Thursday.", "The water came on Wednesday."]},
+    {"title": "File Cellar, index", "by": "Records", "text": ["Everything we ever deleted is down here, on paper.", "The black box in the Server Room has the rest."]},
+    {"title": "Server Room, status", "by": "Operator on duty", "text": ["Racks one to six: under water. Racks seven to nine: under water. Performance: excellent.", "They are finally cool."]},
+    {"title": "Turbine Room, sighting", "by": "Salvage crew", "text": ["There is a man in an old brass suit. He walks the floor and checks the gauges.", "The suit is full of water. We don't know what is checking the gauges."]},
+    {"title": "Engine Hall, order", "by": "The Chief Diver", "text": ["My people do not come up. Coming up is what kills you.", "Stay down and work."]},
+    {"title": "Pressure Room, last reading", "by": "Building services", "text": ["It leans on the door from the other side. Twice a night it lets the water in to look around.", "There are two air bells in the room. Remember where they are."]}
+  ]},
   "academy": {"kind": "Course paper", "color": "8fd0ff", "notes": [
     {"title": "Notice to recruits", "by": "The Commandant", "text": ["Enroll at the desk machine. It opens the doors on this floor.", "There are four courses. Pass three of them, in any order, and the podium lets you graduate into the basement.", "You pass together. Whoever is in the building when a course is passed has passed it."]},
     {"title": "Crime Scene, handout", "by": "Instructor's copy", "text": ["One of our three lieutenants stole the graduation stamp. The room holds three clues, and any two of them are enough.", "Then look at the lieutenants: one is in the Canteen, one in the Dorms, one in the Commandant's office. Accuse the one who fits.", "Accuse the wrong one, and two friends help them prove it."]},

@@ -39,6 +39,8 @@ static func begin(sim: Simulation) -> void:
 			Showroom.begin(sim)
 		"payroll":
 			Payroll.begin(sim)
+		"coldsite":
+			ColdSite.begin(sim)
 		"heist":
 			Heist.begin(sim)
 		"den":
@@ -89,6 +91,8 @@ static func step(sim: Simulation) -> void:
 			Showroom.step(sim)
 		"payroll":
 			Payroll.step(sim)
+		"coldsite":
+			ColdSite.step(sim)
 		"heist":
 			Heist.step(sim)
 		"den":
@@ -154,6 +158,8 @@ static func _near(sim: Simulation, a: SimActor) -> Dictionary:
 			return Showroom.near(sim, a)
 		"payroll":
 			return Payroll.near(sim, a)
+		"coldsite":
+			return ColdSite.near(sim, a)
 		"heist":
 			return Heist.near(sim, a)
 		"den":
@@ -203,6 +209,8 @@ static func use(sim: Simulation, a: SimActor) -> void:
 			Showroom.use(sim, a, what)
 		"payroll":
 			Payroll.use(sim, a, what)
+		"coldsite":
+			ColdSite.use(sim, a, what)
 		"heist":
 			Heist.use(sim, a, what)
 		"den":
@@ -238,6 +246,8 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 			return Showroom.notes(sim, a)
 		"payroll":
 			return Payroll.notes(sim, a)
+		"coldsite":
+			return ColdSite.notes(sim, a)
 		"heist":
 			return Heist.notes(sim, a)
 		"den":
@@ -282,6 +292,8 @@ static func fell(sim: Simulation, t: SimActor) -> void:
 			Showroom.fell(sim, t)
 		"payroll":
 			Payroll.fell(sim, t)
+		"coldsite":
+			ColdSite.fell(sim, t)
 		"heist":
 			Heist.fell(sim, t)
 		"den":
@@ -301,6 +313,8 @@ static func smashed(sim: Simulation, e: SimActor) -> bool:
 static func duel(sim: Simulation, p: SimActor, boss: SimActor) -> void:
 	if kind(sim) == "payroll":
 		Payroll.duel(sim, p, boss)
+	elif kind(sim) == "coldsite":
+		Laws.duel(sim, boss)
 
 
 ## The same boss forgets that fight.
@@ -310,6 +324,8 @@ static func calm(sim: Simulation, boss: SimActor) -> void:
 			Showroom.calm(sim)
 		"payroll":
 			Payroll.calm(sim, boss)
+		"coldsite":
+			Laws.calm(sim, boss)
 
 
 ## What a good look at someone tells you, or "".
@@ -319,7 +335,7 @@ static func clue(sim: Simulation, t: SimActor) -> String:
 
 ## The share of a blow that gets through to someone this place protects.
 static func shielded(sim: Simulation, t: SimActor) -> float:
-	return Academy.shielded(sim, t) if kind(sim) == "academy" else 1.0
+	return Academy.shielded(sim, t) if kind(sim) == "academy" else Laws.shielded(sim, t) if kind(sim) == "coldsite" else 1.0
 
 
 ## Things to mark on the map: {pos, on, color}.
@@ -331,6 +347,8 @@ static func spots(sim: Simulation) -> Array[Dictionary]:
 			return Showroom.spots(sim)
 		"payroll":
 			return Payroll.spots(sim)
+		"coldsite":
+			return ColdSite.spots(sim)
 		"heist":
 			return Heist.spots(sim)
 		"den":

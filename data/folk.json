@@ -198,6 +198,28 @@
       "regular": {"name": "Padded Man", "body": "brute", "color": "50506c", "prop": "hood"},
       "elite": {"name": "Silencer", "body": "crawler", "color": "383850"}
     },
+    "wing_army": {
+      "weak": {"name": "Empty Uniform", "body": "person", "color": "7a7f66", "prop": "helmet"},
+      "regular": {"name": "Walking Suit", "body": "brute", "color": "6d7458", "prop": "helmet"},
+      "elite": {"name": "Heavy Suit", "body": "machine", "color": "58604a"}
+    },
+    "wing_noon": {
+      "weak": {"name": "Sunstruck Helper", "body": "person", "color": "c08a5a", "prop": "hat"},
+      "regular": {"name": "Burnt Technician", "body": "person", "color": "a05a34", "prop": "goggles"},
+      "elite": {"name": "Heat Walker", "body": "machine", "color": "d8b060"}
+    },
+    "wing_shift": {
+      "weak": {"name": "Temp Worker", "body": "person", "color": "a8a48c", "prop": "hat"},
+      "regular": {"name": "Line Worker", "body": "person", "color": "8c8a70", "prop": "apron"},
+      "elite": {"name": "Shift Leader", "body": "brute", "color": "706a4c", "prop": "badge"},
+      "day": {"name": "Day Worker", "body": "person", "color": "d8942c", "prop": "helmet"},
+      "night": {"name": "Night Worker", "body": "robe", "color": "5a4cb0", "prop": "mask"}
+    },
+    "wing_waterline": {
+      "weak": {"name": "Drowned Intern", "body": "robe", "color": "5a8a90"},
+      "regular": {"name": "Drowned Clerk", "body": "person", "color": "3f7a80", "prop": "collar"},
+      "elite": {"name": "Salvage Diver", "body": "brute", "color": "c08a3c", "prop": "helmet"}
+    },
     "wing_5": {
       "weak": {"name": "Uninvited Guest", "body": "person", "color": "b87898", "prop": "mask"},
       "regular": {"name": "Footman", "body": "person", "color": "4a2c40", "prop": "hat"},

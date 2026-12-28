@@ -15,6 +15,7 @@ var invites: Dictionary = {}  # player to who asked them into a group
 var outbox: Array[Array] = []  # [player, message]
 var events: Array[Dictionary] = []  # what the player on this computer sees
 var host_id := 0
+var entrances := false
 var rng := RandomNumberGenerator.new()
 var _orders: Dictionary = {}  # player to how many this tick
 var _opened := 1  # areas so far, so ids never meet
@@ -32,6 +33,7 @@ func _init(sim: Simulation, player_id: int) -> void:
 	for key: String in ["cleared", "relays", "unlocked", "caches", "power_until"]:
 		_keep[key] = sim.get(key)
 	sim.shared = true
+	entrances = sim.entrances
 	sim.item_id = 1_000_000_000
 	sims[sim.arena.map_id] = sim
 	at[player_id] = sim.arena.map_id
@@ -80,6 +82,7 @@ func _put(party: Array[SimActor], player_id: int, map: String, from: String, to_
 		return
 	var sim := Simulation.new(rng.randi())
 	sim.shared = true
+	sim.entrances = entrances
 	sim.tick = tick
 	sim.item_id = 1_000_000_000 * (_opened + 1)
 	sim._next_id = 1_000_000 * _opened

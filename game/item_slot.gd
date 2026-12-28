@@ -160,6 +160,11 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 			on.draw_arc(at.call(0.5, 0.46), box.size.x * 0.3, PI * 0.62, PI * 2.38, 28, Color("ff8ad8") if color.a > 0.5 else color, 1.5, true)
 			on.draw_circle(at.call(0.5, 0.8), box.size.x * 0.12, Color("58e0e8") if color.a > 0.5 else color)
 			on.draw_arc(at.call(0.5, 0.77), box.size.x * 0.07, 0.3, PI - 0.3, 10, Color("1a2129"), 2.0, true)
+		"dead_channel":  # a coin of a jammer on a cable, with its signal cut
+			line.call([0.2, 0.12, 0.42, 0.42, 0.5, 0.46, 0.58, 0.42, 0.8, 0.12], 2.0)
+			on.draw_circle(at.call(0.5, 0.66), box.size.x * 0.21, Color("3a4a58") if color.a > 0.5 else color)
+			on.draw_arc(at.call(0.5, 0.66), box.size.x * 0.21, 0, TAU, 24, Color("8fd0ff") if color.a > 0.5 else color, 2.0, true)
+			on.draw_polyline(PackedVector2Array([at.call(0.34, 0.66), at.call(0.42, 0.58), at.call(0.46, 0.72), at.call(0.5, 0.66), at.call(0.66, 0.66)]), Color("8fd0ff") if color.a > 0.5 else color, 1.5, true)
 		"deadman_tag":  # two dog tags on a chain, one of them with a heartbeat
 			line.call([0.2, 0.12, 0.44, 0.36, 0.5, 0.42, 0.56, 0.36, 0.8, 0.12], 1.5)
 			on.draw_colored_polygon(PackedVector2Array([at.call(0.52, 0.4), at.call(0.74, 0.46), at.call(0.68, 0.84), at.call(0.46, 0.78)]), Color("6a7684") if color.a > 0.5 else color)

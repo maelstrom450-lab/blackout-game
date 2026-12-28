@@ -17,6 +17,7 @@ const MOODS := {
 	"exchange": {"mist": 0.08, "air": "sparks", "vents": 8}, "coldracks": {"mist": 0.2, "air": "snow", "vents": 10}, "glasscore": {"mist": 0.14, "air": "glints", "vents": 6},
 	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
 	"cleanroom": {"mist": 0.1, "air": "", "vents": 10}, "showroom": {"mist": 0.05, "air": "dust"}, "payroll": {"mist": 0.05, "air": "dust"},
+	"hush": {"mist": 0.14, "air": "dust"}, "army": {"mist": 0.09, "air": "dust", "vents": 10}, "noon": {"mist": 0.05, "air": "embers"}, "shift": {"mist": 0.07, "air": "dust", "vents": 8}, "waterline": {"mist": 0.18, "air": "bubbles", "vents": 6},
 }
 const PLAIN := {"mist": 0.09, "air": "dust", "vents": 5}
 ## amount, seconds, size, gravity, how fast it scatters, color, how bright
@@ -28,6 +29,7 @@ const AIR := {
 	"fireflies": [46, 8.0, Vector2(0.07, 0.07), Vector3(0.03, 0.03, -0.03), 0.35, Color("d8ff8a"), 1.5],
 	"chaff": [80, 7.0, Vector2(0.07, 0.03), Vector3(0.3, -0.02, 0.12), 0.25, Color("e8d080"), 0.6],
 	"snow": [90, 8.0, Vector2(0.05, 0.05), Vector3(0.05, -0.06, 0.03), 0.2, Color("e8f8ff"), 0.8],
+	"bubbles": [90, 5.0, Vector2(0.07, 0.07), Vector3(0.0, 0.5, 0.0), 0.15, Color("a8ecff"), 0.9],
 	"glints": [70, 7.0, Vector2(0.05, 0.05), Vector3(0.02, 0.12, 0.02), 0.25, Color("c0a0ff"), 1.0],
 	"rain": [420, 0.55, Vector2(0.02, 0.75), Vector3(0, -8, 0), 0.0, Color("a8c8e8"), 0.5],
 }

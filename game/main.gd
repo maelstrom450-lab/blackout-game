@@ -58,6 +58,7 @@ var _look_ring: MeshInstance3D
 var _errand: ErrandView
 var _place: PlaceView
 var _site: SiteView
+var _intro: BossIntro
 var _way_signs: Dictionary = {}  # where a way out leads, to the signs over it that tell its ranks
 var _marks: Dictionary = {}  # quest giver to the mark over them
 var _save_in := SAVE_EVERY
@@ -102,6 +103,7 @@ func _ready() -> void:
 func begin(data: Dictionary, id: String) -> void:
 	save_id = id
 	sim = Simulation.new(randi(), true, false, GameData.home_map)
+	sim.entrances = true
 	var hero := SaveGame.unpack_actor(data.actor) if data.has("actor") else ActorFactory.newcomer(data.origin)
 	if data.get("name", "") != "":
 		hero.display_name = data.name
@@ -402,7 +404,7 @@ func _predict_player(delta: float) -> void:
 	if view == null or view.shown_outfit != ActorView.outfit(p):
 		return
 	var velocity := Vector2.ZERO
-	if p.alive and p.stun_ticks == 0:
+	if p.alive and p.stun_ticks == 0 and not Entrances.holds(sim, p):
 		if p.dash_target != 0 or (_last_move == Vector2.ZERO and p.move_dir == Vector2.ZERO and p.moving):
 			velocity = (p.pos - p.prev_pos) / Simulation.DT
 		else:
@@ -599,6 +601,8 @@ func nearby() -> Dictionary:
 		var out := {"kind": "exit", "to": to, "text": "%s: %s" % [GameData.maps[to].name, why] if why else "Go to " + str(GameData.maps[to].name)}
 		if Threat.advice(to) != "":
 			out.text += "\n" + Threat.place_words(p.rank(), to)
+			if Threat.gate(to):
+				out.text += "\n" + Threat.gate_words(to, p.skill_total("resistance"))
 			out.color = Threat.COLORS[Threat.of_place(p.rank(), to)]
 		return out
 	var closed := sim.arena.near(sim.arena.shut, p.pos)
@@ -1093,7 +1097,25 @@ func _bubble(parent: Node3D, at: Vector3, words: String, color: Color) -> void:
 var _was_on := "station"  # the map before this one
 
 
+## The card of a boss that has just seen you, or the end of it when somebody skipped it.
+func _introduce(e: Dictionary) -> void:
+	if is_instance_valid(_intro):
+		_intro.queue_free()
+	if e.type != "entrance" or not player_id in e.who:
+		return
+	var boss := sim.find(e.boss)
+	if boss == null:
+		return
+	_intro = BossIntro.new(boss, Entrances.of(boss), e.long)
+	_intro.over.connect(command.bind(SimCommand.Type.SKIP))
+	add_child(_intro)
+	sounds.play("slam")
+
+
 func _show_event(e: Dictionary) -> void:
+	if e.type.begins_with("entrance"):
+		_introduce(e)
+		return
 	if e.type == "quest":
 		_quest_words(e)
 	elif e.type == "travel" and e.get("actor", player_id) == player_id:

@@ -10,6 +10,7 @@ static var routines: Dictionary
 static var enemies: Dictionary
 static var sheets: Dictionary  # what each kind of enemy has at each rank, from The Last Gate
 static var folk: Dictionary  # who lives where
+static var breeds: Dictionary  # which of The Last Gate's families an area is built from
 static var gear: Dictionary
 static var maps: Dictionary
 static var plans: Dictionary = {}  # hand-made zones, drawn in design/
@@ -24,6 +25,7 @@ static var path_rules: Dictionary
 static var paths: Dictionary
 static var contracts: Dictionary
 static var descent: Dictionary
+static var entrances: Dictionary  # who introduces themselves, and with which words
 static var guide: Dictionary  # the field guide
 static var notes: Dictionary  # what lies around to be read, by map
 static var quests: Dictionary
@@ -42,6 +44,7 @@ static func _static_init() -> void:
 	enemies = read("enemies")
 	sheets = read("sheets")
 	folk = read("folk")
+	breeds = read("breeds")
 	gear = read("gear")
 	world = read("maps")
 	maps = world.maps
@@ -58,6 +61,7 @@ static func _static_init() -> void:
 	paths = path_rules.paths
 	contracts = read("contracts")
 	descent = read("descent")
+	entrances = read("entrances")
 	guide = read("guide")
 	notes = read("notes")
 	quest_rules = read("quests")

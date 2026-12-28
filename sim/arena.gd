@@ -260,7 +260,12 @@ func _read_plan(plan: Dictionary) -> void:
 			s.seals = g.holds
 		if how.has("name"):
 			s.name = how.name
+		if data.has("plain") and g.tier != "boss":  # everyone in a Cold Site is a rank below its boss
+			s.rank = int(g.rank) + int(data.plain.rank)
+			if int(g.count) > 1:
+				s.tier = data.plain.pairs
 		s.merge(how.get("group", {}), true)
+		s.merge(data.get("by_letter", {}).get(str(g.key).left(1), {}), true)
 		s.merge(data.get("named", {}).get(g.key, {}), true)
 		if s.tier == "boss":
 			s.name = data.boss

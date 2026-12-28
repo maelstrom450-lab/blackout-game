@@ -64,8 +64,8 @@ func setup(a: SimActor, is_local: bool) -> void:
 	add_child(_body)
 	_figure = Figure.new(Wardrobe.of(a, color, shown_outfit + "|%s %s" % [a.tier, a.display_name if a.is_player else str(a.id % 4)]))
 	_body.add_child(_figure)
-	if a.look in ["nell", "replacement operator"]:
-		_plate = _mesh(_body, _box(Vector3(1.15, 1.35, 0.06)), Vector3(0, 1.0, -0.85), Color("5fa8ff", 0.45), 1.3)
+	if a.look in ["nell", "replacement operator", "commandant"]:
+		_plate = _mesh(_body, _box(Vector3(1.15, 1.35, 0.06)), Vector3(0, 1.0, -0.85), Color("ffd23f" if a.look == "commandant" else "5fa8ff", 0.45), 1.3)
 		(_plate.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var torus := TorusMesh.new()
@@ -236,7 +236,7 @@ func _pose(a: SimActor, delta: float) -> void:
 		_figure.act(Gestures.SKILLS.get(a.dash_move, "rush"))
 	elif _figure.move in ["rush", "leap"]:
 		_figure.stop()
-	_figure.dazed = a.stun_ticks > 0
+	_figure.dazed = a.stun_ticks > 0 and a.habit != "still"
 	if _figure.dazed and _figure.move in ["raise", "weave", "aim", "load"]:
 		_figure.stop()  # spoiled
 	_figure.pose(delta, speed / _body.scale.x, ahead, angle, fights, 0.32 if a.habit in ["rest", "done"] else 0.16 if a.sneaking else 0.0)
@@ -295,7 +295,7 @@ func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, t
 	_flash = maxf(0.0, _flash - delta * 7.0)
 	_knock = _knock.lerp(Vector3.ZERO, 1.0 - exp(-14.0 * delta))
 	_body.position = _knock
-	_body.rotation.z = sin(Time.get_ticks_msec() * 0.03) * 0.16 if a.stun_ticks > 0 else 0.0
+	_body.rotation.z = sin(Time.get_ticks_msec() * 0.03) * 0.16 if a.stun_ticks > 0 and a.habit != "still" else 0.0
 	if _plate:
 		_plate.visible = a.habit == "guard" and a.stun_ticks == 0
 	if a.habit == "limp":

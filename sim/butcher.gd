@@ -93,6 +93,7 @@ static func think(sim: Simulation, e: SimActor) -> void:
 		return
 	for p in Errands.players(sim):
 		if sim._notices(e, p):
+			Entrances.start(sim, e, p)
 			sim._emit("notice", {"actor": e.id, "name": e.display_name})
 			e.mind = SimActor.Mind.CHASE
 			e.target_id = p.id

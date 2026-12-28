@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228032657,
+                         "day":  "2026-12-27",
+                         "notes":  "• The Long Road is wider. There is about twice as much open ground. Where the lamps burn, nothing waits within sight of the road, so you no longer have to stay on exact tiles.\n• Only the camps are safe now. They have a glowing border. On the road you fight as anywhere else, and what you pull follows you there. Where the lamps are out, enemies still stand on the road until your quest lights it.\n• Labels in the Dims are at the entrances. Every doorway from the street shows the name and rank of the area behind it.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228031606,
                          "day":  "2026-12-27",
                          "notes":  "• The quest log is easier to read. A short list on the left, and on the right the one quest you pick: what to do now, where, and what you get. Dropping a quest asks first.\n• Hide UI. The new button in the menu bar, or U, hides your windows and brings them back where they were. Right-click it to choose which ones.\n• Move the spell warnings. Point at them and drag them by their title. They stay see-through otherwise. When none are showing, the Esc menu has \"Move the spell warnings\".\n• Skills are easier to read. Soft lines between the rows."

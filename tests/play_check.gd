@@ -338,7 +338,7 @@ func _touching() -> String:
 			return a.key + " leaves the screen"
 		for b: HudWindow in seen:
 			if a != b and a.get_rect().intersects(b.get_rect()):
-				return "%s covers %s" % [a.key, b.key]
+				return "%s covers %s, %s and %s" % [a.key, b.key, a.get_rect(), b.get_rect()]
 	return ""
 
 
@@ -1286,10 +1286,10 @@ func _check_world() -> void:
 		game.player().endurance = game.player().endurance_max
 		game.player().charge = game.player().charge_max
 		game.cast(trick, false)
-		await wait(0.5)
+		await wait(1.1)  # Slow takes 0.8 s to aim
 		if game.target() != null and game.target().find_buff(trick) != null:
 			break
-	check(game.target() != null and game.target().find_buff(trick) != null, "The boss is hit by " + trick)
+	check(game.target() != null and game.target().find_buff(trick) != null, "The boss is hit by %s (%s)" % [trick, "no target" if game.target() == null else "%s, %.1f m, buffs %s, stunned %s" % [game.target().display_name, game.target().pos.distance_to(game.player().pos), game.target().buffs, game.player().stun_ticks]])
 	await wait(1.1)
 	await shot("6_boss")
 	game.sim.power_until["drains"] = game.sim.tick + 1000

@@ -135,7 +135,8 @@ static func _dress(a: SimActor, family: String) -> Item:
 
 
 ## An enemy with the stats of its kind and rank. Without a generator it always carries a one-hander, which keeps tests comparable.
-static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGenerator = null) -> SimActor:
+## An area can be built from families of its own, see data/breeds.json. Whoever carries a gun there casts nothing.
+static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGenerator = null, breed := "") -> SimActor:
 	var def: Dictionary = GameData.enemies.tiers[tier]
 	var a := _blank()
 	a.team = 1
@@ -143,7 +144,13 @@ static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGen
 	a.enemy_rank = rank
 	a.display_name = def.name + (" Gunner" if gunner else "")
 	a.speed = def.speed
-	read_sheet(a, GameData.sheets["gunner" if gunner else tier][rank])
+	var sheet: Dictionary = GameData.sheets["gunner" if gunner else tier][rank]
+	if breed and gunner and sheet.has("hexes"):
+		sheet = sheet.duplicate()
+		sheet.erase("hexes")
+	elif breed and not gunner:
+		sheet = GameData.breeds.families.get(breed, {}).get(str(rank), sheet)
+	read_sheet(a, sheet)
 	if a.knows("mend") and not tier in GameData.enemies.healers:
 		_trade_mend(a, gunner)
 	if tier == "boss" and rank <= int(GameData.enemies.boss_health.until_rank):
