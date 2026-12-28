@@ -1509,10 +1509,16 @@ func _check_promotion() -> void:
 			if prey.hp >= prey.health_max:
 				await wait(0.4)
 		check(mate.attacking and prey.hp < prey.health_max, "The Drone key sends it into a fight")
+		var pet: HudWindow = game.hud.windows.drone
+		check(pet.visible and game.hud.drone_panel._master.visible, "Its window is there, with what only a Dronemaster can ask for")
+		await click(middle(game.hud.drone_panel._tiles.passive))
+		check(p.drone_stance == "passive" and not mate.attacking, "A click there ends its fight")
+		await click(middle(game.hud.drone_panel._tiles.defend))
 		await shot("9_drone")
 		prey.alive = false
 		game.selected_id = 0
 	await wait(0.8)
+	check(origin == "breaker" or not game.hud.windows.drone.visible, "Without a drone there is no drone window")
 	check(origin != "breaker" or game.sim.actors.any(func(a: SimActor) -> bool: return a.owner_id == p.id), "The drone is out")
 	await shot("9_promoted")
 

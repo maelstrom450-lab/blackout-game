@@ -6798,6 +6798,149 @@ func _test_boss_drone() -> void:
 
 
 ## An enemy after you behind a wall is no business of the drone's until you can see it.
+## The orders and stances from its window.
+func _drone_orders() -> void:
+	var sim := Simulation.new(5, true, true)
+	var p := sim.add(ActorFactory.typical("breaker", 10, "", "drone"), Vector2.ZERO)
+	p.fight_back = false
+	order(sim, p, SimCommand.Type.DRONE, "attack", 0)
+	check(Drone.of(sim, p) == null, "Orders need a drone")
+	order(sim, p, SimCommand.Type.CAST, "drone", 0)
+	var d := Drone.of(sim, p)
+	var run := func(ticks: int) -> void:
+		for i in ticks:
+			sim.step()
+	order(sim, p, SimCommand.Type.DRONE, "wait")
+	var post := d.pos
+	p.pos = Vector2(8, 0)
+	run.call(40)
+	check(d.holding and d.pos.distance_to(post) < 0.6, "Wait: it holds its spot while you walk off")
+	var foe := sim.add(ActorFactory.enemy("regular", 3), post + Vector2(7, 0))
+	sturdy(foe)
+	var pester := func(ticks: int, at: Vector2) -> void:  # keeps it after you, on one spot
+		for i in ticks:
+			foe.pos = at
+			foe.target_id = p.id
+			foe.attacking = true
+			foe.combat_ticks = 50
+			sim.step()
+	pester.call(40, post + Vector2(7, 0))
+	check(d.target_id == 0 and d.pos.distance_to(post) < 0.6, "and leaves alone what stays away")
+	pester.call(60, post + Vector2(2.5, 0))
+	check(d.target_id == foe.id and foe.hp < foe.health_max, "but fights what comes to it")
+	order(sim, p, SimCommand.Type.DRONE, "passive")
+	pester.call(5, post + Vector2(2.5, 0))
+	var left := foe.hp
+	pester.call(60, post + Vector2(2.5, 0))
+	check(not d.attacking and foe.hp >= left, "Passive ends its fight and starts none")
+	order(sim, p, SimCommand.Type.DRONE, "attack", foe.id)
+	pester.call(60, post + Vector2(2.5, 0))
+	check(foe.hp < left and d.holding, "until you send it")
+	order(sim, p, SimCommand.Type.DRONE, "assist")
+	d.order_id = 0
+	pester.call(5, post + Vector2(2.5, 0))
+	check(not d.attacking, "Assist: it starts nothing by itself")
+	order(sim, p, SimCommand.Type.DRONE, "follow")
+	check(not d.holding and d.pos.distance_to(p.pos) < 1.5, "Follow ends the waiting and brings it back")
+	foe.pos = p.pos + Vector2(1.5, 0)
+	order(sim, p, SimCommand.Type.ATTACK, "", foe.id)
+	run.call(10)
+	check(d.target_id == foe.id, "and helps with what you fight")
+	# An enemy after you stays on you while its hits draw nobody.
+	sim._notice(foe, p)
+	foe.target_id = p.id
+	d.pos = foe.pos + Vector2(0.8, 0)
+	order(sim, p, SimCommand.Type.DRONE, "quiet")
+	sim._wake(foe, d)
+	check(p.drone_quiet and foe.target_id == p.id, "Told not to, it draws no enemy to itself")
+	order(sim, p, SimCommand.Type.DRONE, "quiet")
+	foe.target_id = p.id
+	p.pos = foe.pos + Vector2(4, 0)
+	d.pos = foe.pos + Vector2(0.8, 0)
+	sim._wake(foe, d)
+	check(foe.target_id == d.id, "Otherwise the enemy turns on it")
+	order(sim, p, SimCommand.Type.DRONE, "away")
+	sim.step()
+	check(Drone.of(sim, p) == null and p.cooldowns.has("drone") and not p.drone_out, "Sent away it is gone, and the next takes as long as after losing one")
+	var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(p))))
+	check(again.drone_stance == "assist" and not again.drone_quiet, "Your choice is saved with you")
+	_master_orders()
+
+
+## What only a Dronemaster can ask for.
+func _master_orders() -> void:
+	var sim := Simulation.new(5, true, true)
+	var p := sim.add(ActorFactory.typical("breaker", 14, "", "drone"), Vector2.ZERO)
+	p.fight_back = false
+	order(sim, p, SimCommand.Type.CAST, "drone", 0)
+	var d := Drone.of(sim, p)
+	var friend := sim.add(ActorFactory.typical("operator", 14), Vector2(4, 0))
+	friend.fight_back = false
+	order(sim, p, SimCommand.Type.DRONE, "guard", friend.id)
+	check(d.guard_id == 0, "Only a Dronemaster can have a friend guarded")
+	Paths.take(p, "dronemaster", 60)
+	p.charge = p.charge_max
+	order(sim, p, SimCommand.Type.DRONE, "guard", p.id)
+	check(d.guard_id == 0, "You cannot guard yourself that way")
+	order(sim, p, SimCommand.Type.DRONE, "guard", friend.id)
+	friend.pos = Vector2(8, 0)
+	for i in 40:
+		sim.step()
+	check(d.pos.distance_to(friend.pos) < 3.5, "Guard: it goes with your friend")
+	var foe := sim.add(ActorFactory.enemy("regular", 10), friend.pos + Vector2(2, 0))
+	sturdy(foe)
+	for i in 60:
+		foe.target_id = friend.id
+		foe.attacking = true
+		foe.combat_ticks = 50
+		sim.step()
+	check(d.target_id == foe.id and foe.hp < foe.health_max, "and fights whoever attacks them")
+	# The shield: a Barrier's armor for a moment.
+	var bare := friend.armor_value()
+	order(sim, p, SimCommand.Type.DRONE, "shield", friend.id)
+	var shield := friend.find_buff("drone_shield")
+	check(shield != null and friend.armor_value() > bare and p.cooldowns.has("drone_shield"), "Shield: armor %d becomes %d for %.0f s, from drone power %d" % [bare, friend.armor_value(), shield.ticks_left * Simulation.DT if shield else 0.0, d.drone_power])
+	for i in 170:
+		sim.step()
+	check(friend.find_buff("drone_shield") == null, "It is a short one")
+	p.cooldowns.erase("drone_shield")
+	p.charge = p.charge_max
+	d.pos = p.pos + Vector2(1, 0)
+	order(sim, p, SimCommand.Type.DRONE, "shield", foe.id)
+	check(p.find_buff("drone_shield") != null and foe.find_buff("drone_shield") == null, "Without a friend targeted it covers you, never an enemy")
+	# Hurt, it comes back once.
+	order(sim, p, SimCommand.Type.DRONE, "pull")
+	check(p.drone_pull == 25, "You choose when it comes back")
+	p.skills.erase("patchwork")  # it would repair the drone past the mark at once
+	d.hp = d.health_max * 0.2
+	d.pos = friend.pos
+	sim.step()
+	check(d.resting and d.pos.distance_to(p.pos) < 1.5, "Hurt, it comes back by itself")
+	sim._notice(foe, p)
+	foe.attacking = true
+	sim.step()
+	check(not d.attacking, "and stays out of the fight")
+	order(sim, p, SimCommand.Type.DRONE, "attack", foe.id)
+	sim.step()
+	check(d.target_id == foe.id, "unless you send it")
+	d.hp = d.health_max * 0.6
+	sim.step()
+	check(not d.pulled, "Repaired, it would come back again")
+	foe.alive = false
+	sim.step()
+	var c := SimCommand.make(SimCommand.Type.DRONE, p.id, "go")
+	c.direction = p.pos + Vector2(-5, 3)
+	sim.send(c)
+	for i in 60:
+		sim.step()
+	check(d.holding and d.pos.distance_to(c.direction) < 0.7, "Go there: it walks to the spot and holds it")
+	var far := SimCommand.make(SimCommand.Type.DRONE, p.id, "go")
+	far.direction = Vector2(900, 0)
+	sim.send(far)
+	sim.step()
+	check(d.post.distance_to(c.direction) < 0.5, "but not to the other end of the map")
+
+
 func _drone_stays() -> void:
 	var sim := Simulation.new(5, true, false, "academy")
 	var p := sim.add(ActorFactory.typical("breaker", 10, "", "drone"), Vector2.ZERO)
@@ -6908,6 +7051,7 @@ func _test_drone() -> void:
 	old.version = 6
 	check(SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(old))).knows("drone"), "Older Breakers get the Drone")
 	_drone_stays()
+	_drone_orders()
 	# A spot in the Scrapyard, at a wall corner with you between it and the enemy, where it once jammed for good.
 	var corner := Simulation.new(5, true, false, "scrapyard")
 	var still := corner.add(ActorFactory.typical("breaker", 10, "", "drone"), Vector2(1.501941, -6.303188))

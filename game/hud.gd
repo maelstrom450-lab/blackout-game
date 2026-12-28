@@ -13,7 +13,7 @@ const DOCK_HIGH := 127.0  # the pieces at the bottom are equally high
 const ASK_KEY := "ask key"
 const PICK := "pick "  # in front of the kind of supply a button should use
 ## What the Hide UI button can hide. The menu bar always stays, so the button does too.
-const HIDEABLE := {"stats": "Attributes and skills", "worn": "Equipment", "pack": "Pack", "map": "Map", "goals": "To do", "log": "Combat and messages", "mates": "Group", "target": "Target", "me": "Health and charge", "bar": "Skill keys", "alarm": "Spell warnings"}
+const HIDEABLE := {"stats": "Attributes and skills", "worn": "Equipment", "pack": "Pack", "map": "Map", "goals": "To do", "log": "Combat and messages", "mates": "Group", "target": "Target", "me": "Health and charge", "bar": "Skill keys", "alarm": "Spell warnings", "drone": "Drone"}
 
 static var details := false  # shows the full numbers of a fight
 var strike_banner: StrikeBanner
@@ -26,6 +26,7 @@ var console_panel: ConsolePanel
 var key_buttons: Array[KeyTile] = []
 var asking := -1  # the button you are choosing a key for
 var windows: Dictionary = {}  # name to HudWindow, for those that are always there
+var drone_panel: DronePanel
 var ui_hidden := false
 var _peeked := {}  # windows you opened while the rest stays hidden, each with whether it was open before
 var hides: Array = ["stats", "worn", "pack", "map", "goals", "log"]  # what goes away with the button, your choice
@@ -127,6 +128,10 @@ func _ready() -> void:
 		mate.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		mate.gui_input.connect(_on_mate.bind(mate))
 		_mates.append(mate)
+	var pet := _window("drone", "Drone", 236)
+	drone_panel = DronePanel.new(main, windows.drone)
+	pet.add_child(drone_panel)
+	windows.drone.hide()
 	gear = GearPanel.new()
 	gear.main = main
 	add_child(gear)
@@ -178,7 +183,7 @@ func _ready() -> void:
 	spell_alarm.main = main
 	windows.alarm = spell_alarm
 	add_child(spell_alarm)
-	for key: String in ["map", "goals", "log"]:
+	for key: String in ["map", "goals", "log", "drone"]:
 		windows[key].stays = true
 	_default_layout()
 	var file := ConfigFile.new()
@@ -232,7 +237,7 @@ func _default_layout() -> void:
 		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
-		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)]}
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)], "drone": [Vector2(0, 1), Vector2(beside, 160)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
@@ -724,9 +729,11 @@ func _offer_windows() -> void:
 	add_child(menu)
 	menu.hide_on_checkable_item_selection = false
 	var keys := ["stats", "worn", "map", "goals", "log"]
+	if main.player().knows("drone"):
+		keys.append("drone")
 	for i in keys.size():
-		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "To do", "Combat and messages"][i])
-		menu.set_item_checked(i, not windows[keys[i]].closed and (windows[keys[i]].visible or keys[i] == "goals"))
+		menu.add_check_item(["Attributes and skills", "Equipment", "Map", "To do", "Combat and messages", "Drone, while it is out"][i])
+		menu.set_item_checked(i, not windows[keys[i]].closed and (windows[keys[i]].visible or keys[i] in ["goals", "drone"]))
 	menu.index_pressed.connect(func(i: int) -> void:
 		var w: HudWindow = windows[keys[i]]
 		if menu.is_item_checked(i):
@@ -1038,6 +1045,7 @@ func refresh() -> void:
 	for w in _popups():
 		w.call("refresh")
 	_update_mates(p)
+	drone_panel.refresh(p)
 	var work: Array[String] = []
 	_next.text = "Next: %s, %d m" % [next.text, roundi(p.pos.distance_to(next.pos))] if next else ""
 	_next.visible = _next.text != ""
@@ -1280,7 +1288,11 @@ func _update_keys(p: SimActor) -> void:
 		var wait := 0.0
 		var can := true
 		var about := "Empty"
-		if GameData.routines.has(action):
+		if DronePanel.ABOUT.has(action):
+			can = Drone.of(main.sim, p) != null or action.trim_prefix("drone_") in Drone.STANCES + ["quiet", "pull"]
+			wait = int(p.cooldowns.get(action, 0)) * Simulation.DT
+			about = main.action_name(action) + "\n" + DronePanel.ABOUT[action]
+		elif GameData.routines.has(action):
 			var def: Dictionary = GameData.routines[action]
 			var cost := main.sim.blast_cost(p) if action == "blast" else p.charge_cost(action)
 			about = "\n".join([main.action_name(action), Ui.fold(SkillText.about(p, action), 60), SkillText.now(p, action), SkillText.price(p, action)].filter(func(l: String) -> bool: return l != ""))

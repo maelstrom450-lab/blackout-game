@@ -56,6 +56,7 @@ var _cache_boxes: Array[MeshInstance3D] = []
 var _caps: Array[Node3D] = []
 var _power_shown := false
 var _look_ring: MeshInstance3D
+var placing := false  # the next click tells your drone where to go
 var _errand: ErrandView
 var _place: PlaceView
 var _site: SiteView
@@ -570,13 +571,20 @@ func available_actions() -> Array[String]:
 		if player().can_use(routine) or GameData.skills.get(routine, {"group": ""}).group == "core":
 			out.append(routine)
 	out.append_array(GameData.controls.actions.keys())
+	if player().can_use("drone"):
+		out.append_array(GameData.controls.drone_actions.keys())
+	if player().arch == "dronemaster":
+		out.append_array(GameData.controls.master_actions.keys())
 	return out
 
 
 func action_name(action: String) -> String:
 	if action == "":
 		return "-"
-	return GameData.controls.actions[action] if GameData.controls.actions.has(action) else GameData.move_name(action)
+	for list: Dictionary in [GameData.controls.actions, GameData.controls.drone_actions, GameData.controls.master_actions]:
+		if list.has(action):
+			return list[action]
+	return GameData.move_name(action)
 
 
 func trigger(slot: int, on_self: bool) -> void:
@@ -603,8 +611,29 @@ func trigger(slot: int, on_self: bool) -> void:
 			command(SimCommand.Type.SWAP_SET)
 		"toggle_mend":
 			command(SimCommand.Type.TOGGLE_MEND)
+		_ when GameData.controls.drone_actions.has(action) or GameData.controls.master_actions.has(action):
+			order_drone(action.trim_prefix("drone_"))
 		_:
 			cast(action, on_self)
+
+
+func order_drone(what: String) -> void:
+	if what == "go" and Drone.of(sim, player()):
+		placing = not placing
+		if placing:
+			hud.add_event({"type": "info", "text": "Click where your drone should go. Esc or a right-click calls it off"})
+		return
+	command(SimCommand.Type.DRONE, what, selected_id if what in ["attack", "guard", "shield"] else 0)
+
+
+## The spot on the floor under the mouse.
+func _send_drone(at: Vector2) -> void:
+	placing = false
+	var spot: Variant = Plane(Vector3.UP, 0.0).intersects_ray(camera.project_ray_origin(at), camera.project_ray_normal(at))
+	if spot is Vector3:
+		var c := SimCommand.make(SimCommand.Type.DRONE, player_id, "go")
+		c.direction = Vector2(spot.x, spot.z)
+		sim.send(c)
 
 
 ## What the Use key would do right now: loot first, then people, then ways out.
@@ -733,6 +762,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if hud.asking >= 0 and event.is_action_pressed("clear_target"):
 		hud.asking = -1
+		return
+	if placing and (event.is_action_pressed("clear_target") or (event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT])):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and Drone.of(sim, player()):
+			_send_drone(event.position)
+		placing = false
 		return
 	if event.is_action_pressed("clear_target") and not paused and hud.close_popup():
 		return

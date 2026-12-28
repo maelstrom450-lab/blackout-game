@@ -414,6 +414,8 @@ func _apply(c: SimCommand) -> void:
 				Moves.identify(self, a, find(c.target_id), c.amount)
 			else:
 				_request_cast(a, c.key, find(c.target_id))
+		SimCommand.Type.DRONE:
+			Drone.order(self, a, c)
 		SimCommand.Type.REFRESH_BUFFS:
 			for routine in REBUFF:
 				if a.knows(routine):
@@ -1661,7 +1663,8 @@ func _land_blast(a: SimActor, t: SimActor) -> void:
 func _wake(t: SimActor, by: SimActor) -> void:
 	if t.team != 1:
 		return  # players and drones decide for themselves
-	_turn_to(t, by)
+	if not Drone.keeps_quiet(self, by):
+		_turn_to(t, by)
 	if place and t.mind == SimActor.Mind.ERRAND:
 		Errands.struck(self, t, by)
 	if not t.mind in [SimActor.Mind.NONE, SimActor.Mind.CHASE, SimActor.Mind.ERRAND] and arena:

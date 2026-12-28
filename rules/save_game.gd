@@ -10,7 +10,7 @@ static var folder := "user://characters"
 
 static func pack_actor(a: SimActor) -> Dictionary:
 	var d := {"version": VERSION, "origin": a.origin, "arch": a.arch, "signature": a.signature, "name": a.display_name, "face": a.face.duplicate(), "skills": a.skills.duplicate(), "attributes": a.attributes.duplicate(),
-		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "shrines": a.shrines.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
+		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "drone_stance": a.drone_stance, "drone_quiet": a.drone_quiet, "drone_pull": a.drone_pull, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "shrines": a.shrines.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
 		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "second": a.second, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
 	for key in NUMBERS:
 		d[key] = a.get(key)
@@ -108,6 +108,9 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		a.skills.immunity = a.stat_base("resistance")
 	a.mend_as_regen = d.get("mend_as_regen", false)
 	a.fight_back = d.get("fight_back", a.fight_back)
+	a.drone_stance = d.get("drone_stance", "defend") if d.get("drone_stance", "defend") in Drone.STANCES else "defend"
+	a.drone_quiet = d.get("drone_quiet", false)
+	a.drone_pull = int(d.get("drone_pull", 0)) if int(d.get("drone_pull", 0)) in Drone.PULLS else 0
 	a.credits += _gone(d)
 	a.worn = _items(d.worn)
 	a.spare = _items(d.spare)
