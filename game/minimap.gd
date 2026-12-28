@@ -5,6 +5,7 @@ extends Control
 const SCALE := 3.4  # pixels for a meter, to start with
 const CLOSEST := 9.0
 const FARTHEST := 1.4
+const BIGGEST := 14.0  # how close the whole map (M) goes
 const FRIEND := Color("4dffa6")
 const COMPASS := {"N": Vector2(-1, 0), "E": Vector2(0, -1), "S": Vector2(1, 0), "W": Vector2(0, 1)}  # north is the top left of the screen
 const TURN := PI / 2.0  # so north is at the top of the map
@@ -12,6 +13,9 @@ const TURN := PI / 2.0  # so north is at the top of the map
 var main: GameMain
 var whole := false
 var scale_now := SCALE  # as far as you zoomed, remembered on this computer
+var closer := 1.0  # the whole map: how many times bigger than all of it at once
+var middle := Vector2.ZERO  # and the spot in the middle of it
+var _shown := ""
 
 
 func _init() -> void:
@@ -22,24 +26,32 @@ func _init() -> void:
 
 func _ready() -> void:
 	if whole:
-		return
-	var file := ConfigFile.new()
-	file.load(Sounds.settings)
-	var kept: Variant = file.get_value("view", "minimap", SCALE)
-	if kept is float and is_finite(kept):
-		scale_now = clampf(kept, FARTHEST, CLOSEST)
+		visibility_changed.connect(_show_all)
+	else:
+		var file := ConfigFile.new()
+		file.load(Sounds.settings)
+		var kept: Variant = file.get_value("view", "minimap", SCALE)
+		if kept is float and is_finite(kept):
+			scale_now = clampf(kept, FARTHEST, CLOSEST)
 	var keys := VBoxContainer.new()
 	keys.add_theme_constant_override("separation", 2)
 	add_child(keys)
 	for way: Array in [["+", 1.25, "Closer"], ["-", 0.8, "Farther"]]:
-		var b := Ui.button(keys, way[0], func() -> void: zoom_by(way[1]))
+		var b := Ui.button(keys, way[0], func() -> void: _press(way[1]))
 		b.custom_minimum_size = Vector2(22, 22)
 		b.tooltip_text = "%s (the mouse wheel does this too)" % way[2]
 	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 5)
 
 
 func _gui_input(event: InputEvent) -> void:
-	if whole or not event is InputEventMouseButton or not event.pressed:
+	if whole and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_look_at(middle - event.relative.rotated(-TURN) / _zoom())
+		accept_event()
+	if not event is InputEventMouseButton or not event.pressed:
+		return
+	if whole and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		zoom_at(1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8, event.position)
+		accept_event()
 		return
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 		zoom_by(1.25)
@@ -47,6 +59,45 @@ func _gui_input(event: InputEvent) -> void:
 	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 		zoom_by(0.8)
 		accept_event()
+
+
+func _press(factor: float) -> void:
+	if not whole:
+		zoom_by(factor)
+		return
+	if closer == 1.0 and factor > 1.0:
+		middle = main.player().pos  # from the whole area, the button goes in on you
+	zoom_at(factor, size / 2.0)
+
+
+## Zooms the whole map. What is under the mouse stays under it.
+func zoom_at(factor: float, spot: Vector2) -> void:
+	var off := (spot - size / 2.0).rotated(-TURN)
+	var held := middle + off / _zoom()
+	closer = clampf(closer * factor, 1.0, maxf(2.0, BIGGEST * closer / _zoom()))
+	if closer < 1.1:
+		closer = 1.0
+	_look_at(held - off / _zoom())
+
+
+## Moves the whole map, but never past its edge.
+func _look_at(at: Vector2) -> void:
+	var free := main.sim.arena.half * (1.0 - 1.0 / closer)
+	middle = at.clamp(Vector2(-free, -free), Vector2(free, free))
+
+
+func _show_all() -> void:
+	closer = 1.0
+	middle = Vector2.ZERO
+
+
+## Pixels for a meter.
+func _zoom() -> float:
+	return minf(size.x, size.y) / (main.sim.arena.half * 2.0) * closer if whole else scale_now
+
+
+func _centre() -> Vector2:
+	return middle if whole else main.player().pos
 
 
 func zoom_by(factor: float) -> void:
@@ -66,9 +117,12 @@ func _draw() -> void:
 	var p := main.player()
 	var arena := main.sim.arena
 	var half := arena.half
-	var zoom := minf(size.x, size.y) / (half * 2.0) if whole else scale_now
+	if whole and _shown != arena.map_id:
+		_shown = arena.map_id
+		_show_all()
+	var zoom := _zoom()
 	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
-	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, Vector2.ZERO if whole else -p.pos))
+	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre()))
 	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
 	for r in arena.safe_too:
@@ -215,7 +269,7 @@ func _friends(p: SimActor) -> Array[SimActor]:
 
 ## A ring around a spot, or an arrow at the edge towards it.
 func _point(at: Vector2, zoom: float, color: Color, ring := true) -> void:
-	var off := ((at - (Vector2.ZERO if whole else main.player().pos)) * zoom).rotated(TURN)
+	var off := ((at - _centre()) * zoom).rotated(TURN)
 	var edge := size / 2.0 - Vector2(12, 12)
 	var over := maxf(absf(off.x) / edge.x, absf(off.y) / edge.y)
 	if over <= 1.0:
@@ -233,7 +287,9 @@ var _written: Array[Rect2] = []  # where names stand already
 
 func _name(at: Vector2, text: String, zoom: float, color: Color) -> void:
 	var font := ThemeDB.fallback_font
-	var dot := size / 2.0 + (at * zoom).rotated(TURN)
+	var dot := size / 2.0 + ((at - _centre()) * zoom).rotated(TURN)
+	if not Rect2(Vector2.ZERO, size).has_point(dot):
+		return
 	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
 	var spot := Vector2.ZERO
 	# Above its dot, or below, or to a side: wherever nothing is written yet.
