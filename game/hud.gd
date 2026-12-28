@@ -15,6 +15,7 @@ const ASK_KEY := "ask key"
 static var details := false  # shows the full numbers of a fight
 var strike_banner: StrikeBanner
 var cast_bar: CastBar
+var spell_alarm: SpellAlarm
 var main: GameMain
 var stats: StatsPanel
 var gear: GearPanel
@@ -66,12 +67,14 @@ var _prompt_ranks: TextureRect
 var service: ServiceWindow
 var quest_log: QuestLog
 var _tracker: Label
+var _shake_button: Button
 var zone_map: ZoneMap
 var group_window: GroupWindow
 var identify_window: IdentifyWindow
 var guide_window: GuideWindow
 var journal: Journal
 var armory: ArmoryWindow
+var patch_notes: PatchNotes
 var _mates: Array[ProgressBar] = []
 
 
@@ -132,6 +135,7 @@ func _ready() -> void:
 	guide_window = GuideWindow.new()
 	journal = Journal.new()
 	armory = ArmoryWindow.new()
+	patch_notes = PatchNotes.new()
 	for w: HudWindow in _popups():
 		w.set("main", main)
 		add_child(w)
@@ -160,6 +164,9 @@ func _ready() -> void:
 	add_child(strike_banner)
 	cast_bar = CastBar.new()
 	add_child(cast_bar)
+	spell_alarm = SpellAlarm.new()
+	spell_alarm.main = main
+	add_child(spell_alarm)
 	for key: String in ["map", "goals", "log"]:
 		windows[key].stays = true
 	_default_layout()
@@ -174,10 +181,11 @@ func _ready() -> void:
 	windows.pack.hide()
 	_set_lock(file.get_value(HudWindow.SECTION, "locked", false) == true)
 	_set_details(file.get_value("view", "details", false) == true, false)
+	_set_shake(file.get_value("view", "shake", false) == true, false)
 
 
 func _popups() -> Array[HudWindow]:
-	return [quest_log, zone_map, group_window, guide_window, journal, armory]
+	return [quest_log, zone_map, group_window, guide_window, journal, armory, patch_notes]
 
 
 func _tracker_line(parent: Node, color: Color) -> Label:
@@ -212,7 +220,7 @@ func _default_layout() -> void:
 		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
-		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)]}
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
@@ -475,6 +483,16 @@ func _build_target() -> void:
 	_target.custom_minimum_size.x = 390
 
 
+func _set_shake(on: bool, keep := true) -> void:
+	main.shakes = on
+	_shake_button.text = "Screen shake: %s" % ("on" if on else "off")
+	if keep:
+		var file := ConfigFile.new()
+		file.load(Sounds.settings)
+		file.set_value("view", "shake", on)
+		file.save(Sounds.settings)
+
+
 ## Whether the full numbers of a fight are shown, on the nameplate and when you hover over gear and skills.
 func _set_details(on: bool, keep := true) -> void:
 	details = on
@@ -618,7 +636,14 @@ func _build_pause() -> void:
 			toggle_menu()
 			toggle_guide()], ["Save", main.save], ["Switch character", main.leave]]:
 		choices.append(Ui.button(pairs, entry[0], entry[1]))
-	choices.append(Ui.button(box, "Save and quit", main.quit))
+	var last := pairs.duplicate() as GridContainer
+	for old in last.get_children():
+		old.free()
+	box.add_child(last)
+	choices.append(Ui.button(last, "Patch notes", func() -> void:
+		toggle_menu()
+		_toggle_popup(patch_notes)))
+	choices.append(Ui.button(last, "Save and quit", main.quit))
 	Ui.label(box, "Screen", 13, Ui.DIM)
 	var screen := pairs.duplicate() as GridContainer
 	for old in screen.get_children():
@@ -633,6 +658,9 @@ func _build_pause() -> void:
 	_details_button = Ui.button(box, "", func() -> void: _set_details(not details))
 	_details_button.tooltip_text = "Short: what matters in a fight.\nAll: every number behind it, on the target and when you hover over gear and skills, and your friends' damage too."
 	choices.append(_details_button)
+	_shake_button = Ui.button(box, "", func() -> void: _set_shake(not main.shakes))
+	_shake_button.tooltip_text = "On: the picture shakes when a heavy blow lands or a door is kicked in."
+	choices.append(_shake_button)
 	choices.append(Screen.button(box))
 	Ui.label(box, "Sound", 13, Ui.DIM)
 	choices.append(Sounds.mute_button(box))
@@ -699,6 +727,8 @@ func _process(delta: float) -> void:
 	var lift := minf(0.0, windows.bar.position.y - (_guides.size.y - 146.0)) if windows.bar.corner == Vector2(0.5, 1) else 0.0
 	cast_bar.offset_top = -222 + lift
 	cast_bar.offset_bottom = -192 + lift
+	spell_alarm.offset_top = -362 + lift
+	spell_alarm.offset_bottom = -258 + lift
 	_prompt.offset_top = -220 + lift
 	_prompt.offset_bottom = _prompt.offset_top + 24
 	_prompt_ranks.offset_top = -250 + lift
@@ -928,6 +958,7 @@ func refresh() -> void:
 		w.show_brief()
 	_update_target(p)
 	gear.show_effects(p, _effects_of(p))
+	spell_alarm.watch(p, _effects_of(p))
 	_update_keys(p)
 
 

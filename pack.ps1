@@ -20,6 +20,14 @@ $program = (($program | ForEach-Object { (Get-FileHash $_ -Algorithm MD5).Hash.S
 $number = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmmss")
 if (-not $Repo) { $Repo = (Get-Content "$root\updates.json" -Raw | ConvertFrom-Json).repo }
 [IO.File]::WriteAllText("$copy\updates.json", ('{"repo": "' + $Repo + '", "number": ' + $number + ', "program": "' + $program + '"}'))
+# The notes: the first part of docs\whats-new.md is what players read before they update. The game itself holds those of every release.
+$text = [IO.File]::ReadAllText("$root\docs\whats-new.md").Replace("`r", "")
+$part = ($text -split "(?m)^## ")[1]
+$notes = (($part -split "`n", 2)[1]).Trim() -replace "\*\*", "" -replace "(?m)^- ", ([string][char]0x2022 + " ")
+$day = Get-Date -Format "yyyy-MM-dd"
+$before = [IO.File]::ReadAllText("$root\data\releases.json") | ConvertFrom-Json
+$releases = @([ordered]@{ number = [long]$number; day = $day; notes = $notes }) + @($before.releases | ForEach-Object { [ordered]@{ number = [long]$_.number; day = [string]$_.day; notes = [string]$_.notes } })
+[IO.File]::WriteAllText("$copy\data\releases.json", (@{ releases = [object[]]$releases } | ConvertTo-Json -Depth 5))
 @"
 [preset.0]
 
@@ -44,16 +52,13 @@ $libraries = Get-ChildItem "$root\addons" -Recurse -Filter *.dll -ErrorAction Si
 $libraries | Copy-Item -Destination $out -Force
 if (Test-Path "$root\addons\godotsteam") { "480" | Out-File "$out\steam_appid.txt" -Encoding ascii -NoNewline }
 Compress-Archive "$out\*" "$To\Blackout.zip" -Force
-# The files for the download page. The first part of docs\whats-new.md is what players read before they update.
+# The files for the download page.
 $upload = "$To\upload"
 if ($Repo) {
     New-Item -ItemType Directory -Force $upload | Out-Null
-    $text = [IO.File]::ReadAllText("$root\docs\whats-new.md").Replace("`r", "")
-    $part = ($text -split "(?m)^## ")[1]
-    $notes = (($part -split "`n", 2)[1]).Trim() -replace "\*\*", "" -replace "(?m)^- ", ([string][char]0x2022 + " ")
     $pck = Get-Item "$out\Blackout.pck"
-    $note = [ordered]@{ number = [long]$number; day = (Get-Date -Format "yyyy-MM-dd"); program = $program; bytes = $pck.Length; sha256 = (Get-FileHash $pck.FullName -Algorithm SHA256).Hash.ToLower(); notes = $notes }
-    [IO.File]::WriteAllText("$upload\update.json", ($note | ConvertTo-Json))
+    $note = [ordered]@{ number = [long]$number; day = $day; program = $program; bytes = $pck.Length; sha256 = (Get-FileHash $pck.FullName -Algorithm SHA256).Hash.ToLower(); notes = $notes; releases = [object[]]($releases | Select-Object -First 25) }
+    [IO.File]::WriteAllText("$upload\update.json", ($note | ConvertTo-Json -Depth 5))
     Copy-Item $pck.FullName, "$To\Blackout.zip" $upload -Force
 }
 $playing = Get-Process Blackout -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$final\*" }

@@ -72,6 +72,7 @@ var _resend := 0.0  # a guest repeats an order only when there was time to see i
 var _fought_at := Vector2.ZERO  # where you were in this fight a frame ago
 var _steps: Array[Array] = []  # a guest's last steps: [time, way]
 var _shake := 0.0
+var shakes := false  # whether the picture shakes on heavy blows, chosen in the menu
 var sounds := Sounds.new()
 
 
@@ -390,7 +391,7 @@ func _process(delta: float) -> void:
 	for key: String in _marks:
 		(_marks[key] as Label3D).text = Quests.mark(player(), key)
 	_place_camera(1.0 - exp(-10.0 * delta))
-	_shake = maxf(0.0, _shake - delta * 1.6)
+	_shake = maxf(0.0, _shake - delta * 1.6) if shakes else 0.0
 	camera.h_offset = randf_range(-1, 1) * _shake * _shake * 1.4
 	camera.v_offset = randf_range(-1, 1) * _shake * _shake * 1.4
 
@@ -818,11 +819,41 @@ func pick_person(at: Vector2) -> Dictionary:
 	return best
 
 
+## Whether you see somebody. Asked several times a frame about everyone, but nobody moves between two ticks,
+## and whoever stood behind a wall mostly still does: that wall is tried first.
+func sees(a: SimActor) -> bool:
+	var stamp := [sim.tick, player_id, sim.arena, sim.arena.tall.size() if sim.arena else 0]
+	if stamp != _sight_of:
+		if _sight_of.is_empty() or stamp[1] != _sight_of[1] or stamp[2] != _sight_of[2] or stamp[3] != _sight_of[3]:
+			_behind.clear()
+		_sight_of = stamp
+		_sight.clear()
+	if not _sight.has(a.id):
+		_sight[a.id] = _look_for(a)
+	return _sight[a.id]
+
+
+func _look_for(a: SimActor) -> bool:
+	var p := player()
+	if sim.arena == null or a.team == p.team:
+		return true
+	if _behind.has(a.id) and Arena.crossing(p.pos, a.pos, _behind[a.id]).x >= 0.0:
+		return false
+	_behind.erase(a.id)
+	if sim.can_see(p, a):
+		return true
+	for r in sim.arena.tall:
+		if Arena.crossing(p.pos, a.pos, r).x >= 0.0:
+			_behind[a.id] = r
+			break
+	return false
+
+
 func pick(at: Vector2) -> SimActor:
 	var best: SimActor = null
 	var best_distance := PICK_PIXELS
 	for a in sim.actors:
-		if a.id == player_id or not sim.can_see(player(), a):
+		if a.id == player_id or not sees(a):
 			continue
 		var dist := camera.unproject_position(to_world(a.pos) + Vector3.UP * 0.9).distance_to(at)
 		if a.owner_id != 0:
@@ -886,6 +917,11 @@ func fighting() -> bool:
 	return engaged or Time.get_ticks_msec() - _hit_at < 3000
 
 
+var _sight: Dictionary[int, bool] = {}  # who you see this tick
+var _sight_of: Array = []  # the tick, person and place that holds for
+var _behind: Dictionary[int, Rect2] = {}  # the wall between you and somebody
+
+
 func _sync_views(alpha: float, delta: float) -> void:
 	var fight := fighting()
 	var pointed := pick(get_viewport().get_mouse_position())
@@ -898,7 +934,7 @@ func _sync_views(alpha: float, delta: float) -> void:
 		var view: ActorView = views[a.id]
 		if view.shown_outfit != ActorView.outfit(a):
 			view.setup(a, a.id == player_id)
-		var seen := sim.can_see(player(), a)
+		var seen := sees(a)
 		if a.team == 1 and seen:
 			view.sync(a, alpha, seen, a.id == selected_id, delta, threat(a), a.id == selected_id or a == pointed, fight)
 		else:

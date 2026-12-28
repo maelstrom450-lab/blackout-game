@@ -4,6 +4,7 @@ extends RefCounted
 
 const TICKS_PER_SECOND := 20
 const DT := 1.0 / TICKS_PER_SECOND
+const REBUFF: Array[String] = ["overclock", "plating", "sharpen", "quicken", "aftershock", "arc_field"]  # what the Rebuff key renews
 
 var tick := 0
 var rng := RandomNumberGenerator.new()
@@ -401,7 +402,7 @@ func _apply(c: SimCommand) -> void:
 			else:
 				_request_cast(a, c.key, find(c.target_id))
 		SimCommand.Type.REFRESH_BUFFS:
-			for routine: String in ["overclock", "plating", "sharpen", "quicken", "aftershock", "arc_field"]:
+			for routine in REBUFF:
 				if a.knows(routine):
 					Spells.ask(self, a, routine, a, true)
 		SimCommand.Type.RAISE:

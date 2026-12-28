@@ -113,7 +113,12 @@ func show_title() -> void:
 	var screen := Screen.button(page)
 	screen.custom_minimum_size.y = 46
 	screen.add_theme_font_size_override("font_size", 18)
-	_big(page, "Watch the opening", func() -> void: Opening.play(main))
+	var extras := Ui.row(page, 10)
+	for entry: Array in [["Patch notes", show_patch_notes], ["Watch the opening", func() -> void: Opening.play(main)]]:
+		var b := _big(extras, entry[0], entry[1])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if entry[0] == "Patch notes" and PatchNotes.has_new():
+			b.add_theme_color_override("font_color", GOLD)
 	_big(page, "Quit", func() -> void: get_tree().quit())
 	var credit := Ui.label(page, "Combat rules and numbers from The Last Gate, built on the Mercenaries of Astonia engine by Daniel Brockhaus. Free to play, never for sale.", 13)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -122,6 +127,13 @@ func show_title() -> void:
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.tooltip_text = "To play together, everyone needs the same version"
 	version.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func show_patch_notes() -> void:
+	var page := _page(620)
+	Ui.label(page, "Patch notes", 28, GOLD)
+	PatchNotes.fill(PatchNotes.scroller(page, 460))
+	_big(page, "Back", show_title)
 
 
 ## What the newer version brings, and the download itself.

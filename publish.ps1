@@ -48,6 +48,12 @@ $bad = $LASTEXITCODE
 Remove-Item $temp
 if ($bad) { "Publishing failed. Players keep the version they have."; exit 1 }
 
+# Kept, so that the next version still shows these notes.
+$kept = "$root\data\releases.json"
+$before = [IO.File]::ReadAllText($kept) | ConvertFrom-Json
+$all = @([ordered]@{ number = [long]$note.number; day = [string]$note.day; notes = [string]$note.notes }) + @($before.releases | ForEach-Object { [ordered]@{ number = [long]$_.number; day = [string]$_.day; notes = [string]$_.notes } })
+[IO.File]::WriteAllText($kept, (@{ releases = [object[]]$all } | ConvertTo-Json -Depth 5).Replace("`r", ""))
+
 # Look at it the way the game does.
 [Net.ServicePointManager]::SecurityProtocol = "Tls12"
 $web = New-Object Net.WebClient

@@ -1,0 +1,74 @@
+{
+    "releases":  [
+                     {
+                         "number":  20261228015815,
+                         "day":  "2026-12-27",
+                         "notes":  "• You can zoom the big map (M). Use the mouse wheel or the + and - buttons, and drag the map to move it."
+                     },
+                     {
+                         "number":  20261228015140,
+                         "day":  "2026-12-27",
+                         "notes":  "• The small map no longer leaves gaps. Walls and floor right beside you used to stay dark, depending on where exactly you stood. Dark spots from before fill in when you walk past them again.\n• The advanced classes were sorted out, closer to the original. Nothing changes until you promote.\n• The Juggernaut is now the Headliner: fast, with more critical hits, a much stronger Overclock and a speaker rig on the back.\n• The Vanguard is the strong one now: it needs Muscle 75 and Reflex 60, and can raise Muscle to 135.\n• The Blademaster learns Breach instead of Aftershock, from Orrin at Colonel.\n• The Stormcaller learns Toxin right away and Arc Field from Teodor at Colonel. Flash went to the Dronemaster.\n• Already promoted? You get back all XP you spent on a move or on points your class no longer has."
+                     },
+                     {
+                         "number":  20261228011513,
+                         "day":  "2026-12-27",
+                         "notes":  "• The maps look straight down. The small map and the big one (M) now have north at the top and square walls, instead of being turned like the game view.\n• Fewer dark specks: single squares you have walked around no longer stay black on the map."
+                     },
+                     {
+                         "number":  20261228004150,
+                         "day":  "2026-12-27",
+                         "notes":  "• Weapons and armor have the original\u0027s prices. Every tier costs a lot more than the one before: a Militia one-hander is 400 credits, a Corporate one 2,000, a Military one 10,000 and a Blacksite one 50,000. What you sell brings more too.\n• Enemies pay like in the original: more at low and middle ranks, less at the top.\n• Big Med Gels and Charge Cells are cheaper, at most 3,000 credits instead of 5,600. Shops still pay a tenth for them.\n• Haggle works like the original\u0027s: it needs 300 for its full effect, not 140.\n• Honing costs a smaller share of what the item is worth.\n• Beating a Cold Site again pays a tenth of the first time\u0027s XP. Until now it paid nothing but the kills.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227233945,
+                         "day":  "2026-12-27",
+                         "notes":  "• If you pull it, it\u0027s yours. Enemies no longer give up because you ran far enough. They only let go when they haven\u0027t seen you for 30 seconds, can\u0027t reach you, or you are on safe ground. Guards of a pent still stay near their node.\n• Gear lasts about seven times longer, as in the original.\n• Better gear needs less Repair: Corporate 32 instead of 35, Military 45 instead of 50, Prototype 63 instead of 70.\n• The first enemies are easier again. The last update gave the weakest ones better weapons too, which was hard on new Breakers.\n• Bargain Mile: the list of missing ingredients also says which store has each one.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227195508,
+                         "day":  "2026-12-27",
+                         "notes":  "• A buff only lands on the one you target. A Breaker\u0027s buffs no longer reach everyone nearby. Click a friend or your drone first, then cast. A click on a friend\u0027s bar in the Group window targets them too.\n• Shops pay less for Med Gels and Charge Cells: a tenth of the price, not half. Buying them costs the same.\n• See an enemy\u0027s Charge: a thin blue bar under the health in the target window, for everyone who casts. Point at it for the number.\n• Tab stays close. It goes through the enemies near you that are on your screen, nearest first. In a fight it only goes through those who are after you. Your character no longer runs at someone you can\u0027t see.\n• Most enemies no longer heal. From about Staff Sergeant up, many got back one to two times their health in a fight. Now only bosses can heal. The others have a little more health and hit a bit harder, so fights are shorter and more dangerous.\n• Enemies wear what they can use. Weapons and armor now follow an enemy\u0027s stats by the same rules as yours, and better gear makes it hit harder. Those that gained from it have almost a third less health in return. What it drops can be better too.\n• Step out of marked attacks. A boss\u0027s slam, wide swing or charge now takes at least a third of your health when it lands, whatever armor you wear.\n• Mend: choose before you head out. You can only switch between healing at once and healing over time on safe ground.\n• How strong a caster your class is now counts when you heal yourself over time: 75% for a Bruiser, 95% for a Paragon, 105% for a Breaker. Healing at once is unchanged.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227182510,
+                         "day":  "2026-12-27",
+                         "notes":  "• Red doors. 24 of them, hidden all over the city, the road, the Dims and the Cold Sites. Only a Paragon can open one, and nobody sees what is behind it until it opens.\n• The Lanternbrand grows with the shrines behind them, no longer with beacons: 3 weapon value and 10 luck each, and with more of them also to hit, parry, spell power and critical hits. A Paragon has a list in the quest log.\n• Pents show the rank they say. Every node in the Dims has one guard of the node\u0027s own rank now, one a little below, and a weaker helper. A Staff Sergeant node has a real Staff Sergeant. They fight back more than before: go a district lower if yours feels too hard.\n• An awake node brings no more enemies. Use it to see how things stand: how many are awake, what this one pays and what you get at the surge.\n• Enemies surround you and hold their ground. They no longer step aside when you walk into them. You can shoulder your way out, slowly.\n• Combat and Messages share one window, with a tab for each at the top. Messages turns gold when someone talks to you or a quest moves on. Enter still starts a line, from either tab.\n• The drums on pallets no longer flicker at the top.\n• The box that explains a skill holds still, next to its row, and closes when it should.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227173626,
+                         "day":  "2026-12-27",
+                         "notes":  "• The frame around the game is gone. The world fills the whole screen, and every window floats on top. Your windows go back to their new places once; after that they stay where you put them.\n• Windows snap together on every side, to each other and to the screen edge, also while you resize them. A line lights up where they will meet. Hold Shift while you drag to move everything that is joined.\n• Your effects are in the Equipment window now, as icons with their power and a strip for the time left. Point at one for the rest. \"Effects on you\" is gone.\n• The target window is smaller: its effects and gear in one row, your odds next to its odds, and only the notes that matter.\n• Recall has no fixed key any more. It is on a free button of your bar: move it or give it any key you like.\n• Gear Mastery and Finesse tell you what they add, in points of damage and armor.\n• The Loom is out of order. It gave too much for too little and will come back with better balance. What it already did to your gear stays.\n• Implants no longer drop. They are too strong and will be reworked. The Vault still sells them, and you keep those you have.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227172455,
+                         "day":  "2026-12-27",
+                         "notes":  "• Tougher guards in the Dims. They are built like the monsters of the original\u0027s pentagram quest: they hit, parry and shield themselves far better. Go a district lower if yours feels too hard.\n• Enemies cast what their kind casts. Slow, Curse and healing now come from the creature, not from luck, and an enemy can land a critical hit.\n• Flash works like Blind in the original: it lowers hit, parry and Perception of everyone close by for two minutes. It is weaker than it was, but ready again after 3 seconds, and it takes endurance, not Charge. An Operator\u0027s is stronger and costs half.\n• Warcry stuns everyone close by for a moment and lowers all their attributes.\n• Curse, Warcry and Sunder last two minutes, Slow 15 seconds and more. All of them are ready again much sooner.\n• Your Slow, Curse and Toxin always land. Resistance can only halve them. It still shakes off Warcry and Flash.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227134325,
+                         "day":  "2026-12-27",
+                         "notes":  "• Spike replaces the pistol. A socket behind the ear, a cable down the arm: point two fingers, and a crooked line of light breaks into an enemy\u0027s head and jumps to those beside them.\n• It does the same damage, costs the same Charge and is ready as often as Pistol Shot was. You find it under Spells now.\n• Pistols are Jacks: Street Jack, Pawnshop Jack, Corp Jack, Ghost Jack, Icebreaker and Deadswitch. Yours turns into the matching one by itself, and Sidearm points are Spike points.\n• Gangers still shoot. They wire their jack to a pistol.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227050329,
+                         "day":  "2026-12-27",
+                         "notes":  "• Two more quarters of the Dims, for Lieutenant Colonel to Major General and for Grid Marshal to Sovereign.\n• Cold Rift: the way into the Cold Sites is a tear in time on the market square. Beat a site\u0027s boss and it is complete: a banner, what you earned, and back to the station.\n• Credits go straight into your total and are split in a group. Every enemy pays some.\n• Spells take a moment to cast, and Rebuff casts your buffs one after another.\n• Weapons ask for the stats that suit them. What you wear stays on.\n• Balance: Pistol Shot hits those around the target less, enemies are a bit deadlier and a bit softer, Mend is instant or over time but not both, and a Breaker has to watch Charge.\n• Windows: close, resize, snap and move all of them, a third row of keys, and any key you like for each button.\n• Look at anyone to see what they wear. Identify puts their numbers next to yours.\n• Easier to spot: beacons, quest things, your friends on the map, and big letters when you finish something.\n• Every building in town has its own look, and the Crypt is now the Morgue.\n• Helmets, cloaks and coats no longer cut through faces and legs.\n• Closing the game while you play together saves both characters.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227044750,
+                         "day":  "2026-12-26",
+                         "notes":  "• Cold Rift: the way into the Cold Sites is a tear in time on the market square. Beat a site\u0027s boss and it is complete: a banner, what you earned, and back to the station.\n• Credits go straight into your total and are split in a group. Every enemy pays some.\n• Spells take a moment to cast, and Rebuff casts your buffs one after another.\n• Weapons ask for the stats that suit them. What you wear stays on.\n• Balance: Pistol Shot hits those around the target less, enemies are a bit deadlier and a bit softer, Mend is instant or over time but not both, and a Breaker has to watch Charge.\n• Windows: close, resize, snap and move all of them, a third row of keys, and any key you like for each button.\n• Look at anyone to see what they wear. Identify puts their numbers next to yours.\n• Easier to spot: beacons, quest things, your friends on the map, and big letters when you finish something.\n• Every building in town has its own look, and the Crypt is now the Morgue.\n• Helmets, cloaks and coats no longer cut through faces and legs.\n• Closing the game while you play together saves both characters.\n\nEveryone needs this version to play together."
+                     },
+                     {
+                         "number":  20261227010228,
+                         "day":  "2026-12-26",
+                         "notes":  "• Press K, or Armory in the menu bar: every piece of gear in the game. Weapons, shields and pistols, armor, rings, belts, necklaces, implants, chips and quest rewards.\n• For you shows your next step for every place: what you wear, the best you could put on now, and what to work toward.\n• Every piece shows what it needs next to what you have: green if you meet it, red if you don\u0027t. Click it to see what the missing points cost in XP, how it would change your fights, and where to get it.\n• The shop and your pack now always spell out requirements too, with what you have.\n• The green arrow no longer suggests a shield to someone who fights with a pistol."
+                     },
+                     {
+                         "number":  20261226232215,
+                         "day":  "2026-12-26",
+                         "notes":  "• When there is a newer version, the title screen shows \"Update the game\". It tells you what is new, downloads it and restarts.\n• Your characters are never touched. If the download fails, the game you have stays as it is."
+                     }
+                 ]
+}

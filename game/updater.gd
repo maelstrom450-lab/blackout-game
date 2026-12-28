@@ -66,8 +66,22 @@ func needs_all() -> bool:
 	return news.get("program", "") != _mine.get("program", "")
 
 
+## The releases a file tells about, newest first, without anything that makes no sense.
+static func releases(from: Dictionary) -> Array:
+	var list: Variant = from.get("releases")
+	if not list is Array:
+		return []
+	var good := (list as Array).filter(func(r: Variant) -> bool: return r is Dictionary and r.get("number") is float and r.get("day") is String and r.get("notes") is String)
+	good.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.number > b.number)
+	return good
+
+
+## What the new version brings. Someone who skipped a few reads about all of them.
 func notes() -> String:
-	return str(news.get("notes", "")).left(4000)
+	var missed := releases(news).filter(func(r: Dictionary) -> bool: return r.number > float(_mine.get("number", 0)))
+	if missed.size() < 2:
+		return str(news.get("notes", "")).left(4000)
+	return "\n\n".join(missed.map(func(r: Dictionary) -> String: return PatchNotes.day_name(r.day) + "\n" + r.notes)).left(12000)
 
 
 func size_text() -> String:

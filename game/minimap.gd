@@ -16,6 +16,8 @@ var scale_now := SCALE  # as far as you zoomed, remembered on this computer
 var closer := 1.0  # the whole map: how many times bigger than all of it at once
 var middle := Vector2.ZERO  # and the spot in the middle of it
 var _shown := ""
+var _fog: ImageTexture
+var _fog_of: Array = []
 
 
 func _init() -> void:
@@ -151,10 +153,11 @@ func _draw() -> void:
 	if arena.data.has("ranks"):
 		var seen: Dictionary = p.explored.get(arena.map_id, {})
 		var wide := ceili(half * 2 / Explore.SQUARE)
-		for id in wide * wide:
-			if not seen.has(id) and not _hemmed_in(seen, id, wide):
-				@warning_ignore("integer_division")
-				draw_rect(Rect2(Vector2(id % wide, id / wide) * Explore.SQUARE - Vector2(half, half), Vector2(4.05, 4.05)), Color("0a0d11"))
+		if _fog == null or _fog_of != [p.id, arena.map_id, seen.size(), wide]:
+			_fog_of = [p.id, arena.map_id, seen.size(), wide]
+			_fog = _dark(seen, wide)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		draw_texture_rect(_fog, Rect2(Vector2(-half, -half), Vector2.ONE * wide * Explore.SQUARE), false)
 		var states := Explore.states(main.sim)
 		for r in arena.relays:
 			if seen.has(Explore.square(arena, r.pos)):
@@ -216,7 +219,7 @@ func _draw() -> void:
 	for pile in main.sim.loot:
 		draw_circle(pile.pos, 0.6 * big, Color("ffd966"))
 	for a in main.sim.actors:
-		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sim.can_see(p, a):
+		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sees(a):
 			draw_circle(a.pos, 0.8 * big, Color("63d69a") if a.team == 0 else Color("ff6a4d"))
 	for s in Notes.spots(main.sim):
 		if not Notes.has(p, arena.map_id, s.note) and p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
@@ -253,6 +256,16 @@ func _draw() -> void:
 	for letter: String in COMPASS:
 		var at := size / 2.0 + (COMPASS[letter] as Vector2).rotated(TURN) * size * 0.5 - Vector2(4, -4)
 		draw_string(ThemeDB.fallback_font, at.clamp(Vector2(6, 14), size - Vector2(14, 6)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9aa3ad"))
+
+
+## Everything you have not seen, as one picture with a dot for each square. Only made again when you see more.
+static func _dark(seen: Dictionary, wide: int) -> ImageTexture:
+	var image := Image.create_empty(wide, wide, false, Image.FORMAT_RGBA8)
+	for id in wide * wide:
+		if not seen.has(id) and not _hemmed_in(seen, id, wide):
+			@warning_ignore("integer_division")
+			image.set_pixel(id % wide, id / wide, Color("0a0d11"))
+	return ImageTexture.create_from_image(image)
 
 
 ## A single dark square you have walked around on at least three sides. Drawing it would only leave specks on the map.
