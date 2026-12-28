@@ -6,7 +6,7 @@ const DONE := Color("7bd88f")
 const DOING := Color("8fc4e8")
 const PICKED := Color("ffd23f")
 
-enum Page { MINE, ORDER, SHRINES }
+enum Page { MINE, ORDER, BEACONS, SHRINES }
 
 var main: GameMain
 var _page := Page.MINE
@@ -33,7 +33,7 @@ func _ready() -> void:
 	var top := Ui.row(v)
 	grab_by(top)
 	Ui.label(top, "Quests", 19, Ui.GOLD).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for name_: String in ["My quests", "Recommended order", "Red doors"]:
+	for name_: String in ["My quests", "Recommended order", "Beacons", "Red doors"]:
 		var page := _tabs.size()
 		_tabs.append(Ui.button(top, name_, func() -> void:
 			_page = page as Page
@@ -67,7 +67,7 @@ func _pane(parent: Node, width: float) -> ScrollContainer:
 
 func refresh() -> void:
 	var p := main.player()
-	var fresh := str([p.quests, p.tracked, p.quests_done.size(), p.rank(), p.wings.size(), p.arch, p.shrines.size(), _page, _pick, _finished, _dropping])
+	var fresh := str([p.quests, p.tracked, p.quests_done.size(), p.rank(), p.wings.size(), p.arch, p.shrines.size(), p.found.size(), _page, _pick, _finished, _dropping])
 	if not visible or fresh == _key:
 		return
 	_key = fresh
@@ -79,13 +79,15 @@ func refresh() -> void:
 	for box: Control in [_list, _info]:
 		for c in box.get_children():
 			c.queue_free()
-	_info_scroll.visible = _page != Page.SHRINES
+	_info_scroll.visible = _page in [Page.MINE, Page.ORDER]
 	_scroll.size_flags_horizontal = Control.SIZE_FILL if _info_scroll.visible else Control.SIZE_EXPAND_FILL
 	match _page:
 		Page.MINE:
 			_show_mine(p)
 		Page.ORDER:
 			_show_order(p)
+		Page.BEACONS:
+			_show_beacons(p)
 		Page.SHRINES:
 			_show_shrines(p)
 	if _info_scroll.visible:
@@ -260,6 +262,39 @@ func _say(text: String, size_ := 13, color := Color.WHITE) -> void:
 	var l := Ui.label(_info, text, size_, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 320
+
+
+# --- Beacons ------------------------------------------------------------------------------
+
+## Every beacon by area, from the easiest to the hardest, and whether you have lit it.
+func _show_beacons(p: SimActor) -> void:
+	var about := Ui.label(_list, "Walk up to a beacon to light it. Each one pays XP, credits and %d luck, once." % int(GameData.num("luck_landmark")), 13, Color("cbd6df"))
+	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var lit := 0
+	var all := 0
+	for area in Explore.beacons():
+		var here := 0
+		for b: Dictionary in area.beacons:
+			here += 1 if p.found.has(b.key) else 0
+		lit += here
+		all += area.beacons.size()
+		var whole: bool = here == area.beacons.size()
+		var row := Ui.row(_list, 8)
+		var count := Ui.label(row, "%d of %d" % [here, area.beacons.size()], 13, Ui.GOOD if whole else Ui.DIM)
+		count.custom_minimum_size.x = 44
+		var marks := Threat.marks(area.map)
+		if marks:
+			Ui.rank(row, marks[0], marks[1], Ui.DIM if whole else Threat.COLORS[Threat.of_place(p.rank(), area.map)], 15)
+		Ui.label(row, GameData.maps[area.map].name, 14, Ui.DIM if whole else Color.WHITE)
+		for b: Dictionary in area.beacons:
+			var on := p.found.has(b.key)
+			var line := Ui.row(_list, 8)
+			line.add_child(Control.new())
+			line.get_child(0).custom_minimum_size.x = 44
+			var mark := Ui.label(line, "lit" if on else "not lit", 13, Ui.GOOD if on else Ui.GOLD)
+			mark.custom_minimum_size.x = 48
+			Ui.label(line, b.name, 13, Ui.DIM if on else Color("cbd6df"))
+	_count.text = "%d of %d beacons lit" % [lit, all]
 
 
 # --- The red doors, for a Paragon ---------------------------------------------------------

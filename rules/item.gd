@@ -141,6 +141,11 @@ static func total(list: Array[Item], which: Callable) -> int:
 	return sum
 
 
+## A Lanternbrand takes no chip, no honing and nothing from the Loom.
+func is_fixed() -> bool:
+	return def().has("fixed")
+
+
 func is_legendary() -> bool:
 	return affixes.size() > 2
 

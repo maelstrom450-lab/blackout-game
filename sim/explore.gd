@@ -39,6 +39,21 @@ static func look(sim: Simulation, p: SimActor) -> void:
 			_pay(sim, p, rules, "Beacon lit: %s, +%d luck" % [l.name, int(GameData.num("luck_landmark"))])
 
 
+## Every area with beacons, the easiest first: {map, beacons: [{key, name}]}.
+static func beacons() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for map: String in GameData.maps:
+		var data: Dictionary = GameData.maps[map]
+		var here: Array[Dictionary] = []
+		for i in data.get("landmarks", []).size():
+			here.append({"key": Arena.numbered_beacon(map, data, i), "name": str(data.landmarks[i])})
+		if here:
+			var ranks: Array = data.get("ranks", [0, 0])
+			out.append({"map": map, "beacons": here, "order": [ranks[0], ranks[-1], out.size()]})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
+	return out
+
+
 ## Whether any quarter of a square is in sight. Its nearest point counts, so a wall you stand in front of does too.
 static func _shows(walls: Array[Rect2], from: Vector2, corner: Vector2) -> bool:
 	for quarter: Vector2 in [Vector2.ZERO, Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:

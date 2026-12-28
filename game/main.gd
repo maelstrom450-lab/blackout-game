@@ -39,6 +39,7 @@ var loot_views: Dictionary = {}
 var body_views: Dictionary = {}
 const BAR_KEYS := 24
 
+var picked := {}  # "health" and "charge" to the kind of supply its button uses, as in supply_key. Without one, the biggest first
 var bar: Array[String] = []  # one action for each key, the last eight in a row that starts hidden
 var own_keys: Dictionary = {}  # button to the key somebody chose for it, on this computer
 var _bar_origin := ""
@@ -112,6 +113,7 @@ func begin(data: Dictionary, id: String) -> void:
 	player_id = sim.add(hero, sim.arena.spawn).id
 	sim.travel(data.get("map", GameData.home_map))
 	_reset_bar()
+	picked = data.get("picked", {})
 	if data.has("bar") and data.bar.size() >= 16:
 		bar.assign(data.bar)
 		bar.resize(BAR_KEYS)
@@ -236,7 +238,7 @@ func save() -> void:
 	_save_in = SAVE_EVERY
 	if save_id == "" or sim == null:
 		return
-	var ok := SaveGame.write(save_id, {"actor": SaveGame.pack_actor(player()), "bar": bar, "time": Time.get_unix_time_from_system()})
+	var ok := SaveGame.write(save_id, {"actor": SaveGame.pack_actor(player()), "bar": bar, "picked": picked, "time": Time.get_unix_time_from_system()})
 	if not ok:
 		hud.add_event({"type": "info", "text": "Saving failed. Your last save is still there."})
 
@@ -527,6 +529,36 @@ func assign(slot: int, action: String) -> void:
 	bar[slot] = action
 
 
+static func supply_key(item: Item) -> String:
+	return "%s:%d" % [item.family, item.tier]
+
+
+static func supply_name(key: String) -> String:
+	return Item.make(key.get_slice(":", 0), int(key.get_slice(":", 1))).title()
+
+
+## Every kind you carry for a button, the biggest first.
+func supplies(kind: String) -> Array[Item]:
+	var out: Array[Item] = []
+	for i in player().pack:
+		if i.is_supply() and i.def().use == kind and not out.any(func(x: Item) -> bool: return supply_key(x) == supply_key(i)):
+			out.append(i)
+	out.sort_custom(func(a: Item, b: Item) -> bool: return a.amount() > b.amount())
+	return out
+
+
+## What the button would use now: the kind you picked, or the biggest.
+func supply(kind: String) -> Item:
+	for i in supplies(kind):
+		if picked.get(kind, "") in ["", supply_key(i)]:
+			return i
+	return null
+
+
+func supply_left(key: String) -> int:
+	return Item.total(player().pack, func(x: Item) -> bool: return supply_key(x) == key)
+
+
 func available_actions() -> Array[String]:
 	var out: Array[String] = [""]
 	for routine: String in GameData.routines:
@@ -548,7 +580,14 @@ func trigger(slot: int, on_self: bool) -> void:
 		"":
 			return
 		"use_health", "use_charge":
-			command(SimCommand.Type.USE_ITEM, action.trim_prefix("use_"))
+			var kind := action.trim_prefix("use_")
+			var one := supply(kind)
+			if one:
+				command(SimCommand.Type.USE_ITEM, "", 0, one.id)
+			elif picked.get(kind, ""):
+				hud.add_event({"type": "info", "text": "You are out of %ss. Right-click the button to pick another kind" % supply_name(picked[kind])})
+			else:
+				command(SimCommand.Type.USE_ITEM, kind)
 		"refresh":
 			command(SimCommand.Type.REFRESH_BUFFS)
 		"use":

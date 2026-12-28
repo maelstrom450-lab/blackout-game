@@ -1589,6 +1589,7 @@ func _update_wind_up(a: SimActor) -> void:
 ## Hits everyone still standing in the marked circle.
 func _land_slam(a: SimActor) -> void:
 	var def: Dictionary = GameData.routines.slam
+	Fighters.space_out(a, "slam")
 	_emit("slam", {"actor": a.id, "radius": def.radius})
 	for o in actors.duplicate():
 		if o.alive and o.team != a.team and o.pos.distance_to(a.pos) <= float(def.radius) and arena.sees(a.pos, o.pos):

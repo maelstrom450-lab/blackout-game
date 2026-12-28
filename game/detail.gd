@@ -19,13 +19,18 @@ var _parts := {"box": [], "rod": [], "lit": []}
 
 # --- Collecting parts -----------------------------------------------------------
 
+## Up to 16 mm more, always the same for one color and size. Two parts that end in the same place would flicker.
+static func hair(color: Color, size: Vector3) -> Vector3:
+	return Vector3.ONE * 0.002 * (absi(hash("%s %s" % [color.to_html(false), size.snappedf(0.01)])) % 9)
+
+
 func box(at: Vector3, size: Vector3, color: Color, turn := 0.0, tip := 0.0) -> Detail:
-	_parts.box.append([Transform3D(Basis.from_euler(Vector3(tip, turn, 0)) * Basis.from_scale(size), at), color])
+	_parts.box.append([Transform3D(Basis.from_euler(Vector3(tip, turn, 0)) * Basis.from_scale(size + hair(color, size)), at), color])
 	return self
 
 
 func lit(at: Vector3, size: Vector3, color: Color, power := 1.6) -> Detail:
-	_parts.lit.append([Transform3D(Basis.from_scale(size), at), Color(color.r * power, color.g * power, color.b * power)])
+	_parts.lit.append([Transform3D(Basis.from_scale(size + hair(color, size)), at), Color(color.r * power, color.g * power, color.b * power)])
 	return self
 
 
@@ -161,7 +166,7 @@ static func _pillars(parent: Node3D, arena: Arena) -> void:
 		var pick := absi(hash(m))
 		for x: float in [-1.0, 1.0]:
 			for y: float in [-1.0, 1.0]:
-				d.box(Vector3(m.x + x * (r.size.x / 2.0 - 0.06), 1.2, m.y + y * (r.size.y / 2.0 - 0.06)), Vector3(0.24, 2.42, 0.24), wall.lightened(0.12))
+				d.box(Vector3(m.x + x * (r.size.x / 2.0 - 0.06), 1.2, m.y + y * (r.size.y / 2.0 - 0.06)), Vector3(0.26, 2.42, 0.26), wall.lightened(0.12))
 		for side: float in [-1.0, 1.0]:
 			for wide: bool in [true, false]:
 				var long := r.size.x if wide else r.size.y
@@ -405,9 +410,9 @@ func _hang(what: String, at: Vector2, along: bool, pick: int, wall: Color) -> vo
 				put.call(place.call(0.97, 0.03, 0.14, 0.1, i * 0.32 - 0.16), Color("d83a30"))
 			put.call(place.call(0.62, 0.7, 0.08, 0.08), Color("8a5a3a"))
 		"sign":
-			put.call(place.call(0.95, 0.5, 0.36, 0.03), Color("e0b030") if pick % 2 else Color("3a78a8"))
-			put.call(place.call(0.95, 0.08, 0.22, 0.04), Color("16181c"))
-			put.call(place.call(0.95, 0.3, 0.06, 0.04), Color("16181c"))
+			put.call(place.call(0.95, 0.5, 0.36, 0.09), Color("e0b030") if pick % 2 else Color("3a78a8"))
+			put.call(place.call(0.95, 0.08, 0.22, 0.106), Color("16181c"))
+			put.call(place.call(0.95, 0.3, 0.06, 0.106), Color("16181c"))
 		"screen", "panel":
 			put.call(place.call(0.88, 0.8, 0.52, 0.07), Color("20262e"))
 			var face: Array = place.call(0.88, 0.7, 0.42, 0.08)

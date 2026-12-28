@@ -11,6 +11,7 @@ const MENU := [["menu_skills", "Skills", "toggle_character", "Attributes, skills
 
 const DOCK_HIGH := 127.0  # the pieces at the bottom are equally high
 const ASK_KEY := "ask key"
+const PICK := "pick "  # in front of the kind of supply a button should use
 ## What the Hide UI button can hide. The menu bar always stays, so the button does too.
 const HIDEABLE := {"stats": "Attributes and skills", "worn": "Equipment", "pack": "Pack", "map": "Map", "goals": "To do", "log": "Combat and messages", "mates": "Group", "target": "Target", "me": "Health and charge", "bar": "Skill keys", "alarm": "Spell warnings"}
 
@@ -162,6 +163,8 @@ func _ready() -> void:
 	_menu.index_pressed.connect(func(n: int) -> void:
 		if str(_menu.get_item_metadata(n)) == ASK_KEY:
 			_ask_key(_menu_slot)
+		elif str(_menu.get_item_metadata(n)).begins_with(PICK):
+			main.picked[main.bar[_menu_slot].trim_prefix("use_")] = str(_menu.get_item_metadata(n)).trim_prefix(PICK)
 		else:
 			main.assign(_menu_slot, _menu.get_item_metadata(n)))
 	strike_banner = StrikeBanner.new()
@@ -769,6 +772,20 @@ func toggle_menu() -> void:
 func _open_menu(slot: int) -> void:
 	_menu_slot = slot
 	_menu.clear()
+	if main.bar[slot] in ["use_health", "use_charge"]:
+		var kind := main.bar[slot].trim_prefix("use_")
+		var mine: String = main.picked.get(kind, "")
+		var keys: Array[String] = [""]
+		for item in main.supplies(kind):
+			keys.append(GameMain.supply_key(item))
+		if not mine in keys:
+			keys.append(mine)
+		_menu.add_separator("Use which?")
+		for key in keys:
+			_menu.add_radio_check_item("%s: +%d (%d left)" % [GameMain.supply_name(key), Item.make(key.get_slice(":", 0), int(key.get_slice(":", 1))).amount(), main.supply_left(key)] if key else "The biggest I have")
+			_menu.set_item_checked(-1, key == mine)
+			_menu.set_item_metadata(-1, PICK + key)
+		_menu.add_separator("Or another action")
 	for action in main.available_actions():
 		_menu.add_item(main.action_name(action) if action else "Empty")
 		_menu.set_item_metadata(-1, action)
@@ -1248,11 +1265,15 @@ func _update_keys(p: SimActor) -> void:
 				can = false
 		elif action in ["use_health", "use_charge"]:
 			var kind := action.trim_prefix("use_")
-			var left := Item.total(p.pack, func(x: Item) -> bool: return x.is_supply() and x.def().use == kind)
+			var mine: String = main.picked.get(kind, "")
+			var left := main.supply_left(mine) if mine else Item.total(p.pack, func(x: Item) -> bool: return x.is_supply() and x.def().use == kind)
+			var one := main.supply(kind)
 			note = str(left)
 			can = left > 0
 			wait = p.cooldowns.supply * Simulation.DT if p.cooldowns.has("supply") else 0.0
-			about = "Use a %s from your pack" % main.action_name(action)
+			about = "%s: +%d %s" % [one.title(), one.amount(), "health" if kind == "health" else "Charge"] if one else "No %s left" % (GameMain.supply_name(mine) if mine else main.action_name(action))
+			about += "\nIt uses only this kind, and the number is how many you have" if mine else "\nIt uses the biggest you have first. The number counts every size"
+			about += "\nRight-click to pick which one it uses"
 		elif action == "toggle_mend":
 			note = "slow" if p.mend_as_regen else "now"
 			can = main.sim.can_switch_mend(p)

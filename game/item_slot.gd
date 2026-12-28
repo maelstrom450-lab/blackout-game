@@ -122,8 +122,10 @@ static func _lanternbrand(on: CanvasItem, box: Rect2, stage: int, color: Color) 
 		for i in 1 + stage * 2:
 			var far := 0.48 + i * 0.1
 			on.draw_line(at.call(far, -0.02), at.call(far + 0.045, 0.02), fire, 2.0, true)
-	if stage >= 2:
+	if stage >= 1:
 		for side: float in [-1.0, 1.0]:
+			for i in 3 if stage >= 2 else 0:
+				on.draw_line(at.call(0.56 + i * 0.13, side * wide), at.call(0.5 + i * 0.13, side * (wide + 0.07)), steel.darkened(0.2) if real else color, 2.0, true)
 			on.draw_line(at.call(0.42, side * (wide + 0.015 + (0.025 if stage > 2 else 0.0))), at.call(0.93, side * (wide + 0.015 + (0.02 if stage > 2 else 0.0))), fire, 1.5, true)
 	var horn := 0.15 + stage * 0.02
 	for side: float in [-1.0, 1.0]:

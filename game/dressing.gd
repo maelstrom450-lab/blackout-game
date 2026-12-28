@@ -96,7 +96,7 @@ static func _drill_ground(parent: Node3D, arena: Arena) -> void:
 
 ## The lit top edge of a wall, so its outline reads against the floor.
 static func cap(parent: Node3D, r: Rect2, height: float, color: Color) -> void:
-	var m := RoomBuilder.box(parent, r.grow(0.05), height, 0.07, color)
+	var m := RoomBuilder.box(parent, r.grow(0.05), height, 0.07 + Detail.hair(color, Vector3(r.size.x, 0, r.size.y)).x / 2.0, color)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -200,7 +200,7 @@ static func _boxes(parent: Node3D, at: Vector2, along: bool, _height: float) -> 
 	for i in 4:
 		for j in 3:
 			var open := (pick >> (i + j * 4)) % 11 == 0
-			Ward._on_wall(parent, front, along, 0.36, 0.01 if open else 0.04, 0.2 + j * 0.38, 0.33, Color("120e18") if open else Color("a08c5c").darkened((pick >> i) % 3 * 0.1), -0.6 + i * 0.4)
+			Ward._on_wall(parent, front, along, 0.36, 0.013 if open else 0.047, 0.2 + j * 0.38, 0.33, Color("120e18") if open else Color("a08c5c").darkened((pick >> i) % 3 * 0.1), -0.6 + i * 0.4)
 
 
 ## Machines that still listen, with blinking rows.

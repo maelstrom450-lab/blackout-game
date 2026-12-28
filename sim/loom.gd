@@ -19,6 +19,8 @@ static func blocked(a: SimActor, item: Item, kind: String) -> String:
 		return "The Loom is out of order"
 	if item == null or item.slots().is_empty():
 		return "Choose something you can wear"
+	if item.is_fixed():
+		return "Nothing can be added to a %s" % item.title()
 	if item.mods.has("imprinted" if kind == "imprint" else "overloaded"):
 		return "Already imprinted" if kind == "imprint" else "Already overloaded"
 	return "" if a.credits >= price(item, kind) else "Not enough credits"

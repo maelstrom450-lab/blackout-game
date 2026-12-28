@@ -524,7 +524,7 @@ static func _district_floor(d: Detail, parent: Node3D, arena: Arena, part: Dicti
 								d.lit(Vector3(at.x + out.x, 0.03, at.y + out.y), Vector3(0.2, 0.008, 0.05), Color("ff6420"), 0.9)
 				14:  # a shop carpet
 					if pick % 2 == 0 and _clear(arena, Rect2(at - Vector2(2.2, 1.3), Vector2(4.4, 2.6))):
-						d.box(Vector3(at.x, 0.012, at.y), Vector3(4.2, 0.01, 2.4), Color("6a3440"))
+						d.box(Vector3(at.x, 0.006, at.y), Vector3(4.2, 0.01, 2.4), Color("6a3440"))
 						_outline(d, at, Vector2(3.8, 2.0), 0.08, Color("b09058"))
 				15:  # follow the line to your ward
 					if _clear(arena, Rect2(at - Vector2(4.4, 0.4), Vector2(8.8, 0.8))):
@@ -818,7 +818,7 @@ static func hang(d: Detail, what: String, at: Vector2, along: bool, pick: int, w
 			put.call(0.86, 0.66, 0.66, 0.2, Color("6a706a"))
 			put.call(0.86, 0.46, 0.46, 0.22, Color("0c1412"))
 			put.call(0.36, 0.34, 0.66, 0.05, Color("2f8a70"))
-			put.call(0.12, 0.7, 0.2, 0.05, Color("38a084"))
+			put.call(0.12, 0.7, 0.2, 0.056, Color("38a084"))
 		"switchgear":
 			put.call(0.66, 1.3, 1.3, 0.3, Color("7a8890"))
 			for x: float in [-0.32, 0.32]:
@@ -950,7 +950,7 @@ static func hang(d: Detail, what: String, at: Vector2, along: bool, pick: int, w
 			put.call(0.64, 0.94, 1.28, 0.05, BRASS.darkened(0.35))
 			put.call(0.62, 0.8, 1.2, 0.07, Color("7a3a2c"))
 			for up: float in [0.36, 0.88]:
-				put.call(up, 0.56, 0.38, 0.085, Color("93503a"))
+				put.call(up, 0.56, 0.38, 0.096, Color("93503a"))
 			put.call(1.14, 0.2, 0.1, 0.1, BRASS)
 			put.call(0.6, 0.06, 0.06, 0.13, BRASS, 0.3)
 			for x: float in [-0.06, 0.08]:

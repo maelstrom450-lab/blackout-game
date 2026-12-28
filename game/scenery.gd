@@ -318,7 +318,7 @@ static func _slots(parent: Node3D, at: Vector2, along: bool, _height: float) -> 
 		for j in 2:
 			var shift := (i - 1) * 0.36 - 0.14
 			var full := (pick >> (i * 2 + j)) % 3 == 0
-			var hole := Rect2(at + Vector2(shift, 0.13), Vector2(0.28, 0.06)) if along else Rect2(at + Vector2(0.13, shift), Vector2(0.06, 0.28))
+			var hole := Rect2(at + Vector2(shift, 0.13), Vector2(0.28, 0.066)) if along else Rect2(at + Vector2(0.13, shift), Vector2(0.066, 0.28))
 			RoomBuilder.box(parent, hole, 0.45 + j * 0.44, 0.32, Color("e8dcc0") if full else Color("2c2119"))
 
 
@@ -365,7 +365,7 @@ static func _planter(parent: Node3D, r: Rect2) -> void:
 ## A pane in a white frame. Moonlight stands behind most of them.
 static func _pane(parent: Node3D, at: Vector2, along: bool, _height: float) -> void:
 	var pick := absi(hash(at))
-	var glass := RoomBuilder.box(parent, Rect2(at - Vector2(0.45, 0), Vector2(0.9, 0.05)) if along else Rect2(at - Vector2(0, 0.45), Vector2(0.05, 0.9)), 0.2, 1.05, Color("8fc4cc") if pick % 7 else Color("20302f"))
+	var glass := RoomBuilder.box(parent, Rect2(at - Vector2(0.45, 0), Vector2(0.9, 0.06)) if along else Rect2(at - Vector2(0, 0.45), Vector2(0.06, 0.9)), 0.2, 1.05, Color("8fc4cc") if pick % 7 else Color("20302f"))
 	if pick % 7:
 		RoomBuilder._glow(glass, Color("7fb8c8"), 0.35 + pick % 3 * 0.12)
 	RoomBuilder.box(parent, Rect2(at + Vector2(0.47, 0), Vector2(0.1, 0.09)) if along else Rect2(at + Vector2(0, 0.47), Vector2(0.09, 0.1)), 0.0, 1.5, Color("e6ece6"))
@@ -438,7 +438,7 @@ static func _seats(parent: Node3D, r: Rect2) -> void:
 	for i in int(r.size.x / 1.0):
 		var at := Vector2(r.position.x + i + 0.1, r.get_center().y - 0.4)
 		RoomBuilder.box(parent, Rect2(at, Vector2(0.8, 0.7)), 0.0, 0.5, Color("7a2430"))
-		RoomBuilder.box(parent, Rect2(at + Vector2(0, 0.6), Vector2(0.8, 0.18)), 0.0, 1.0, Color("8c2c3a"))
+		RoomBuilder.box(parent, Rect2(at + Vector2(-0.01, 0.6), Vector2(0.82, 0.18)), 0.0, 1.0, Color("8c2c3a"))
 
 
 static func _tomb(parent: Node3D, r: Rect2) -> void:
@@ -542,7 +542,7 @@ static func _wall_bars(parent: Node3D, at: Vector2, along: bool, _height: float)
 		RoomBuilder._glow(glass, Color("8fb4c8"), 0.25)
 		return
 	for i in 5:
-		RoomBuilder.box(parent, Rect2(at - Vector2(0.7, -0.06), Vector2(1.4, 0.06)) if along else Rect2(at - Vector2(-0.06, 0.7), Vector2(0.06, 1.4)), 0.2 + i * 0.26, 0.06, Color("b98a50"))
+		RoomBuilder.box(parent, Rect2(at - Vector2(0.7, -0.06), Vector2(1.4, 0.066)) if along else Rect2(at - Vector2(-0.06, 0.7), Vector2(0.066, 1.4)), 0.2 + i * 0.26, 0.06, Color("b98a50"))
 	for side: float in [-0.72, 0.66]:
 		RoomBuilder.box(parent, Rect2(at + Vector2(side, 0), Vector2(0.07, 0.14)) if along else Rect2(at + Vector2(0, side), Vector2(0.14, 0.07)), 0.0, 1.45, Color("8a6238"))
 
@@ -620,7 +620,7 @@ static func _crates(parent: Node3D, r: Rect2, _color: Color) -> void:
 
 ## A raised rim around something you can see and shoot across, but not walk into.
 static func _pit(parent: Node3D, r: Rect2, color: Color) -> void:
-	RoomBuilder.box(parent, r, 0.0, 0.03, Color("0b0d10"))
+	RoomBuilder.box(parent, r.grow(-0.02), 0.0, 0.03, Color("0b0d10"))
 	for edge: Rect2 in [Rect2(r.position, Vector2(r.size.x, 0.3)), Rect2(r.position.x, r.end.y - 0.3, r.size.x, 0.3), Rect2(r.position, Vector2(0.3, r.size.y)), Rect2(r.end.x - 0.3, r.position.y, 0.3, r.size.y)]:
 		RoomBuilder.box(parent, edge, 0.0, 0.35, Color("4a5058"))
 	Surface.box(parent, r.grow(-0.3), 0.03, 0.03, "molten" if color.v > 0.7 else "water", color if color.v > 0.7 else color.lightened(0.12), 1.0, 0.0, 0.0)

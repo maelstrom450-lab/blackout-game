@@ -63,11 +63,11 @@ static func _start_over(sim: Simulation, a: SimActor) -> void:
 	sim._emit("quest", {"actor": a.id, "text": "You are a Paragon. Begin again", "detail": str(GameData.path_rules.paragon_text)})
 
 
-## The Lanternbrand gets stronger with each shrine its owner has found.
+## The Lanternbrand gets stronger with each shrine its owner has found, and in no other way: whatever else was on it goes.
 static func grow_blade(a: SimActor) -> void:
 	for item: Item in a.worn.values() + a.spare.values() + a.pack + a.storage:
 		if item.family == "lanternbrand":
-			item.mods.value = a.shrines.size() * int(GameData.shrines.weapon_each)
+			item.mods = {"value": a.shrines.size() * int(GameData.shrines.weapon_each)}
 	a.touch()
 
 

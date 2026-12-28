@@ -198,6 +198,8 @@ static func owned(a: SimActor, item_id: int) -> Item:
 static func chip_blocked(chip: Item, gear: Item) -> String:
 	if chip == null or not chip.is_chip() or gear == null or gear.is_chip() or gear.is_supply():
 		return "Echo Chips only go into gear"
+	if gear.is_fixed():
+		return "Nothing can be added to a %s" % gear.title()
 	if gear.mods.has("chip"):
 		return "%s already holds a chip" % gear.title()
 	if chip.chip_level() > gear.chip_limit():
@@ -269,7 +271,7 @@ static func hone_price(item: Item) -> int:
 
 ## Each weapon, shield, gun or armor piece can be honed once.
 static func can_hone(item: Item) -> bool:
-	return item.can_wear_out() and not item.mods.has("honed")
+	return item.can_wear_out() and not item.is_fixed() and not item.mods.has("honed")
 
 
 static func hone(sim: Simulation, a: SimActor, item_id: int, choice: String) -> void:

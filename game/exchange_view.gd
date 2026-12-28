@@ -286,7 +286,7 @@ static func _wall(d: Detail, look: String, at: Vector2, along: bool) -> void:
 		"coldracks":
 			put.call(0.0, 0.72, 0.05, Vector3(1.7, 1.36, 0.1), Color("2c3a46"))
 			for j in 6:
-				put.call(0.0, 0.2 + j * 0.21, 0.11, Vector3(1.5, 0.15, 0.03), Color("4a5c6a"))
+				put.call(0.0, 0.2 + j * 0.21, 0.117, Vector3(1.5, 0.15, 0.03), Color("4a5c6a"))
 				for i in 4:
 					if (pick >> (i + j)) % 3:
 						put.call(-0.6 + i * 0.13, 0.2 + j * 0.21, 0.13, Vector3(0.05, 0.04, 0.02), Color("58e0ff") if (pick >> j) % 4 else Color("ff8a3a"), 2.0)

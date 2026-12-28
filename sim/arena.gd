@@ -415,7 +415,11 @@ func _hide_things(rows: Array, dice: int) -> void:
 
 ## Saves remember beacons by number. Where only a later one of several is left, it keeps its own.
 func beacon_key(i: int) -> String:
-	return "%s %d" % [map_id, i + int(data.get("beacon_first", 0))]
+	return numbered_beacon(map_id, data, i)
+
+
+static func numbered_beacon(map: String, about: Dictionary, i: int) -> String:
+	return "%s %d" % [map, i + int(about.get("beacon_first", 0))]
 
 
 ## The open spot with the longest walk from the way in, but not in the lap of an enemy or on top of something else.

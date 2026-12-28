@@ -699,7 +699,7 @@ static func _truck(parent: Node3D, d: Detail, r: Rect2) -> void:
 		var at := r.position + (Vector2(from, 0) if along else Vector2(0, from))
 		RoomBuilder.box(parent, Rect2(at, Vector2(size, r.size.y) if along else Vector2(r.size.x, size)).grow_individual(0, -grow, 0, -grow) if along else Rect2(at, Vector2(r.size.x, size)).grow_individual(-grow, 0, -grow, 0), bottom, high, color)
 	part.call(0.2, long * 0.7, 0.75, 1.75, 0.6, CREAM.darkened(0.15))
-	part.call(0.2, long * 0.7, 1.4, 0.4, 0.56, paint)
+	part.call(0.19, long * 0.7 + 0.02, 1.4, 0.4, 0.56, paint)
 	part.call(long * 0.74, long * 0.22, 0.45, 1.6, 0.8, paint)
 	part.call(long * 0.78, long * 0.14, 1.4, 0.55, 0.76, Color("20282e"))
 	for i in 5:

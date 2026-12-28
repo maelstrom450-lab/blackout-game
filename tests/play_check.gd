@@ -914,6 +914,30 @@ func _check_pieces() -> void:
 	await tap(KEY_O)
 	check(game.slot_key(17) == "O" and hud.asking == -1, "You choose its key: " + game.slot_key(17))
 	var p := game.player()
+	# The Med Gel button uses the kind you pick, and counts only that.
+	var had := p.pack.duplicate()
+	p.pack.clear()
+	for tier in 3:
+		Item.put(p.pack, Item.make("med_gel", tier))
+	var at := game.bar.find("use_health")
+	check(game.supply("health").tier == 2, "The Med Gel button starts with the biggest")
+	hud._open_menu(at)
+	for n in hud._menu.item_count:
+		if str(hud._menu.get_item_metadata(n)) == Hud.PICK + "med_gel:0":
+			hud._menu.index_pressed.emit(n)
+	hud._menu.hide()
+	p.cooldowns.clear()
+	p.hp = p.health_max * 0.5
+	game.trigger(at, false)
+	await wait(0.3)
+	check(game.supply_left("med_gel:0") == 0 and p.pack.size() == 2, "It uses the kind you picked")
+	p.cooldowns.clear()
+	p.hp = p.health_max * 0.5
+	game.trigger(at, false)
+	await wait(0.3)
+	check(p.pack.size() == 2, "and never another one when that runs out")
+	game.picked.clear()
+	p.pack.assign(had)
 	p.charge = p.charge_max
 	p.cooldowns.clear()
 	p.buffs.clear()

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests. Pass "-- --group=name" to run one group; tests/run_tests.ps1 runs all in parallel.
 
-const GROUPS: Array[String] = ["rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "shrines", "entrances", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_13", "surge_bruiser_14", "surge_bruiser_15", "surge_bruiser_16", "surge_bruiser_19", "surge_bruiser_20", "surge_bruiser_21", "surge_bruiser_24", "surge_operator_13", "surge_operator_14", "surge_operator_15", "surge_operator_16", "surge_operator_19", "surge_operator_20", "surge_operator_21", "surge_operator_24", "surge_breaker_13", "surge_breaker_14", "surge_breaker_15", "surge_breaker_16", "surge_breaker_19", "surge_breaker_20", "surge_breaker_21", "surge_breaker_24", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site4_bruiser", "site4_operator", "site4_breaker", "site5_bruiser", "site5_operator", "site5_breaker", "site6_bruiser", "site6_operator", "site6_breaker", "site7_bruiser", "site7_operator", "site7_breaker", "site8_bruiser", "site8_operator", "site8_breaker", "coldsite", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
+const GROUPS: Array[String] = ["rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "shrines", "entrances", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_13", "surge_bruiser_14", "surge_bruiser_15", "surge_bruiser_16", "surge_bruiser_19", "surge_bruiser_20", "surge_bruiser_21", "surge_bruiser_24", "surge_operator_13", "surge_operator_14", "surge_operator_15", "surge_operator_16", "surge_operator_19", "surge_operator_20", "surge_operator_21", "surge_operator_24", "surge_saboteur_24", "surge_breaker_13", "surge_breaker_14", "surge_breaker_15", "surge_breaker_16", "surge_breaker_19", "surge_breaker_20", "surge_breaker_21", "surge_breaker_24", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site4_bruiser", "site4_operator", "site4_breaker", "site5_bruiser", "site5_operator", "site5_breaker", "site6_bruiser", "site6_operator", "site6_breaker", "site7_bruiser", "site7_operator", "site7_breaker", "site8_bruiser", "site8_operator", "site8_breaker", "coldsite", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
 	"drone", "field_drone", "split_drone", "immunity", "threshold", "keeper_bruiser", "keeper_operator", "keeper_breaker", "keeper_drone", "lastlab", "templar", "weapons", "ranks_drone", "boss_drone", "ranks_bruiser", "ranks_operator", "ranks_breaker", "boss_bruiser", "boss_operator", "boss_breaker", "full_bruiser", "full_operator", "full_breaker",
 	"ranks_bruiser_late", "ranks_bruiser_top", "field_bruiser_tough", "boss_bruiser_2", "boss_bruiser_3", "ranks_operator_late", "ranks_operator_top", "field_operator_tough", "boss_operator_2", "boss_operator_3", "ranks_breaker_late", "field_breaker_tough", "boss_breaker_2", "boss_breaker_3", "ranks_drone_late", "field_drone_tough", "boss_drone_2", "boss_drone_3"]
 
@@ -1846,11 +1846,19 @@ func _test_old_paragon() -> void:
 		while case == "full pack" and old.pack.size() < int(GameData.gear.pack_size):
 			old.pack.append(Item.make("vest"))
 		var count := old.worn.size() + old.spare.size() + old.pack.size() + old.storage.size()
+		for map: String in GameData.shrines.places.keys().slice(0, 4):
+			old.shrines[map] = true
+		for item: Item in old.worn.values() + old.pack:
+			if item.family == "lanternbrand":  # honed and chipped, and never told about the shrines
+				item.mods = {"honed": 1, "chip": 1, "blades": 4}
 		var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.pack_actor(old)))
 		saved.version = 13
 		var now := SaveGame.unpack_actor(saved)
 		check(now.stat_base("blades") == 4 and now.stat_base("shielding") == 4 and now.xp_free == 70 + paid and now.xp_total == old.xp_total, "%s: One-Hand and Shield are paid back in full, %d XP" % [case, paid / 10])
 		check(now.main_item().family == "lanternbrand" and not now.worn.has("off") and now.worn.size() + now.spare.size() + now.pack.size() + now.storage.size() == count, "%s: the sword is in both hands, and nothing is lost" % case)
+		var sword := now.main_item()
+		check(sword.mods == {"value": 12} and sword.weapon_value() == 27 and sword.kindled() == 1, "%s: the shrines count, and everything else is off the sword: %s" % [case, sword.mods])
+		check(not Trade.can_hone(sword) and Trade.chip_blocked(Item.make_chip("blades", 1), sword) != "", "%s: nothing can be added to it" % case)
 		check(now.pack.size() <= int(GameData.gear.pack_size) and now.has_gun() and now.fighting_skill() == now.skill_total("two_hand"), "%s: it fights with Two-Hand and can still use Spike" % case)
 		var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(now))))
 		check(again.xp_free == now.xp_free and again.stat_base("blades") == 4, "%s: only once" % case)
@@ -2642,6 +2650,16 @@ func _test_town() -> void:
 		if Arena.new(false, place).landmarks.is_empty() and not place in without:
 			without.append(place)
 	check(without.is_empty(), "Every quest area has a beacon %s" % str(without))
+	# The list in the quest log names the same beacons that stand in the areas.
+	var listed := Explore.beacons()
+	var off: Array[String] = []
+	var count := 0
+	for area in listed:
+		count += area.beacons.size()
+		var real := Arena.new(false, area.map).landmarks.map(func(l: Dictionary) -> Array: return [l.key, l.name])
+		if real != area.beacons.map(func(b: Dictionary) -> Array: return [b.key, b.name]):
+			off.append(area.map)
+	check(off.is_empty() and count > 80, "The beacon list has all %d beacons in %d areas %s" % [count, listed.size(), str(off)])
 	# The recommended order.
 	var order_: Array = GameData.quest_rules.order
 	var sane := true
@@ -3080,7 +3098,7 @@ func _errand_runs(origin: String) -> void:
 		if arg.begins_with("--only="):
 			only = arg.trim_prefix("--only=")
 	for how: Array in [["scrapyard", 1, "", 6.0], ["maildepot", 1, "levers", 9.0], ["maildepot", 1, "chase", 0.0], ["glasshouse", 3, "careful", 8.0], ["glasshouse", 3, "steady", 0.0],
-			["tickethall", 0, "bell", 6.0], ["oldgym", 1, "bouts", 8.0], ["butchershall", 2, "listen", 6.0], ["butchershall", 2, "search", 0.0]]:
+			["tickethall", 0, "bell", 6.0], ["oldgym", 1, "bouts", 8.0], ["butchershall", 2, "listen", 7.5], ["butchershall", 2, "search", 0.0]]:
 		var deaths := 0.0
 		var caught := 0.0
 		var most := 0.0
@@ -7589,9 +7607,10 @@ func _teach_own(p: SimActor, rank: int) -> void:
 	p.touch()
 
 
-func _grid_sim(origin: String, rank: int, dice: int) -> Simulation:
+## "operator:saboteur" takes that path. Without one, everyone past the promotion rank has their class's usual path.
+func _grid_sim(who: String, rank: int, dice: int) -> Simulation:
 	var sim := Simulation.new(dice, true, false, "station")
-	var p := sim.add(ActorFactory.typical(origin, rank), Vector2.ZERO)
+	var p := sim.add(ActorFactory.typical(who.get_slice(":", 0), rank, who.get_slice(":", 1) if ":" in who else ""), Vector2.ZERO)
 	_teach_own(p, rank)
 	sim.travel("liveblocks" if rank >= 19 else "burntblocks" if rank >= 13 else "canalblocks" if rank >= 7 else "dimblocks")
 	return sim
@@ -7875,6 +7894,7 @@ func _surge_run(origin: String, ranks: Array[int]) -> void:
 				dice = int(arg)
 		var sim := _grid_sim(origin, rank, dice)
 		var p := sim.actors[0]
+		origin = p.class_title()
 		var state := {"resting": false, "spent": {}}
 		var start := p.xp_total
 		var surges := 0
@@ -8026,6 +8046,10 @@ func _test_surge_operator_21() -> void:
 
 func _test_surge_operator_24() -> void:
 	_surge_run("operator", [24])
+
+
+func _test_surge_saboteur_24() -> void:
+	_surge_run("operator:saboteur", [24])
 
 
 func _test_surge_breaker_13() -> void:

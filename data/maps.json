@@ -220,7 +220,7 @@
     },
     "wing_4": {
       "name": "Cold Site 4: The Hush", "text": "A listening post that recorded every call in the city. The calls stopped. The recording didn't.", "theme": "Switch off the transmitters. They protect whoever is near them", "wing": 4, "plain": {"rank": -1, "pairs": "grunt"}, "ranks": [7, 8],
-      "plan": "hush", "errand": "coldsite", "look": "hush", "boss": "The Listener", "boss_group": {"look": "listener", "hex": ["slow", "curse"], "style": "melee"},
+      "plan": "hush", "errand": "coldsite", "look": "hush", "boss": "The Listener", "boss_group": {"look": "listener", "hex": ["slow"], "style": "melee"},
       "floor": "40404c", "wall": "505060", "light": "a8a8dc", "sun": 0.6, "surface": {"floor": "tiles", "size": 2.0, "grime": 0.4, "wall": "concrete", "cap": "66667c", "lamps": ["8f8fe0"], "lamp_power": 1.2, "litter": [["petals", "d0d0dc", 9]]},
       "landmarks": ["The stopped clock", "Cotton in the vents", "A single shoe"],
       "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},

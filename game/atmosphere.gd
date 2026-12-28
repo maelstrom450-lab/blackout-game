@@ -48,7 +48,8 @@ static func add(parent: Node3D, arena: Arena, light: Color) -> void:
 	var dark: bool = arena.data.has("veils")
 	a._below(arena, light, float(mood.get("city", 0.0)))
 	if float(mood.mist) > 0.0 and not dark:
-		a._sheet(Vector2.ONE * arena.half * 2.0, 0.35, _material("mist", {"tint": light.lerp(Color("9fb4d0"), 0.45), "strength": mood.mist}))
+		# A little above everything that is 35 cm tall. Level with it, the two flicker.
+		a._sheet(Vector2.ONE * arena.half * 2.0, 0.372, _material("mist", {"tint": light.lerp(Color("9fb4d0"), 0.45), "strength": mood.mist}))
 	if not dark and not arena.safe_too and not str(arena.data.get("look", "")) in ["farm", "drivein"]:
 		for s in arena.spawns:
 			a._shaft(s.pos, light.lerp(Color.WHITE, 0.35))
@@ -208,7 +209,7 @@ func _vents(arena: Arena, count: int, light: Color) -> void:
 		if arena.water.any(func(r: Rect2) -> bool: return r.has_point(at)) or arena.pits.any(func(r: Rect2) -> bool: return r.has_point(at)) or at.distance_to(arena.spawn) < 4.0:
 			continue
 		for i in 4:
-			RoomBuilder.box(self, Rect2(at.x - 0.42, at.y - 0.27 + i * 0.15, 0.84, 0.07), 0.03, 0.03, Color("1c2026"))
+			RoomBuilder.box(self, Rect2(at.x - 0.42, at.y - 0.267 + i * 0.15, 0.837, 0.07), 0.03, 0.028, Color("1c2026"))
 		var steam := _particles(Vector2(1.5, 1.5), 16, 3.8, Color(light.lerp(Color("aeb8c4"), 0.6), 0.055), false, false)
 		var way: ParticleProcessMaterial = steam.process_material
 		way.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX

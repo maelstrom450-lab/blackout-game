@@ -127,6 +127,15 @@ static func in_swing(e: SimActor, at: Vector2) -> bool:
 	return at.distance_to(e.pos) <= float(def.radius) and (at == e.pos or absf(rad_to_deg(e.facing.angle_to(at - e.pos))) <= float(def.arc) / 2.0)
 
 
+## One marked attack at a time, for those with `marks_apart`: the seconds between any two of them. They take turns.
+static func space_out(e: SimActor, just: String) -> void:
+	var apart := float(habits(e).get("marks_apart", 0.0)) if e.look else 0.0
+	if apart > 0.0:
+		e.cooldowns[just] = GameData.ticks(apart * 2.0)
+		var other := "slam" if just == "wide" else "wide"
+		e.cooldowns[other] = maxi(int(e.cooldowns.get(other, 0)), GameData.ticks(apart))
+
+
 ## Hits everyone still in front. A miss leaves the fighter open for much longer than a hit.
 static func land_wide(sim: Simulation, e: SimActor) -> void:
 	var def: Dictionary = habits(e).wide
@@ -138,6 +147,7 @@ static func land_wide(sim: Simulation, e: SimActor) -> void:
 			_blow(sim, e, o, float(def.damage), true)
 	e.cooldowns.wide = GameData.ticks(def.every)
 	e.cooldowns.open = GameData.ticks(def.open_hit if struck else def.open_miss)
+	space_out(e, "wide")
 	e.acted_ticks = 0
 	if not struck:
 		sim._emit("habit", {"actor": e.id, "habit": "open", "text": "%s swings at nothing and is wide open" % e.display_name})

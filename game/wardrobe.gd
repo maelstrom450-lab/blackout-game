@@ -1571,7 +1571,7 @@ const FIRES: Array[Color] = [Color("c8602a"), Color("ff9030"), Color("ffb23c"), 
 
 
 ## The Paragon's own sword: dark steel, with a fire caged in the guard. The shrines wake it, from 0 to 4:
-## runes and horns, then lit edges, then the blade splits around the fire, then a halo and splinters that float beside it.
+## burning edges and horns, then barbs and a lit pommel, then the blade splits around the fire, then a halo and splinters that float beside it.
 func _lanternbrand(stage: int) -> void:
 	var fire := FIRES[stage]
 	var iron := Color("262a33").lerp(Color("6a5636"), stage * 0.2)
@@ -1594,7 +1594,7 @@ func _lanternbrand(stage: int) -> void:
 	for z: float in [-0.08, -0.26]:
 		s.hoop(cage, 0.016, Vector3(0, 0, z), iron.lightened(0.12), "metal", 0.0, Vector3(90, 0, 0), 10)
 	# The guard curves toward the point, further every time.
-	var horn := 0.17 + stage * 0.025
+	var horn := 0.17 + stage * 0.025 + (0.03 if stage else 0.0)
 	for side: float in [-1.0, 1.0]:
 		s.bar(Vector3(0, side * cage, -0.12), Vector3(0, side * horn, -0.13), 0.026, iron, "metal")
 		s.bar(Vector3(0, side * horn, -0.13), Vector3(0, side * (horn + 0.035), -0.2 - stage * 0.055), 0.026, iron.lightened(0.15), "metal", 0.0, 0.005)
@@ -1609,10 +1609,12 @@ func _lanternbrand(stage: int) -> void:
 	if stage < 3:
 		for i in 2 + stage * 2:  # slanted marks along the blade, one after another
 			s.block(Vector3(0.056, 0.022, 0.09), Vector3(0, 0, -0.42 - i * (0.3 - stage * 0.06)), fire, "metal", lit, Vector3(35, 0, 0))
-	if stage >= 2:
+	if stage >= 1:  # burning edges, easy to see from above
 		for side: float in [-1.0, 1.0]:
-			var out := side * wide * (0.62 if stage >= 3 else 0.5)
-			s.bar(Vector3(0, out, -0.42), Vector3(0, out * 0.9, -long * 0.84), 0.011, fire, "metal", lit, 0.004)
+			var out := side * wide * (0.62 if stage >= 3 else 0.52)
+			s.bar(Vector3(0, out, -0.36), Vector3(0, out * 0.9, -long * 0.86), 0.02, fire, "metal", lit, 0.006)
+			for i in 3 if stage >= 2 else 0:  # barbs that lean back
+				s.bar(Vector3(0, out * 0.95, -0.52 - i * 0.24), Vector3(0, out * 0.95 + side * (0.1 - i * 0.015), -0.4 - i * 0.24), 0.022, iron.lightened(0.2), "metal", 0.0, 0.004)
 	if stage >= 4:
 		s.hoop(0.27, 0.011, Vector3(0, 0, -0.17), fire, "metal", lit, Vector3(90, 0, 0), 20)
 		for i in 6:

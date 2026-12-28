@@ -145,6 +145,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		_sort_out(a)
 	if int(d.version) < 14 and a.origin == "paragon":
 		_to_both_hands(a, int(d.version) >= 9)
+	if a.origin == "paragon":
+		Paths.grow_blade(a)  # the shrines count, whatever was saved with the sword
 	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
 	a.xp_free = Rules.whole_xp(a.xp_free)
 	a.touch()

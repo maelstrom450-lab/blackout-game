@@ -46,6 +46,9 @@ static func _lit(parent: Node3D, r: Rect2, bottom: float, height: float, color: 
 
 ## A flat box against a wall face: along the wall, out from it.
 static func _on_wall(parent: Node3D, at: Vector2, along: bool, wide: float, out: float, bottom: float, height: float, color: Color, shift := 0.0) -> MeshInstance3D:
+	var more := Detail.hair(color, Vector3(wide, height, out)).x / 2.0  # see there
+	wide += more
+	out += more
 	var r := Rect2(at + Vector2(shift - wide / 2.0, 0), Vector2(wide, out)) if along else Rect2(at + Vector2(0, shift - wide / 2.0), Vector2(out, wide))
 	return RoomBuilder.box(parent, r, bottom, height, color)
 
@@ -301,7 +304,7 @@ static func _machine(parent: Node3D, at: Vector2, along: bool, color: Color) -> 
 static func _kerb(parent: Node3D, r: Rect2, arena: Arena) -> void:
 	for edge: Rect2 in [Rect2(r.position, Vector2(r.size.x, 0.14)), Rect2(r.position.x, r.end.y - 0.14, r.size.x, 0.14), Rect2(r.position, Vector2(0.14, r.size.y)), Rect2(r.end.x - 0.14, r.position.y, 0.14, r.size.y)]:
 		if arena.is_open(arena.cell(edge.get_center())):
-			RoomBuilder.box(parent, edge, 0.0, 0.06, Color("777d80"))
+			RoomBuilder.box(parent, edge, 0.0, 0.065, Color("777d80"))
 
 
 ## Dark moving water, with a stone edge only where it meets the ground.
