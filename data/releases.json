@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228175028,
+                         "day":  "2026-12-28",
+                         "notes":  "• Beacons have a list. A new tab in the quest log shows every beacon by area, and which ones you have lit.\n• Pick your Med Gel and your Cell. Right-click either button and choose which kind it uses. The number on it then counts only that kind. Until you pick, it uses the biggest first, as before.\n• Nothing can be added to the Lanternbrand. No chips, no honing, no Loom work, and anything already on one is gone. Only shrines make it stronger. Its second look, from 4 shrines on, is much easier to see.\n• Top of the Class takes turns with its two big attacks and swings in between.\n• The Moth flies to a lamp only twice, at 60% and 30% of its health, and too fast to hit it all the way. Stand in its way, or hit it at the lamp.\n• The Listener in Cold Site 4 no longer casts Curse. It still slows you.\n• Far less flickering on signs, walls and floors, in every area.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228170120,
                          "day":  "2026-12-28",
                          "notes":  "• The Lanternbrand is a two-handed sword now. It looks like no other weapon in the game, and it grows as you find shrines: at 4, 10, 17 and all 24 of them.\n• Paragons get XP back. Everything you spent on One-Hand and Shield above where they started is free to spend again. Put it into Two-Hand before you go out: a new Paragon only starts with 4. Whatever was in your off hand is in your pack.\n• A Paragon can use Spike through any two-handed weapon, without a jack. A shield still needs a one-handed weapon, and both skills can still be raised.\n• Special gear is calmer. Bonuses are as big as in the original: at most +4 to an attribute and +2 to weapon skill, twice that on two-handers. Health, Charge and Endurance show up less often, and belts are rare.\n• Rings, belts and pendants with bonuses ask for something. Rings and pendants ask for a rank. New belts ask for attributes, belts you already have for a rank. What you wear stays on, but you can\u0027t put it back on until you have the rank."

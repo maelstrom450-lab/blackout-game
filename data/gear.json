@@ -132,7 +132,7 @@
     }
   },
   "special": {
-    "chance": 0.01, "elite_chance": 0.03, "legendary_share": 0.0833, "blank_share": 0.333, "pool_share": 0.15, "most": {"health": 40, "charge": 40, "endurance": 20, "muscle": 4, "reflex": 4, "wits": 4, "nerve": 4, "signal": 4, "recovery": 4, "perception": 4, "blades": 2, "parry": 2, "blast": 2, "other": 3}, "price": 2.0, "legendary_price": 6.0,
+    "slots": ["main", "off", "head", "body"], "chance": 0.01, "elite_chance": 0.03, "legendary_share": 0.0833, "blank_share": 0.333, "pool_share": 0.15, "most": {"health": 40, "charge": 40, "endurance": 20, "muscle": 4, "reflex": 4, "wits": 4, "nerve": 4, "signal": 4, "recovery": 4, "perception": 4, "blades": 2, "parry": 2, "blast": 2, "other": 3}, "price": 2.0, "legendary_price": 6.0,
     "prefixes": {"muscle": "Brutal", "reflex": "Quickened", "wits": "Cunning", "nerve": "Stubborn", "signal": "Humming", "blades": "Vicious", "parry": "Ghosted", "mastery": "Braced", "resistance": "Grounded", "immunity": "Insulated"},
     "suffixes": {"health": "the Long Night", "charge": "Full Cells", "endurance": "the Marathon", "recovery": "Slow Mornings", "perception": "the Lookout", "blast": "Thunder", "sweep": "Wide Rooms", "barrier": "Closed Doors", "blades": "Old Grudges", "parry": "Near Misses"}
   },

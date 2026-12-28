@@ -62,10 +62,7 @@ static func won(sim: Simulation, e: SimActor) -> void:
 		@warning_ignore("integer_division")
 		var items: Array[Item] = [Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + tier / 2)]
 		if sim.depth % int(rules.special_every) == 0:
-			var outfit: Array = ActorFactory.outfit_for(p)
-			var item := Item.make(outfit[sim.rng.randi_range(0, outfit.size() - 1)], tier)
-			Gear.make_special(item, sim.rng)
-			items.append(item)
+			items.append(Gear.special_of(sim.rng, ActorFactory.outfit_for(p), tier))
 		sim._emit("quest", {"actor": p.id, "text": "New record: depth %d" % sim.depth, "detail": "+%d XP, +%d credits" % [xp, credits]})
 		p.credits += credits
 		sim._grant_xp(p, xp * 10)

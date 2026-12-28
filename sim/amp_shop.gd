@@ -18,7 +18,7 @@ static func offers(a: SimActor) -> Array[Dictionary]:
 	for family: String in rules().weapons[a.origin]:
 		_gear(out, a, family, "weapon")
 	for family: String in ActorFactory.outfit(a.origin, "shield"):
-		if GameData.gear.families[family].has("armor"):
+		if GameData.gear.families[family].has("armor") and Gear.can_be_special(family):  # the rest would be plain, and the town sells that
 			_gear(out, a, family, "armor")
 	for skill: String in GameData.gear.chips.skills:
 		if a.knows(skill):
@@ -45,7 +45,7 @@ static func _gear(out: Array[Dictionary], a: SimActor, family: String, kind: Str
 	for tier in range(GameData.gear.tiers.size() - 1, -1, -1):
 		var item := Item.make(family, tier)
 		if a.cannot_use(item) == "":
-			out.append({"key": "gear " + family, "kind": kind, "price": _price(kind, tier), "item": item, "text": "Comes with at least two random bonuses"})
+			out.append({"key": "gear " + family, "kind": kind, "price": _price(kind, tier), "item": item, "text": "Comes with at least one random bonus"})
 			return
 
 

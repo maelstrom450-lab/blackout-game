@@ -1208,6 +1208,19 @@ func _test_finds() -> void:
 	var ring := Item.make("ring")
 	Gear.make_special(ring, rng)
 	check(ring.affixes.is_empty(), "Jewelry has its own bonuses instead")
+	var plain := true
+	for family: String in ["cloak", "bracers", "boots", "mantle", "gloves", "shoes"]:
+		for n in 20:
+			var piece := Item.make(family, n % 6)
+			Gear.make_special(piece, rng)
+			plain = plain and piece.affixes.is_empty() and piece.mods.is_empty()
+	check(plain, "Cloaks, sleeves and boots are never special, as in the original")
+	var given := true
+	for origin: String in GameData.origins:
+		for n in 60:
+			var piece := Gear.special_of(rng, ActorFactory.outfit_for(ActorFactory.player(origin)), n % 6)
+			given = given and not piece.affixes.is_empty() and piece.def().slot in GameData.gear.special.slots
+	check(given, "A promised special piece is always one that can be")
 	var sim := Simulation.new(3, true, false, "station")
 	var p := sim.add(ActorFactory.player("bruiser"), Vector2.ZERO)
 	p.pos = sim.arena.npcs.filter(func(n: Dictionary) -> bool: return n.role == "smith")[0].pos
@@ -7749,7 +7762,7 @@ func _test_surge() -> void:
 		var who := ActorFactory.typical(origin, 7)
 		check_quiet(AmpShop.offers(who).all(func(o: Dictionary) -> bool: return o.price > 0 and (o.item == null or not o.kind in ["weapon", "armor"] or who.cannot_use(o.item) == "")), "an offer %s can't use" % origin)
 	order(shop, b, SimCommand.Type.BUY_AMPS, "gear knife")
-	check(b.pack.size() == 1 and b.cannot_use(b.pack[0]) == "" and b.pack[0].mods.size() >= 2, "Then the best knife you can use: %s" % b.pack[0].title())
+	check(b.pack.size() == 1 and b.cannot_use(b.pack[0]) == "" and b.pack[0].mods.size() >= 1, "Then the best knife you can use: %s" % b.pack[0].title())
 	order(shop, b, SimCommand.Type.BUY_AMPS, "chip blast")
 	order(shop, b, SimCommand.Type.BUY_AMPS, "supply med_gel")
 	var credits := b.credits

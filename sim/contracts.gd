@@ -132,10 +132,7 @@ static func check(sim: Simulation) -> void:
 		for n in int(level.chips):
 			items.append(Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + sim.rng.randi_range(0, 1 + floori(tier / 2.0))))
 		for n in int(level.special):
-			var outfit: Array = ActorFactory.outfit_for(a)
-			var item := Item.make(outfit[sim.rng.randi_range(0, outfit.size() - 1)], tier)
-			Gear.make_special(item, sim.rng)
-			items.append(item)
+			items.append(Gear.special_of(sim.rng, ActorFactory.outfit_for(a), tier))
 		Gear.place(sim, a.pos, "Contract payment", items)
 
 

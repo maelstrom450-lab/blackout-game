@@ -209,9 +209,9 @@ static func drop_from(sim: Simulation, e: SimActor) -> void:
 	for n in floori(good) + (1 if sim.rng.randf() < fmod(good, 1.0) else 0):
 		items.append(roll_good(sim.rng, tier))
 	if e.tier == "boss" and sim.rng.randf() < float(rules.boss_special):
-		var trophy: Item = Item.make((e.worn.values()[sim.rng.randi_range(0, e.worn.size() - 1)] as Item).family, tier)
-		make_special(trophy, sim.rng)
-		items.append(trophy)
+		var wore := e.worn.values().map(func(i: Item) -> String: return i.family).filter(can_be_special)
+		if wore:
+			items.append(special_of(sim.rng, wore, tier))
 	if e.variant and sim.rng.randf() < float(rules.variant_drop):
 		items.append(variant_reward(sim.rng, e.variant, tier))
 	if sim.rng.randf() < float(rules.bonus_chance):
@@ -309,10 +309,24 @@ static func most(stat: String, amount: int) -> int:
 	return mini(amount, int(GameData.gear.special.most.get(stat, GameData.gear.special.most.other)))
 
 
+## Only weapons, shields, head and body pieces can be special, as in the original.
+static func can_be_special(family: String) -> bool:
+	var item := Item.make(family)
+	return (item.can_wear_out() or item.def().has("blast")) and item.def().slot in GameData.gear.special.slots and not item.is_fixed()
+
+
+## A special piece out of these families.
+static func special_of(rng: RandomNumberGenerator, families: Array, tier: int) -> Item:
+	var open := families.filter(can_be_special)
+	var item := Item.make(open[rng.randi_range(0, open.size() - 1)], tier)
+	make_special(item, rng)
+	return item
+
+
 ## Turns plain gear into a named find. Two-handed weapons get double, as they fill two slots.
 ## As in the original, one in three plain finds has only an ending, and Health, Charge and Endurance are the rare endings.
 static func make_special(item: Item, rng: RandomNumberGenerator) -> void:
-	if not item.can_wear_out() and not item.def().has("blast"):
+	if not can_be_special(item.family):
 		return
 	var table: Dictionary = GameData.gear.special
 	var suffixes: Array = table.suffixes.keys()

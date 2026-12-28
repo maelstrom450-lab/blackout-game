@@ -61,9 +61,7 @@ static func open(sim: Simulation, a: SimActor) -> void:
 	sim.caches[v.key] = sim.tick + GameData.ticks(rules.refill)
 	@warning_ignore("integer_division")
 	var tier := clampi(int(sim.arena.data.ranks[1]) / int(GameData.gear.loot.ranks_per_tier), 0, 5)
-	var outfit: Array = ActorFactory.outfit_for(a)
-	var best := Item.make(outfit[sim.rng.randi_range(0, outfit.size() - 1)], tier)
-	Gear.make_special(best, sim.rng)
+	var best := Gear.special_of(sim.rng, ActorFactory.outfit_for(a), tier)
 	var skills: Array = GameData.gear.chips.skills
 	@warning_ignore("integer_division")
 	var items: Array[Item] = [best, Gear.roll_good(sim.rng, tier), Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + tier / 2), Item.make("med_gel", tier)]
