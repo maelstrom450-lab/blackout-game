@@ -256,6 +256,8 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 			return ColdSite.notes(sim, a)
 		"heist":
 			return Heist.notes(sim, a)
+		"grow":
+			return Grow.notes(sim, a)
 		"den":
 			return Den.notes(sim, a)
 		"academy":
@@ -359,6 +361,8 @@ static func spots(sim: Simulation) -> Array[Dictionary]:
 			return ColdSite.spots(sim)
 		"heist":
 			return Heist.spots(sim)
+		"grow":
+			return Grow.spots(sim)
 		"den":
 			return Den.spots(sim)
 		"academy":

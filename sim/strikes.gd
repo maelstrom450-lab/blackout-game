@@ -17,8 +17,8 @@ static func wanted(arena: Arena) -> Dictionary:
 	if not _wanted.has(arena.map_id):
 		var out := {}
 		var d: Dictionary = arena.data
-		# The Dim and Canal Blocks have surges, Bargain Mile has stores, and Cold Sites have their jobs.
-		if d.has("ranks") and not d.get("errand", "") in ["surge", "heist"] and not d.has("wing") and not d.has("keeper"):
+		# The Dim and Canal Blocks have surges, Bargain Mile and the Grow have a cooler to fill, and Cold Sites have their jobs.
+		if d.has("ranks") and not d.get("errand", "") in ["surge", "heist", "grow"] and not d.has("wing") and not d.has("keeper"):
 			for n in arena.spawns.size():
 				if not arena.spawns[n].get("look", "") in SPARED:
 					for i in int(arena.spawns[n].count):

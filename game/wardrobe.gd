@@ -491,6 +491,54 @@ func _named(a: SimActor, color: Color) -> void:
 			for i in 7:
 				var turn := i * TAU / 7.0
 				s.bar(Vector3(cos(turn) * 0.22, 0, -0.25 + sin(turn) * 0.22), Vector3(cos(turn) * 0.46, 0, -0.25 + sin(turn) * 0.46), 0.03, Color("ffd060"), "metal", 0.8)
+		"old perch":  # two hundred years on the same roof: cracked stone, moss, and wings as wide as a door
+			w = 1.5
+			skin = Color("8a9296")
+			_frame(Color("868e92"), Color("6a7276"), 1.5, 1.1)
+			_arm(1.0, "bare", Color("868e92"), Color("ffb45a"), 1.6)
+			_arm(-1.0, "bare", Color("868e92"), Color("ffb45a"), 1.6)
+			_head("none", DARK)
+			_eyes(Color("ffb45a"), 4.0)
+			_wings(1.45, 1.0)
+			s.on("head").tube([[0.02, 0.09, 0.1, 0.0, -0.09], [0.1, 0.11, 0.09, 0.0, -0.1], [0.15, 0.07, 0.05, 0.0, -0.09]], Color("7a8286"), "leather")
+			for x: float in [-0.05, 0.05]:
+				s.bar(Vector3(x, 0.05, -0.18), Vector3(x, 0.13, -0.19), 0.014, Color("e8e4d8"), "chrome", 0.0, 0.004)
+			for i in 6:  # moss, and cracks with light in them
+				s.on("torso").ball(Vector3(0.09, 0.03, 0.08), Vector3((i % 3 - 1) * 0.19, 0.58 - i / 3 * 0.05, 0.03 + i / 3 * 0.1), Color("6a8a4a"), "cloth")
+				s.bar(Vector3((i % 3 - 1) * 0.1, 0.42 - i * 0.05, -0.2), Vector3((i % 3 - 1) * 0.14 + 0.03, 0.34 - i * 0.05, -0.2), 0.009, Color("ffb45a"), "metal", 1.8, 0.004)
+			_skirt(Color("5f676b"), 0.42, 0.0, Color("8a9296"))
+			for tag: String in ["l", "r"]:
+				for i in 3:
+					s.on("fore_" + tag).bar(Vector3((i - 1) * 0.055, -0.36, -0.05), Vector3((i - 1) * 0.075, -0.56, -0.13), 0.026, Color("d8dcd8"), "chrome", 0.0, 0.005)
+		"head grower":  # thirty years under the lamps: bark for skin, leaves for a cape, shears as long as a leg
+			w = 1.35
+			skin = Color("6a7a44")
+			_frame(Color("4a3a26"), Color("38301f"), 1.35, 1.1)
+			_arm(1.0, "bare", Color("7a6a42"), Color("ff4f7a"), 1.45)
+			_arm(-1.0, "bare", Color("5f7a3c"), Color("ff4f7a"), 1.45)
+			_head("none", DARK)
+			_eyes(Color("ff6a90"), 3.4)
+			s.on("head").tube([[0.24, 0.31, 0.33], [0.265, 0.32, 0.34]], Color("b89a58"), "cloth", 0.0, Transform3D.IDENTITY, 12, 2.0).tube([[0.26, 0.15, 0.165], [0.4, 0.1, 0.11]], Color("a88a4c"), "cloth", 0.0, Transform3D.IDENTITY, 10, 2.0)
+			for i in 6:  # what grows on the hat
+				var turn := i * TAU / 6.0
+				s.bar(Vector3(cos(turn) * 0.22, 0.27, sin(turn) * 0.23), Vector3(cos(turn) * 0.27, 0.4 + 0.05 * (i % 2), sin(turn) * 0.28), 0.014, Color("6a9a3c"), "leather")
+				s.ball(Vector3.ONE * 0.034, Vector3(cos(turn) * 0.27, 0.42 + 0.05 * (i % 2), sin(turn) * 0.28), Color("ffe45a") if i % 2 else Color("ff8ab0"), "metal", 1.6)
+			for i in 5:  # a beard of roots
+				var x := (i - 2) * 0.04
+				s.bar(Vector3(x, 0.05, -0.14), Vector3(x * 1.6, -0.2 + absf(x), -0.17), 0.018, Color("8a6a42"), "leather", 0.0, 0.006)
+			_cape(Color("2f5a30"), Color("7ab04a"), 1.25)
+			for i in 9:
+				s.on("torso").block(Vector3(0.17, 0.02, 0.11), Vector3((i % 3 - 1) * 0.16, 0.46 - i / 3 * 0.17, 0.25 + i / 3 * 0.035), Color("4f8a3a").lightened(i % 2 * 0.12), "leather", 0.0, Vector3(68, i * 23, 0))
+			s.ball(Vector3(0.1, 0.12, 0.05), Vector3(0.02, 0.32, -0.19), Color("ff4f7a"), "metal", 2.6)
+			for i in 4:
+				s.bar(Vector3(0.02, 0.32, -0.19), Vector3(0.02 + cos(i * TAU / 4 + 0.6) * 0.17, 0.32 + sin(i * TAU / 4 + 0.6) * 0.17, -0.17), 0.016, Color("7a2a3a"), "leather", 0.4, 0.006)
+			_skirt(Color("3f4a28"), 0.6, 0.0, Color("7ab04a"))
+			_belt(LEATHER, Color("c8a040"), 4)
+			for side: float in [-1.0, 1.0]:
+				s.on("torso").ball(Vector3(0.17, 0.12, 0.17), Vector3(side * 0.31, 0.53, 0), Color("5f8a3a"), "cloth")
+			s.on("main", Vector3.ZERO).bar(Vector3(-0.03, 0, 0.34), Vector3(0.02, 0, -0.3), 0.032, Color("7a5636"), "leather").bar(Vector3(0.09, 0, 0.34), Vector3(-0.02, 0, -0.3), 0.032, Color("7a5636"), "leather").ball(Vector3.ONE * 0.06, Vector3(0, 0, -0.32), Color("c8a040"), "metal", 0.3)
+			for side: float in [-1.0, 1.0]:
+				s.block(Vector3(0.09, 0.025, 0.8), Vector3(side * 0.085, 0, -0.74), Color("c8d2d0"), "chrome", 0.0, Vector3(0, -side * 7, 0))
 		"harbormaster":  # a peaked cap, a coat to the ground, a beard like old rope, and the anchor of the first ship he sank
 			w = 1.4
 			_frame(Color("1f3444"), Color("20262e"), 1.4, 1.1)
@@ -1647,6 +1695,21 @@ func _hood(cloth: Color, trim: Color) -> void:
 
 
 ## The one thing that says what somebody does for a living.
+## Stone wings on the back, `k` their size, `open` how far they are spread.
+func _wings(k: float, open: float) -> void:
+	var stone := Color("9aa2a6")
+	for side: float in [-1.0, 1.0]:
+		var top := Vector3(side * (0.26 + open * 0.34) * k, 0.8 * k, 0.24)
+		s.on("torso").bar(Vector3(side * 0.09, 0.42, 0.17), top, 0.05 * k, stone, "leather", 0.0, 0.035)
+		for i in 4:  # fingers with skin between them
+			var tip := Vector3(side * (0.14 + i * 0.11 + open * (0.35 + i * 0.12)) * k, (-0.34 + i * 0.17) * k, 0.3 + i * 0.02)
+			s.bar(top, tip, 0.026 * k, stone.lightened(0.08), "leather", 0.0, 0.01)
+			var next := Vector3(side * (0.14 + (i + 1) * 0.11 + open * (0.35 + (i + 1) * 0.12)) * k, (-0.34 + (i + 1) * 0.17) * k, 0.3 + (i + 1) * 0.02)
+			for n in (range(1, 7) if i < 3 else []):
+				s.bar(top, tip.lerp(next, n / 7.0).lerp(top, 0.1 * sin(PI * n / 7.0)), 0.014 * k, stone.darkened(0.3), "leather", 0.0, 0.03 * k)
+		s.on("head").bar(Vector3(side * 0.08, 0.27, -0.04), Vector3(side * 0.15, 0.43 * k, 0.03), 0.035, stone.darkened(0.15), "leather", 0.0, 0.008)
+
+
 func _prop(what: String, color: Color) -> void:
 	match what:
 		"cap":
@@ -1687,6 +1750,8 @@ func _prop(what: String, color: Color) -> void:
 		"badge":
 			s.on("torso").block(Vector3(0.11, 0.13, 0.04), Vector3(0.1 * w, 0.4, -0.175), Color("ffd860"), "chrome", 1.4)
 			s.on("head").tube([[0.24, 0.13, 0.148], [0.36, 0.12, 0.135], [0.39, 0.08, 0.1]], color.darkened(0.5), "cloth", 0.0, Transform3D.IDENTITY, 8, 2.0)
+		"wings":  # folded stone, and two short horns
+			_wings(1.0, 0.0)
 		"collar":
 			_collar(Color("c8ccd8"), neon)
 			_tie(neon)

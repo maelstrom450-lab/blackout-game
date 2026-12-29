@@ -72,6 +72,25 @@
       "regular": {"name": "Dock Hook", "body": "brute", "color": "3a5a74", "prop": "gloves"},
       "elite": {"name": "Wreck Boss", "body": "brute", "color": "b85a2c", "prop": "helmet"}
     },
+    "cornices": {
+      "weak": {"name": "Rope Rat", "body": "person", "color": "b0763a", "prop": "mask"},
+      "regular": {"name": "Ledge Walker", "body": "person", "color": "4a6a8a", "prop": "tank"},
+      "elite": {"name": "Roof Boss", "body": "brute", "color": "a8443a", "prop": "helmet"},
+      "statue": {"name": "Stone Sitter", "body": "brute", "color": "8c9296", "prop": "wings"}
+    },
+    "thegrow": {
+      "weak": {"name": "Seedling", "body": "person", "color": "5f8a4a", "prop": "hood"},
+      "regular": {"name": "Row Walker", "body": "person", "color": "4a7a52", "prop": "hat"},
+      "elite": {"name": "Water Warden", "body": "brute", "color": "2f7a78", "prop": "tank"},
+      "moss": {"name": "Moss Tender", "body": "robe", "color": "7ab04a", "prop": "hood"},
+      "vines": {"name": "Vine Choker", "body": "person", "color": "3f9a62", "prop": "gloves"},
+      "caps": {"name": "Cap Minder", "body": "person", "color": "9a72c0", "prop": "hat"},
+      "roots": {"name": "Root Hauler", "body": "brute", "color": "b0583e", "prop": "gloves"},
+      "kelp": {"name": "Tank Diver", "body": "person", "color": "3a86a0", "prop": "mask"},
+      "husks": {"name": "Husk Man", "body": "robe", "color": "c0a860", "prop": "hood"},
+      "thorns": {"name": "Thorn Pruner", "body": "person", "color": "c0607e", "prop": "apron"},
+      "bulbs": {"name": "Bulb Nurse", "body": "robe", "color": "c8b23e", "prop": "mask"}
+    },
     "exchange1": {
       "weak": {"name": "Dead Caller", "body": "person", "color": "a08860", "prop": "case"},
       "regular": {"name": "Lineman", "body": "brute", "color": "d8884a", "prop": "helmet"},

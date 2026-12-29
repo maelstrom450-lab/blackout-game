@@ -13,6 +13,8 @@ var edges: Array[PackedVector2Array] = []  # pairs of points: where walking ends
 var open: Array[Vector2i] = []  # cells of the path grid
 var _near: Dictionary = {}  # square to the edges around it
 var _walls: Array[PackedVector2Array] = []  # edges nobody sees through
+var _closed := false  # underground: the ground ends at rock, so every edge hides what is behind it
+var rims := 0  # so many of the edges are where the ground ends; the rest go around solid things
 
 
 ## The land of a plan. Its measures are in tiles from the corner of the map, like everything else in a plan.
@@ -24,6 +26,7 @@ static func of(id: String, def: Dictionary, half: float) -> Land:
 
 
 func _read(def: Dictionary, half: float) -> void:
+	_closed = def.get("walls", false)
 	for part: Array in [["pieces", pieces], ["solids", solids]]:
 		for p: Dictionary in def.get(part[0], []):
 			var one := p.duplicate()
@@ -32,6 +35,7 @@ func _read(def: Dictionary, half: float) -> void:
 			(part[1] as Array[Dictionary]).append(one)
 	for i in pieces.size():
 		_outline(pieces[i].shape, i, false)
+	rims = edges.size()
 	for i in solids.size():
 		_outline(solids[i].shape, i, true)
 		if solids[i].get("tall", false):
@@ -180,6 +184,17 @@ func clear(a: Vector2, b: Vector2, pad: float) -> bool:
 
 
 func blocks(a: Vector2, b: Vector2) -> bool:
+	if _closed:
+		var steps := ceili(a.distance_to(b) / 1.5) + 1
+		var seen := {}
+		for k in steps + 1:
+			var square := Vector2i((a.lerp(b, float(k) / steps) / SQUARE).floor())
+			if seen.has(square):
+				continue
+			seen[square] = true
+			for i: int in _near.get(square, PackedInt32Array()):
+				if i < rims and Geometry2D.segment_intersects_segment(a, b, edges[i][0], edges[i][1]) != null:
+					return true
 	return _walls.any(func(w: PackedVector2Array) -> bool: return Geometry2D.segment_intersects_segment(a, b, w[0], w[1]) != null)
 
 

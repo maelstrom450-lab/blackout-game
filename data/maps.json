@@ -25,6 +25,7 @@
         "k": {"at": "g4", "name": "Tinker Brask", "where": "the workshop", "role": "smith", "color": "d8784a"},
         "pim": {"at": "g3", "name": "Pim, courier", "where": "the station", "role": "quests", "color": "58a8e8"},
         "orrin": {"at": "g5", "name": "Sergeant Orrin", "where": "the drill yard", "role": "quests", "color": "b0584a"},
+        "juno": {"at": "n9", "name": "Juno Rask", "where": "the alley by the stage door", "role": "quests", "color": "e0a050"},
         "wren": {"at": "g6", "name": "Wren Hobb", "where": "the cutler", "role": "quests", "color": "c8ccd8"},
         "fenn": {"at": "g7", "name": "Fenn", "where": "the locksmith", "role": "quests", "color": "b8a050"},
         "teodor": {"at": "g8", "name": "Old Teodor", "where": "the reading room", "role": "quests", "color": "8090c8"},
@@ -42,7 +43,7 @@
         {"at": "s10", "to": "crypt"}, {"at": "s11", "to": "baths"}, {"at": "s12", "to": "theatre"}, {"at": "s14", "to": "substation", "needs": "lockwork"},
         {"at": "s3", "to": "maildepot"}, {"at": "s4", "to": "scrapyard"}, {"at": "s13", "to": "glasshouse"},
         {"at": "w1", "to": "drains"}, {"at": "w2", "to": "dimblocks"}, {"at": "w3", "to": "foundry"}, {"at": "w4", "to": "wing_1", "next": true, "name": "The Cold Rift"}, {"at": "n5", "to": "yard"}, {"at": "w5", "to": "bargainmile"}, {"at": "w6", "to": "dreamden"}, {"at": "w7", "to": "academy"}, {"at": "w8", "to": "longroad"},
-        {"at": "w9", "to": "archive"}, {"at": "w10", "to": "undercity"}, {"at": "w11", "to": "reactor"}, {"at": "w12", "to": "docks"}, {"at": "w13", "to": "vault"}, {"at": "w14", "to": "spire"}, {"at": "w15", "to": "threshold"},
+        {"at": "w9", "to": "archive"}, {"at": "w10", "to": "undercity"}, {"at": "w11", "to": "reactor"}, {"at": "w12", "to": "docks"}, {"at": "w13", "to": "vault"}, {"at": "w14", "to": "spire"}, {"at": "w15", "to": "threshold"}, {"at": "n10", "to": "cornices"},
         {"at": "s1", "to": "tickethall"}, {"at": "s5", "to": "oldgym"}, {"at": "s6", "to": "butchershall"},
         {"at": "s2", "name": "Clinic cellar"},
         {"at": "s7", "name": "Pawnshop"}, {"at": "s8", "name": "Branch library"}, {"at": "s9", "name": "Night market"}
@@ -73,7 +74,7 @@
         "dot": {"at": "n7", "name": "Dot", "where": "the Last Cup", "role": "quests", "color": "e06a7a"},
         "roadshop": {"at": "n8", "name": "Tailgate Sale", "where": "the Last Cup", "role": "shop", "color": "7fc9b0"},
         "tam": {"at": "n9", "name": "Old Tam Wick", "where": "the camp below the dam", "role": "quests", "color": "c8b080"},
-        "wren": {"at": "n11", "name": "Wren Halloran", "where": "the camp below the dam", "role": "quests", "color": "5fa8b8"}
+        "halloran": {"at": "n11", "name": "Wren Halloran", "where": "the camp below the dam", "role": "quests", "color": "5fa8b8"}
       },
       "exits": [{"at": "w1", "to": "drivein"}, {"at": "w2", "to": "motel"}, {"at": "w3", "to": "farm"}, {"at": "w4", "to": "mile19"}, {"at": "w5", "to": "dam"}, {"at": "w6", "to": "breakwater"}]
     },
@@ -111,7 +112,19 @@
       "name": "The Breakwater", "text": "Six kilometers of sea wall. People live on it, and somebody put their light out.", "ranks": [12, 13], "least_rank": 11, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.62, "plan": "breakwater", "look": "breakwater", "pit": "123a48",
       "floor": "7a7f82", "wall": "7a7f82", "light": "a8c4e8", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.7, "grime": 0.7, "wall": "concrete", "cap": "9aa2a4"},
       "landmarks": ["The ferry bell"], "beacon_shares": [0.03], "boss": "The Harbormaster", "boss_group": {"look": "harbormaster", "style": "melee"},
-      "named": {"a": {"style": "melee"}, "c": {"style": "melee"}, "d": {"style": "melee"}, "e": {"style": "melee"}, "f": {"style": "melee"}, "g": {"style": "melee"}, "h": {"style": "melee"}, "i": {"style": "melee"}, "k": {"style": "melee"}, "l": {"style": "melee"}}
+      "named": {"a": {"style": "melee"}, "c": {"style": "melee"}, "d": {"style": "melee"}, "e": {"style": "melee"}, "f": {"style": "melee"}, "g": {"style": "melee"}, "h": {"style": "melee"}, "i": {"style": "melee"}, "k": {"style": "melee"}, "l": {"style": "melee"}, "n": {"style": "melee"}, "p": {"style": "melee"}, "q": {"style": "melee"}, "r": {"style": "melee"}, "s": {"style": "melee"}, "t": {"style": "melee"}}
+    },
+    "cornices": {
+      "name": "The Cornices", "text": "Nine rooftops, some rope, and a lot of statues. Not all of them are statues.", "ranks": [12, 13], "least_rank": 11, "inside": true, "errand": "chores", "lit": true, "sun": 0.62, "plan": "cornices", "look": "cornices",
+      "floor": "767c80", "wall": "565c66", "light": "a8c0f0", "surface": {"floor": "concrete", "size": 1.4, "wet": 0.6, "grime": 0.6, "wall": "concrete", "cap": "6a7078"},
+      "landmarks": ["The end of the crane"], "beacon_shares": [0.03], "boss": "Old Perch", "boss_group": {"look": "old perch", "style": "melee"},
+      "by_letter": {"r": {"style": "melee"}, "g": {"style": "melee"}, "e": {"style": "melee"}, "q": {"style": "melee", "folk": "statue", "statue": "asleep"}, "w": {"style": "melee", "folk": "statue", "statue": "waiting"}}
+    },
+    "thegrow": {
+      "name": "The Grow", "text": "The farm that fed the Mile for thirty years. The lamps never went out, and neither did the growers.", "ranks": [9, 11], "least_rank": 8, "inside": true, "way_out": "bargainmile", "errand": "grow", "lit": true, "sun": 0.5, "plan": "thegrow", "look": "grow", "respawn": [300, 360],
+      "floor": "4a3c2c", "wall": "4a3c2c", "light": "e8d8ff", "surface": {"floor": "grass", "size": 1.0, "wet": 0.4, "grime": 0.7, "wall": "concrete", "cap": "5a4a38"},
+      "landmarks": ["The first lamp"], "beacon_shares": [0.03], "boss": "The Head Grower", "boss_group": {"look": "head grower", "style": "melee", "back": [960, 1200]},
+      "by_letter": {"m": {"style": "melee"}, "v": {"style": "melee"}, "c": {"style": "melee"}, "r": {"style": "melee"}, "k": {"style": "melee"}, "h": {"style": "melee"}, "t": {"style": "melee"}, "b": {"style": "melee"}, "g": {"style": "melee"}, "n": {"style": "melee"}}
     },
     "yard": {
       "name": "Training Yard", "look": "training", "floor": "4a4e56", "wall": "5a626e", "light": "ffe2b8", "surface": {"floor": "concrete", "size": 1.5, "wet": 0.5, "grime": 0.7, "wall": "panels", "cap": "7c8694", "lamps": ["ffb45a", "4fd8ff"], "litter": [["scrap", "8a7a68", 14], ["rubble", "5a5e66", 14]]}, "text": "Groups keep coming at your rank.", "waves": true, "ally": [-17, 17], "transit": false,
@@ -442,6 +455,7 @@
     },
     "bargainmile": {
       "name": "Bargain Mile", "text": "A dead shopping street, caved in twice. Nine stores, and each one still has something Auntie Fizz wants.", "ranks": [4, 7], "least_rank": 4, "errand": "heist", "closed": true, "plan": "bargainmile", "look": "mall", "respawn": [300, 360],
+      "exits": [{"at": "x1", "to": "thegrow"}],
       "floor": "7c7c88", "wall": "7e7688", "light": "ffdcea", "surface": {"floor": "tiles", "size": 1.2, "wet": 0.55, "grime": 0.35, "wall": "tiles", "wall_size": 0.6, "cap": "8a8294", "lamps": ["ff5aa8", "4fd8ff", "ffb45a"], "lamp_power": 1.6, "litter": [["paper", "d0c4b0", 7], ["scrap", "7a7078", 12], ["rubble", "5c5a62", 14]]},
       "landmarks": ["The last bus out", "Buy one, get one", "Level B, row nine", "Everything must go", "Lost children wait here", "The founder's portrait"], "beacon_xp": [6000, 6500, 7000, 7500, 8000, 10000],
       "signs": [{"at": [12, 22], "text": "PET WORLD", "color": "amber"}, {"at": [24, 22], "text": "SPIN CITY", "color": "cyan"}, {"at": [10, 29], "text": "CORNER 24H", "color": "red"}, {"at": [39, 22], "text": "GREEN THUMB", "color": "green"}, {"at": [51, 22], "text": "HEADCASE", "color": "pink"}, {"at": [41, 29], "text": "DEEP END", "color": "cyan"}, {"at": [64, 22], "text": "NUTS+BOLTS", "color": "amber"}, {"at": [77, 22], "text": "HEEL VETS", "color": "red"}, {"at": [73, 29], "text": "PILLBOX", "color": "violet"}, {"at": [82, 25], "text": "HARLANS", "color": "red", "face": "e"}],

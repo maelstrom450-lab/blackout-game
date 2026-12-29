@@ -282,6 +282,9 @@ static func give_look(e: SimActor, look: String) -> void:
 	e.tempo *= float(def.get("tempo", 1.0))
 	e.rank_pool_share *= float(def.get("health", 1.0))
 	e.base_health = roundi(e.base_health * float(def.get("health", 1.0)))
+	if not def.get("mends", true):  # a plain fighter has no business healing
+		e.skills.erase("mend")
+		e.heals_below = 0.0
 	_fill(e)
 
 

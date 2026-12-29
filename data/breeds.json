@@ -5,10 +5,11 @@
     "wing_noon": {"weak": "bones", "regular": "skeleton"},
     "undercity": {"weak": "ratling", "regular": "lizard_knight", "elite": "lizard_knight"},
     "academy": {"weak": "ratling", "regular": "riot", "elite": "riot"},
+    "thegrow": {"weak": "greenling", "regular": "greenling", "elite": "greenling"},
     "exchange3": {"weak": "greenling", "regular": "lizard_knight", "elite": "greenling"},
     "reactor": {"weak": "gargoyle", "regular": "gargoyle_knight", "elite": "gargoyle_knight"}
   },
-  "gates": {"archive": 76, "wing_noon": 76, "exchange3": 107, "reactor": 161},
+  "gates": {"archive": 76, "wing_noon": 76, "thegrow": 107, "exchange3": 107, "reactor": 161},
   "families": {
     "spellcaster": {
       "6": {"xp": 207353, "health": 173, "charge": 119, "hit": 40, "weapon": 12, "armor": 18, "resistance": 22, "immunity": 0, "stats": [18, 26, 26, 18, 18], "hexes": {"slow": 22, "curse": 22}, "knows": {"recovery": 20, "focus": 20, "finesse": 26}, "casts": {"plating": 17, "sharpen": 17, "overclock": 17, "barrier": 17, "mend": 17}},

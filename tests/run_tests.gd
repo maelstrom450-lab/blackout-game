@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests. Pass "-- --group=name" to run one group; tests/run_tests.ps1 runs all in parallel.
 
-const GROUPS: Array[String] = ["rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "ghosts", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "shrines", "entrances", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "surge_ranks", "surge_far", "surge_two", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_13", "surge_bruiser_14", "surge_bruiser_15", "surge_bruiser_16", "surge_bruiser_19", "surge_bruiser_20", "surge_bruiser_21", "surge_bruiser_24", "surge_operator_13", "surge_operator_14", "surge_operator_15", "surge_operator_16", "surge_operator_19", "surge_operator_20", "surge_operator_21", "surge_operator_24", "surge_saboteur_24", "surge_breaker_13", "surge_breaker_14", "surge_breaker_15", "surge_breaker_16", "surge_breaker_19", "surge_breaker_20", "surge_breaker_21", "surge_breaker_24", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site4_bruiser", "site4_operator", "site4_breaker", "site5_bruiser", "site5_operator", "site5_breaker", "site6_bruiser", "site6_operator", "site6_breaker", "site7_bruiser", "site7_operator", "site7_breaker", "site8_bruiser", "site8_operator", "site8_breaker", "site9_bruiser", "site9_operator", "site9_breaker", "site10_bruiser", "site10_operator", "site10_breaker", "site11_bruiser", "site11_operator", "site11_breaker", "site12_bruiser", "site12_operator", "site12_breaker", "minute", "coldsite", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_duo_breakwater", "land", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_breakwater", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_breakwater", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_breakwater", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
+const GROUPS: Array[String] = ["grow", "grow_bruiser_9", "grow_bruiser_10", "grow_bruiser_11", "grow_operator_9", "grow_operator_10", "grow_operator_11", "grow_breaker_9", "grow_breaker_10", "grow_breaker_11", "cornices", "out_duo_cornices", "out_bruiser_cornices", "out_operator_cornices", "out_breaker_cornices", "rules", "sim", "group", "world", "together", "gear", "save", "strikes", "maps", "trade", "glowcaps", "ghosts", "tricks", "finds", "explore", "contracts", "promotion", "paragon", "shrines", "entrances", "alerts", "moves", "tempo", "signature", "vaults", "zones", "town", "errands", "places", "surge", "surge_ranks", "surge_far", "surge_two", "after_surge_bruiser", "after_surge_operator", "after_surge_breaker", "surge_bruiser_13", "surge_bruiser_14", "surge_bruiser_15", "surge_bruiser_16", "surge_bruiser_19", "surge_bruiser_20", "surge_bruiser_21", "surge_bruiser_24", "surge_operator_13", "surge_operator_14", "surge_operator_15", "surge_operator_16", "surge_operator_19", "surge_operator_20", "surge_operator_21", "surge_operator_24", "surge_saboteur_24", "surge_breaker_13", "surge_breaker_14", "surge_breaker_15", "surge_breaker_16", "surge_breaker_19", "surge_breaker_20", "surge_breaker_21", "surge_breaker_24", "surge_bruiser_2", "surge_bruiser_3", "surge_bruiser_4", "surge_bruiser_5", "surge_bruiser_6", "surge_bruiser_7", "surge_bruiser_8", "surge_bruiser_9", "surge_bruiser_10", "surge_operator_7", "surge_operator_8", "surge_operator_9", "surge_operator_10", "surge_breaker_7", "surge_breaker_8", "surge_breaker_9", "surge_breaker_10", "surge_operator_2", "surge_operator_3", "surge_operator_4", "surge_operator_5", "surge_operator_6", "surge_breaker_2", "surge_breaker_3", "surge_breaker_4", "surge_breaker_5", "surge_breaker_6", "errands_bruiser", "errands_operator", "errands_breaker", "delve_bruiser", "delve_operator", "delve_breaker", "descent", "notes", "heist", "heist_bruiser_6", "heist_operator_6", "heist_breaker_6", "heist_bruiser_7", "heist_operator_7", "heist_breaker_7", "den", "den_bruiser", "den_operator", "den_breaker", "academy", "academy_three", "academy_four", "academy_solo", "cleanroom", "site4_bruiser", "site4_operator", "site4_breaker", "site5_bruiser", "site5_operator", "site5_breaker", "site6_bruiser", "site6_operator", "site6_breaker", "site7_bruiser", "site7_operator", "site7_breaker", "site8_bruiser", "site8_operator", "site8_breaker", "site9_bruiser", "site9_operator", "site9_breaker", "site10_bruiser", "site10_operator", "site10_breaker", "site11_bruiser", "site11_operator", "site11_breaker", "site12_bruiser", "site12_operator", "site12_breaker", "minute", "coldsite", "site1_bruiser", "site1_operator", "site1_breaker", "showroom", "site2_bruiser", "site2_operator", "site2_breaker", "payroll", "site3_bruiser", "site3_operator", "site3_breaker", "loom", "exchange", "exchange_bruiser_1", "exchange_bruiser_2", "exchange_bruiser_3", "exchange_operator_1", "exchange_operator_2", "exchange_operator_3", "exchange_breaker_1", "exchange_breaker_2", "exchange_breaker_3", "road", "secret", "later", "meek", "field_bruiser_b", "field_bruiser_c", "field_bruiser_tough_b", "field_operator_b", "field_operator_c", "field_operator_tough_b", "field_breaker_b", "field_breaker_c", "field_breaker_tough_b", "field_drone_b", "field_drone_c", "field_drone_tough_b", "out_duo_drivein", "out_duo_motel", "out_duo_farm", "out_duo_mile19", "out_duo_dam", "out_duo_breakwater", "land", "out_bruiser_drivein", "out_bruiser_motel", "out_bruiser_farm", "out_bruiser_mile19", "out_bruiser_dam", "out_bruiser_breakwater", "out_bruiser_walk", "out_operator_drivein", "out_operator_motel", "out_operator_farm", "out_operator_mile19", "out_operator_dam", "out_operator_breakwater", "out_operator_walk", "out_breaker_drivein", "out_breaker_motel", "out_breaker_farm", "out_breaker_mile19", "out_breaker_dam", "out_breaker_breakwater", "out_breaker_walk", "shaft", "shaft_bruiser", "shaft_operator", "shaft_breaker", "journey_bruiser", "journey_operator", "journey_breaker", "paths_bruiser", "paths_operator", "paths_breaker", "hexes", "folk", "quests", "melee", "field_bruiser", "field_operator", "field_breaker",
 	"drone", "field_drone", "split_drone", "immunity", "threshold", "keeper_bruiser", "keeper_operator", "keeper_breaker", "keeper_drone", "lastlab", "templar", "weapons", "ranks_drone", "boss_drone", "ranks_bruiser", "ranks_operator", "ranks_breaker", "boss_bruiser", "boss_operator", "boss_breaker", "full_bruiser", "full_operator", "full_breaker",
 	"ranks_bruiser_late", "ranks_bruiser_top", "field_bruiser_tough", "boss_bruiser_2", "boss_bruiser_3", "ranks_operator_late", "ranks_operator_top", "field_operator_tough", "boss_operator_2", "boss_operator_3", "ranks_breaker_late", "field_breaker_tough", "boss_breaker_2", "boss_breaker_3", "ranks_drone_late", "field_drone_tough", "boss_drone_2", "boss_drone_3"]
 
@@ -756,7 +756,7 @@ func _test_strikes() -> void:
 			if there:
 				with.append(id)
 				_strike_run(id)
-	check(with.size() == 29 and not with.any(func(id: String) -> bool: return id in ["bargainmile", "dimblocks", "canalblocks", "burntblocks", "liveblocks", "threshold"] or id.begins_with("wing_")), "%d areas have strikes: %s" % [with.size(), ", ".join(with)])
+	check(with.size() == 30 and not with.any(func(id: String) -> bool: return id in ["bargainmile", "thegrow", "dimblocks", "canalblocks", "burntblocks", "liveblocks", "threshold"] or id.begins_with("wing_")), "%d areas have strikes: %s" % [with.size(), ", ".join(with)])
 	# In a group everyone near gets the kill, and everyone keeps their own count.
 	var sim := Simulation.new(4, true, false, "drains")
 	var a := sim.add(ActorFactory.typical("bruiser", 2), sim.arena.spawn)
@@ -1820,6 +1820,24 @@ func _test_folk() -> void:
 
 
 func _test_quests() -> void:
+	# Quests go by the short name of whoever gives them, so no two people may share one, not even far apart.
+	var homes := {}
+	var twice: Array[String] = []
+	for map: String in GameData.maps:
+		var people: Dictionary = GameData.maps[map].get("npcs", {})
+		for key: String in people:
+			if people[key].role == "quests":
+				if homes.has(key):
+					twice.append("%s in %s and %s" % [key, homes[key], map])
+				homes[key] = map
+	var told := {}
+	for line in FileAccess.get_file_as_string("res://data/people.json").split("\n"):
+		if line.begins_with("  \""):
+			var key := line.get_slice("\"", 1)
+			if told.has(key):
+				twice.append(key + " is described twice")
+			told[key] = true
+	check(twice.is_empty(), "Everybody who gives quests has a name of their own: " + ", ".join(twice))
 	var trouble: Array[String] = []
 	var taught := {}
 	for id: String in GameData.quests:
@@ -3951,7 +3969,7 @@ func _named(sim: Simulation, look: String) -> SimActor:
 
 ## Every boss with a card of its own shows it when the fight starts, the way that fight really starts.
 func _test_entrances() -> void:
-	var homes := {"butcher": "butchershall", "Sump Warden": "drains", "marrow": "oldgym", "Foreman Null": "foundry", "reverie": "dreamden", "The Last Curator": "archive", "Mother Ash": "undercity", "The Gatekeeper": "threshold", "top": "academy", "moth": "dam", "harbormaster": "breakwater"}
+	var homes := {"butcher": "butchershall", "Sump Warden": "drains", "marrow": "oldgym", "Foreman Null": "foundry", "reverie": "dreamden", "The Last Curator": "archive", "Mother Ash": "undercity", "The Gatekeeper": "threshold", "top": "academy", "moth": "dam", "harbormaster": "breakwater", "old perch": "cornices"}
 	for who: String in GameData.entrances.bosses:
 		if not homes.has(who):
 			print("  info  not here, a Cold Site's: ", who)
@@ -3965,7 +3983,7 @@ func _test_entrances() -> void:
 		sim.step()
 		sim.entrances = true
 		sturdy(p)
-		if who in ["moth", "harbormaster"]:
+		if who in ["moth", "harbormaster", "old perch"]:
 			Chores._wake(sim, p)
 		var boss: SimActor = null
 		for e in sim.actors:
@@ -4001,7 +4019,7 @@ func _test_notes() -> void:
 		sturdy(p)
 		var arena := sim.arena
 		var marks: Array = arena.marks.get("note", [])
-		check(marks.size() == Notes.of(map).size() and marks.size() == {"bargainmile": 5, "academy": 5, "dreamden": 4, "drivein": 2, "motel": 3, "farm": 2, "mile19": 2, "dam": 2, "breakwater": 3, "wing_4": 8, "wing_army": 8, "wing_noon": 8, "wing_shift": 8, "wing_waterline": 8, "wing_claims": 10, "wing_quiet": 12, "wing_pressure": 11, "wing_review": 11, "wing_minute": 5}.get(map, 6), "%s has a spot for each of its %d notes" % [map, Notes.of(map).size()])
+		check(marks.size() == Notes.of(map).size() and marks.size() == {"bargainmile": 5, "academy": 5, "dreamden": 4, "drivein": 2, "motel": 3, "farm": 2, "mile19": 2, "dam": 2, "breakwater": 3, "cornices": 3, "thegrow": 3, "wing_4": 8, "wing_army": 8, "wing_noon": 8, "wing_shift": 8, "wing_waterline": 8, "wing_claims": 10, "wing_quiet": 12, "wing_pressure": 11, "wing_review": 11, "wing_minute": 5}.get(map, 6), "%s has a spot for each of its %d notes" % [map, Notes.of(map).size()])
 		var lost: Array[String] = []
 		var shy: Array[String] = []
 		for m: Dictionary in marks:
@@ -4699,11 +4717,15 @@ func _out_run(origin: String, map: String, rank: int, dice: int) -> Dictionary:
 	var sim := _crew([origin], rank, map, dice)
 	var crew: Array[SimActor] = [sim.actors[0]]
 	var p := crew[0]
+	if map in ["breakwater", "cornices"]:  # from here on people come with Scab and Med Gels
+		_prepare(p, rank, false)
 	var state := {"resting": {}}
 	var before := p.xp_total
 	var woke := 0.0
 	var spots: Array[Vector2] = []
 	while sim.tick < 20 * 1200 and p.deaths < 10 and not (Chores.is_done(sim) and Gates.guard(sim) == null):
+		if sim.tick % 20 == 0 and map in ["breakwater", "cornices"] and p.alive and p.combat_ticks == 0:
+			_take_brought(sim, p)
 		if sim.tick % 4 == 0 and not _crew_busy(sim, p, state, crew):
 			var goal := Vector2.INF
 			for s in Chores.spots(sim):
@@ -4785,6 +4807,240 @@ func _test_out_duo_dam() -> void:
 
 func _test_out_duo_breakwater() -> void:
 	_out_duo("breakwater")
+
+
+# --- The Grow -----------------------------------------------------------------------
+
+func _test_grow() -> void:
+	var sim := _errand_sim("bruiser", "thegrow", 10, 6)
+	var p := sim.actors[0]
+	sturdy(p)
+	p.quests.clear()
+	var halls := Grow.halls()
+	check(halls.size() == 9 and sim.arena.marks.hall.size() == 8 and Grow.head(sim) != null, "Eight halls, nine crops, and the Head Grower is home")
+	var missing := halls.filter(func(h: Dictionary) -> bool: return not sim.actors.any(func(e: SimActor) -> bool: return e.team == 1 and Grow.spoils(e).any(func(i: Item) -> bool: return i.family == h.part)))
+	check(missing.is_empty(), "Somebody carries every one of them")
+	check(not Grow.head(sim).knows("mend") and Grow.head(sim).heals_below == 0.0, "The Head Grower fights with shears and does not heal himself")
+	var far: Array[String] = []
+	for list: Array in sim.arena.marks.values() + [sim.arena.spawns, sim.arena.caches, sim.arena.landmarks]:
+		for m: Dictionary in list:
+			if not _gets_to(sim.arena, m.pos):
+				far.append(str(m.get("key", m.pos)))
+	check(far.is_empty(), "Everything can be walked to %s" % str(far))
+	var land := sim.arena.land
+	var through := 0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	for n in 3000:
+		var a := Arena.center(land.open[rng.randi_range(0, land.open.size() - 1)])
+		var b := a + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3.0, 16.0)
+		if land.on(b) and land.gap(b) > 0.4 and sim.arena.sees(a, b):
+			for k in 24:
+				if not land.pieces.any(func(piece: Dictionary) -> bool: return Geometry2D.is_point_in_polygon(a.lerp(b, k / 24.0), piece.shape)):
+					through += 1
+					break
+	check(through == 0, "Nobody sees through rock (%d times)" % through)
+	# The cooler.
+	p.pack.clear()
+	var green := Item.make("green_cooler")
+	var red := Item.make("cooler")
+	p.pack.append_array([green, red, Item.make("lamp_moss"), Item.make("heart_seed"), Item.make("lamp_moss")])
+	order(sim, p, SimCommand.Type.USE_ITEM, "", 0, green.id)
+	check(green.holds.size() == 2 and red.holds.is_empty() and p.pack.size() == 3, "The green cooler takes one of each, and the red one none of it")
+	p.cooldowns.clear()
+	var spare: Item = p.pack[2]
+	order(sim, p, SimCommand.Type.USE_ITEM, "", 0, spare.id)
+	check(p.buff_sum("attributes") == 3.0 and p.pack.size() == 2, "A spare crop gives +3 for a while: %.0f" % p.buff_sum("attributes"))
+	# Black Scab and Scab.
+	p.cooldowns.clear()
+	var black := Item.make("black_scab")
+	var plain := Item.make("scab")
+	p.pack.append_array([plain, black])
+	order(sim, p, SimCommand.Type.USE_ITEM, "", 0, plain.id)
+	check(p.buff_sum("attributes") == 12.0 and p.buff_sum("resistance") == 0.0 and p.buff_sum("sneak") == 24.0, "Scab is what it was: +12, and nothing for Resistance")
+	p.cooldowns.clear()
+	order(sim, p, SimCommand.Type.USE_ITEM, "", 0, black.id)
+	check(p.buff_sum("attributes") == 18.0 and p.buff_sum("resistance") == 18.0 and p.buff_sum("sneak") == 36.0, "Black Scab takes its place: +%.0f, Resistance +%.0f, Sneak +%.0f" % [p.buff_sum("attributes"), p.buff_sum("resistance"), p.buff_sum("sneak")])
+	p.cooldowns.clear()
+	var again := Item.make("scab")
+	p.pack.append(again)
+	order(sim, p, SimCommand.Type.USE_ITEM, "", 0, again.id)
+	check(again in p.pack and p.buff_sum("attributes") == 18.0, "and a plain one is not wasted on top of it")
+	# The quest.
+	p.quests_done["nine_shops"] = true
+	check(Quests.box(p, "nine_crops") == green and not Quests.is_ready(p, "nine_crops"), "The quest looks at the green cooler")
+	p.quests["nine_crops"] = 0
+	for part: Dictionary in halls:
+		if not part.part in green.holds:
+			green.holds.append(part.part)
+	check(Quests.is_ready(p, "nine_crops"), "Nine things in it, and Auntie Fizz is happy")
+	var boss := Grow.head(sim)
+	boss.hp = 0
+	sim._check_death(boss, p)
+	_run(sim, 25)
+	check(Grow.notes(sim, p).any(func(t: String) -> bool: return t.begins_with("The Head Grower is back in")), "To do says when the Head Grower is back: %s" % str(Grow.notes(sim, p)))
+
+
+## One player on a round through the halls until the cooler is full.
+func _grow_run(origin: String, rank: int, dice: int, brings := true) -> Dictionary:
+	var sim := _crew([origin], rank, "thegrow", dice)
+	var crew: Array[SimActor] = [sim.actors[0]]
+	var p := crew[0]
+	if brings:
+		_prepare(p, rank, false)
+	var cooler := Item.make("green_cooler")
+	p.pack.append(cooler)
+	var state := {"resting": {}}
+	var before := p.xp_total
+	var spots: Array[String] = []
+	while sim.tick < 20 * 1800 and p.deaths < 10 and cooler.holds.size() < 9:
+		if sim.tick % 4 == 0 and p.alive:
+			for item in p.pack:
+				if item.def().has("part") and not item.family in cooler.holds:
+					order_only(sim, p, SimCommand.Type.USE_ITEM, "", 0, item.id)
+					break
+			if p.combat_ticks == 0:
+				_take_brought(sim, p)
+			order_only(sim, p, SimCommand.Type.TAKE_LOOT)
+			if not _crew_busy(sim, p, state, crew):
+				var goal: SimActor = null
+				for want in [false, true]:  # the Head Grower last
+					for e in sim.actors:
+						if e.team == 1 and e.alive and (e.tier == "boss") == want and Grow.spoils(e).any(func(i: Item) -> bool: return not i.family in cooler.holds) and (goal == null or e.pos.distance_to(p.pos) < goal.pos.distance_to(p.pos)):
+							goal = e
+					if goal:
+						break
+				if goal:
+					_crew_go(sim, p, state, goal.pos, 1.2)
+				elif sim.loot:  # it fell somewhere else
+					_crew_go(sim, p, state, sim.loot[-1].pos, 1.0)
+		var deaths := p.deaths
+		var foe := sim.actors.filter(func(e: SimActor) -> bool: return e.team == 1 and e.target_id == p.id).map(func(e: SimActor) -> String: return e.display_name)
+		sim.step()
+		if p.deaths > deaths:
+			spots.append(", ".join(foe))
+		sim.events.clear()
+	return {"done": cooler.holds.size() == 9, "holds": cooler.holds.size(), "minutes": sim.tick / 1200.0, "deaths": p.deaths, "kills": p.kills, "spots": spots, "xp": (p.xp_total - before) / 10.0}
+
+
+func _grow_runs(origin: String, rank: int) -> void:
+	var runs: Array[Dictionary] = [_grow_run(origin, rank, 5), _grow_run(origin, rank, 12)]
+	print("  info  The Grow, %s %s: %s" % [GameData.rank_names[rank], origin, "; ".join(runs.map(func(r: Dictionary) -> String: return "%d of 9 in %.1f min, %d kills, %d deaths %s, %d XP" % [r.holds, r.minutes, r.kills, r.deaths, str(r.spots), r.xp]))])
+	check(runs.all(func(r: Dictionary) -> bool: return r.done) and runs[0].deaths + runs[1].deaths <= (8 if rank == 9 else 4) or rank == 9 and runs.any(func(r: Dictionary) -> bool: return r.holds >= 6), "A %s %s fills the green cooler alone, with Scab" % [GameData.rank_names[rank], origin])
+
+
+func _test_grow_bruiser_9() -> void:
+	_grow_runs("bruiser", 9)
+
+
+func _test_grow_bruiser_10() -> void:
+	_grow_runs("bruiser", 10)
+
+
+func _test_grow_bruiser_11() -> void:
+	_grow_runs("bruiser", 11)
+
+
+func _test_grow_operator_9() -> void:
+	_grow_runs("operator", 9)
+
+
+func _test_grow_operator_10() -> void:
+	_grow_runs("operator", 10)
+
+
+func _test_grow_operator_11() -> void:
+	_grow_runs("operator", 11)
+
+
+func _test_grow_breaker_9() -> void:
+	_grow_runs("breaker", 9)
+
+
+func _test_grow_breaker_10() -> void:
+	_grow_runs("breaker", 10)
+
+
+func _test_grow_breaker_11() -> void:
+	_grow_runs("breaker", 11)
+
+
+# --- The Cornices ---------------------------------------------------------------------
+
+func _test_cornices() -> void:
+	var sim := _errand_sim("bruiser", "cornices", 12, 6)
+	var p := sim.actors[0]
+	sturdy(p)
+	var far: Array[String] = []
+	for list: Array in sim.arena.marks.values() + [sim.arena.spawns, sim.arena.caches, sim.arena.landmarks]:
+		for m: Dictionary in list:
+			if not _gets_to(sim.arena, m.pos):
+				far.append(str(m.get("key", m.pos)))
+	check(far.is_empty(), "Everything can be walked to %s" % str(far))
+	var stone := func(kind: String) -> Array: return sim.actors.filter(func(e: SimActor) -> bool: return e.statue == kind)
+	check(stone.call("asleep").size() == 7 and stone.call("waiting").size() == 5, "%d statues asleep, %d waiting" % [stone.call("asleep").size(), stone.call("waiting").size()])
+	for e in sim.actors:
+		if e.team == 1 and e.statue == "":
+			e.waits = true
+	var sleeper: SimActor = stone.call("asleep")[0]
+	var waiter: SimActor = stone.call("waiting")[0]
+	var stood := sleeper.pos
+	p.pos = Arena.center(sim.arena.nearest_open(sleeper.pos + Vector2(1.5, 0)))
+	_run(sim, 200)
+	check(sleeper.statue == "asleep" and sleeper.pos == stood and sleeper.mind != SimActor.Mind.CHASE, "A dusty one lets you walk right past it")
+	sim._weapon_attack(p, sleeper, 500, 0.1, "Test")
+	_run(sim, 3)
+	check(sleeper.statue == "" and sleeper.mind == SimActor.Mind.CHASE, "until you hit it")
+	p.pos = Arena.center(sim.arena.nearest_open(waiter.pos + Vector2(5.0, 0)))
+	waiter.facing = (p.pos - waiter.pos).normalized()
+	var off := p.pos.distance_to(waiter.pos)
+	_run(sim, 40)
+	check(off <= 3.5 or waiter.statue == "waiting", "A clean one stays still at %.1f m" % off)
+	p.pos = Arena.center(sim.arena.nearest_open(waiter.pos + waiter.facing * 1.5))
+	_run(sim, 12)
+	check(waiter.statue == "" and waiter.mind == SimActor.Mind.CHASE, "and comes to life when you are next to it")
+	# Old Perch.
+	for i in sim.arena.marks.bulb.size():
+		Chores.use(sim, p, {"n": i})
+	Chores.use(sim, p, {"n": 0})
+	for e in sim.actors.duplicate():
+		if e.team == 1 and e.tier != "boss":
+			Site.dismiss(sim, e)
+	var boss := Gates.guard(sim)
+	check(boss != null and boss.look == "old perch", "Light the helipad, and Old Perch wakes up")
+	p.pos = Arena.center(sim.arena.nearest_open(boss.pos + Vector2(-7, 0)))
+	sim._notice(boss, p)
+	boss.cooldowns.clear()
+	_run(sim, 2)
+	check(boss.cast_routine == "dive" and boss.dive_to.distance_to(p.pos) < 1.5, "He goes for the spot you stand on")
+	var full := p.hp
+	p.pos = Arena.center(sim.arena.nearest_open(p.pos + Vector2(0, 6)))
+	var target := boss.dive_to
+	_run(sim, 36)
+	check(p.hp >= full - 0.01 and boss.cooldowns.has("open") and boss.pos.distance_to(target) < 2.0, "Step out of the circle and he hits bare roof (%.0f, %s, %.1f m)" % [full - p.hp, str(boss.cooldowns), boss.pos.distance_to(target)])
+	boss.cooldowns.clear()
+	boss.attack_progress = -100.0
+	p.pos = Arena.center(sim.arena.nearest_open(boss.pos + Vector2(0, 5)))
+	_run(sim, 2)
+	full = p.hp
+	_run(sim, 34)
+	check(p.hp < full, "Stay in it and it hurts: %.0f" % (full - p.hp))
+
+
+func _test_out_duo_cornices() -> void:
+	_out_duo("cornices")
+
+
+func _test_out_bruiser_cornices() -> void:
+	_out_runs("bruiser", "cornices")
+
+
+func _test_out_operator_cornices() -> void:
+	_out_runs("operator", "cornices")
+
+
+func _test_out_breaker_cornices() -> void:
+	_out_runs("breaker", "cornices")
 
 
 ## Ground with curves: nobody leaves it, everything on it can be reached, and the waves hit whoever stands on their spot.
@@ -6186,7 +6442,7 @@ func _test_site1_breaker() -> void:
 ## Between fights a Cold Site is a row of small jobs. Someone who has read the tracker plays it like this.
 ## Once Scab is easy to get, people are expected to come prepared: two Scabs and ten Med Gels from Cold Site 3 on,
 ## and later one Echo of each spell, three uses.
-func _prepare(p: SimActor, rank: int, ghosts: bool) -> void:
+func _prepare(p: SimActor, rank: int, ghosts: bool, strength := 1) -> void:
 	for i in 2:
 		p.pack.append(Item.make("scab"))
 	@warning_ignore("integer_division")
@@ -6194,7 +6450,7 @@ func _prepare(p: SimActor, rank: int, ghosts: bool) -> void:
 	gel.count = 10
 	p.pack.append(gel)
 	for family: String in (GameData.gear.shop.ghosts if ghosts else []):
-		var chip := Item.make(family, 1)
+		var chip := Item.make(family, strength)
 		chip.count = int(chip.def().uses)
 		p.pack.append(chip)
 
@@ -8773,6 +9029,13 @@ func _near_street(arena: Arena, at: Vector2) -> Vector2:
 
 ## Wakes the nearest nodes of its own rank, fights what comes, and rests in the street.
 func _grid_think(sim: Simulation, p: SimActor, state: Dictionary) -> void:
+	if p.combat_ticks == 0:
+		_take_brought(sim, p)
+	elif p.hp < p.health_max * 0.4:
+		for item in p.pack:
+			if item.family == "med_gel" and p.cannot_use(item) == "":
+				order_only(sim, p, SimCommand.Type.USE_ITEM, "", 0, item.id)
+				break
 	for buff: String in ["plating", "sharpen", "overclock"]:
 		if p.knows(buff) and p.find_buff(buff) == null and p.charge >= p.charge_cost(buff):
 			order_only(sim, p, SimCommand.Type.CAST, buff, p.id)
@@ -9102,6 +9365,12 @@ func _surge_run(origin: String, ranks: Array[int]) -> void:
 				dice = int(arg)
 		var sim := _grid_sim(origin, rank, dice)
 		var p := sim.actors[0]
+		# Nobody goes to the higher Dims bare: Scab, Med Gels, the best Ghosts for the rank and a Deadman Tag for its Resistance.
+		var ready := rank >= 7 and not "--plain" in OS.get_cmdline_user_args()
+		if ready:
+			_prepare(p, rank, true, 2 if rank >= 12 else 1 if rank >= 8 else 0)
+			p.worn.neck = Item.make("deadman_tag")
+			p.touch()
 		origin = p.class_title()
 		var state := {"resting": false, "spent": {}}
 		var start := p.xp_total
@@ -9137,7 +9406,7 @@ func _surge_run(origin: String, ranks: Array[int]) -> void:
 			sim.events.clear()
 		var step := mini(rank, GameData.rank_xp.size() - 2)
 		var width: float = GameData.rank_xp[step + 1] - GameData.rank_xp[step]
-		print("  info  %s rank %d: %d surges in 20 min, %.1f%% of a rank each, %.0f%% of a rank an hour (%.0f%% of that from surges), %d Amps a surge with kills, %d kills, %d deaths, %.0f%% resting, %d repairs, %d broken" % [origin, rank, surges,
+		print("  info  %s%s rank %d: %d surges in 20 min, %.1f%% of a rank each, %.0f%% of a rank an hour (%.0f%% of that from surges), %d Amps a surge with kills, %d kills, %d deaths, %.0f%% resting, %d repairs, %d broken" % [origin, " prepared" if ready else " plain", rank, surges,
 			100.0 * paid / width / maxi(1, surges), 300.0 * (p.xp_total - start) / 10 / width, 1000.0 * paid / maxi(1, p.xp_total - start), roundi(p.amps / float(maxi(1, surges))), p.kills, p.deaths, 100.0 * rested / 24000, repairs, broke])
 		# The original needs as many nodes, and its fights take as long. On your own one surge can take most of half an hour.
 		var under_way := Surge.awake(sim, p.id) / float(sim.place.needed)

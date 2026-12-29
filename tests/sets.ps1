@@ -13,7 +13,7 @@ $sets = [ordered]@{
     quests  = 'quests', 'errands', 'places', 'later', 'notes', 'explore', 'secret', 'meek', 'errands_\w+'
     city    = 'town', 'zones', 'maps', 'land', 'road', 'strikes', 'contracts', 'vaults', 'tricks'
     sites   = 'cleanroom', 'showroom', 'payroll', 'coldsite', 'entrances', 'site\d+_\w+', 'minute'                                                    # Cold Sites
-    dungeons = 'den', 'den_\w+', 'academy\w*', 'heist', 'heist_\w+', 'exchange_\w+', 'delve_\w+', 'descent', 'shaft', 'shaft_\w+', 'out_\w+'
+    dungeons = 'den', 'den_\w+', 'academy\w*', 'heist', 'heist_\w+', 'grow', 'grow_\w+', 'cornices', 'exchange_\w+', 'delve_\w+', 'descent', 'shaft', 'shaft_\w+', 'out_\w+'
     growing = 'promotion', 'paragon', 'shrines', 'templar', 'journey_\w+', 'full_\w+'                                        # levels, classes, a whole playthrough
     coop    = 'group', 'world', 'together', 'save'
 }

@@ -27,5 +27,7 @@ static func make(routine_id: String, source: int, buff_power: int, by_paragon :=
 	b.ticks_left = GameData.ticks(float(def.duration) + buff_power * float(def.get("duration_per", 0.0)))
 	var mods: Dictionary = def.get("mods_" + who, def.mods)
 	for key: String in mods:
-		b.mods[key] = Rules.buff_amount(buff_power, def.paragon[key] if by_paragon and def.has("paragon") else mods[key])
+		var amount: Variant = Rules.buff_amount(buff_power, def.paragon[key] if by_paragon and def.has("paragon") else mods[key])
+		if amount or buff_power:  # some only do more when they are stronger
+			b.mods[key] = amount
 	return b

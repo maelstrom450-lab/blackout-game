@@ -332,10 +332,10 @@ func group_of(p: SimActor, reach := INF) -> Array[SimActor]:
 
 ## Fills every spawn that has none of its enemies and whose time has come.
 func _check_groups() -> void:
-	var back: Array = arena.data.get("respawn", [GameData.world.respawn_low, GameData.world.respawn_high])
 	for i in range(groups.size() - 1, -1, -1):
 		var ids: Array = groups[i].ids
 		if not ids.any(func(id: int) -> bool: return by_id.has(id)):
+			var back: Array = arena.spawns[groups[i].spawn].get("back", arena.data.get("respawn", [GameData.world.respawn_low, GameData.world.respawn_high]))
 			if arena.spawns[groups[i].spawn].has("seals"):
 				Gates.open_all(self, arena.spawns[groups[i].spawn].seals)
 			cleared["%s %d" % [arena.map_id, groups[i].spawn]] = 1 << 60 if contract else tick + GameData.ticks(rng.randf_range(back[0], back[1]))
@@ -352,6 +352,9 @@ func _check_groups() -> void:
 		for id: int in groups[-1].ids:
 			for hex: String in ([] if not s.has("hex") else s.hex if s.hex is Array else [s.hex]):
 				ActorFactory.teach_hex(find(id), hex)
+			if s.has("statue"):
+				find(id).statue = s.statue
+				find(id).patrols = false
 			if s.has("look"):
 				ActorFactory.give_look(find(id), s.look)
 			if s.tier == "boss" and arena.data.has("keeper"):
@@ -1621,6 +1624,9 @@ func _update_wind_up(a: SimActor) -> void:
 	if routine == "charge":
 		Fighters.start_charge(a)
 		return
+	if routine == "dive":
+		Fighters.land_dive(self, a)
+		return
 	var t := find(a.cast_target)
 	if t == null or not t.alive:
 		return
@@ -1730,7 +1736,7 @@ func _notice(e: SimActor, p: SimActor) -> void:
 	_emit("notice", {"actor": e.id, "name": e.display_name})
 	for o in actors:
 		if o.alive and o.team == e.team and not o.mind in [SimActor.Mind.CHASE, SimActor.Mind.ERRAND] and (o == e or
-				(o.tier != "boss" and o.ignore_ticks == 0 and o.pos.distance_to(e.pos) <= GameData.num("pack_alert_range") and arena.sees(o.pos, e.pos))):
+				(o.tier != "boss" and not o.statue and o.ignore_ticks == 0 and o.pos.distance_to(e.pos) <= GameData.num("pack_alert_range") and arena.sees(o.pos, e.pos))):
 			o.mind = SimActor.Mind.CHASE
 			o.target_id = p.id
 			o.path.clear()
@@ -1743,6 +1749,8 @@ func _notices(e: SimActor, p: SimActor) -> bool:
 	var reach := GameData.num("notice_range")
 	if p.buff_sum("light_radius") > 0:
 		reach *= GameData.num("notice_lamp_multiplier")
+	if e.statue:
+		reach = 0.0 if e.statue == "asleep" else GameData.num("statue_range")
 	var to := p.pos - e.pos
 	# With the lights on, everything in the room sees you.
 	if place and Butcher.is_lit(self, p.pos) and Butcher.is_lit(self, e.pos) and to.length() <= float(Errands.rules("butcher").lit_notice) and arena.sees(e.pos, p.pos):
@@ -1765,6 +1773,7 @@ func _think(e: SimActor) -> void:
 		return
 	e.ignore_ticks = maxi(0, e.ignore_ticks - 1)
 	if e.mind == SimActor.Mind.CHASE:
+		e.statue = ""
 		_chase(e)
 	else:
 		if not e.waits and e.ignore_ticks == 0 and (tick + e.id) % 4 == 0:
@@ -1774,7 +1783,7 @@ func _think(e: SimActor) -> void:
 					return
 		if e.path.is_empty():
 			e.mind = SimActor.Mind.WANDER
-			if e.waits:
+			if e.waits or e.statue:
 				return
 			if e.wards and (tick + e.id) % 200 == 0:
 				ActorFactory.ward_up(e)
@@ -1901,7 +1910,7 @@ func _maybe_call(e: SimActor, t: SimActor) -> void:
 		return
 	var near: Array[SimActor] = []
 	for o in actors:
-		if o != e and o.alive and o.team == e.team and not o.waits and o.mind in [SimActor.Mind.WANDER, SimActor.Mind.RETURN] and o.tier != "boss" and o.pos.distance_to(e.pos) <= float(help.range):
+		if o != e and o.alive and o.team == e.team and not o.waits and not o.statue and o.mind in [SimActor.Mind.WANDER, SimActor.Mind.RETURN] and o.tier != "boss" and o.pos.distance_to(e.pos) <= float(help.range):
 			near.append(o)
 	if near.is_empty():
 		return  # nobody shouts to an empty room

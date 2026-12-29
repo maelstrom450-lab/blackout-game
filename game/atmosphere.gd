@@ -15,7 +15,7 @@ const MOODS := {
 	"crypt": {"mist": 0.2, "air": "dust"}, "threshold": {"mist": 0.2, "air": "dust"}, "archive": {"mist": 0.08, "air": "dust"},
 	"theatre": {"mist": 0.1, "air": "dust"}, "butcher": {"mist": 0.0, "air": "dust"},
 	"exchange": {"mist": 0.08, "air": "sparks", "vents": 8}, "coldracks": {"mist": 0.2, "air": "snow", "vents": 10}, "glasscore": {"mist": 0.14, "air": "glints", "vents": 6},
-	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "breakwater": {"mist": 0.0, "air": "rain"}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
+	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "breakwater": {"mist": 0.0, "air": "rain"}, "grow": {"mist": 0.025, "air": "spores"}, "cornices": {"mist": 0.0, "air": "rain"}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
 	"cleanroom": {"mist": 0.1, "air": "", "vents": 10}, "showroom": {"mist": 0.05, "air": "dust"}, "payroll": {"mist": 0.05, "air": "dust"},
 	"hush": {"mist": 0.14, "air": "dust"}, "army": {"mist": 0.09, "air": "dust", "vents": 10}, "noon": {"mist": 0.05, "air": "embers"}, "shift": {"mist": 0.07, "air": "dust", "vents": 8}, "claims": {"mist": 0.07, "air": "dust"}, "quietcar": {"mist": 0.1, "air": "dust", "vents": 6}, "pressure": {"mist": 0.06, "air": "sparks", "vents": 8}, "review": {"mist": 0.05, "air": "dust"}, "minute": {"mist": 0.1, "air": "glints"}, "waterline": {"mist": 0.18, "air": "bubbles", "vents": 6},
 }
@@ -50,7 +50,7 @@ static func add(parent: Node3D, arena: Arena, light: Color) -> void:
 	if float(mood.mist) > 0.0 and not dark:
 		# A little above everything that is 35 cm tall. Level with it, the two flicker.
 		a._sheet(Vector2.ONE * arena.half * 2.0, 0.372, _material("mist", {"tint": light.lerp(Color("9fb4d0"), 0.45), "strength": mood.mist}))
-	if not dark and not arena.safe_too and not str(arena.data.get("look", "")) in ["farm", "drivein", "breakwater"]:
+	if not dark and not arena.land and not arena.safe_too and not str(arena.data.get("look", "")) in ["farm", "drivein"]:
 		for s in arena.spawns:
 			a._shaft(s.pos, light.lerp(Color.WHITE, 0.35))
 	if AIR.has(mood.air):
@@ -108,7 +108,7 @@ func _sheet(size: Vector2, height: float, material: Material, at := Vector2.ZERO
 
 
 func _below(arena: Arena, light: Color, city: float) -> void:
-	if arena.land:  # there is a sea instead
+	if arena.land:  # each of these draws what lies below it
 		return
 	var haze := _material("void", {"tint": light, "city": city})
 	_sheet(Vector2.ONE * (arena.half * 2.0 + 120.0), -1.7 if arena.data.has("subway") else -0.6, haze)

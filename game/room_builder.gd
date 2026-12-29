@@ -17,8 +17,13 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 	var h := arena.half
 	var slab := 0.01 if arena.data.has("plan") else 0.2
 	var looks: Dictionary = arena.data.get("surface", {})
-	if arena.land:
-		CoastView.ground(parent, arena)
+	match str(arena.data.get("look", "")) if arena.land else "":
+		"grow":
+			CaveView.ground(parent, arena)
+		"cornices":
+			CorniceView.ground(parent, arena)
+		"breakwater":
+			CoastView.ground(parent, arena)
 	for part in ([] as Array[Rect2] if arena.land else Subway.around(Rect2(-h, -h, h * 2, h * 2), Subway.trench(arena))):
 		var ground := box(parent, part, -slab, slab, floor_color)
 		if looks.has("floor"):

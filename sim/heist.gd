@@ -239,26 +239,41 @@ static func alarm(sim: Simulation, a: SimActor, at: Vector2, reach: float, walk:
 
 # --- The cooler -----------------------------------------------------------------
 
-## The fullest cooler someone carries, or null.
-static func cooler(a: SimActor) -> Item:
+## What each kind of cooler is for: the place its goods come from.
+const BOXES := {"cooler": "heist", "green_cooler": "grow"}
+
+
+## Everything that goes into a kind of cooler, and who has it.
+static func parts(box: String) -> Array:
+	return GameData.errands[BOXES[box]].stores
+
+
+static func box_for(part: String) -> String:
+	for box: String in BOXES:
+		if parts(box).any(func(s: Dictionary) -> bool: return s.part == part):
+			return box
+	return ""
+
+
+## The fullest cooler of a kind that someone carries, or null.
+static func cooler(a: SimActor, box := "cooler") -> Item:
 	var best: Item = null
 	for i in a.pack:
-		if i.family == "cooler" and (best == null or i.holds.size() > best.holds.size()):
+		if i.family == box and (best == null or i.holds.size() > best.holds.size()):
 			best = i
 	return best
 
 
 static func missing(c: Item) -> Array[String]:
 	var out: Array[String] = []
-	for s: Dictionary in rules().stores:
+	for s: Dictionary in parts(c.family):
 		if not s.part in c.holds:
 			out.append(s.part)
 	return out
 
-
 ## The store that has it, for the list of what is still missing.
 static func _sold_at(part: String) -> String:
-	for s: Dictionary in rules().stores:
+	for s: Dictionary in parts(box_for(part)):
 		if s.part == part:
 			return (s.name as String).trim_prefix("the ")
 	return ""
@@ -266,13 +281,14 @@ static func _sold_at(part: String) -> String:
 
 ## An ingredient goes into the cooler. Clicking the cooler puts in one of everything it lacks.
 static func pack(sim: Simulation, a: SimActor, item: Item) -> void:
-	var c := item if item.family == "cooler" else cooler(a)
+	var box := item.family if BOXES.has(item.family) else box_for(item.family)
+	var c := item if BOXES.has(item.family) else cooler(a, box)
 	if item != c and (c == null or item.family in c.holds):
 		taste(sim, a, item)
 		return
 	var put: Array[String] = []
 	for i: Item in a.pack.duplicate():
-		if i.def().has("part") and (i == item or item == c) and not i.family in c.holds:
+		if i.def().has("part") and box_for(i.family) == box and (i == item or item == c) and not i.family in c.holds:
 			c.holds.append(i.family)
 			put.append(i.title())
 			Item.take(a.pack, i)
@@ -284,7 +300,7 @@ static func pack(sim: Simulation, a: SimActor, item: Item) -> void:
 
 ## One that the cooler doesn't need also does something by itself: a little, and not for long. The one from the vault does more.
 static func taste(sim: Simulation, a: SimActor, item: Item) -> void:
-	var id := "founders_taste" if item.family == "founders_reserve" else "taste"
+	var id := "founders_taste" if item.def().has("best") else "taste"
 	var strong := a.find_buff("founders_taste")
 	var old := a.find_buff(id)
 	if a.cooldowns.has("supply"):
@@ -298,19 +314,24 @@ static func taste(sim: Simulation, a: SimActor, item: Item) -> void:
 		a.buffs.erase(weak)
 		Item.take(a.pack, item)
 		a.cooldowns.supply = GameData.ticks(GameData.gear.use_cooldown)
-		sim.apply_buff(a, a, id, 0)
+		sim.apply_buff(a, a, id, int(item.def().get("strength", 0)))
 
 
 # --- On screen ------------------------------------------------------------------
 
-static func notes(sim: Simulation, a: SimActor) -> Array[String]:
+static func box_notes(a: SimActor, box: String) -> Array[String]:
 	var out: Array[String] = []
-	var c := cooler(a)
+	var c := cooler(a, box)
 	if c and not missing(c).is_empty():
 		var names := missing(c).map(func(f: String) -> String: return "%s (%s)" % [GameData.gear.families[f].name, _sold_at(f)])
 		out.append("Still missing: " + ", ".join(names.slice(0, 3)) + (" and %d more" % (names.size() - 3) if names.size() > 3 else ""))
 	elif c:
 		out.append("The cooler is full. Back to Auntie Fizz")
+	return out
+
+
+static func notes(sim: Simulation, a: SimActor) -> Array[String]:
+	var out := box_notes(a, "cooler")
 	if manager(sim) == null and manager_back(sim) > sim.tick:
 		out.append("The Floor Manager is back in %d min%s" % [ceili((manager_back(sim) - sim.tick) * Simulation.DT / 60.0), "" if _vault_shut(sim) else ". The vault is open"])
 	return out

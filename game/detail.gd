@@ -29,8 +29,8 @@ func box(at: Vector3, size: Vector3, color: Color, turn := 0.0, tip := 0.0) -> D
 	return self
 
 
-func lit(at: Vector3, size: Vector3, color: Color, power := 1.6) -> Detail:
-	_parts.lit.append([Transform3D(Basis.from_scale(size + hair(color, size)), at), Color(color.r * power, color.g * power, color.b * power)])
+func lit(at: Vector3, size: Vector3, color: Color, power := 1.6, turn := 0.0) -> Detail:
+	_parts.lit.append([Transform3D(Basis(Vector3.UP, turn) * Basis.from_scale(size + hair(color, size)), at), Color(color.r * power, color.g * power, color.b * power)])
 	return self
 
 

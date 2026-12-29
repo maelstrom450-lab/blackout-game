@@ -63,7 +63,9 @@ func _build() -> void:
 		"exchange":
 			_exchange = ExchangeView.make(main, self)
 		"road", "chores":
-			if _arena.land:
+			if _arena.map_id == "cornices":
+				CorniceView.make(main, self)
+			elif _arena.land:
 				_coast = CoastView.make(main, self)
 			else:
 				_road = RoadView.make(main, self)

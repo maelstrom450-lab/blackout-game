@@ -24,6 +24,7 @@
     "The Gatekeeper": {"title": "The Gatekeeper", "words": "Leave everything at the door", "where": "The Threshold", "hue": "4a5a78", "back": "bars", "cut": "split", "near": 1.1},
     "top": {"title": "Top of the Class", "words": "Pencils down", "where": "The Academy", "hue": "2c6a58", "back": "ranks", "cut": "shut", "near": 1.15},
     "harbormaster": {"title": "The Harbormaster", "words": "No light, no landing", "where": "The Breakwater", "hue": "1f6a7a", "back": "depth", "cut": "flood", "near": 1.12},
+    "old perch": {"title": "Old Perch", "words": "He was here before the roof", "where": "The Cornices", "hue": "565f7a", "back": "bars", "cut": "split", "near": 1.12},
     "moth": {"title": "The Moth", "words": "It only wants the light", "where": "The Long Road", "hue": "8a7a4a", "back": "moths", "cut": "lights", "near": 1.7}
   }
 }

@@ -46,6 +46,13 @@ static func act(sim: Simulation, e: SimActor, t: SimActor) -> bool:
 		e.path.clear()
 		sim._emit("wind_up", {"actor": e.id, "radius": def.wide.radius, "seconds": def.wide.wind_up, "arc": def.wide.arc, "facing": e.facing})
 		return true
+	if def.has("dive") and not e.cooldowns.has("dive") and e.pos.distance_to(t.pos) <= float(def.dive.far) and sim.arena.sees(e.pos, t.pos):
+		e.cast_routine = "dive"
+		e.cast_left = GameData.ticks(def.dive.wind_up)
+		e.dive_to = Arena.center(sim.arena.nearest_open(t.pos))
+		e.path.clear()
+		sim._emit("dive", {"actor": e.id, "pos": e.dive_to, "radius": def.dive.radius, "seconds": def.dive.wind_up, "text": "%s goes up. Get out of the circle" % e.display_name})
+		return true
 	if def.has("charge") and def.charge.has("room") and _make_room(sim, e, t, def.charge):
 		return true
 	if def.has("charge") and not e.cooldowns.has("charge") and sim.arena.sees(e.pos, t.pos) and e.pos.distance_to(t.pos) >= float(def.charge.nearest) and e.pos.distance_to(t.pos) <= float(def.charge.far):
@@ -152,6 +159,28 @@ static func land_wide(sim: Simulation, e: SimActor) -> void:
 	e.acted_ticks = 0
 	if not struck:
 		sim._emit("habit", {"actor": e.id, "habit": "open", "text": "%s swings at nothing and is wide open" % e.display_name})
+
+
+# --- The dive ------------------------------------------------------------------------
+
+## Comes down in the marked circle, wherever its target has gone by then. If it hits nobody, it needs longer to get up.
+static func land_dive(sim: Simulation, e: SimActor) -> void:
+	var def: Dictionary = habits(e).dive
+	var struck := false
+	e.pos = e.dive_to
+	e.prev_pos = e.pos
+	e.path.clear()
+	sim._emit("dove", {"actor": e.id, "pos": e.pos, "radius": def.radius})
+	for o in sim.actors.duplicate():
+		if o.alive and o.team != e.team and o.pos.distance_to(e.pos) <= float(def.radius):
+			struck = true
+			_blow(sim, e, o, float(def.damage), true)
+	e.cooldowns.dive = GameData.ticks(def.every)
+	e.cooldowns.open = GameData.ticks(def.open_hit if struck else def.open_miss)
+	e.attack_progress = minf(e.attack_progress, 0.4)
+	e.acted_ticks = 0
+	if not struck:
+		sim._emit("habit", {"actor": e.id, "habit": "open", "text": "%s hits bare roof and has to fold his wings" % e.display_name})
 
 
 # --- The guard --------------------------------------------------------------------

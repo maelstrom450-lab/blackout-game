@@ -144,7 +144,7 @@ func _use(s: ItemSlot) -> void:
 		main.hud.service.pack_clicked(s.item)
 	elif s.slot != "":
 		main.command(SimCommand.Type.UNEQUIP, s.slot)
-	elif s.item.is_supply() or s.item.def().has("part") or s.item.family == "cooler":
+	elif s.item.is_supply() or s.item.def().has("part") or Heist.BOXES.has(s.item.family):
 		main.command(SimCommand.Type.USE_ITEM, "", main._friend() if s.item.is_ghost() else 0, s.item.id)
 	elif not s.item.def().has("stacks"):
 		main.command(SimCommand.Type.EQUIP, "", 0, s.item.id)

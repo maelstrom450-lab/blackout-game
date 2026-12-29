@@ -28,6 +28,10 @@ var _cast_at := 0
 var _local := false
 var _flash := 0.0
 var _knock := Vector3.ZERO
+var _soar := 0.0
+var _soar_long := 1.0
+var _soar_to := Vector3.ZERO
+var _stone := ""
 var _loading := ""  # the spell that is on its way
 
 
@@ -276,6 +280,38 @@ func leave() -> void:
 	t.tween_callback(queue_free)
 
 
+## Straight up, then down on the marked spot. The simulation moves it there when it lands; until then this only looks so.
+func soar(seconds: float, to: Vector3) -> void:
+	_soar = seconds
+	_soar_long = seconds
+	_soar_to = to
+
+
+func _fly(a: SimActor, delta: float) -> void:
+	if _soar <= 0.0:
+		return
+	_soar = maxf(0.0, _soar - delta)
+	if a.cast_routine != "dive" and _soar_long - _soar > 0.2:
+		_soar = 0.0  # knocked out of the air, or already down
+		return
+	var k := 1.0 - _soar / _soar_long
+	var down := smoothstep(0.78, 1.0, k)
+	_body.position = (_soar_to - position) * smoothstep(0.35, 1.0, k) + Vector3.UP * 7.0 * ease(minf(1.0, k / 0.5), 0.4) * (1.0 - down * down)
+
+
+## A statue: as still as stone, and gray with dust while it sleeps.
+func _show_stone(a: SimActor) -> void:
+	if a.statue == _stone:
+		return
+	_stone = a.statue
+	var dust: StandardMaterial3D = null
+	if _stone:
+		dust = StandardMaterial3D.new()
+		dust.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		dust.albedo_color = Color(0.62, 0.58, 0.5, 0.72) if _stone == "asleep" else Color(0.7, 0.76, 0.8, 0.25)
+	_figure.cover(dust)
+
+
 func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, threat := Threat.NONE, named := false, fight := false) -> void:
 	if _mark:
 		var who := a.display_name if selected and fight else "%s\n%s" % [a.display_name, GameData.rank_names[a.rank()]]
@@ -302,12 +338,17 @@ func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, t
 	if a.habit == "limp":
 		_body.rotation.z = sin(Time.get_ticks_msec() * 0.012) * 0.2
 	_figure.flash(_flash)
+	_fly(a, delta)
+	_show_stone(a)
 	_show_scab(a)
 	if a.spell != _loading:
 		_loading = a.spell
 		if _loading == "blast" and a.spikes():
 			gesture("load", Spells.seconds("blast"))
-	_pose(a, delta)
+	if a.statue:
+		_last = position
+	else:
+		_pose(a, delta)
 	if a.look in ["gardener", "target dummy"]:
 		_bar.visible = false
 	_ring.visible = selected

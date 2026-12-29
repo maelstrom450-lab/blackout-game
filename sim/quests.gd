@@ -22,9 +22,14 @@ static func quest(id: String) -> Dictionary:
 	return GameData.quests[id]
 
 
+## The cooler a quest is about, if you carry one.
+static func box(a: SimActor, id: String) -> Item:
+	return Heist.cooler(a, quest(id).get("gives", "cooler"))
+
+
 static func is_ready(a: SimActor, id: String) -> bool:
 	if a.quests.has(id) and quest(id).goal.kind == "cooler":
-		var c := Heist.cooler(a)
+		var c := box(a, id)
 		return c != null and c.holds.size() >= int(quest(id).goal.count)
 	return a.quests.has(id) and int(a.quests[id]) >= int(quest(id).goal.count)
 
@@ -33,7 +38,7 @@ static func is_ready(a: SimActor, id: String) -> bool:
 static func recount(a: SimActor) -> void:
 	for id: String in a.quests:
 		if GameData.quests.has(id) and quest(id).goal.kind == "cooler":
-			var c := Heist.cooler(a)
+			var c := box(a, id)
 			a.quests[id] = c.holds.size() if c else 0
 
 
@@ -235,14 +240,14 @@ static func _end(a: SimActor, id: String) -> void:
 static func accept(sim: Simulation, a: SimActor, id: String) -> void:
 	if not _giver_near(sim, a, id) or not is_open(a, id):
 		return
-	if quest(id).has("gives") and Heist.cooler(a) == null and Gear.room(a) < 1:
+	if quest(id).has("gives") and box(a, id) == null and Gear.room(a) < 1:
 		sim._reject(a, "Make room in your pack first")
 		return
 	# One of you talks, and everyone in the group here who could take it has it too.
 	for p in sim.group_of(a):
 		if is_open(p, id):
 			p.quests[id] = 0
-			if quest(id).has("gives") and Heist.cooler(p) == null:
+			if quest(id).has("gives") and box(p, id) == null:
 				(p.pack if Gear.room(p) > 0 else p.storage).append(Item.make(quest(id).gives))
 			recount(p)
 			sim._emit("quest", {"actor": p.id, "text": "New quest%s: %s" % ["" if p == a else " from " + a.display_name, quest(id).name], "detail": goal_text(id), "begins": id})
@@ -274,8 +279,8 @@ static func pay(sim: Simulation, a: SimActor, id: String, by := "") -> void:
 	var r: Dictionary = quest(id).reward
 	var item := reward_item(id, a)
 	var paid := reward_text(a, id)
-	if quest(id).goal.kind == "cooler" and Heist.cooler(a):
-		a.pack.erase(Heist.cooler(a))
+	if quest(id).goal.kind == "cooler" and box(a, id):
+		a.pack.erase(box(a, id))
 	_end(a, id)
 	for other: String in a.quests.keys():
 		if a.origin == "paragon" and quest(other).get("paragon_part_of", "") == id:

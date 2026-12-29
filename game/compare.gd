@@ -103,8 +103,8 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 			lines.append("%d of %d uses in this stack. A stronger spell on you stays, and then nothing is used up" % [item.count, Item.stack_size()])
 			if p.attribute_sum() < item.amount():
 				lines.append(Ui.ink("Your attributes add up to %d, so on you it only reaches strength %d" % [p.attribute_sum(), p.attribute_sum()], Ui.DIM))
-	if item.family == "cooler":
-		for s: Dictionary in Heist.rules().stores:
+	if Heist.BOXES.has(item.family):
+		for s: Dictionary in Heist.parts(item.family):
 			var part: Dictionary = GameData.gear.families[s.part]
 			lines.append(Ui.ink(part.name, Color(str(part.hue))) if s.part in item.holds else Ui.ink("%s, from %s" % [part.name, s.name], Ui.DIM))
 	lines.append_array(item.bonus_text())
@@ -124,7 +124,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	lines.append("Yours alone: it can't be sold or dropped" if item.is_bound() else "Worth %d credits%s" % [item.price(), " each" if item.count > 1 else ""])
 	if slot == "":
 		var reason := p.cannot_use(item)
-		if reason != "" and not reason.begins_with("Needs") and not (item.stacks() or item.family == "cooler"):  # those stand above, with what you have
+		if reason != "" and not reason.begins_with("Needs") and not (item.stacks() or Heist.BOXES.has(item.family)):  # those stand above, with what you have
 			lines.append(reason)
 		var after := wearing(p, item)
 		if after:
@@ -138,7 +138,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 		lines.append("Click to take off, right-click to switch it %s" % ("off" if item.on else "on") if item.def().has("sizes") else "Click to take off" if item.is_bound() else "Click to take off, right-click to repair")
 	elif item.def().has("part"):
 		lines.append("Click to put one in your cooler, right-click to drop")
-	elif item.family == "cooler":
+	elif Heist.BOXES.has(item.family):
 		lines.append("Click to put in one of everything it still needs, right-click to drop")
 	elif item.def().has("stacks"):
 		lines.append("Right-click to drop")

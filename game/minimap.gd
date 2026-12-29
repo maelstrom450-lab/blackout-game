@@ -127,10 +127,10 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre()))
 	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
 	if arena.land:
-		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("0c2a36"))
+		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color({"grow": "17110d", "cornices": "1a2430"}.get(arena.data.get("look", ""), "0c2a36")))
 		for piece in arena.land.pieces:
 			if piece.kind != "rock":
-				draw_colored_polygon(piece.shape, Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52"}.get(piece.kind, "566068")))
+				draw_colored_polygon(piece.shape, Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52", "tunnel": "4a3e30", "hall": "4c5a3c", "pocket": "5a4c38", "ledge": "6a7680", "bridge": "8a7450", "pad": "6e7a84"}.get(piece.kind, "566068")))
 		for s in arena.land.solids:
 			draw_colored_polygon(s.shape, Color("9aa6ae"))
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))

@@ -59,6 +59,12 @@ func _process(delta: float) -> void:
 		pose(delta, 0.0, 1.0, 0.9, false)
 
 
+## A see-through layer over all of it, or null for none.
+func cover(material: Material) -> void:
+	for m in _meshes:
+		m.material_overlay = material
+
+
 func flash(amount: float) -> void:
 	if amount == _lit:
 		return

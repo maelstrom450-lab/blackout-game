@@ -38,6 +38,12 @@ static func _v(at: Vector2, y: float) -> Vector3:
 	return Vector3(at.x, y, at.y)
 
 
+## A spot of the drawing the plan was made from.
+static func drawn(arena: Arena, x: float, y: float) -> Vector2:
+	var f: Array = GameData.plans[arena.map_id].land.frame
+	return Vector2(x / float(f[0]) + float(f[1]), y / float(f[0]) + float(f[2])) * Arena.CELL - Vector2(arena.half, arena.half)
+
+
 # --- Ground ---------------------------------------------------------------------
 
 static func ground(parent: Node3D, arena: Arena) -> void:
@@ -57,7 +63,7 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 			_hem(foam, p.shape, near, 0.95, SEA + 0.03)
 			if p.kind == "sand":
 				_hem(foam, p.shape, near + 1.6, 0.22, SEA + 0.04)
-		_slab(parent, p)
+		slab(parent, p, GROUND[p.kind], GROUND[p.kind][3] - 0.12 if p.kind == "planks" else SEA - 0.3)
 	var white := StandardMaterial3D.new()
 	white.albedo_color = Color(FOAM, 0.17)
 	white.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -97,8 +103,7 @@ static func _hem(st: SurfaceTool, shape: PackedVector2Array, near: float, wide: 
 		RoadView._flat(st, a, b + out[n] * after, a + out[i] * ripple, y)
 
 
-static func _slab(parent: Node3D, p: Dictionary) -> void:
-	var look: Array = GROUND[p.kind]
+static func slab(parent: Node3D, p: Dictionary, look: Array, foot: float, side_look: Material = null) -> void:
 	var shape: PackedVector2Array = p.shape
 	var top: float = look[3]
 	var st := SurfaceTool.new()
@@ -116,7 +121,6 @@ static func _slab(parent: Node3D, p: Dictionary) -> void:
 		for v: Vector2 in [a, b, c]:
 			st.add_vertex(_v(v, top))
 	var out := _outward(shape)
-	var foot := top - 0.12 if p.kind == "planks" else SEA - 0.3
 	for i in shape.size():
 		var n := (i + 1) % shape.size()
 		var low_a := _v(shape[i] + out[i] * float(look[4]), foot)
@@ -364,8 +368,8 @@ static func _stop(parent: Node3D, d: Detail, arena: Arena) -> void:
 
 ## Ships that came in without a light, and buoys that didn't help.
 static func _wrecks(d: Detail, arena: Arena) -> void:
-	for w: Array in [[17.0, 49.0, 0.5], [41.0, 58.0, -0.3], [66.0, 52.0, 0.9], [58.0, 24.0, 0.1], [12.0, 32.0, -0.7]]:
-		var at := Vector2(w[0], w[1]) * Arena.CELL - Vector2(arena.half, arena.half)
+	for w: Array in [[60.0, 330.0, 0.5], [570.0, 560.0, -0.3], [830.0, 480.0, 0.9], [880.0, 120.0, 0.1], [140.0, 160.0, -0.7]]:
+		var at := drawn(arena, w[0], w[1])
 		if arena.land.on(at) or arena.land.gap(at) < 2.0:
 			continue
 		var turn: float = w[2]
@@ -374,8 +378,8 @@ static func _wrecks(d: Detail, arena: Arena) -> void:
 		d.box(_v(at + way * 4.0, SEA + 0.35), Vector3(2.2, 1.3, 1.6), RUST.darkened(0.2), turn, 0.22)
 		d.box(_v(at - way * 1.6, SEA + 1.4), Vector3(2.0, 1.6, 1.7), Color("b8b4a8"), turn, 0.22)
 		d.rod(_v(at - way * 1.6, SEA + 2.9), 0.08, 1.8, STEEL)
-	for b: Array in [[27.0, 50.0], [50.0, 47.0], [60.0, 60.0], [36.0, 30.0], [70.0, 40.0], [48.0, 64.0]]:
-		var at := Vector2(b[0], b[1]) * Arena.CELL - Vector2(arena.half, arena.half)
+	for b: Array in [[210.0, 420.0], [630.0, 400.0], [700.0, 560.0], [450.0, 110.0], [880.0, 200.0], [360.0, 580.0]]:
+		var at := drawn(arena, b[0], b[1])
 		if arena.land.on(at) or arena.land.gap(at) < 2.0:
 			continue
 		d.rod(_v(at, SEA + 0.3), 0.5, 0.6, Color("b83a2a"))
@@ -384,7 +388,7 @@ static func _wrecks(d: Detail, arena: Arena) -> void:
 
 
 ## Rocks over the room behind the red door, until it opens.
-static func rocks(parent: Node3D, r: Rect2) -> void:
+static func rocks(parent: Node3D, r: Rect2, color := Color("585e5c")) -> void:
 	var d := Detail.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -392,7 +396,7 @@ static func rocks(parent: Node3D, r: Rect2) -> void:
 		for y in range(0, int(r.size.y), 2):
 			var at := r.position + Vector2(x + 1.0, y + 1.0) + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3))
 			var tall := rng.randf_range(1.2, 2.3)
-			d.box(_v(at, tall / 2.0 - 0.3), Vector3(rng.randf_range(2.1, 2.7), tall, rng.randf_range(2.1, 2.7)), Color("585e5c").lightened(rng.randf() * 0.12), rng.randf() * TAU, rng.randf_range(-0.16, 0.16))
+			d.box(_v(at, tall / 2.0 - 0.3), Vector3(rng.randf_range(2.1, 2.7), tall, rng.randf_range(2.1, 2.7)), color.lightened(rng.randf() * 0.12), rng.randf() * TAU, rng.randf_range(-0.16, 0.16))
 	d.build(parent, true)
 
 

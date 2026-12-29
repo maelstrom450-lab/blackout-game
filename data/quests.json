@@ -11,10 +11,10 @@
     "no_vacancy", "lost_bags", "cracks", "bad_words", "last_class",
     "windfall", "straw_men", "high_beams", "last_cup",
     "archive_boss",
-    "all_at_once", "home_by_dark",
+    "all_at_once", "home_by_dark", "nine_crops",
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "undercity_boss",
-    "reactor_clear", "reactor_find", "somebodys_light",
+    "reactor_clear", "reactor_find", "somebodys_light", "landing_lights",
     "gatekeeper", "first_through", "deep_cut", "short_fuse", "longest_jump", "open_line", "whole_choir", "second_knock",
     "reactor_boss",
     "docks_clear", "docks_find", "docks_boss",
@@ -122,6 +122,20 @@
       "goal": {"kind": "cooler", "map": "bargainmile", "count": 9, "item": "Cooler", "text": "Fill the cooler with all nine ingredients"},
       "gives": "cooler",
       "reward": {"xp": 0, "credits": 0, "item": {"family": "scab", "tier": 0, "count": 2, "mods": {}}}
+    },
+    "nine_crops": {
+      "giver": "fizz", "name": "What grows down there", "rank": 9, "after": "nine_shops",
+      "text": "You've still got your eyebrows, so you're ready for the good recipe. Black Scab. Half as strong again as the red one, and curses slide off you. I can't make it from anything on a shelf. It has to be grown. Under the Mile is the farm that fed it. Take the service lift in the car park, right at the back. The lamps down there never went out, love, and the people never left. There are eight halls, and whoever works a hall carries what grows in it. The ninth thing is the Heart Seed, and the Head Grower won't hand that over. Fill this green cooler with one of each. Mind the ones who slow you down. If you lose the cooler, drop the job and ask me again.",
+      "goal": {"kind": "cooler", "map": "thegrow", "count": 9, "item": "Green Cooler", "text": "Fill the green cooler with eight crops and the Heart Seed"},
+      "gives": "green_cooler",
+      "reward": {"xp_share": 0.1, "credits": 0, "item": {"family": "black_scab", "tier": 0, "count": 2, "mods": {}}}
+    },
+    "second_harvest": {
+      "giver": "fizz", "name": "Second harvest", "rank": 9, "after": "nine_crops", "repeat": true, "always": true,
+      "text": "More of the black? Same as before: one of each crop from the eight halls, and the Head Grower's Heart Seed. I'll make you two.",
+      "goal": {"kind": "cooler", "map": "thegrow", "count": 9, "item": "Green Cooler", "text": "Fill the green cooler with eight crops and the Heart Seed"},
+      "gives": "green_cooler",
+      "reward": {"xp": 0, "credits": 0, "item": {"family": "black_scab", "tier": 0, "count": 2, "mods": {}}}
     },
     "light_fingers": {
       "giver": "fenn", "name": "Light fingers", "rank": 2,
@@ -516,10 +530,16 @@
       "goal": {"kind": "deliver", "map": "longroad", "count": 0, "text": "Tell Bea Wick at the Toll House that Tam is alive"},
       "reward": {"xp_share": 0.05, "credits": 250}
     },
+    "landing_lights": {
+      "giver": "juno", "name": "Count the statues", "rank": 12,
+      "text": "I wash windows forty floors up, so listen. The clinic flies its worst cases out from a helipad on the roofs. It has been dark since somebody stole the landing lights, and the pilot won't land on a guess. The rope gangs have five of the lights: pigeon loft, laundry roof, the tip of the Spike, the roof garden and the old Hotel Astra. Take the fire escape behind me, get them back and light that pad. One more thing. Some of the statues up there aren't. Dusty ones are asleep, so walk past. Clean ones are waiting for you. And the big one on the pad, Old Perch? When he goes up, look at your feet. If there is a ring around them, move.",
+      "goal": {"kind": "kill", "map": "cornices", "count": 1, "tier": "boss", "text": "Find five landing lights, light the helipad and beat Old Perch"},
+      "reward": {"xp_share": 0.2, "credits": 1100, "item": {"family": "cloak", "tier": 3, "mods": {"nerve": 5, "muscle": 5}}}
+    },
     "somebodys_light": {
-      "giver": "wren", "name": "Somebody's light", "rank": 12,
-      "text": "See that dark line, down past the dam? That's the Breakwater. Six kilometers of wall, and we live on it because nobody else wanted it. Our lighthouse has been out for a month. The Harbormaster says no light, no safe way in, unless you pay him for one. So the ships come in by guesswork, and mostly they come in through somebody's kitchen. He broke the lens in three. One piece is in the fishing hut, one at the old gun post, and one is down on the beach. Put it back, light the lamp, and he'll come to put it out himself. And watch the water. When a spot goes white, don't be standing on it. Let him.",
-      "goal": {"kind": "kill", "map": "breakwater", "count": 1, "tier": "boss", "text": "Find three pieces of the lens, light the lighthouse and beat the Harbormaster"},
+      "giver": "halloran", "name": "Somebody's light", "rank": 12,
+      "text": "See that dark line, down past the dam? That's the Breakwater. Six kilometers of wall, and we live on it because nobody else wanted it. Our lighthouse has been out for a month. The Harbormaster says no light, no safe way in, unless you pay him for one. So the ships come in by guesswork, and mostly they come in through somebody's kitchen. He broke the lens in five. The pieces are in the fishing hut, at the old gun post, down on the beach, in the village on stilts and on the trawler that came in last week. Put it back, light the lamp, and he'll come to put it out himself. And watch the water. When a spot goes white, don't be standing on it. Let him.",
+      "goal": {"kind": "kill", "map": "breakwater", "count": 1, "tier": "boss", "text": "Find five pieces of the lens, light the lighthouse and beat the Harbormaster"},
       "reward": {"xp_share": 0.2, "credits": 1100, "item": {"family": "boots", "tier": 3, "mods": {"nerve": 5, "reflex": 5}}}
     },
     "road_mail": {

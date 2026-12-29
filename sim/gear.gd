@@ -141,7 +141,7 @@ static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "", tar
 		for i in a.pack:
 			if i.is_supply() and i.def().use == kind and (item == null or i.amount() > item.amount()):
 				item = i
-	if item and (item.def().has("part") or item.family == "cooler"):
+	if item and (item.def().has("part") or Heist.BOXES.has(item.family)):
 		Heist.pack(sim, a, item)
 		return
 	if item == null or not item.is_supply():
@@ -155,8 +155,9 @@ static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "", tar
 		return
 	if item.def().use == "scab":
 		var old := a.find_buff("scab")
-		if old and old.ticks_left > GameData.ticks(GameData.routines.scab.duration) / 2:
-			sim._reject(a, "The last one is still working")
+		var strength := int(item.def().get("strength", 0))
+		if old and (old.power > strength or old.power == strength and old.ticks_left > GameData.ticks(GameData.routines.scab.duration) / 2):
+			sim._reject(a, "The last one is stronger, and still working" if old.power > strength else "The last one is still working")
 			return
 		if sim.arena and sim.arena.no_magic.has_point(a.pos):
 			sim._reject(a, "That doesn't work in this room")
@@ -164,7 +165,7 @@ static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "", tar
 		Item.take(a.pack, item)
 		a.cooldowns.supply = GameData.ticks(GameData.gear.use_cooldown)
 		a.buffs.assign(a.buffs.filter(func(b: Buff) -> bool: return not b.routine in ["taste", "founders_taste"]))
-		sim.apply_buff(a, a, "scab", 0)
+		sim.apply_buff(a, a, "scab", strength)
 		return
 	var health: bool = item.def().use == "health"
 	if (a.hp >= a.health_max) if health else (a.charge >= a.charge_max):
@@ -277,6 +278,8 @@ static func drop_from(sim: Simulation, e: SimActor) -> void:
 		items.append(make_ghost(sim.rng, e.enemy_rank))  # an Echo or a Haunting, once in a long while
 	if Errands.kind(sim) == "heist":
 		items.append_array(Heist.spoils(e))
+	elif Errands.kind(sim) == "grow":
+		items.append_array(Grow.spoils(e))
 	elif Errands.kind(sim) == "exchange":
 		items.append_array(Exchange.spoils(sim, e))
 	if Locker.here(sim):

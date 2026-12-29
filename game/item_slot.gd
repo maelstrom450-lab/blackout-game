@@ -56,10 +56,10 @@ func _draw() -> void:
 	draw_rect(box.grow(-1), Color(color, 0.18))
 	if item.affixes:
 		draw_rect(box.grow(-1), Color("ff8f3a") if item.is_legendary() else Color("ffd84a"), false, 2.0)
-	icon(self, icon_of(item), box, Color(item.hue()) if item.hue() else color.lightened(0.25) if usable or item.family == "cooler" else Color("6b5555"))
-	if item.family == "cooler":
+	icon(self, icon_of(item), box, Color(item.hue()) if item.hue() else color.lightened(0.25) if usable or Heist.BOXES.has(item.family) else Color("6b5555"))
+	if Heist.BOXES.has(item.family):
 		for i in 9:  # one light for each thing in it
-			var part: String = Heist.rules().stores[i].part
+			var part: String = Heist.parts(item.family)[i].part
 			draw_circle(Vector2(size.x * (0.3 + i % 3 * 0.2), size.y * (0.46 + i / 3 * 0.13)), size.x * 0.055, Color(str(GameData.gear.families[part].hue)) if part in item.holds else Color("10151b"))
 	if item.stone():
 		if item.on:
@@ -263,6 +263,46 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 			fill.call([0.3, 0.42, 0.7, 0.42, 0.74, 0.84, 0.26, 0.84])
 			on.draw_rect(Rect2(at.call(0.44, 0.26), box.size * Vector2(0.12, 0.16)), color)
 			on.draw_circle(at.call(0.5, 0.2), box.size.x * 0.09, Color("ffcf5a"))
+		"lamp_moss":  # a cushion with a few lights on it
+			fill.call([0.12, 0.76, 0.2, 0.54, 0.38, 0.42, 0.62, 0.42, 0.8, 0.54, 0.88, 0.76])
+			for x: float in [0.3, 0.5, 0.7]:
+				line.call([x, 0.46, x, 0.26], 1.5)
+				on.draw_circle(at.call(x, 0.24), box.size.x * 0.05, Color("fff6b0"))
+		"choke_vine":  # a loop that has pulled tight
+			line.call([0.2, 0.86, 0.3, 0.6, 0.62, 0.64, 0.74, 0.44, 0.52, 0.28, 0.32, 0.4, 0.44, 0.58, 0.78, 0.2], 3.0)
+			fill.call([0.3, 0.6, 0.1, 0.5, 0.2, 0.68])
+			fill.call([0.74, 0.44, 0.92, 0.5, 0.78, 0.58])
+		"night_cap":
+			line.call([0.5, 0.5, 0.46, 0.86], 5.0)
+			fill.call([0.16, 0.56, 0.24, 0.34, 0.5, 0.16, 0.76, 0.34, 0.84, 0.56, 0.5, 0.48])
+			on.draw_circle(at.call(0.42, 0.36), box.size.x * 0.05, Color("f4e8ff"))
+			on.draw_circle(at.call(0.62, 0.4), box.size.x * 0.04, Color("f4e8ff"))
+		"red_root":
+			fill.call([0.36, 0.22, 0.66, 0.22, 0.6, 0.6, 0.48, 0.9, 0.42, 0.6])
+			line.call([0.44, 0.5, 0.24, 0.66], 2.0)
+			line.call([0.58, 0.5, 0.78, 0.62], 2.0)
+			line.call([0.5, 0.22, 0.44, 0.08], 2.0)
+		"black_kelp":
+			for x: float in [0.3, 0.5, 0.7]:
+				line.call([x, 0.88, x - 0.08, 0.66, x + 0.08, 0.44, x - 0.04, 0.16], 4.0)
+		"paper_husk":
+			fill.call([0.5, 0.1, 0.66, 0.4, 0.5, 0.88, 0.34, 0.4])
+			line.call([0.5, 0.84, 0.18, 0.4], 2.5)
+			line.call([0.5, 0.84, 0.82, 0.4], 2.5)
+		"milk_thorn":
+			line.call([0.2, 0.84, 0.5, 0.5, 0.8, 0.16], 3.0)
+			fill.call([0.34, 0.6, 0.24, 0.34, 0.46, 0.5])
+			fill.call([0.56, 0.5, 0.8, 0.6, 0.6, 0.36])
+			on.draw_circle(at.call(0.24, 0.3), box.size.x * 0.045, Color("fff8f4"))
+		"glow_bulb":
+			on.draw_circle(at.call(0.5, 0.6), box.size.x * 0.24, color)
+			on.draw_circle(at.call(0.5, 0.6), box.size.x * 0.12, Color(1, 1, 1, 0.7 * color.a))
+			line.call([0.5, 0.36, 0.44, 0.12], 2.5)
+			line.call([0.5, 0.36, 0.62, 0.16], 2.5)
+		"heart_seed":
+			fill.call([0.5, 0.88, 0.2, 0.52, 0.22, 0.28, 0.4, 0.22, 0.5, 0.34, 0.6, 0.22, 0.78, 0.28, 0.8, 0.52])
+			line.call([0.5, 0.34, 0.56, 0.1], 2.0)
+			on.draw_circle(at.call(0.42, 0.44), box.size.x * 0.06, Color(1, 1, 1, 0.6 * color.a))
 		"ghostglass":  # a splinter with a light inside
 			fill.call([0.44, 0.1, 0.64, 0.3, 0.7, 0.62, 0.52, 0.9, 0.34, 0.66, 0.32, 0.34])
 			fill.call([0.74, 0.5, 0.86, 0.66, 0.78, 0.86, 0.68, 0.76])
@@ -275,16 +315,16 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 		"cable_band", "circuit_band", "core_band":  # a ring with an empty setting
 			on.draw_arc(at.call(0.5, 0.58), box.size.x * 0.26, 0, TAU, 28, color, 5.0, true)
 			line.call([0.36, 0.14, 0.42, 0.3, 0.58, 0.3, 0.64, 0.14], 2.5)
-		"cooler":
-			on.draw_rect(Rect2(at.call(0.16, 0.34), box.size * Vector2(0.68, 0.5)), Color("c8352f").darkened(0.35))
+		"cooler", "green_cooler":
+			on.draw_rect(Rect2(at.call(0.16, 0.34), box.size * Vector2(0.68, 0.5)), Color("c8352f" if family == "cooler" else "3a8a3f").darkened(0.35))
 			on.draw_rect(Rect2(at.call(0.14, 0.24), box.size * Vector2(0.72, 0.12)), Color("e8e4dc") if color.a > 0.5 else color)
 			line.call([0.34, 0.24, 0.34, 0.14, 0.66, 0.14, 0.66, 0.24], 2.0)
-		"scab":  # a crust on a torn receipt, held by a rusty paperclip
+		"scab", "black_scab":  # a crust on a torn receipt, held by a rusty paperclip
 			on.draw_colored_polygon(PackedVector2Array([at.call(0.24, 0.14), at.call(0.8, 0.12), at.call(0.78, 0.8), at.call(0.68, 0.88), at.call(0.58, 0.8), at.call(0.48, 0.9), at.call(0.38, 0.81), at.call(0.26, 0.88)]), Color("cfc4a4"))
 			for y: float in [0.24, 0.72]:
 				on.draw_line(at.call(0.34, y), at.call(0.7, y), Color("8a8068"), 1.0)
-			on.draw_colored_polygon(PackedVector2Array([at.call(0.3, 0.46), at.call(0.42, 0.32), at.call(0.6, 0.34), at.call(0.72, 0.48), at.call(0.62, 0.64), at.call(0.44, 0.66)]), Color("5a1016"))
-			on.draw_polyline(PackedVector2Array([at.call(0.38, 0.5), at.call(0.48, 0.42), at.call(0.52, 0.54), at.call(0.64, 0.48)]), Color("ff4a3c"), 1.5, true)
+			on.draw_colored_polygon(PackedVector2Array([at.call(0.3, 0.46), at.call(0.42, 0.32), at.call(0.6, 0.34), at.call(0.72, 0.48), at.call(0.62, 0.64), at.call(0.44, 0.66)]), Color("5a1016") if family == "scab" else Color("141018"))
+			on.draw_polyline(PackedVector2Array([at.call(0.38, 0.5), at.call(0.48, 0.42), at.call(0.52, 0.54), at.call(0.64, 0.48)]), Color("ff4a3c") if family == "scab" else Color("b45aff"), 1.5, true)
 			on.draw_polyline(PackedVector2Array([at.call(0.6, 0.3), at.call(0.6, 0.06), at.call(0.7, 0.06), at.call(0.7, 0.36), at.call(0.65, 0.36), at.call(0.65, 0.12)]), Color("a0562c"), 1.5, true)
 		"ghost_plating", "ghost_sharpen", "ghost_overclock", "ghost_barrier":  # a chip with somebody still in it: their face, and the routine they know
 			ActionIcon.paint(on, "ghost", box, color)
