@@ -217,7 +217,7 @@ func attribute_total(attribute: String) -> int:
 func shrine_gift(what: String) -> int:
 	if shrines.is_empty():
 		return 0
-	return Shrines.gift(shrines.size(), what, worn.has("main") and main_item().family == "lanternbrand")
+	return Shrines.gift(Shrines.count(self), what, worn.has("main") and main_item().family == "lanternbrand")
 
 
 func attribute_sum() -> int:

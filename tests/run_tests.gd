@@ -1966,6 +1966,24 @@ func _sword_words() -> void:
 	check(Shrines.gains(p).is_empty(), "Without shrines there is nothing to tell")
 
 
+## The original has one in each of Labs 1 to 12, three in its pentagrams, and 17 in the rest of the world.
+func _shrine_rules(places: Dictionary) -> void:
+	var sites := places.keys().filter(func(m: String) -> bool: return GameData.maps[m].has("wing")).map(func(m: String) -> int: return int(GameData.maps[m].wing))
+	sites.sort()
+	check(sites == range(1, 13), "One red door in each Cold Site from 1 to 12, none after: %s" % str(sites))
+	var dims := places.keys().filter(func(m: String) -> bool: return GameData.maps[m].get("errand", "") == "surge")
+	check(dims.size() == 3, "Three in the Dims: %s" % str(dims))
+	check(places.size() <= int(GameData.shrines.most), "%d of the original's %d" % [places.size(), GameData.shrines.most])
+	var p := ActorFactory.newcomer("paragon")
+	p.shrines = {"crypt": true, "breakwater": true}
+	var back := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(p))))
+	check(back.shrines.size() == 2 and back.main_item().weapon_value() == 21 and Shrines.total(back) == places.size() + 1, "A shrine whose door was taken out still counts")
+	for map: String in places.keys() + GameData.shrines.retired:
+		back.shrines[map] = true
+	Paths.grow_blade(back)
+	check(back.shrines.size() > 32 and Shrines.count(back) == 32 and back.main_item().weapon_value() == 111, "but never more than 32: weapon %d" % back.main_item().weapon_value())
+
+
 func _test_shrines() -> void:
 	_sword_words()
 	var places: Dictionary = GameData.shrines.places
@@ -1996,6 +2014,7 @@ func _test_shrines() -> void:
 		if arena.margin or arena.stairs.is_empty() and arena.shutters.is_empty():
 			check_quiet(not arena.find_way(arena.spawn, front).is_empty() or arena.walkable(arena.spawn, front, false), "%s: there is a way to the door" % map)
 	check(last > 20, "%d red doors, from the easiest to the hardest" % places.size())
+	_shrine_rules(places)
 	# One Paragon, one friend.
 	var sim := Simulation.new(4, true, true, "crypt")
 	var p := sim.add(ActorFactory.newcomer("paragon"), Vector2.ZERO)

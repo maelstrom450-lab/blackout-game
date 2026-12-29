@@ -101,7 +101,7 @@ static func _start_over(sim: Simulation, a: SimActor) -> void:
 static func grow_blade(a: SimActor) -> void:
 	for item: Item in a.worn.values() + a.spare.values() + a.pack + a.storage:
 		if item.family == "lanternbrand":
-			item.mods = {"value": a.shrines.size() * int(GameData.shrines.weapon_each)}
+			item.mods = {"value": Shrines.count(a) * int(GameData.shrines.weapon_each)}
 	a.touch()
 
 

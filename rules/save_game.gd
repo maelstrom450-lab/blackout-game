@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 15
+const VERSION := 16
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -64,7 +64,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	for key: String in d.get("found", []):
 		a.found[key] = true
 	for map: String in d.get("shrines", []):
-		if GameData.shrines.places.has(map):
+		if GameData.shrines.places.has(map) or map in GameData.shrines.retired:
 			a.shrines[map] = true
 	for key: String in d.get("keys", []):
 		if GameData.maps.has(key.get_slice(" ", 0)):
@@ -82,6 +82,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			continue  # these zones were rebuilt by hand since
 		if not d.has("shrines") and GameData.maps.has(map) and GameData.maps[map].has("generate") and GameData.shrines.places.has(map):
 			continue  # these grew an edge for their red door, so the squares lie differently
+		if int(d.version) < 16 and map in GameData.shrines.retired and GameData.maps.has(map) and GameData.maps[map].has("generate"):
+			continue  # and these lost that edge again
 		a.explored[map] = {}
 		for square: float in d.explored[map]:
 			a.explored[map][int(square)] = true

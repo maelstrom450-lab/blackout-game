@@ -313,7 +313,7 @@ func _show_shrines(p: SimActor) -> void:
 		if line:
 			var l := Ui.label(_list, line, 13, Color("cbd6df") if line.begins_with("Behind") else Ui.GOOD)
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for map: String in GameData.shrines.places:
+	for map: String in GameData.shrines.places.keys() + Shrines.old(p):
 		var row := Ui.row(_list, 8)
 		var has := p.shrines.has(map)
 		var mark := Ui.label(row, "found" if has else "", 13, Ui.GOOD)
@@ -321,5 +321,5 @@ func _show_shrines(p: SimActor) -> void:
 		var marks := Threat.marks(map)
 		if marks:
 			Ui.rank(row, marks[0], marks[1], Ui.DIM if has else Threat.COLORS[Threat.of_place(p.rank(), map)], 15)
-		Ui.label(row, GameData.maps[map].name + (" (in the Dims)" if GameData.maps[map].get("errand", "") == "surge" else ""), 14, Ui.DIM if has else Color.WHITE)
-	_count.text = "%d of %d red doors found" % [p.shrines.size(), GameData.shrines.places.size()]
+		Ui.label(row, GameData.maps[map].name + (" (in the Dims)" if GameData.maps[map].get("errand", "") == "surge" else "") + (" (the door is gone, yours still counts)" if map in GameData.shrines.retired else ""), 14, Ui.DIM if has else Color.WHITE)
+	_count.text = "%d of %d red doors found" % [Shrines.count(p), Shrines.total(p)]

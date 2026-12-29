@@ -1,5 +1,6 @@
 {
-  "luck": 10, "new_blade_luck": 50, "weapon_each": 3, "looks": [4, 10, 17, 24], "seen_from": 18.0,
+  "luck": 10, "new_blade_luck": 50, "weapon_each": 3, "looks": [4, 10, 17, 24], "seen_from": 18.0, "most": 32,
+  "retired": ["farm", "mile19", "undercity", "exchange3", "breakwater", "burntblocks", "wing_5", "wing_6"],
   "gives": {
     "attributes": {"with_blade": {"after": 17, "each": 1.0, "most": 15}, "without": {"after": 17, "each": 0.33334, "most": 5}},
     "to_hit": {"with_blade": {"after": 2, "each": 0.33334, "most": 10}, "without": {"after": 2, "each": 0.16667, "most": 5}},
@@ -16,9 +17,7 @@
     "wing_2": {"rank": 6, "at": [33, 12], "to": [0, -1]},
     "bargainmile": {"rank": 6, "at": [32, 7], "to": [-1, 0]},
     "wing_3": {"rank": 7, "at": [6, 34], "to": [0, 1]},
-    "farm": {"rank": 8, "at": [50, 8], "to": [0, -1]},
     "archive": {"rank": 8, "at": [31, 14], "to": [-1, 0]},
-    "mile19": {"rank": 8, "at": [30, 6], "to": [0, -1]},
     "wing_4": {"rank": 8, "at": [70, 14], "to": [1, 0]},
     "wing_army": {"rank": 8, "at": [27, 61], "to": [0, 1]},
     "wing_noon": {"rank": 9, "at": [81, 16], "to": [0, -1]},
@@ -30,19 +29,13 @@
     "wing_claims": {"rank": 11, "at": [79, 14], "to": [1, 0]},
     "wing_quiet": {"rank": 11, "at": [2, 29], "to": [-1, 0]},
     "thegrow": {"rank": 11, "at": [107, 36], "to": [1, 0]},
-    "undercity": {"rank": 11, "at": [31, 33], "to": [0, 1]},
-    "exchange3": {"rank": 11, "at": [60, 50], "to": [0, 1]},
     "wing_pressure": {"rank": 12, "at": [6, 42], "to": [-1, 0]},
     "cornices": {"rank": 12, "at": [111, 47], "to": [0, -1]},
-    "breakwater": {"rank": 12, "at": [78, 50], "to": [-1, 0]},
     "wing_review": {"rank": 13, "at": [6, 24], "to": [-1, 0]},
     "reactor": {"rank": 14, "at": [30, 1], "to": [0, -1]},
-    "burntblocks": {"rank": 15, "at": [63, 62], "to": [0, 1]},
     "docks": {"rank": 16, "at": [32, 1], "to": [0, -1]},
-    "wing_5": {"rank": 17, "at": [28, 10], "to": [1, 0]},
     "vault": {"rank": 19, "at": [32, 1], "to": [0, -1]},
     "liveblocks": {"rank": 21, "at": [9, 37], "to": [0, -1]},
-    "wing_6": {"rank": 22, "at": [1, 25], "to": [-1, 0]},
     "spire": {"rank": 23, "at": [34, 1], "to": [0, -1]}
   }
 }

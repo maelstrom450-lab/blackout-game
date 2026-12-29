@@ -5,7 +5,7 @@ extends SceneTree
 const WIDE := 128
 const SCALE := 9.85  # pixels of the drawing for each tile. Smaller makes the place bigger
 const SHIFT := Vector2(4.0, 22.0)
-const DOOR := [78, 50]  # the red door, also in data/shrines.json
+const DOOR := [78, 50]  # a clump of rocks on the beach, where the red door used to be
 
 func _t(p: Array) -> Array:
 	var out: Array = [snappedf(p[0] / SCALE + SHIFT.x, 0.01), snappedf(p[1] / SCALE + SHIFT.y, 0.01)]

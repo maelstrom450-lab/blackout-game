@@ -171,7 +171,7 @@ static func weapon_lines(p: SimActor, item: Item, held: SimActor) -> Array[Strin
 	if float(def.cleave) > 0.0:
 		out.append("Also hits others within %d degrees, for %d%% damage" % [int(def.arc), roundi(float(def.cleave) * 100.0)])
 	if item.family == "lanternbrand" and p.shrines:
-		out.append(Ui.ink("From %d shrine%s:" % [p.shrines.size(), "" if p.shrines.size() == 1 else "s"], Ui.GOLD))
+		out.append(Ui.ink("From %d shrine%s:" % [Shrines.count(p), "" if Shrines.count(p) == 1 else "s"], Ui.GOLD))
 		for line in Shrines.gains(p):
 			out.append("  " + line)
 	return out

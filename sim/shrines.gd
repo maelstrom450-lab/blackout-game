@@ -18,6 +18,20 @@ static func door(arena: Arena) -> Dictionary:
 	return {}
 
 
+## How many count: never more than the original has. Doors that were taken out later still count for who found them.
+static func count(p: SimActor) -> int:
+	return mini(p.shrines.size(), int(GameData.shrines.most))
+
+
+## All that someone can have: the doors there are, and the ones they found before those were taken out.
+static func total(p: SimActor) -> int:
+	return mini(GameData.shrines.places.size() + old(p).size(), int(GameData.shrines.most))
+
+
+static func old(p: SimActor) -> Array:
+	return GameData.shrines.retired.filter(func(map: String) -> bool: return p.shrines.has(map))
+
+
 ## Runs twice a second for each player.
 static func look(sim: Simulation, p: SimActor) -> void:
 	var arena := sim.arena
@@ -45,13 +59,13 @@ static func _visit(sim: Simulation, p: SimActor) -> void:
 		sim._emit("info", {"actor": p.id, "text": "The shrine gives you a new Lanternbrand, for %d luck" % int(GameData.shrines.new_blade_luck)})
 	if p.shrines.has(map):
 		return
-	var before := p.shrines.size()
+	var before := count(p)
 	p.shrines[map] = true
 	p.luck += int(GameData.shrines.luck)
 	Paths.grow_blade(p)
 	var news: Array[String] = ["+%d luck" % int(GameData.shrines.luck)]
 	news.append_array(gains(p, before))
-	sim._emit("shrine", {"actor": p.id, "name": sim.arena.data.name, "text": "Shrine found: %s, %d of %d" % [sim.arena.data.name, p.shrines.size(), GameData.shrines.places.size()], "detail": ", ".join(news)})
+	sim._emit("shrine", {"actor": p.id, "name": sim.arena.data.name, "text": "Shrine found: %s, %d of %d" % [sim.arena.data.name, count(p), total(p)], "detail": ", ".join(news)})
 
 
 static func has_blade(p: SimActor) -> bool:
@@ -67,7 +81,7 @@ static func gift(count: int, what: String, blade: bool) -> int:
 ## What the shrines after the first `from` give someone who holds the Lanternbrand, in words a player knows.
 ## Critical hits are told in the points this character really gets, not as a share of the chance they have.
 static func gains(p: SimActor, from := 0) -> Array[String]:
-	var n := p.shrines.size()
+	var n := count(p)
 	var out: Array[String] = []
 	if n > from:
 		out.append("+%d weapon value" % ((n - from) * int(GameData.shrines.weapon_each)))
