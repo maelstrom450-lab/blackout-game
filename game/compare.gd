@@ -98,7 +98,11 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	if item.blast_value():
 		lines.append("Spike +%d" % item.blast_value())
 	if item.is_supply() and item.def().has("amount"):
-		lines.append("+%d %s" % [item.amount(), item.def().use])
+		lines.append(item.does())
+		if item.is_ghost():
+			lines.append("%d of %d uses in this stack. A stronger spell on you stays, and then nothing is used up" % [item.count, Item.stack_size()])
+			if p.attribute_sum() < item.amount():
+				lines.append(Ui.ink("Your attributes add up to %d, so on you it only reaches strength %d" % [p.attribute_sum(), p.attribute_sum()], Ui.DIM))
 	if item.family == "cooler":
 		for s: Dictionary in Heist.rules().stores:
 			var part: Dictionary = GameData.gear.families[s.part]

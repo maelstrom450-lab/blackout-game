@@ -1,0 +1,59 @@
+# No fighting here. Touch one of your two shrines and become that class. Then the clock in the middle starts, and you walk out through it.
+zone Cold Site 13: The Minute Before
+named Lieutenant Colonel
+ranks 13 13
+open
+export
+scale 20
+size 60 56
+mark vanguard V 4f8fff Shrine of the Vanguard
+mark headliner H ff5a9c Shrine of the Headliner
+mark blademaster B ff8a3c Shrine of the Blademaster
+mark saboteur S 9be35d Shrine of the Saboteur
+mark dronemaster D 4fd0ff Shrine of the Dronemaster
+mark stormcaller L a06cff Shrine of the Stormcaller
+mark empty P e8dcc0 The empty shrine: how to become a Paragon
+mark clock O ffd23f The stopped clock, your way out
+mark note N 5f6a76 Note to read
+paint = 6a6f86 People standing still, mid-step
+paint : 4a4f6a Light of the shrines
+room 26 48 8 7 Lift Lobby
+hall 28 42 4 6
+room 16 12 28 30 The Minute Before
+corner 16 12 28 30 4
+hall 14 17 2 4
+room 8 16 6 6 Vanguard
+hall 14 25 2 4
+room 8 24 6 6 Blademaster
+hall 14 33 2 4
+room 8 32 6 6 Dronemaster
+hall 44 17 2 4
+room 46 16 6 6 Headliner
+hall 44 25 2 4
+room 46 24 6 6 Saboteur
+hall 44 33 2 4
+room 46 32 6 6 Stormcaller
+hall 28 9 4 3
+room 25 3 10 6 The Empty Shrine
+fill : 16 18 5 2
+fill : 16 26 5 2
+fill : 16 34 5 2
+fill : 39 18 5 2
+fill : 39 26 5 2
+fill : 39 34 5 2
+fill = 24 18 1 1
+fill = 35 20 1 1
+fill = 23 31 1 1
+fill = 36 33 1 1
+fill = 27 37 1 1
+fill = 33 15 1 1
+put @ 29 52
+put vanguard 9 18
+put blademaster 9 26
+put dronemaster 9 34
+put headliner 50 18
+put saboteur 50 26
+put stormcaller 50 34
+put empty 29 4
+put clock 29 26
+put note 32 50 20 15 39 15 20 39 34 7

@@ -54,6 +54,7 @@ var _target_theirs: Label
 var _target_more: Button
 var _target_identify: Button
 var _xp: ProgressBar
+var _spend: Button  # your free XP, right beside the bar
 var _more_keys: Button
 var _guides: Control  # lights up the edges a window you move is about to join
 var _lent := false  # the pack opened by itself along with a shop
@@ -343,6 +344,12 @@ func _build_dock() -> void:
 	w.grab_by(low)
 	_xp = Ui.bar(low, Color("a06a1c"), 15)
 	_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_spend = Ui.button(low, "", func() -> void: main.hud.windows.stats.visible = not main.hud.windows.stats.visible)
+	_spend.add_theme_font_size_override("font_size", 14)
+	_spend.add_theme_constant_override("outline_size", 4)
+	_spend.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	_spend.custom_minimum_size = Vector2(150, 26)  # room for any amount and either look, so the bar keeps its size
+	_spend.clip_text = true
 	_more_keys = Ui.button(low, "+", func() -> void: show_third_row(not key_buttons[16].visible))
 	_more_keys.custom_minimum_size = Vector2(22, 15)
 	_more_keys.add_theme_font_size_override("font_size", 10)
@@ -784,7 +791,7 @@ func toggle_menu() -> void:
 func _open_menu(slot: int) -> void:
 	_menu_slot = slot
 	_menu.clear()
-	if main.bar[slot] in ["use_health", "use_charge"]:
+	if main.bar[slot].begins_with("use_"):
 		var kind := main.bar[slot].trim_prefix("use_")
 		var mine: String = main.picked.get(kind, "")
 		var keys: Array[String] = [""]
@@ -794,7 +801,7 @@ func _open_menu(slot: int) -> void:
 			keys.append(mine)
 		_menu.add_separator("Use which?")
 		for key in keys:
-			_menu.add_radio_check_item("%s: +%d (%d left)" % [GameMain.supply_name(key), Item.make(key.get_slice(":", 0), int(key.get_slice(":", 1))).amount(), main.supply_left(key)] if key else "The biggest I have")
+			_menu.add_radio_check_item("%s: %s (%d left)" % [GameMain.supply_name(key), Item.make(key.get_slice(":", 0), int(key.get_slice(":", 1))).does(), main.supply_left(key)] if key else "The biggest I have")
 			_menu.set_item_checked(-1, key == mine)
 			_menu.set_item_metadata(-1, PICK + key)
 		_menu.add_separator("Or another action")
@@ -875,7 +882,7 @@ func _open(npc: Dictionary, role: String) -> void:
 			service = AscentWindow.new()
 		"descent":
 			service = DescentWindow.new()
-		"shop":
+		"shop", "medium":
 			service = ShopWindow.new()
 		"storage":
 			service = StorageWindow.new()
@@ -887,13 +894,13 @@ func _open(npc: Dictionary, role: String) -> void:
 			service = QuestWindow.new()
 	for w in _popups():
 		w.hide()
-	if role in ["shop", "storage", "smith", "loom", "glass"] and not windows.pack.visible and not (role == "loom" and Loom.is_off()):
+	if role in ["shop", "medium", "storage", "smith", "loom", "glass"] and not windows.pack.visible and not (role == "loom" and Loom.is_off()):
 		_lent = true
 		windows.pack.show()
 	service.main = main
 	service.npc = npc
 	add_child(service)
-	if role in ["shop", "storage", "smith", "loom", "glass"]:
+	if role in ["shop", "medium", "storage", "smith", "loom", "glass"]:
 		windows.pack.to_front()  # its things are what you click
 	var file := ConfigFile.new()
 	file.load(Sounds.settings)
@@ -1066,6 +1073,25 @@ func _worth_spending(p: SimActor) -> bool:
 	return false
 
 
+## Gold when it buys something, plain when it is only small change, gone when there is none.
+func _show_spend(p: SimActor, worth: bool) -> void:
+	_spend.modulate.a = 1.0 if p.xp_free >= 10 else 0.0  # hidden, but it keeps its place
+	_spend.disabled = p.xp_free < 10
+	_spend.text = "%s XP to spend" % LogFormat.xp(p.xp_free)
+	_spend.tooltip_text = "Click to raise your attributes and skills"
+	if _spend.has_meta("worth") and _spend.get_meta("worth") == worth:
+		return
+	_spend.set_meta("worth", worth)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var bright := 0.12 if state == "hover" else 0.0
+		var s := NeonFrame.make(Color("6a4a14").lightened(bright), Color("3a270c").lightened(bright), Ui.GOLD, 5.0, 3.0) if worth else NeonFrame.make(Color("182836").lightened(bright), Color("131f2a").lightened(bright), Color("36546b"), 5.0, 0.0)
+		s.content_margin_left = 9
+		s.content_margin_right = 9
+		_spend.add_theme_stylebox_override(state, s)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		_spend.add_theme_color_override(state, Color("ffe6a0") if worth else Color("aebcc8"))
+
+
 func _update_dock(p: SimActor) -> void:
 	_name.text = p.display_name + (", " + p.class_title() if p.display_name != p.class_title() else "")
 	_rank.texture = RankMark.icon(p.rank(), -1, 15)
@@ -1085,8 +1111,8 @@ func _update_dock(p: SimActor) -> void:
 	var from := GameData.rank_xp[p.rank()] * 10
 	var to := from if top else GameData.rank_xp[p.rank() + 1] * 10
 	var spare := _worth_spending(p)
-	Ui.set_bar(_xp, 1.0 if top else float(p.xp_total - from), 1.0 if top else float(to - from), "%s    %s XP%s%s" % [GameData.rank_names[p.rank()], LogFormat.xp(p.xp_total), "" if top else " of %s for %s" % [LogFormat.xp(to), GameData.rank_names[p.rank() + 1]], "    %s to spend" % LogFormat.xp(p.xp_free) if p.xp_free else ""])
-	(_xp.get_child(0) as Label).add_theme_color_override("font_color", Ui.GOLD if spare else Color.WHITE)
+	Ui.set_bar(_xp, 1.0 if top else float(p.xp_total - from), 1.0 if top else float(to - from), "%s    %s%s XP" % [GameData.rank_names[p.rank()], LogFormat.xp(p.xp_total), "" if top else " / %s" % LogFormat.xp(to)])
+	_show_spend(p, spare)
 	var open := [windows.stats.visible, windows.pack.visible, armory.visible, quest_log.visible, zone_map.visible, journal.visible, group_window.visible, guide_window.visible, ui_hidden, main.paused]
 	for i in _menu_tiles.size():
 		_menu_tiles[i].light(open[i], i == 0 and spare)
@@ -1274,16 +1300,19 @@ func _update_keys(p: SimActor) -> void:
 				can = true
 			elif action == "blast" and not p.has_gun():
 				can = false
-		elif action in ["use_health", "use_charge"]:
+		elif action.begins_with("use_"):
 			var kind := action.trim_prefix("use_")
 			var mine: String = main.picked.get(kind, "")
 			var left := main.supply_left(mine) if mine else Item.total(p.pack, func(x: Item) -> bool: return x.is_supply() and x.def().use == kind)
 			var one := main.supply(kind)
 			note = str(left)
 			can = left > 0
-			wait = p.cooldowns.supply * Simulation.DT if p.cooldowns.has("supply") else 0.0
-			about = "%s: +%d %s" % [one.title(), one.amount(), "health" if kind == "health" else "Charge"] if one else "No %s left" % (GameMain.supply_name(mine) if mine else main.action_name(action))
+			var clock := "ghost" if kind.begins_with("ghost_") else "supply"
+			wait = p.cooldowns[clock] * Simulation.DT if p.cooldowns.has(clock) else 0.0
+			about = "%s: %s" % [one.title(), one.does()] if one else "No %s left" % (GameMain.supply_name(mine) if mine else main.action_name(action))
 			about += "\nIt uses only this kind, and the number is how many you have" if mine else "\nIt uses the biggest you have first. The number counts every size"
+			if clock == "ghost":
+				about += "\nOn you, or on the friend you have targeted"
 			about += "\nRight-click to pick which one it uses"
 		elif action == "toggle_mend":
 			note = "slow" if p.mend_as_regen else "now"

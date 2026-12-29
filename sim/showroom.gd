@@ -245,7 +245,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	if camera:
 		return {"do": "camera", "n": camera.index, "text": "Turn the camera. Models keep still for it, too"}
 	if sim.arena.near(marks.override, a.pos):
-		return {"do": "look", "text": Site.status(sim, a)}
+		return {"do": "look", "text": "%s. %s" % [Site.status(sim, a), Site.rules(sim.arena).warning]}
 	return {}
 
 
@@ -334,28 +334,50 @@ static func step(sim: Simulation) -> void:
 
 static func notes(sim: Simulation, p: SimActor) -> Array[String]:
 	var out := Site.notes(sim, p)
-	for n in PACKAGE + 1:
-		var d: Dictionary = sim.place.demos[n]
-		if not d.on or not area(sim, n).grow(1.0).has_point(p.pos):
+	if sim.place.home.has(p.id):
+		return out
+	var line := 1
+	for n in Site.JOBS:
+		if Site.has(sim, p, n) or line >= out.size():
 			continue
-		var left := Site.living(sim, d.ids).size()
-		var part := "Part %d of 3. " % (int(d.mode) + 1) if n == PACKAGE else ""
-		match int(d.mode):
-			0:
-				out.append("%sKeep your eyes on them: %d models and the Demonstrator left" % [part, left])
-			1:
-				var t := _age(sim, d)
-				out.append(part + ("The Demonstrator is left" if t >= float(def().round) * 3.0 else "Lights out! Keep moving" if is_dark(sim, d) else "Blackout %d of 3 is coming" % (int(t / float(def().round)) + 1)))
-			2:
-				out.append(part + "Beat the Demonstrator. The crowd only moves unseen")
+		if sim.place.demos[n].on:
+			out[line] = "%s: %s" % [out[line].get_slice(":", 0), _now(sim, sim.place.demos[n])]
+		line += 1
+	var package: Dictionary = sim.place.demos[PACKAGE]
+	if package.on:
+		out.append("The full package, part %d of 3: %s" % [int(package.mode) + 1, _now(sim, package)])
+	elif Site.count(sim, p) == 0 and not sim.place.demos.any(func(d: Dictionary) -> bool: return d.on):
+		out.append("Or book all three in a row at the lobby desk. Much harder")
+	out.append(Site.rules(sim.arena).rule)
 	return out
 
 
+## What to do right now in a demonstration that is running.
+static func _now(sim: Simulation, d: Dictionary) -> String:
+	match int(d.mode):
+		0:
+			var all: Array = d.ids + [d.who]
+			return "beat the bodyguards and the Demonstrator, %d of %d" % [all.size() - Site.living(sim, all).size(), all.size()]
+		1:
+			var t := _age(sim, d)
+			if t >= float(def().round) * 3.0:
+				return "beat the Demonstrator"
+			return "%s, %d of 3" % ["lights out, keep moving" if is_dark(sim, d) else "get ready for the blackout", int(t / float(def().round)) + 1]
+	return "beat the Demonstrator. It moves even while you watch"
+
+
+## Where each demonstration starts. While one runs, whoever is left to beat. In the crowd you have to find them yourself.
 static func spots(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for n in Site.JOBS:
-		if Site.needed(sim, n):
-			out.append({"pos": sim.arena.marks[PITCH[n]][0].pos, "on": true, "color": "ff7ad0"})
-	if range(Site.JOBS).any(func(n: int) -> bool: return Site.needed(sim, n)):
-		out.append({"pos": sim.arena.marks.desk[0].pos, "on": true, "color": "e0c22e"})
+	for n in PACKAGE + 1:
+		var d: Dictionary = sim.place.demos[n]
+		var color := "e0c22e" if n == PACKAGE else "ff7ad0"
+		if d.on:
+			var left: Array = d.ids + [d.who] if int(d.mode) == 0 else [d.who] if int(d.mode) == 1 and _age(sim, d) >= float(def().round) * 3.0 else []
+			for e in Site.living(sim, left):
+				out.append({"pos": e.pos, "on": true, "color": color, "far": true})
+		elif n < PACKAGE and Site.needed(sim, n):
+			out.append({"pos": sim.arena.marks[PITCH[n]][0].pos, "on": true, "color": color, "far": true})
+		elif n == PACKAGE and range(Site.JOBS).any(func(i: int) -> bool: return Site.needed(sim, i)):
+			out.append({"pos": sim.arena.marks.desk[0].pos, "on": true, "color": color})
 	return out

@@ -39,7 +39,7 @@
       "looks": [{"name": "Greatsword", "shape": "blade", "long": 1.75, "wide": 0.32}, {"name": "Maul", "shape": "hammer", "long": 1.6, "wide": 0.5}, {"name": "Great Axe", "shape": "axe", "long": 1.7, "wide": 0.6}, {"name": "Berserker Axe", "shape": "twin", "long": 1.75, "wide": 0.62}, {"name": "Executioner", "shape": "blade", "long": 2.0, "wide": 0.42}, {"name": "Reaver", "shape": "twin", "long": 2.05, "wide": 0.8}]},
     "shield": {"name": "Shield", "slot": "off", "needs": "shield", "armor": [4, 8, 12, 16, 20, 24], "price": 1.0, "text": "Armor for your other hand. Your Shield skill adds to your parry while you hold it"},
     "gun": {"name": "Jack", "slot": "off", "needs": "gun", "blast": [1, 1, 1, 2, 2, 3], "skill_need": [1, 10, 20, 30, 40, 50], "gives": {"signal": [1, 2, 3, 4, 5, 6]}, "price": 1.0, "text": "A socket behind the ear, with a cable down to the wrist. You need one to use Spike, and it takes the place of a shield. Gangers wire theirs to a pistol; you don't need the gun",
-      "looks": [{"name": "Street Jack"}, {"name": "Pawnshop Jack"}, {"name": "Corp Jack"}, {"name": "Ghost Jack"}, {"name": "Icebreaker"}, {"name": "Deadswitch"}]},
+      "looks": [{"name": "Street Jack"}, {"name": "Pawnshop Jack"}, {"name": "Corp Jack"}, {"name": "Phantom Jack"}, {"name": "Icebreaker"}, {"name": "Deadswitch"}]},
     "vest": {"name": "Vest", "slot": "body", "needs": "plate", "armor": [2, 4, 8, 10, 12, 16], "price": 1.0},
     "helmet": {"name": "Helmet", "slot": "head", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
     "bracers": {"name": "Bracers", "slot": "arms", "needs": "plate", "armor": [1, 2, 4, 5, 6, 8], "price": 1.0},
@@ -96,13 +96,18 @@
     "core_ring": {"name": "Core Ring", "slot": "ring", "bonus": true, "single": true, "sizes": [2, 3, 4], "ranks": [8, 10, 12], "one": [11, 13, 15], "one_on": [21, 23, 25], "all": [5, 7, 9], "all_on": [11, 13, 15], "price": 45.0},
     "cooler": {"name": "Cooler", "slot": "none", "single": true, "price": 0.1, "text": "For Auntie Fizz's nine ingredients, one of each. Click it to put in everything it still needs"},
     "scab": {"name": "Scab", "slot": "none", "single": true, "use": "scab", "price": 4.0, "text": "Use it for +12 to every attribute, all weapon skills, Perception, Overclock, Plating, Sharpen and Mend, and +24 to Sneak, for 25 minutes. A dark red crust, paperclipped to a greasy receipt"},
+    "ghost_plating": {"name": "Plating", "slot": "none", "use": "ghost_plating", "casts": "plating", "names": ["Plating Whisper", "Plating Echo", "Plating Haunting"], "hues": ["7fc8c0", "8fa0ff", "e07aff"], "amount": [40, 75, 150], "cost": [165, 415, 833], "uses": 3, "text": "Ghost. Somebody's last routine, still running. Costs no Charge and can't fail. Works on you, or on the friend you have targeted"},
+    "ghost_sharpen": {"name": "Sharpen", "slot": "none", "use": "ghost_sharpen", "casts": "sharpen", "names": ["Sharpen Whisper", "Sharpen Echo", "Sharpen Haunting"], "hues": ["7fc8c0", "8fa0ff", "e07aff"], "amount": [40, 75, 150], "cost": [165, 415, 833], "uses": 3, "text": "Ghost. Somebody's last routine, still running. Costs no Charge and can't fail. Works on you, or on the friend you have targeted"},
+    "ghost_overclock": {"name": "Overclock", "slot": "none", "use": "ghost_overclock", "casts": "overclock", "names": ["Overclock Whisper", "Overclock Echo", "Overclock Haunting"], "hues": ["7fc8c0", "8fa0ff", "e07aff"], "amount": [40, 75, 150], "cost": [165, 415, 833], "uses": 3, "text": "Ghost. Somebody's last routine, still running. Costs no Charge and can't fail. Works on you, or on the friend you have targeted"},
+    "ghost_barrier": {"name": "Barrier", "slot": "none", "use": "ghost_barrier", "casts": "barrier", "names": ["Barrier Whisper", "Barrier Echo", "Barrier Haunting"], "hues": ["7fc8c0", "8fa0ff", "e07aff"], "amount": [40, 75, 150], "cost": [165, 415, 833], "uses": 3, "text": "Ghost. Somebody's last routine, still running. Costs no Charge and can't fail. Works on you, or on the friend you have targeted"},
     "vial": {"name": "Empty Vial", "slot": "none", "single": true, "price": 0.2, "text": "Put a red Glowcap in it to make a Med Gel, or a blue one to make a Charge Cell. Glowcaps grow around Lantern Ward"}
   },
-  "use_cooldown": 15.0,
-  "bonus_stats": ["muscle", "reflex", "wits", "nerve", "signal", "blades", "sweep", "parry", "mastery", "resistance", "immunity", "blast", "barrier", "health", "charge"],
+  "use_cooldown": 15.0, "ghost_cooldown": 1.0,
+  "bonus_stats": ["muscle", "reflex", "wits", "nerve", "signal", "sweep", "parry", "mastery", "resistance", "immunity", "blast", "barrier", "health", "charge"],
   "bonus_low": [1, 2, 3, 4, 5, 7], "bonus_high": [2, 4, 6, 8, 10, 13], "bonus_pool_multiplier": 5,
   "shop": {
     "sell_multiplier": 2.0, "buy_multiplier": 0.5, "supply_share": 0.2, "supplies": ["med_gel", "charge_cell"], "resale_max": 40, "gear_tier_max": 5,
+    "ghosts": ["ghost_plating", "ghost_sharpen", "ghost_overclock", "ghost_barrier"], "ghost_tier_max": 1,
     "stock": ["greatblade", "blade", "knife", "shield", "gun", "vest", "helmet", "bracers", "cloak", "boots", "coat", "hood", "gloves", "mantle", "shoes", "med_gel", "charge_cell", "vial"]
   },
   "amp_shop": {
@@ -124,21 +129,17 @@
   },
   "hone": {
     "price_share": 0.5, "price_flat": 20,
-    "choices": {
-      "blades": {"name": "+1 Weapon Skill", "mods": {"blades": 1}},
-      "parry": {"name": "+1 Parry", "mods": {"parry": 1}},
-      "blades_heavy": {"name": "+2 Weapon Skill, value -1", "mods": {"blades": 2, "value": -1}},
-      "parry_heavy": {"name": "+2 Parry, value -1", "mods": {"parry": 2, "value": -1}}
-    }
+    "choices": {}
   },
   "special": {
+    "only_on": {"blades": ["head", "body"]},
     "slots": ["main", "off", "head", "body"], "chance": 0.01, "elite_chance": 0.03, "legendary_share": 0.0833, "blank_share": 0.333, "pool_share": 0.15, "most": {"health": 40, "charge": 40, "endurance": 20, "muscle": 4, "reflex": 4, "wits": 4, "nerve": 4, "signal": 4, "recovery": 4, "perception": 4, "blades": 2, "parry": 2, "blast": 2, "other": 3}, "price": 2.0, "legendary_price": 6.0,
     "prefixes": {"muscle": "Brutal", "reflex": "Quickened", "wits": "Cunning", "nerve": "Stubborn", "signal": "Humming", "blades": "Vicious", "parry": "Ghosted", "mastery": "Braced", "resistance": "Grounded", "immunity": "Insulated"},
     "suffixes": {"health": "the Long Night", "charge": "Full Cells", "endurance": "the Marathon", "recovery": "Slow Mornings", "perception": "the Lookout", "blast": "Thunder", "sweep": "Wide Rooms", "barrier": "Closed Doors", "blades": "Old Grudges", "parry": "Near Misses"}
   },
   "chips": {
     "level_max": 9, "price": 30, "good_share": 0.35, "gear_level_base": 3, "tune_price": 25,
-    "skills": ["blades", "mastery", "sweep", "resistance", "immunity", "blast", "barrier", "recovery", "perception", "repair", "plating", "sharpen", "mend"]
+    "skills": ["mastery", "sweep", "resistance", "immunity", "blast", "barrier", "recovery", "perception", "repair", "plating", "sharpen", "mend"]
   },
   "rings": ["muscle_ring", "reflex_ring", "wits_ring", "nerve_ring", "signal_ring", "union_ring"],
   "exchange": {
@@ -152,7 +153,7 @@
   "worth": {"weapon": [40, 200, 1000, 5000, 11000, 25000], "armor": [20, 80, 300, 2000, 3200, 5000], "supply": [5, 50, 250, 800, 1200, 1500]},
   "loot": {
     "worn_drop": {"stray": 0.03, "grunt": 0.04, "regular": 0.05, "grid": 0.05, "elite": 0.1, "boss": 0.5}, "boss_special": 0.2, "variant_drop": 0.025, "belt_share": 0.05, "worn_damaged": 0.5, "worn_stage_max": 2,
-    "bonus_chance": 0.16, "good_share": 0.02, "credits_times": 1.2, "credits_boss": 4, "credits_guard": 0.6, "implant_share": 0.0,
+    "ghost_drop": 0.002, "ghost_drop_tough": 0.005, "ghost_drop_from": 6, "bonus_chance": 0.16, "good_share": 0.02, "credits_times": 1.2, "credits_boss": 4, "credits_guard": 0.6, "implant_share": 0.0,
     "credits_low": [1, 8, 30, 60, 90, 100], "credits_high": [12, 42, 136, 274, 410, 480],
     "ranks_per_tier": 3, "lasts": 300, "reach": 2.5
   }

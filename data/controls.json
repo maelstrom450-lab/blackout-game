@@ -3,7 +3,7 @@
   "steam_app": 480,
   "slot_keys": ["1", "2", "3", "4", "5", "6", "7", "8", "Q", "E", "R", "F", "Z", "X", "V", "G", "Ctrl+1", "Ctrl+2", "Ctrl+3", "Ctrl+4", "Ctrl+5", "Ctrl+6", "Ctrl+7", "Ctrl+8"],
   "common_slots": ["use_health", "use_charge", "refresh", "use", "repair_all", "swap_set", "toggle_mend", "lamp"],
-  "actions": {"use_health": "Med Gel", "use_charge": "Cell", "refresh": "Rebuff", "use": "Use / loot", "repair_all": "Repair", "swap_set": "Swap set", "toggle_mend": "Heal type"},
+  "actions": {"use_health": "Med Gel", "use_charge": "Cell", "use_ghost_plating": "Ghost: Plating", "use_ghost_sharpen": "Ghost: Sharpen", "use_ghost_overclock": "Ghost: Overclock", "use_ghost_barrier": "Ghost: Barrier", "refresh": "Rebuff", "use": "Use / loot", "repair_all": "Repair", "swap_set": "Swap set", "toggle_mend": "Heal type"},
   "drone_actions": {"drone_attack": "Drone attack", "drone_follow": "Drone follow", "drone_wait": "Drone wait", "drone_away": "Drone away", "drone_defend": "Drone defend", "drone_assist": "Drone assist", "drone_passive": "Drone passive", "drone_quiet": "Drone attention"},
   "master_actions": {"drone_guard": "Drone guard", "drone_go": "Drone go there", "drone_shield": "Drone shield", "drone_pull": "Drone pull back"}
 }

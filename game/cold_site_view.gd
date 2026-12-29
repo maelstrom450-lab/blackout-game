@@ -1,6 +1,7 @@
 class_name ColdSiteView
 extends Node3D
-## Draws the laws of Cold Sites 4 to 8: transmitters and their reach, power cells, roof shutters, light switches, water and air bells,
+## Draws the laws of Cold Sites 4 to 12: transmitters and their reach, power cells, roof shutters, light switches, water and air bells,
+## tags, rails and cracked plates,
 ## and the bar for heat or air under your feet.
 
 const ORANGE := Color("ff8a3c")
@@ -25,6 +26,10 @@ var _wheel: Node3D
 var _flood: MeshInstance3D
 var _white: MeshInstance3D
 var _flare: OmniLight3D
+var _marks: Dictionary = {}  # who to the ring or arc under them
+var _levers: Array[Node3D] = []
+var _switches: Array[MeshInstance3D] = []
+var _bells: Array[MeshInstance3D] = []
 var _meter := Control.new()
 
 
@@ -42,8 +47,6 @@ static func make(for_main: GameMain, world: Node3D) -> void:
 	v._meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v._meter.draw.connect(v._draw_meter)
 	sheet.add_child(v._meter)
-	var door := RoomBuilder._sign(v, v._arena.marks.override[0].pos, str(Site.rules(v._arena).warning), Color("ffe6a0"), 2.6)
-	door.font_size = 34
 
 
 # --- Pieces -------------------------------------------------------------------------------
@@ -253,6 +256,11 @@ func _show_noon(delta: float) -> void:
 # --- Double Shift --------------------------------------------------------------------------------------
 
 func _build_shift() -> void:
+	_build_lights()
+	_build_clocks()
+
+
+func _build_lights() -> void:
 	var halls: Array = Site.rules(_arena).halls
 	for i in halls.size():
 		var r := Site.area(_arena, halls[i])
@@ -271,8 +279,11 @@ func _build_shift() -> void:
 		var lever := _frame(m.pos + Vector2(0, 0.3))
 		lever.position.y = 0.92
 		RoomBuilder.box(lever, Rect2(-0.05, -0.02, 0.1, 0.08), 0.0, 0.42, Color("c0392b"))
-		_things.append(lever)
-		_lights.append(_block(m.pos, Vector2(0.4, 0.3), 1.5, 0.16, YELLOW, 2.0))
+		_levers.append(lever)
+		_switches.append(_block(m.pos, Vector2(0.4, 0.3), 1.5, 0.16, YELLOW, 2.0))
+
+
+func _build_clocks() -> void:
 	for m: Dictionary in _arena.marks.clock:
 		_block(m.pos, Vector2(1.0, 0.7), 0.0, 1.7, Color("6b5038"))
 		var face := _frame(m.pos + Vector2(0, 0.38))
@@ -293,17 +304,21 @@ func _build_shift() -> void:
 
 
 func _show_shift(delta: float) -> void:
+	_show_lights(delta)
+	for i in 3:
+		if not ColdSite.is_done(main.sim, 2, i):
+			_suits[i * 2].rotation.y -= delta * 2.4
+			_suits[i * 2 + 1].rotation.y -= delta * 0.4
+
+
+func _show_lights(delta: float) -> void:
 	for i in _lamps.size():
 		var on: bool = main.sim.place.shine[i]
 		for lamp: OmniLight3D in _lamps[i]:
 			lamp.light_energy = lerpf(lamp.light_energy, 3.6 if on else 0.9, 1.0 - exp(-10.0 * delta))
 			lamp.light_color = lamp.light_color.lerp(Color("ffe2a8") if on else Color("5a48d8"), 1.0 - exp(-10.0 * delta))
-		_things[i].rotation.x = lerpf(_things[i].rotation.x, -0.5 if on else 2.6, 1.0 - exp(-14.0 * delta))
-		_light_up(_lights[i], YELLOW if on else Color("7a5cff"), 2.0)
-	for i in 3:
-		if not ColdSite.is_done(main.sim, 2, i):
-			_suits[i * 2].rotation.y -= delta * 2.4
-			_suits[i * 2 + 1].rotation.y -= delta * 0.4
+		_levers[i].rotation.x = lerpf(_levers[i].rotation.x, -0.5 if on else 2.6, 1.0 - exp(-14.0 * delta))
+		_light_up(_switches[i], YELLOW if on else Color("7a5cff"), 2.0)
 
 
 # --- The Waterline -------------------------------------------------------------------------------------------
@@ -317,8 +332,16 @@ func _build_waterline() -> void:
 			_glass(RoomBuilder.box(node, r, 0.9, 0.04, Color.WHITE), Color("2f9fc0"), 0.34, 0.1)
 			_glass(RoomBuilder.box(node, r, 0.02, 0.01, Color.WHITE), Color("0f4a66"), 0.6)
 		_things.append(_wheel_on(_arena.marks["valve%d" % (i + 1)][0].pos, ORANGE))
+	for r: Rect2 in Laws.deep(_arena):
+		_glass(RoomBuilder.box(self, r, 0.95, 0.04, Color.WHITE), Color("1f7fa8"), 0.42, 0.1)
+		_glass(RoomBuilder.box(self, r, 0.02, 0.01, Color.WHITE), Color("0a3450"), 0.7)
 	var room := Site.area(_arena, Site.rules(_arena).room)
 	_flood = _glass(RoomBuilder.box(self, room, 0.0, 0.05, Color.WHITE), Color("2f9fc0"), 0.42, 0.12)
+	_build_bells()
+	_build_shelf()
+
+
+func _build_bells() -> void:
 	var dome := SphereMesh.new()
 	dome.radius = 1.0
 	dome.height = 1.0
@@ -330,7 +353,10 @@ func _build_waterline() -> void:
 		ball.scale = Vector3(reach, reach * 0.8, reach)
 		_glass(_hoop(Vector3(0, 0.05, 0), reach, 0.05, BLUE, 0.0, node), BLUE, 0.8, 1.6)
 		_tube(Vector2.ZERO, 0.32, 0.0, 0.35, STEEL, 0.0, node)
-		_discs.append(_tube(Vector2.ZERO, 0.24, 0.35, 0.12, BLUE, 2.2, node))
+		_bells.append(_tube(Vector2.ZERO, 0.24, 0.35, 0.12, BLUE, 2.2, node))
+
+
+func _build_shelf() -> void:
 	var shelf: Vector2 = _arena.marks.shelf[0].pos
 	for side: float in [-0.75, 0.75]:
 		_block(shelf + Vector2(side, 0), Vector2(0.08, 0.5), 0.0, 1.2, STEEL)
@@ -343,6 +369,12 @@ func _build_waterline() -> void:
 		RoomBuilder._glow(RoomBuilder.box(_box, Rect2(side - 0.05, -0.27, 0.1, 0.54), 0.0, 0.43, YELLOW), YELLOW, 1.0)
 
 
+func _show_bells() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in _bells.size():
+		_light_up(_bells[i], BLUE, 1.6 + 0.8 * sin(now * 2.0 + i))
+
+
 func _show_waterline(delta: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	for i in 3:
@@ -353,14 +385,202 @@ func _show_waterline(delta: float) -> void:
 	var up: bool = int(main.sim.place.get("flood", 0)) > main.sim.tick
 	_flood.position.y = lerpf(_flood.position.y, 0.95 + sin(now) * 0.04 if up else -0.3, 1.0 - exp(-2.2 * delta))
 	_flood.visible = _flood.position.y > -0.1
-	for i in _discs.size():
-		_light_up(_discs[i], BLUE, 1.6 + 0.8 * sin(now * 2.0 + i))
+	_show_bells()
 	var box: Dictionary = main.sim.place.box
 	if Site.needed(main.sim, 1):
 		var carrier: ActorView = main.views.get(box.by) if box.by else null
 		_box.position = carrier.position + Vector3.UP * 2.45 if carrier else GameMain.to_world(ColdSite.box_at(main.sim, 1))
 	else:
 		_box.position = GameMain.to_world(_arena.marks.shelf[0].pos) + Vector3.UP * 1.01
+
+
+# --- Lost and Found -------------------------------------------------------------------------------------------
+
+const TAG_NAMES: Array[String] = ["red", "yellow", "blue"]
+
+
+## The thing each job is about, in the sites that have no rule of their own for it: a box with a light that goes out.
+func _target(at: Vector2, size: Vector3, body: Color, light: Color) -> void:
+	_block(at, Vector2(size.x, size.z), 0.0, size.y, body)
+	_lights.append(_block(at + Vector2(0, size.z / 2.0), Vector2(size.x * 0.7, 0.05), size.y * 0.6, 0.12, light, 2.0))
+
+
+func _build_tags() -> void:
+	for m: Dictionary in _arena.marks.locker:
+		_target(m.pos, Vector3(1.2, 1.9, 0.6), Color("5a6a78"), BLUE)
+		for x: float in [-0.3, 0.3]:
+			_block(m.pos + Vector2(x, 0.32), Vector2(0.52, 0.03), 0.1, 1.7, Color("748696"))
+
+
+func _show_tags(_delta: float) -> void:
+	for i in _lights.size():
+		_light_up(_lights[i], Color("30363f") if ColdSite.is_done(main.sim, 1, i) else BLUE, 0.0 if ColdSite.is_done(main.sim, 1, i) else 2.0)
+	_rings(func(a: SimActor) -> Array:
+		var tag := Laws.tag_of(main.sim, a)
+		if tag < 0:
+			return []
+		return [Color(Laws.TAG_COLORS[tag]), Laws.is_open(main.sim, tag)])
+
+
+## A ring under everyone the law is about. The rule answers [color, whether it stands out], or nothing.
+func _rings(rule: Callable) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var seen := {}
+	for a in main.sim.actors:
+		if a.team != 1 or not a.alive or not main.views.has(a.id):
+			continue
+		var how: Array = rule.call(a)
+		if how.is_empty():
+			continue
+		seen[a.id] = true
+		if not _marks.has(a.id):
+			var node := Node3D.new()
+			add_child(node)
+			_glass(_hoop(Vector3.ZERO, 0.62, 0.045, Color.WHITE, 0.0, node), Color.WHITE, 0.9, 1.0)
+			_marks[a.id] = node
+		var ring: Node3D = _marks[a.id]
+		ring.position = main.views[a.id].position + Vector3.UP * 0.06
+		var wide := (1.5 if a.tier == "boss" else 1.0) * (1.15 + 0.12 * sin(now * 9.0) if how[1] else 1.0)
+		ring.scale = Vector3(wide, 1.0, wide)
+		_light_up(ring.get_child(0), how[0], 1.8 if how[1] else 0.45)
+		((ring.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(how[0], 0.95)
+	for id: int in _marks.keys():
+		if not seen.has(id):
+			_marks[id].queue_free()
+			_marks.erase(id)
+
+
+# --- The Quiet Car --------------------------------------------------------------------------------------------
+
+func _build_brakes() -> void:
+	for m: Dictionary in _arena.marks.rail:
+		_tube(m.pos, 0.16, 0.0, 0.06, STEEL)
+		_lights.append(_tube(m.pos, 0.055, 0.06, 2.0, YELLOW, 0.9))
+		var node := _frame(m.pos)
+		_things.append(node)
+		var reach := Laws.num(main.sim, "reach")
+		_glass(_tube(Vector2.ZERO, reach, 0.03, 0.02, YELLOW, 0.0, node), YELLOW, 0.13, 0.4)
+		_glass(_hoop(Vector3(0, 0.05, 0), reach, 0.05, YELLOW, 0.0, node), YELLOW, 0.85, 1.8)
+	for m: Dictionary in _arena.marks.brake:
+		_block(m.pos, Vector2(0.7, 0.5), 0.0, 0.7, DARK)
+		_discs.append(_wheel_on_top(m.pos))
+
+
+func _wheel_on_top(at: Vector2) -> MeshInstance3D:
+	var n := _frame(at)
+	n.position.y = 1.05
+	n.rotation.x = PI / 3.0
+	_suits.append(n)
+	return _hoop(Vector3.ZERO, 0.42, 0.06, ORANGE, 1.4, n)
+
+
+func _show_brakes(delta: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	var warned: bool = main.sim.place.brake > 0
+	for i in _things.size():
+		_things[i].visible = warned
+		_light_up(_lights[i], YELLOW, 3.0 + 1.5 * sin(now * 12.0) if warned else 0.9)
+	for i in _discs.size():
+		var done := ColdSite.is_done(main.sim, 1, i)
+		_light_up(_discs[i], GREEN if done else ORANGE, 0.5 if done else 1.6)
+		_suits[i].rotation.y = lerpf(_suits[i].rotation.y, 4.0 if done else 0.0, 1.0 - exp(-3.0 * delta))
+
+
+# --- Pressure Test ---------------------------------------------------------------------------------------------
+
+func _build_plates() -> void:
+	for m: Dictionary in _arena.marks.press:
+		for x: float in [-1.0, 1.0]:
+			_block(m.pos + Vector2(x, -0.9), Vector2(0.3, 0.4), 0.0, 3.2, Color("5a6068"))
+		_block(m.pos + Vector2(0, -0.9), Vector2(2.6, 0.7), 3.0, 0.5, Color("6a7078"))
+		_block(m.pos + Vector2(0, -0.9), Vector2(1.7, 0.9), 0.0, 0.5, DARK)
+		var ram := _frame(m.pos + Vector2(0, -0.9))
+		RoomBuilder.box(ram, Rect2(-0.75, -0.4, 1.5, 0.8), 0.0, 0.5, Color("8a9098"))
+		RoomBuilder.box(ram, Rect2(-0.15, -0.15, 0.3, 0.3), 0.5, 1.4, STEEL)
+		_things.append(ram)
+		_lights.append(_block(m.pos + Vector2(1.0, -0.68), Vector2(0.24, 0.05), 1.2, 0.24, ORANGE, 2.0))
+	for m: Dictionary in _arena.marks.dummy:
+		_tube(m.pos, 0.35, 0.0, 0.1, DARK)
+		_tube(m.pos, 0.05, 0.1, 0.9, STEEL)
+		_tube(m.pos, 0.22, 0.8, 0.7, Color("d8b87a"))
+		_tube(m.pos, 0.14, 1.55, 0.3, Color("d8b87a"))
+		_discs.append(_block(m.pos + Vector2(0, 0.23), Vector2(0.24, 0.04), 1.05, 0.24, BLUE, 2.0))
+
+
+func _show_plates(delta: float) -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in 3:
+		var off := ColdSite.is_done(main.sim, 0, i)
+		var high := 1.2 if off else 0.5 + absf(sin(now * 1.6 + i)) * 1.5
+		_things[i].position.y = lerpf(_things[i].position.y, high, 1.0 - exp(-14.0 * delta))
+		_light_up(_lights[i], Color("30363f") if off else ORANGE, 0.0 if off else 2.0)
+		var taken := ColdSite.is_done(main.sim, 1, i)
+		_light_up(_discs[i], Color("30363f") if taken else BLUE, 0.0 if taken else 2.0)
+	_backs()
+
+
+## The weak side of whoever is plated: an orange arc on the floor behind them, brighter when you stand in it.
+func _backs() -> void:
+	var seen := {}
+	var me := main.player()
+	for a in main.sim.actors:
+		if a.team != 1 or not a.alive or not main.views.has(a.id) or not Laws.plated(a):
+			continue
+		seen[a.id] = true
+		if not _marks.has(a.id):
+			var arc := MeshInstance3D.new()
+			arc.mesh = _fan(180.0 - float(GameData.errands.coldsite.plates.behind), 0.7, 1.5)
+			_glass(arc, ORANGE, 0.55, 1.4)
+			add_child(arc)
+			_marks[a.id] = arc
+		var m: MeshInstance3D = _marks[a.id]
+		m.position = main.views[a.id].position + Vector3.UP * 0.07
+		m.rotation.y = -(-a.facing).angle()
+		m.scale = Vector3.ONE * (1.7 if a.tier == "boss" else 1.0)
+		var there := me.pos.distance_to(a.pos) < 4.0 and Laws.behind(a, me.pos)
+		(m.material_override as StandardMaterial3D).albedo_color = Color(GREEN if there else ORANGE, 0.6 if there else 0.4)
+		_light_up(m, GREEN if there else ORANGE, 0.8 if there else 0.35)
+	for id: int in _marks.keys():
+		if not seen.has(id):
+			_marks[id].queue_free()
+			_marks.erase(id)
+
+
+## A flat piece of a ring, pointing along +X, this many degrees to each side.
+static func _fan(half: float, from: float, to: float) -> ArrayMesh:
+	var t := SurfaceTool.new()
+	t.begin(Mesh.PRIMITIVE_TRIANGLES)
+	t.set_normal(Vector3.UP)
+	for i in 12:
+		var a := deg_to_rad(lerpf(-half, half, i / 12.0))
+		var b := deg_to_rad(lerpf(-half, half, (i + 1) / 12.0))
+		var p := Vector3(cos(a), 0, sin(a))
+		var q := Vector3(cos(b), 0, sin(b))
+		for v: Vector3 in [p * from, p * to, q * to, p * from, q * to, q * from]:
+			t.add_vertex(v)
+	return t.commit()
+
+
+# --- The Review --------------------------------------------------------------------------------------------------
+
+func _build_review() -> void:
+	_build_hush()
+	_build_lights()
+	_build_bells()
+	for r in _arena.glass:
+		_glass(RoomBuilder.box(self, r, 0.9, 0.04, Color.WHITE), Color("2f9fc0"), 0.34, 0.1)
+		_glass(RoomBuilder.box(self, r, 0.02, 0.01, Color.WHITE), Color("0f4a66"), 0.6)
+	var at: Vector2 = _arena.marks.records[0].pos
+	_block(at, Vector2(0.9, 0.6), 0.0, 0.95, Color("6b5038"))
+	_box = _frame(at)
+	RoomBuilder._glow(RoomBuilder.box(_box, Rect2(-0.28, -0.2, 0.56, 0.4), 1.0, 0.14, Color("f0e0b0")), Color("ffe0a0"), 1.5)
+
+
+func _show_review(delta: float) -> void:
+	_show_hush(delta)
+	_show_lights(delta)
+	_show_bells()
+	_box.visible = not ColdSite.is_done(main.sim, 2, 0)
 
 
 # --- Every frame ----------------------------------------------------------------------------------------------------
@@ -413,7 +633,13 @@ static func ground(sim: Simulation) -> Array:
 			var halls: Array = Site.rules(arena).halls
 			for i in halls.size():
 				out.append([Site.area(arena, halls[i]), Color("5c4c22") if sim.place.shine[i] else Color("2c2458")])
+		"review":
+			out.append([Site.area(arena, Site.rules(arena).halls[0]), Color("5c4c22") if sim.place.shine[0] else Color("2c2458")])
+			for r in arena.glass:
+				out.append([r, Color("1d5a78")])
 		"waterline":
+			for r: Rect2 in Laws.deep(arena):
+				out.append([r, Color("164866")])
 			for i in 3:
 				if not ColdSite.is_done(sim, 0, i):
 					for r in _rects(arena, i):
@@ -456,6 +682,45 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 						Ward._on_wall(node, at + (Vector2(0, 0.12) if along else Vector2(0.12, 0)), along, 0.16, 0.03, 0.5 + (i % 2) * 0.3, 0.2, Color("f0e4c0"), -0.56 + i * 0.28)
 				elif pick == 1:
 					RoomBuilder._glow(Ward._on_wall(node, at, along, 1.8, 0.05, 1.05, 0.08, Color("ffd890")), Color("ffd890"), 0.8))
+		"claims":
+			Scenery._wall_row(parent, arena, 2.6, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
+				var pick := absi(hash(at)) % 3
+				if pick < 2:  # shelves full of what nobody came for
+					Ward._on_wall(node, at, along, 2.2, 0.34, 0.0, 0.06, Color("6a5038"))
+					for y: float in [0.55, 1.1]:
+						if y < height:
+							Ward._on_wall(node, at, along, 2.2, 0.34, y, 0.06, Color("6a5038"))
+							for i in 5:
+								var h := absi(hash(at + Vector2(i, y)))
+								Ward._on_wall(node, at + (Vector2(0, 0.05) if along else Vector2(0.05, 0)), along, 0.24, 0.22, y - 0.5, 0.18 + h % 4 * 0.07, [Color("b8483c"), Color("c8a040"), Color("3f6aa8"), Color("6a8a5a"), Color("8a7a6a")][h % 5], -0.86 + i * 0.43)
+				else:  # umbrellas
+					for i in 5:
+						Ward._on_wall(node, at, along, 0.09, 0.12, 0.05, 0.95, [Color("20242c"), Color("a03838"), Color("38508a")][(i + pick) % 3], -0.5 + i * 0.25))
+		"quietcar":
+			Scenery._wall_row(parent, arena, 2.4, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
+				if height > 0.9:  # a lit window, and the night going past
+					Ward._on_wall(node, at, along, 1.5, 0.05, 0.5, minf(height - 0.55, 0.75), Color("2a3040"))
+					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.05) if along else Vector2(0.05, 0)), along, 1.3, 0.02, 0.58, minf(height - 0.7, 0.58), Color("ffdf9a")), Color("ffd890"), 0.5 if absi(hash(at)) % 3 else 0.08))
+		"pressure":
+			Scenery._wall_row(parent, arena, 3.0, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
+				var pick := absi(hash(at)) % 4
+				if pick == 0:  # plates that passed, and one that did not
+					for i in 3:
+						Ward._on_wall(node, at, along, 0.55, 0.07, 0.35, minf(height - 0.4, 0.8), Color("8a8e96").darkened(0.1 * i), -0.65 + i * 0.65)
+					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.08) if along else Vector2(0.08, 0)), along, 0.08, 0.02, 0.45, 0.6, ORANGE, 0.65), ORANGE, 1.6)
+				elif pick == 1:
+					for i in 6:
+						Ward._on_wall(node, at, along, 0.22, 0.03, 0.1, 0.2, Color("d8962c") if i % 2 == 0 else Color("20221c"), -0.62 + i * 0.25))
+		"review":
+			Scenery._wall_row(parent, arena, 3.2, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
+				var pick := absi(hash(at)) % 4
+				if pick < 2 and height > 1.0:  # a portrait of someone who used to matter
+					Ward._on_wall(node, at, along, 0.9, 0.07, 0.35, minf(height - 0.4, 1.1), Color("c8a040"))
+					Ward._on_wall(node, at + (Vector2(0, 0.07) if along else Vector2(0.07, 0)), along, 0.74, 0.02, 0.43, minf(height - 0.56, 0.94), Color("2a2420"))
+				elif pick == 2:
+					Ward._on_wall(node, at, along, 1.9, 0.28, 0.0, minf(height, 1.0), Color("5a4634"))
+					for i in 4:
+						Ward._on_wall(node, at + (Vector2(0, 0.28) if along else Vector2(0.28, 0)), along, 0.14, 0.03, 0.45, 0.05, Color("d8b860"), -0.69 + i * 0.46))
 		"waterline":
 			Scenery._wall_row(parent, arena, 2.8, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
 				var pick := absi(hash(at)) % 4
@@ -500,6 +765,37 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> bool:
 			if crate:
 				return false
 			Scenery._conveyor(parent, r)
+		"claims":  # a counter with things on it
+			RoomBuilder.box(parent, r.grow(-0.15), 0.0, 0.8, Color("6a5038"))
+			RoomBuilder.box(parent, r.grow(-0.05), 0.8, 0.07, Color("9a7c54"))
+			for i in n:
+				var at: Vector2 = spot.call(i)
+				var h := absi(hash(at))
+				if h % 3:
+					var size := Vector2(0.34 + h % 3 * 0.1, 0.3)
+					RoomBuilder.box(parent, Rect2(at - size / 2.0, size), 0.87, 0.16 + h % 4 * 0.09, [Color("b8483c"), Color("c8a040"), Color("3f6aa8"), Color("5a4030")][h % 4])
+		"quietcar":  # seats, back to back
+			if crate:
+				return false
+			RoomBuilder.box(parent, r.grow(-0.2), 0.0, 0.45, Color("3a4668"))
+			var spine := Rect2(r.position.x + 0.2, r.get_center().y - 0.1, r.size.x - 0.4, 0.2) if along else Rect2(r.get_center().x - 0.1, r.position.y + 0.2, 0.2, r.size.y - 0.4)
+			RoomBuilder.box(parent, spine, 0.45, 0.6, Color("4c5c88"))
+			RoomBuilder.box(parent, spine.grow(0.03), 1.05, 0.06, Color("c8a860"))
+		"pressure":
+			if crate:
+				return false
+			Scenery._conveyor(parent, r)
+		"review":  # desks, with everything in its place
+			if crate:
+				return false
+			RoomBuilder.box(parent, r.grow(-0.25), 0.0, 0.75, Color("4a3828"))
+			RoomBuilder.box(parent, r.grow(-0.1), 0.75, 0.07, Color("7a5a3a"))
+			for i in n:
+				var at: Vector2 = spot.call(i)
+				if absi(hash(at)) % 2:
+					RoomBuilder._glow(RoomBuilder.box(parent, Rect2(at - Vector2(0.24, 0.05), Vector2(0.48, 0.08)), 0.86, 0.34, Color("9adfff")), Color("8fd0ff"), 0.6)
+				else:
+					RoomBuilder.box(parent, Rect2(at - Vector2(0.16, 0.2), Vector2(0.32, 0.4)), 0.82, 0.05 + absi(hash(at)) % 5 * 0.05, Color("e8e2d0"))
 		"waterline":
 			if crate:
 				return false

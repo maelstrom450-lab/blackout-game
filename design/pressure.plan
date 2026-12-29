@@ -1,0 +1,121 @@
+# The big suits here have a cracked plate on the back. From the front you do half damage. Get behind them. Three jobs, any order.
+zone Cold Site 11: Pressure Test
+named Major
+ranks 12 12
+scale 17
+size 90 74
+mark K1 D e0c22e Door to the boss, opens after the three jobs
+mark dummy T ff8a3c Test dummy that fights back
+mark press P 4fd0ff Press to switch on, with guards
+mark inspector I c0307a The Quality Inspector
+mark note N 5f6a76 Note to read
+paint = 7a7f52 Test benches and rollers, you can see over them
+paint x 8a6a3c Failed products
+name B Zero Defects
+room 4 60 14 12 Loading Dock
+hall 18 64 4 4
+room 22 56 22 16 First Press
+hall 34 50 4 6
+room 30 30 28 20 Test Floor
+hall 26 38 4 4
+room 6 32 20 18 Crash Lab
+hall 12 28 4 4
+room 6 14 20 14 Drop Tower
+hall 26 18 4 4
+room 30 8 18 18 Firing Range
+hall 36 26 4 4
+short S 36 27 4 1 37 25
+hall 44 62 5 4
+room 49 56 18 16 Second Press
+hall 67 62 4 4
+room 71 54 16 18 Third Press
+hall 52 50 4 6
+short S 52 54 4 1 53 56
+hall 58 38 4 4
+room 62 32 24 18 Inspection Line
+hall 72 28 4 4
+room 69 12 17 16 Final Approval
+hall 52 26 4 4
+gate 1 52 27 4 1
+room 50 4 17 22 The Showpiece
+fill = 27 60 4 3
+fill = 36 65 4 3
+fill = 54 60 3 3
+fill = 60 66 3 3
+fill = 77 58 4 3
+fill = 77 66 4 3
+fill x 10 36 3 2
+fill x 19 36 3 2
+fill x 10 45 3 2
+fill x 19 45 3 2
+fill x 14 19 4 3
+fill = 33 13 1 8
+fill = 38 13 1 8
+fill = 43 13 1 8
+fill = 35 35 6 1
+fill = 47 35 6 1
+fill = 35 44 6 1
+fill = 47 44 6 1
+fill = 65 37 18 1
+fill = 65 44 18 1
+fill = 74 17 7 1
+fill # 53 9 2 2
+fill # 62 9 2 2
+fill # 53 19 2 2
+fill # 62 19 2 2
+put @ 8 66
+put K1 50 31
+put dummy 15 41 10 17 40 10
+put press 28 69 63 58 84 69
+put inspector 77 14
+put note 14 61 42 57 24 48 8 26 46 24 32 48 64 70 73 55 84 33 70 26 56 48
+put C 5 71 7 33 47 9 85 48
+put L 24 15 66 57 85 13
+enemy g1 25 62 regular 11 1
+enemy g2 33 67 regular 11 1
+enemy h3 39 70 regular 11 1
+enemy g4 24 69 regular 11 1
+enemy g5 42 60 regular 11 1
+enemy h6 47 43 regular 11 1
+enemy g7 32 34 regular 11 1
+enemy g8 42 43 regular 11 1
+enemy h9 52 41 regular 11 1
+enemy g10 37 36 regular 11 1
+enemy g11 51 45 regular 11 1
+enemy h12 56 33 regular 11 1
+enemy g13 20 43 regular 11 1
+enemy g14 8 39 regular 11 1
+enemy h15 18 35 regular 11 1
+enemy g16 13 48 regular 11 1
+enemy g17 11 33 regular 11 1
+enemy h18 21 38 regular 11 1
+enemy g19 19 20 regular 11 1
+enemy g20 13 23 regular 11 1
+enemy h21 8 15 regular 11 1
+enemy g22 19 26 regular 11 1
+enemy g23 39 16 regular 11 1
+enemy h24 45 14 regular 11 1
+enemy g25 36 10 regular 11 1
+enemy g26 41 21 regular 11 1
+enemy h27 32 9 regular 11 1
+enemy g28 51 63 regular 11 1
+enemy g29 58 65 regular 11 1
+enemy h30 63 63 regular 11 1
+enemy g31 60 57 regular 11 1
+enemy g32 64 67 regular 11 1
+enemy h33 77 64 regular 11 1
+enemy g34 82 58 regular 11 1
+enemy g35 73 60 regular 11 1
+enemy h36 82 64 regular 11 1
+enemy g37 78 69 regular 11 1
+enemy g38 64 47 regular 11 1
+enemy h39 80 35 regular 11 1
+enemy g40 69 38 regular 11 1
+enemy g41 73 33 regular 11 1
+enemy h42 84 43 regular 11 1
+enemy g43 79 39 regular 11 1
+enemy g44 73 24 regular 11 1
+enemy h45 72 13 regular 11 1
+enemy g46 83 22 regular 11 1
+enemy g47 78 18 regular 11 1
+enemy B 58 12 boss 12 1

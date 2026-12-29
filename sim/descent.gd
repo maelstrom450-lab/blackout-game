@@ -40,7 +40,7 @@ static func blocked(a: SimActor, map: String) -> String:
 	var all := wings()  # the numbers have gaps until every site is built
 	var above := all[maxi(0, all.find(map) - 1)]
 	if n >= int(GameData.path_rules.arch_from_wing) and Paths.unpromoted(a) and not a.wings.has(map):
-		return "Choose your path first, with Captain Varn"
+		return "Choose your class first, at the shrines in Cold Site 13"
 	return "" if a.wings.has(above) else "Beat %s first" % GameData.maps[above].name
 
 
@@ -48,7 +48,8 @@ static func points(a: SimActor) -> int:
 	var spent := 0
 	for id: String in a.perks:
 		spent += int(a.perks[id])
-	return a.wings.size() * int(GameData.descent.points_per_wing) - spent
+	var beaten := a.wings.keys().filter(func(id: String) -> bool: return not GameData.maps.get(id, {}).has("quiet")).size()  # the one with the shrines pays nothing
+	return beaten * int(GameData.descent.points_per_wing) - spent
 
 
 static func on_boss(sim: Simulation, p: SimActor) -> void:

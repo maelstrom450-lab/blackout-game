@@ -21,7 +21,7 @@ static func needed(sim: Simulation, p: SimActor) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var kind := Errands.kind(sim)
 	for s in Errands.spots(sim):
-		if s.on or kind == "chores":
+		if (s.on and kind != "minute") or kind == "chores":  # a shrine is bright enough by itself
 			out.append(s)
 	if kind == "road":
 		out.append_array(Road.spots(sim, p))

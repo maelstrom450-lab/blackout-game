@@ -1,0 +1,121 @@
+# Three wings, three rules you know from earlier sites: transmitters, light switches and air bells. Then the Board, one after another.
+zone Cold Site 12: The Review
+named Lieutenant Colonel
+ranks 13 13
+scale 17
+size 90 78
+mark K1 D e0c22e Door to the boss, opens after the three jobs
+mark radio T ff8a3c Transmitter, F switches it off
+mark switch S 2fa8a0 Light switch
+mark auditor A 9a6cff Night auditor to beat, only with the lights off
+mark records R c0307a The Records Keeper
+mark air O 4fd0ff Air bell
+mark note N 5f6a76 Note to read
+paint : 7a4a30 Reach of a transmitter
+paint v 1f6f78 Under water: watch your air
+paint = 8a6a3c Desks and shelves, you can see over them
+name B The Board
+room 38 70 14 7 Lobby
+hall 43 66 4 4
+room 32 52 26 14 Atrium
+hall 28 57 4 4
+room 6 52 22 14 Press Office
+hall 14 48 4 4
+room 6 34 22 14 Public Relations
+hall 14 30 4 4
+room 6 14 22 16 The Announcement
+hall 58 57 4 4
+room 62 52 22 14 Old Records
+hall 72 48 4 4
+room 62 34 22 14 Older Records
+hall 72 30 4 4
+room 62 14 22 16 The First Record
+hall 43 48 4 4
+room 32 32 26 16 Night Accounting
+hall 28 39 4 4
+short S 28 39 1 4 27 40
+hall 58 39 4 4
+short S 61 39 1 4 62 40
+hall 43 28 4 4
+gate 1 43 29 4 1
+room 32 6 26 22 The Boardroom
+fill : 8 54 7 7
+fill : 19 36 7 7
+fill : 8 17 7 7
+fill v 62 52 22 14
+fill v 62 34 22 14
+fill v 62 14 22 16
+fill = 18 54 1 9
+fill = 23 54 1 9
+fill = 9 37 7 1
+fill = 9 43 7 1
+fill = 19 17 1 10
+fill = 24 17 1 10
+fill = 66 55 1 8
+fill = 72 55 1 8
+fill = 78 55 1 8
+fill = 66 37 14 1
+fill = 66 44 14 1
+fill = 66 18 1 8
+fill = 80 18 1 8
+fill = 36 36 6 1
+fill = 48 36 6 1
+fill = 36 41 6 1
+fill = 48 41 6 1
+fill # 36 57 2 2
+fill # 52 57 2 2
+fill = 41 15 8 3
+put @ 45 73
+put K1 41 33
+put radio 11 57 22 39 11 20
+put switch 48 46
+put auditor 35 34 55 34 55 45
+put records 73 17
+put air 63 53 83 65 73 60 63 46 83 35 73 40 63 29 83 28 73 24
+put note 40 71 34 64 27 64 8 47 26 28 63 64 82 47 64 15 34 46 56 53 53 46
+put C 7 65 26 15 83 52 63 35
+put L 7 35 83 15 57 47
+enemy g1 46 59 regular 12 1
+enemy g2 51 62 regular 12 1
+enemy g3 34 60 regular 12 1
+enemy g4 44 53 regular 12 1
+enemy g5 41 60 regular 12 1
+enemy g6 13 55 regular 12 1
+enemy g7 17 64 regular 12 1
+enemy g8 21 63 regular 12 1
+enemy g9 15 60 regular 12 1
+enemy g10 10 62 regular 12 1
+enemy g11 25 40 regular 12 1
+enemy g12 19 39 regular 12 1
+enemy g13 15 44 regular 12 1
+enemy g14 14 39 regular 12 1
+enemy g15 25 46 regular 12 1
+enemy g16 20 25 regular 12 1
+enemy g17 15 20 regular 12 1
+enemy g18 12 26 regular 12 1
+enemy g19 25 24 regular 12 1
+enemy g20 21 19 regular 12 1
+enemy n21 50 40 regular 12 1
+enemy d22 54 41 regular 12 1
+enemy n23 42 45 regular 12 1
+enemy d24 38 39 regular 12 1
+enemy n25 37 43 regular 12 1
+enemy d26 38 33 regular 12 1
+enemy n27 43 41 regular 12 1
+enemy d28 46 34 regular 12 1
+enemy g29 76 60 regular 12 1
+enemy g30 73 56 regular 12 1
+enemy g31 82 58 regular 12 1
+enemy g32 66 63 regular 12 1
+enemy g33 81 63 regular 12 1
+enemy g34 67 38 regular 12 1
+enemy g35 82 41 regular 12 1
+enemy g36 79 38 regular 12 1
+enemy g37 69 43 regular 12 1
+enemy g38 75 42 regular 12 1
+enemy g39 68 16 regular 12 1
+enemy g40 79 17 regular 12 1
+enemy g41 74 28 regular 12 1
+enemy g42 68 23 regular 12 1
+enemy g43 73 20 regular 12 1
+enemy B 45 11 boss 13 1

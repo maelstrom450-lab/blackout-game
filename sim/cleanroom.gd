@@ -98,9 +98,9 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	if sim.arena.near(marks.intake, a.pos) and Site.needed(sim, 2) and int(sim.place.fan_ready) <= sim.tick:
 		return {"do": "fan", "text": "Switch on the air intake. It pulls in whatever is close"}
 	if sim.arena.near(marks.pipe, a.pos) and Site.needed(sim, 1):
-		return {"do": "look", "text": "The main freight pipe. You can't break it, but a charging Hauler can"}
+		return {"do": "look", "text": "The main pipe. Stand here until the Hauler charges you, then step aside so it hits the pipe"}
 	if sim.arena.near(marks.override, a.pos):
-		return {"do": "look", "text": Site.status(sim, a)}
+		return {"do": "look", "text": "%s. %s" % [Site.status(sim, a), Site.rules(sim.arena).warning]}
 	return {}
 
 
@@ -257,12 +257,28 @@ static func _lost(sim: Simulation, n: int) -> void:
 
 static func notes(sim: Simulation, p: SimActor) -> Array[String]:
 	var out := Site.notes(sim, p)
-	var how: Array[String] = ["%d of 3 tanks drained" % sim.place.tanks.count(true), "pipe hit %d of %d" % [sim.place.pipe, int(def().pipe_hits)], "%d of %d pulled in" % [sim.place.pulled, int(def().pulls)]]
+	if sim.place.home.has(p.id):
+		return out
+	var tanks: int = sim.place.tanks.count(true)
+	var left: Array[String] = [
+		"" if tanks == 3 else "drain the acid tanks, %d of 3" % tanks,
+		"" if sim.place.pipe >= int(def().pipe_hits) else "get the Hauler to hit the pipe, %d of %d" % [sim.place.pipe, int(def().pipe_hits)],
+		"" if sim.place.pulled >= int(def().pulls) else "pull drones into the air intake, %d of %d" % [sim.place.pulled, int(def().pulls)]]
 	var line := 1
 	for n in Site.JOBS:
-		if not Site.has(sim, p, n) and line < out.size():
-			out[line] += ": %s%s" % [how[n], ", officer beaten" if sim.place.officers[n] else ", officer left"]
-			line += 1
+		if Site.has(sim, p, n) or line >= out.size():
+			continue
+		var parts: Array[String] = []
+		if not sim.place.officers[n]:
+			parts.append("beat the officer")
+		if left[n]:
+			parts.append(left[n])
+		out[line] = "%s: %s" % [out[line].get_slice(":", 0), ", ".join(parts)]
+		line += 1
+	var hurry := GameData.ticks(def().spreads_in) - (sim.tick - int(sim.place.first_at))
+	if sim.place.first_at >= 0 and hurry > 0 and range(Site.JOBS).filter(func(n: int) -> bool: return Site.needed(sim, n)).size() == 2:
+		out.append("Finish a second line within %d s, and the third goes with it" % ceili(hurry * Simulation.DT))
+	out.append(Site.rules(sim.arena).rule)
 	return out
 
 
@@ -271,11 +287,27 @@ static func spots(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for v: Dictionary in sim.arena.marks.valve:
 		out.append({"pos": v.pos, "on": int(sim.place.valves[v.index]) <= sim.tick, "color": "4fd0ff"})
+	var colors: Array[String] = ["a6e03c", "ff8a3c", "e0e8f0"]
 	if Site.needed(sim, 0):
 		for t: Dictionary in sim.arena.marks.acid:
-			out.append({"pos": t.pos, "on": not sim.place.tanks[t.index], "color": "a6e03c"})
-	if Site.needed(sim, 1):
-		out.append({"pos": sim.arena.marks.pipe[0].pos, "on": true, "color": "ff8a3c"})
-	if Site.needed(sim, 2):
-		out.append({"pos": sim.arena.marks.intake[0].pos, "on": true, "color": "e0e8f0"})
+			if not sim.place.tanks[t.index]:
+				out.append({"pos": t.pos, "on": true, "color": colors[0], "far": true})
+	if Site.needed(sim, 1) and sim.place.pipe < int(def().pipe_hits):
+		out.append({"pos": sim.arena.marks.pipe[0].pos, "on": true, "color": colors[1], "far": true})
+	if Site.needed(sim, 2) and sim.place.pulled < int(def().pulls):
+		out.append({"pos": sim.arena.marks.intake[0].pos, "on": true, "color": colors[2], "far": true})
+	for n in Site.JOBS:
+		var e := officer(sim, n)
+		if e and Site.needed(sim, n) and not sim.place.officers[n]:
+			out.append({"pos": e.pos, "on": true, "color": colors[n], "far": true})
 	return out
+
+
+## The Hazard Officer who belongs to a line.
+static func officer(sim: Simulation, n: int) -> SimActor:
+	for s: Dictionary in sim.arena.spawns:
+		if s.key == OFFICERS[n]:
+			for e in sim.actors:
+				if e.alive and e.tier == "elite" and e.home.distance_to(s.pos) < 3.0:
+					return e
+	return null

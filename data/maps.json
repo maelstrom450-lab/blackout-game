@@ -4,7 +4,7 @@
   "use_reach": 2.5, "early_ranks": 1,
   "relays": {"count": 5, "stays_lit": 900, "xp_share": 0.08, "credits_per_rank": 60, "apart": 9.0},
   "caches": {"count": 3, "refill": 900, "apart": 10.0, "need_base": 6, "need_per_rank": 2.0, "chance_even": 0.6, "chance_per_point": 0.03, "endurance": 20},
-  "vaults": {"refill": 2700, "xp_share": 0.06, "credits_per_rank": 80, "holder_health": 1.25,
+  "vaults": {"refill": 2700, "ghost_chance": 0.5, "xp_share": 0.06, "credits_per_rank": 80, "holder_health": 1.25,
     "holders": ["Old Marrow", "Sister Vane", "Mister Ash", "Corrigan", "Hollow Bess", "Tick", "Nine Coats", "The Bursar", "Lull", "Patch", "Auntie Rust", "Quill", "Brother Low", "Sable", "Dunmore", "The Tenant"]},
   "glowcaps": {"refill": 300},
   "landmarks": {"xp_share": 0.04, "least": 10, "most": 247500, "credits_per_rank": 15, "reach": 2.5, "apart": 12.0},
@@ -35,7 +35,8 @@
         "maud": {"at": "g14", "name": "Maud Iwu", "where": "the engineer's", "role": "quests", "color": "e09040"},
         "p": {"at": "g16", "name": "Warden Oma Teel", "where": "the Cold Rift", "role": "descent", "color": "e8e0c8"},
         "fizz": {"at": "n6", "name": "Auntie Fizz", "where": "the north end of Lamp Street", "role": "quests", "color": "e0486a"},
-        "ines": {"at": "n7", "name": "Ines Vale", "where": "the alley by the Bathhouse", "role": "quests", "color": "d88ac0"}
+        "ines": {"at": "n7", "name": "Ines Vale", "where": "the alley by the Bathhouse", "role": "quests", "color": "d88ac0"},
+        "medium": {"at": "n8", "name": "The Medium", "where": "the alley between the Chapel and the Morgue", "role": "medium", "color": "8fa0ff"}
       },
       "exits": [
         {"at": "s10", "to": "crypt"}, {"at": "s11", "to": "baths"}, {"at": "s12", "to": "theatre"}, {"at": "s14", "to": "substation", "needs": "lockwork"},
@@ -183,7 +184,7 @@
     },
     "foundry": {"name": "Cold Foundry", "landmarks": ["Wall of gloves"], "beacon_first": 2, "ranks": [3, 5], "plan": "foundry", "look": "foundry", "pit": "ff6a1c", "boss": "Foreman Null", "text": "The furnaces are out, but the crew stayed.", "floor": "4a423c", "wall": "5c4a40", "light": "ffb080", "surface": {"floor": "plate", "grime": 0.7, "wall": "panels", "cap": "7a6454", "lamps": ["ff8a3c", "ffb45a"], "litter": [["scrap", "8a7a68", 7], ["rubble", "3a3230", 9]]}},
     "archive": {"name": "Sunken Archive", "landmarks": ["The unread shelf"], "ranks": [6, 9], "plan": "archive", "look": "archive", "pit": "1b3f8a", "boss": "The Last Curator", "text": "Everything the city knew, and those who guard it.", "floor": "3c4252", "wall": "4c5670", "light": "a8c0ff", "surface": {"floor": "tiles", "size": 1.0, "wet": 0.6, "wall": "bricks", "cap": "646e88", "lamps": ["7fa8ff", "ffd08a"], "litter": [["paper", "cfc8b0", 4]]}},
-    "threshold": {"name": "The Threshold", "unpromoted": true, "after_wing": "wing_3", "leave_gear": true, "safe_room": 4, "trader": {"name": "Sexton Pell", "color": "c9a86a", "tier_max": 4, "markup": 1.0}, "no_magic": true, "keeper": {"sheet": "keeper", "skill": 50, "knows": ["curse", "slow", "mend"], "wards": ["plating", "overclock", "barrier", "sharpen"], "machines": 1.0}, "landmarks": ["The first step", "Names on the wall", "The empty chair"], "ranks": [13, 13], "generate": {"seed": 97, "size": 26, "boss": "The Gatekeeper"}, "text": "The way to becoming a Paragon, past the Gatekeeper.", "look": "threshold", "floor": "4a4a52", "wall": "62626e", "light": "fff0d0", "surface": {"floor": "paving", "size": 1.3, "grime": 0.3, "wall": "concrete", "cap": "8c8c94", "lamps": ["ffe2a8"], "litter": [["rubble", "7a7a74", 14]]}},
+    "threshold": {"name": "The Threshold", "least_rank": 0, "unpromoted": true, "after_wing": "wing_review", "leave_gear": true, "safe_room": 4, "trader": {"name": "Sexton Pell", "color": "c9a86a", "tier_max": 4, "markup": 1.0}, "no_magic": true, "keeper": {"sheet": "keeper", "skill": 50, "knows": ["curse", "slow", "mend"], "wards": ["plating", "overclock", "barrier", "sharpen"], "machines": 1.0}, "landmarks": ["The first step", "Names on the wall", "The empty chair"], "ranks": [13, 13], "generate": {"seed": 97, "size": 26, "boss": "The Gatekeeper"}, "text": "The way to becoming a Paragon, past the Gatekeeper.", "look": "threshold", "floor": "4a4a52", "wall": "62626e", "light": "fff0d0", "surface": {"floor": "paving", "size": 1.3, "grime": 0.3, "wall": "concrete", "cap": "8c8c94", "lamps": ["ffe2a8"], "litter": [["rubble", "7a7a74", 14]]}},
     "wing_1": {
       "name": "Cold Site 1: Cleanroom Nine", "text": "A chip plant that nobody told to stop. The machines can't leave a stain alone.", "theme": "Make a mess, and the machines leave you to clean it", "after_quest": "one_surge", "wing": 1, "ranks": [4, 5],
       "plan": "cleanroom", "errand": "cleanroom", "look": "cleanroom", "boss": "The Sterilizer", "boss_group": {"look": "sterilizer"},
@@ -192,7 +193,8 @@
       "locks": {"1": {"mark": "override", "shut": "Locked until all three lines are lost"}},
       "named": {"c": {"look": "burner"}, "e": {"look": "burner"}, "g": {"look": "burner"}, "H": {"look": "burner"}, "h": {"name": "Hauler", "look": "hauler"}},
       "site": {"gate": "1", "room": [15, 2, 14, 11], "porch": [21, 13, 2, 1], "door": [21, 17], "hall": [2, 27, 12, 12], "first_win": 19500, "score": "Lines lost",
-        "jobs": ["Etching Floor: drain the acid tanks", "Loading Dock: get the Hauler to hit the main pipe", "Dead Servers: lead what follows you to the intake"],
+        "rule": "Burst a blue coolant valve, and drones nearby leave you to clean it up", "warning": "The stains in there heal it. Stand between it and them",
+        "jobs": ["Etching Floor, in the west: drain the acid tanks", "Loading Dock, in the east: get the Hauler to hit the main pipe", "Dead Servers, in the southwest: pull drones into the air intake"],
         "lost": ["The Etching Floor is written off", "The Loading Dock is written off", "The Dead Servers are written off"],
         "ready": "All three lines are lost. The door to the Sterilizer is open"}
     },
@@ -203,7 +205,8 @@
       "landmarks": ["A price tag without a number", "Tomorrow's model", "The returned one"],
       "locks": {"1": {"mark": "override", "shut": "Locked until your client rating is three: finish all three demonstrations"}},
       "site": {"gate": "1", "room": [15, 2, 13, 11], "porch": [20, 13, 3, 1], "door": [21, 17], "first_win": 28000, "score": "Client rating",
-        "jobs": ["The Boardroom: kick the dummy and beat its bodyguards", "The Night Suite: sit through three blackouts", "The Control Room: find the Demonstrator in the crowd"],
+        "rule": "Display Models only move while nobody looks at them. Keep them in front of you", "warning": "He heals at his display stands. Get in his way",
+        "jobs": ["The Boardroom, in the west: kick the dummy, beat all six defenders", "The Night Suite, in the northwest: start the show, survive three blackouts", "The Control Room, in the east: start the show, find and beat the Demonstrator"],
         "lost": ["The Boardroom demonstration is over", "The Night Suite demonstration is over", "The crowd demonstration is over"],
         "ready": "Client rating three. Take the elevator to the Closer, alone"}
     },
@@ -214,7 +217,8 @@
       "landmarks": ["Employee of the month, every month", "A birthday cake for four hundred", "Your own personnel file"],
       "locks": {"1": {"mark": "personnel", "shut": "Locked. You need the Security job: beat the original Pike"}, "2": {"mark": "override", "shut": "Locked until you hold all three jobs"}},
       "site": {"gate": "2", "room": [13, 1, 18, 8], "porch": [21, 9, 2, 1], "door": [21, 12], "first_win": 38500, "score": "Jobs taken",
-        "jobs": ["Accounts: find the original Dolores", "Security: find the original Pike", "Management: get to the original Aldous"],
+        "rule": "Everyone else is a copy and comes back. Click somebody to check", "warning": "It gets up again three times. Save something for the last round",
+        "jobs": ["Accounts, in the west: beat the Dolores who wears a scarf", "Security, in the east: beat the Pike who says No entry without a badge", "Management, in the north: beat the Aldous who hides behind a shield"],
         "lost": ["You are Accounts now. The other Doloreses are glad to be rid of it", "You are Security now. Doors open for you", "You are Management now. People have to listen"],
         "ready": "You hold all three jobs. The door to Your Replacement is open"}
     },
@@ -294,16 +298,90 @@
       "floor": "36505a", "wall": "48626c", "light": "a0e4f0", "sun": 0.55, "surface": {"floor": "plate", "size": 1.0, "wet": 0.9, "grime": 0.6, "wall": "panels", "cap": "5e7c86", "lamps": ["7fe0ff"], "lamp_power": 1.2, "litter": [["scrap", "5a7078", 6]]},
       "landmarks": ["The last dry chair", "A server that still answers", "Fish in the elevator"],
       "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
-      "site": {"law": "waterline", "rule": "Under water your air runs down, and the blue air bells fill it up. Every valve drains a part for good", "warning": "When the water rises, fight beside an air bell",
+      "site": {"law": "waterline", "deep": [[24, 46, 14, 16], [54, 46, 14, 16]], "rule": "Under water your air runs down, and the blue air bells fill it up. A valve stands at the far end of the water it drains. The Server Room and the Engine Hall stay flooded", "warning": "When the water rises, fight beside an air bell",
         "gate": "1", "room": [34, 67, 24, 12], "porch": [44, 64, 4, 3], "door": [45, 61], "first_win": 135000, "score": "Jobs done",
         "tasks": [
-          {"marks": ["valve1", "valve2", "valve3"], "count": 3, "color": "ff8a3c", "halls": [[28, 10, 36, 11], [8, 8, 16, 14], [68, 8, 16, 14]], "do": "Open the valve. It drains a part of the site for good", "got": "The water runs out"},
+          {"marks": ["valve1", "valve2", "valve3"], "count": 3, "color": "ff8a3c", "halls": [[44, 40, 4, 24], [8, 8, 16, 14], [68, 8, 16, 14]], "do": "Open the valve and drain this water for good", "got": "The water runs out", "each": ["The Middle Lock and the long hall run dry", "The west runs dry. Only the Server Room stays flooded", "The east runs dry. Only the Engine Hall stays flooded"]},
           {"mark": "box", "count": 1, "color": "ffd23f", "halls": [[4, 26, 26, 14], [4, 44, 16, 16], [24, 46, 14, 16]], "do": "Pick up the black box", "taken": "You have the black box. Bring it to the shelf at the entrance", "got": "The black box is safe",
             "carry": {"to": "shelf", "put": "Put the black box on the shelf", "line": "Bring the black box back to the shelf at the entrance"}},
           {"mark": "diver", "count": 1, "color": "ff5a9c", "halls": [[54, 46, 14, 16], [62, 26, 26, 14], [72, 44, 16, 16]], "beat": {"tier": "elite", "look": "chief diver", "name": "The Chief Diver"}, "got": "The Chief Diver goes under"}],
-        "jobs": ["The Locks, in the north: open the valves", "Drowned Office, in the west: get the black box and bring it to the entrance", "Engine Hall, in the east: beat the Chief Diver"],
-        "lost": ["The Locks are open", "The Drowned Office has given up its secret", "The Engine Hall is quiet"],
+        "jobs": ["The far ends of the Locks, in the west and east, and of the long hall, in the south: open the valves", "Drowned Office, in the west: get the black box and bring it to the entrance", "Engine Hall, in the east: beat the Chief Diver"],
+        "lost": ["The Locks have run dry", "The Drowned Office has given up its secret", "The Engine Hall is quiet"],
         "ready": "Only the pressure is left. The door to Old Pressure is open"}
+    },
+    "wing_claims": {
+      "name": "Cold Site 9: Lost and Found", "text": "Everything the city ever lost ended up here. Some of it has started looking for its owner.", "theme": "Beat one color, and everyone else wearing it is easier to hurt", "wing": 9, "plain": {"rank": 0, "pairs": "grunt"}, "ranks": [10, 11],
+      "plan": "claims", "errand": "coldsite", "look": "claims", "boss": "The Unclaimed", "boss_group": {"look": "unclaimed red", "style": "melee"},
+      "floor": "a08664", "wall": "8a7054", "light": "ffe6c0", "sun": 1.15, "surface": {"floor": "planks", "grime": 0.35, "wall": "panels", "cap": "8a7258", "lamps": ["ffd08a"], "lamp_power": 1.3, "litter": [["paper", "e0d4b0", 5]]},
+      "landmarks": ["Forty left umbrellas", "Your first toy", "The desk with no chair"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
+      "by_letter": {"r": {"folk": "red", "style": "melee"}, "y": {"folk": "yellow"}, "b": {"folk": "blue"}},
+      "site": {"law": "tags", "rule": "Beat someone with a tag, and everyone with that color takes half again as much damage for 10 seconds", "warning": "Beat the helper whose tag matches",
+        "gate": "1", "room": [32, 24, 20, 18], "porch": [40, 42, 4, 6], "door": [41, 49], "first_win": 173000, "score": "Jobs done",
+        "tasks": [
+          {"mark": "clerk", "count": 3, "color": "ff8a3c", "halls": [[4, 46, 20, 16], [4, 26, 18, 16], [4, 8, 18, 14]], "beat": {"tier": "elite", "look": "claims clerk", "name": "Claims Clerk"}, "got": "You have the clerk's claim book"},
+          {"mark": "locker", "count": 3, "color": "4fd0ff", "halls": [[60, 46, 20, 16], [62, 26, 18, 16], [62, 8, 18, 14]], "do": "Open the locker", "got": "The locker is open, and there is nothing in it"},
+          {"mark": "head", "count": 1, "color": "ff5a9c", "halls": [[28, 4, 28, 14]], "beat": {"tier": "elite", "look": "head of claims", "name": "The Head of Claims"}, "got": "The Head of Claims has closed"}],
+        "jobs": ["Umbrella Hall and the rooms behind it, in the west: beat the claims clerks", "Winter Coats and the rooms behind it, in the east: open the lockers", "Office of the Head of Claims, in the north: beat the Head of Claims"],
+        "lost": ["Nobody in the west takes claims anymore", "The lockers in the east are empty", "The office is closed"],
+        "ready": "Only one thing is left that nobody came for. The door to the Unclaimed is open"}
+    },
+    "wing_quiet": {
+      "name": "Cold Site 10: The Quiet Car", "text": "The last train left on the night of the Blackout. It hasn't arrived, and it hasn't stopped.", "theme": "When the whistle blows, hold on to a rail", "wing": 10, "plain": {"rank": 0, "pairs": "grunt"}, "ranks": [10, 11],
+      "plan": "quietcar", "errand": "coldsite", "look": "quietcar", "boss": "The Conductor", "boss_group": {"look": "conductor", "style": "melee"},
+      "floor": "78849c", "wall": "5e6a86", "light": "ffeccc", "sun": 1.1, "surface": {"floor": "plate", "size": 1.0, "wet": 0.1, "grime": 0.3, "wall": "panels", "cap": "6a748a", "lamps": ["ffe0a0"], "lamp_power": 1.4, "litter": [["paper", "d8d4c4", 6]]},
+      "landmarks": ["The seat still warm", "A ticket to yesterday", "Departures, all on time"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
+      "site": {"law": "brakes", "rule": "Every minute a whistle blows, and then the train brakes. Whoever isn't at a yellow rail falls over, enemies too", "warning": "When the whistle blows, hold on",
+        "gate": "1", "room": [62, 4, 24, 17], "porch": [58, 12, 4, 3], "door": [55, 13], "first_win": 202000, "score": "Jobs done",
+        "tasks": [
+          {"mark": "passenger", "count": 3, "color": "ff8a3c", "halls": [[14, 41, 15, 9], [2, 25, 15, 9], [20, 25, 15, 9]], "beat": {"tier": "elite", "look": "fare dodger", "name": "Fare Dodger"}, "got": "You have the ticket they never paid for"},
+          {"mark": "brake", "count": 3, "color": "4fd0ff", "halls": [[67, 41, 15, 9], [79, 25, 15, 9], [61, 25, 15, 9]], "do": "Release the hand brake", "got": "The hand brake lets go"},
+          {"mark": "waiter", "count": 1, "color": "ff5a9c", "halls": [[14, 7, 21, 11]], "beat": {"tier": "elite", "look": "head waiter", "name": "The Head Waiter"}, "got": "The Head Waiter has stopped serving"}],
+        "jobs": ["The front cars, in the west: beat the fare dodgers", "The rear cars, in the east: release the hand brakes", "Dining Car, in the northwest: beat the Head Waiter"],
+        "lost": ["The front cars have paid", "The rear cars roll freely", "The Dining Car is closed"],
+        "ready": "Nobody is between you and the engine but him. The door to the Conductor is open"}
+    },
+    "wing_pressure": {
+      "name": "Cold Site 11: Pressure Test", "text": "They tested armor here until nothing could get through it. Then they tested the people in it.", "theme": "The heavy ones have a cracked plate on their back. Hit them there", "wing": 11, "plain": {"rank": 0, "pairs": "grunt"}, "ranks": [11, 12],
+      "plan": "pressure", "errand": "coldsite", "look": "pressure", "boss": "Zero Defects", "boss_group": {"look": "zero defects", "style": "melee"},
+      "floor": "8c929c", "wall": "747a86", "light": "ffe2c8", "sun": 1.1, "surface": {"floor": "plate", "size": 1.0, "wet": 0.1, "grime": 0.55, "wall": "panels", "cap": "80868e", "lamps": ["ffb070", "ffe8c8"], "lamp_power": 1.3, "litter": [["scrap", "8a8c90", 6]]},
+      "landmarks": ["The helmet that held", "A perfect dent", "Passed, passed, passed"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
+      "by_letter": {"h": {"folk": "heavy", "style": "melee"}},
+      "site": {"law": "plates", "rule": "The heavy ones take half damage from the front. The orange mark behind them shows the weak side: hit them from there", "warning": "Slow to turn. Get behind it",
+        "gate": "1", "room": [50, 4, 17, 22], "porch": [52, 26, 4, 4], "door": [53, 31], "first_win": 251000, "score": "Jobs done",
+        "tasks": [
+          {"mark": "press", "count": 3, "color": "ff8a3c", "halls": [[22, 56, 22, 16], [49, 56, 18, 16], [71, 54, 16, 18]], "do": "Shut down the press", "got": "The press stops halfway"},
+          {"mark": "dummy", "count": 3, "color": "4fd0ff", "halls": [[6, 32, 20, 18], [6, 14, 20, 14], [30, 8, 18, 18]], "do": "Take the test record off the dummy", "got": "You have the test record"},
+          {"mark": "inspector", "count": 1, "color": "ff5a9c", "halls": [[69, 12, 17, 16], [62, 32, 24, 18]], "beat": {"tier": "elite", "look": "line inspector", "name": "The Line Inspector"}, "got": "The Line Inspector has failed"}],
+        "jobs": ["The three press halls, in the south: shut down the presses", "Crash Lab, Drop Tower and Firing Range, in the northwest: take the test records", "Final Approval, in the northeast: beat the Line Inspector"],
+        "lost": ["The presses are silent", "The tests never happened", "Nobody approves anything now"],
+        "ready": "One thing in here passed every test. The door to Zero Defects is open"}
+    },
+    "wing_review": {
+      "name": "Cold Site 12: The Review", "text": "The head office. They have watched every site you went through, and they have notes.", "theme": "Three wings, three rules you know already", "wing": 12, "plain": {"rank": 0, "pairs": "grunt"}, "ranks": [12, 13],
+      "plan": "review", "errand": "coldsite", "look": "review", "boss": "The Board", "boss_group": {"look": "board chair", "style": "melee"},
+      "floor": "94887a", "wall": "7a6e60", "light": "f6eedc", "sun": 1.1, "surface": {"floor": "tiles", "size": 1.5, "wet": 0.25, "grime": 0.05, "wall": "panels", "cap": "8a7a5a", "lamps": ["ffe8b8"], "lamp_power": 1.4, "litter": [["paper", "e8e4d8", 5]]},
+      "landmarks": ["Your file", "The chair nobody sits in", "Minutes of the last meeting"],
+      "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
+      "by_letter": {"d": {"folk": "day", "style": "melee"}, "n": {"folk": "night", "style": "melee"}},
+      "site": {"law": "review", "rule": "West: enemies near a transmitter take half damage. Middle: the light switch decides who moves. East: mind your air", "warning": "Three of them, one at a time, and no break in between",
+        "gate": "1", "room": [32, 6, 26, 22], "porch": [43, 28, 4, 4], "door": [44, 33], "first_win": 293000, "score": "Jobs done",
+        "halls": [[32, 32, 26, 16]], "shine": [true],
+        "tasks": [
+          {"mark": "radio", "count": 3, "color": "ff8a3c", "halls": [[6, 52, 22, 14], [6, 34, 22, 14], [6, 14, 22, 16]], "do": "Switch off the transmitter", "got": "The transmitter goes quiet"},
+          {"mark": "auditor", "count": 3, "color": "ffd23f", "halls": [[32, 32, 26, 16]], "beat": {"tier": "elite", "look": "night auditor", "name": "Night Auditor"}, "got": "The auditor has nothing more to say"},
+          {"mark": "records", "count": 1, "color": "4fd0ff", "halls": [[62, 14, 22, 16], [62, 34, 22, 14], [62, 52, 22, 14]], "do": "Take the first record", "got": "You have the first record. Your name is on it"}],
+        "jobs": ["Press Office and the rooms behind it, in the west: switch off the transmitters", "Night Accounting, in the middle: beat the auditors", "Old Records, in the east, under water: take the first record at the far end"],
+        "lost": ["Nobody hears the announcement", "The books are closed", "The first record is yours"],
+        "ready": "They will see you now. The door to the Board is open"}
+    },
+    "wing_minute": {
+      "name": "Cold Site 13: The Minute Before", "text": "The minute before the Blackout. Nobody in here has noticed yet.", "theme": "No fighting. Touch the shrine of your class", "wing": 13, "ranks": [13, 13], "least_rank": 0, "quiet": true,
+      "plan": "minute", "errand": "minute", "look": "minute",
+      "floor": "8a90b0", "wall": "767ea4", "light": "ffecd0", "sun": 1.15, "surface": {"floor": "tiles", "size": 2.0, "wet": 0.3, "grime": 0.0, "wall": "panels", "cap": "8a90b0", "lamps": ["ffe2a8"], "lamp_power": 1.5},
+      "landmarks": []
     },
     "wing_5": {"name": "Cold Site 15: House of Names", "wing": 15, "theme": "Tougher variants are everywhere", "mods": {"variants": 10.0}, "landmarks": ["The guest book", "Portrait, face removed", "Your own coat"], "ranks": [17, 18], "generate": {"seed": 233, "size": 30, "boss": "The Hostess"}, "text": "Everyone down here is somebody.", "look": "house", "floor": "4a3a46", "wall": "5e4a58", "light": "ffb0e0", "surface": {"floor": "planks", "grime": 0.3, "wall": "panels", "cap": "7a5c70", "rug": "7a2a48", "lamps": ["ffb070", "ff7fc0"], "litter": [["petals", "c85a7a", 8]]}},
     "wing_6": {"name": "Cold Site 20: The Bottom", "wing": 20, "theme": "Fast, and full of variants", "mods": {"speed": 1.1, "tempo": 1.08, "variants": 4.0}, "landmarks": ["The last stair", "Footprints going down", "A light switch"], "ranks": [21, 22], "generate": {"seed": 239, "size": 32, "boss": "What Turned It Off"}, "text": "There was somebody at the switch.", "look": "bottom", "floor": "303236", "wall": "42454c", "light": "e0e8ff", "surface": {"floor": "concrete", "wet": 0.7, "grime": 0.7, "wall": "concrete", "cap": "5a5e66", "lamps": ["e0e8ff"], "lamp_power": 1.0, "litter": [["rubble", "5c6068", 7]]}},

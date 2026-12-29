@@ -17,6 +17,9 @@ static func low(parent: Node3D, r: Rect2, arena: Arena, color: Color) -> bool:
 	if RoadView.look_of(arena) in RoadView.LOOKS:
 		RoadView.low(parent, r, arena)
 		return true
+	if arena.data.get("look", "") == "minute":
+		MinuteView.person(parent, r)
+		return true
 	if arena.data.get("errand", "") == "coldsite" and ColdSiteView.low(parent, r, arena):
 		return true
 	if Themes.low(parent, r, arena):

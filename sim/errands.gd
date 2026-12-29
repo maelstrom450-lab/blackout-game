@@ -51,6 +51,8 @@ static func begin(sim: Simulation) -> void:
 			Road.begin(sim)
 		"chores":
 			Chores.begin(sim)
+		"minute":
+			Minute.begin(sim)
 
 
 ## Someone joins a place where things are already going on.
@@ -172,6 +174,8 @@ static func _near(sim: Simulation, a: SimActor) -> Dictionary:
 			return Road.near(sim, a)
 		"chores":
 			return Chores.near(sim, a)
+		"minute":
+			return Minute.near(sim, a)
 	return {}
 
 
@@ -223,6 +227,8 @@ static func use(sim: Simulation, a: SimActor) -> void:
 			Road.use(sim, a, what)
 		"chores":
 			Chores.use(sim, a, what)
+		"minute":
+			Minute.use(sim, a, what)
 
 
 ## Lines for the tracker.
@@ -260,6 +266,8 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 			return Road.notes(sim, a)
 		"chores":
 			return Chores.notes(sim)
+		"minute":
+			return Minute.notes(sim, a)
 	return []
 
 
@@ -334,8 +342,8 @@ static func clue(sim: Simulation, t: SimActor) -> String:
 
 
 ## The share of a blow that gets through to someone this place protects.
-static func shielded(sim: Simulation, t: SimActor) -> float:
-	return Academy.shielded(sim, t) if kind(sim) == "academy" else Laws.shielded(sim, t) if kind(sim) == "coldsite" else 1.0
+static func shielded(sim: Simulation, t: SimActor, by: SimActor = null) -> float:
+	return Academy.shielded(sim, t) if kind(sim) == "academy" else Laws.shielded(sim, t, by) if kind(sim) == "coldsite" else 1.0
 
 
 ## Things to mark on the map: {pos, on, color}.
@@ -357,6 +365,8 @@ static func spots(sim: Simulation) -> Array[Dictionary]:
 			return Academy.spots(sim)
 		"chores":
 			return Chores.spots(sim)
+		"minute":
+			return Minute.spots(sim)
 	return []
 
 

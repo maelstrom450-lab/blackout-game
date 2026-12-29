@@ -8,13 +8,33 @@ static func rules() -> Dictionary:
 	return Errands.rules("surge")
 
 
-## Every node here, always in the same order: {pos, rank}.
+## Every node here, always in the same order: {pos, rank, number, xp}. As in the original every one has a number, and the higher it is
+## the more it pays. The numbers run around nine times the rank, and the further a node is from where you come in, the higher.
 static func spots(arena: Arena) -> Array[Dictionary]:
+	if arena.has_meta("nodes"):
+		return arena.get_meta("nodes")
 	var out: Array[Dictionary] = []
 	for d in arena.districts:
+		var part: Array[Dictionary] = []
 		for m: Dictionary in arena.marks.get("R%d" % d.rank, []):
-			out.append({"pos": m.pos, "rank": d.rank})
+			part.append({"pos": m.pos, "rank": d.rank, "number": 0, "xp": 0})
+		var order := part.duplicate()
+		order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return arena.spawn.distance_squared_to(a.pos) < arena.spawn.distance_squared_to(b.pos))
+		var sum := 0.0
+		for i in order.size():
+			@warning_ignore("integer_division")
+			order[i].number = int(d.rank) * int(rules().numbers_per_rank) - order.size() / 2 + 1 + i
+			sum += _pull(order[i].number)
+		for spot: Dictionary in order:
+			spot.xp = maxi(1, roundi(value(d.rank) * _pull(spot.number) * order.size() / sum))
+		out.append_array(part)
+	arena.set_meta("nodes", out)
 	return out
+
+
+## What the original pays for a pentagram of this number. Ours keep the differences, around the usual pay of the district.
+static func _pull(number: int) -> float:
+	return number * number / 7.0 + 9.0
 
 
 static func begin(sim: Simulation) -> void:
@@ -37,26 +57,19 @@ static func most_guards(top: int) -> int:
 	return int(rules().guards[str(top)])
 
 
-## Fills up a node's guards. One leads: an ordinary enemy of the node's own rank, or a weak one where `lead` in the rules says so. One is a helper: the weakest kind, some ranks below.
-## The third is of the tough kind, except at the first nodes, and a little below the node's rank, `below` in the rules says how far, with equal odds. The original's one
-## rank below to one above is far too much for one person against three.
+## Fills up a node's guards. The node's rank is the most any of them can have. Each one rolls for itself, with equal odds for that rank,
+## one below and two below, the same before the node is woken and after.
 static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> Array[int]:
 	var node: Dictionary = sim.place.nodes[i]
 	node.ids = node.ids.filter(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive)
 	var fresh: Array[int] = []
 	while node.ids.size() < most_guards(spot.rank) and fresh.size() < at_once:
-		var helps: bool = not int(node.get("helper", 0)) in node.ids
-		var leads: bool = not helps and not int(node.get("lead", 0)) in node.ids
-		var tiers: Array = ["grunt"] if helps else [rules().lead.get(str(spot.rank), "regular")] if leads else rules().tiers[str(spot.rank)]
-		var below := mini(int(rules().helper_below), int(spot.rank) - int(sim.arena.districts[0].rank) + 2) if helps else 0 if leads else sim.rng.randi_range(int(rules().below[str(spot.rank)][0]), int(rules().below[str(spot.rank)][1]))
+		var tiers: Array = rules().tiers[str(spot.rank)]
+		var rank := maxi(0, int(spot.rank) - sim.rng.randi_range(0, int(rules().ranks_below)))
 		var beside := Vector2.RIGHT.rotated(sim.rng.randf() * TAU) * 2.2
-		var id: int = sim._place_group(tiers[sim.rng.randi_range(0, tiers.size() - 1)], maxi(0, int(spot.rank) - below), 1, "melee", spot.pos + beside)[0]
+		var id: int = sim._place_group(tiers[sim.rng.randi_range(0, tiers.size() - 1)], rank, 1, "melee", spot.pos + beside)[0]
 		sim.find(id).patrols = false
 		node.ids.append(id)
-		if helps:
-			node.helper = id
-		elif leads:
-			node.lead = id
 		fresh.append(id)
 	return fresh
 
@@ -65,34 +78,33 @@ static func awake(sim: Simulation, by := 0) -> int:
 	return sim.place.nodes.filter(func(n: Dictionary) -> bool: return n.by != 0 and (by == 0 or n.by == by)).size()
 
 
-## XP for a node, a share of the rank it is meant for.
+## XP for the usual node of a district, a share of the rank it is meant for.
 static func value(top: int) -> int:
 	var rank := mini(top, GameData.rank_xp.size() - 2)  # the last rank has no next one, so it counts like the one before it
 	return roundi((GameData.rank_xp[rank + 1] - GameData.rank_xp[rank]) * float(rules().node_share[str(top)]))
 
 
-## The ranks of someone's best five nodes, highest first.
-static func best(sim: Simulation, a: SimActor) -> Array[int]:
-	var out: Array[int] = []
+## Someone's best five nodes, highest first.
+static func best(sim: Simulation, a: SimActor) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	var all := spots(sim.arena)
 	for i in all.size():
 		if sim.place.nodes[i].by == a.id:
-			out.append(all[i].rank)
-	out.sort()
-	out.reverse()
+			out.append(all[i])
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.xp > y.xp)
 	return out.slice(0, int(rules().best))
 
 
 static func worth(sim: Simulation, a: SimActor) -> int:
 	var sum := 0
-	for top in best(sim, a):
-		sum += value(top)
+	for spot in best(sim, a):
+		sum += int(spot.xp)
 	return sum
 
 
-## What waking the last one adds, by that node's rank.
-static func solving(top: int) -> int:
-	return value(top) * int(rules().last_node)
+## What waking the last one adds, by that very node.
+static func solving(spot: Dictionary) -> int:
+	return int(spot.xp) * int(rules().last_node)
 
 
 static func step(sim: Simulation) -> void:
@@ -124,19 +136,19 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 		if too_low(a, all[i].rank):
 			return {"text": "This node is for %s and below" % GameData.rank_names[int(all[i].rank) + int(rules().ranks_above)]}
 		var last := awake(sim) + 1 >= int(sim.place.needed)
-		return {"node": i, "text": "Wake the node: %s XP at the surge%s" % [LogFormat.xp(value(all[i].rank) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i].rank) * 10) if last else ""]}
+		return {"node": i, "text": "Wake node %d: %s XP at the surge%s" % [all[i].number, LogFormat.xp(int(all[i].xp) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i]) * 10) if last else ""]}
 	return {}
 
 
 ## How things stand, as an awake node tells it: how many are awake, what this one pays, and what is coming to you.
 static func state_text(sim: Simulation, a: SimActor, i: int) -> String:
-	var top := int(spots(sim.arena)[i].rank)
+	var spot := spots(sim.arena)[i]
 	var by: int = sim.place.nodes[i].by
 	var owner := sim.find(by)
 	var out := "Awake: %d of %d nodes, %d to go. " % [awake(sim), sim.place.needed, maxi(0, int(sim.place.needed) - awake(sim))]
 	if by == a.id:
-		var counts := awake(sim, a.id) <= int(rules().best) or top > best(sim, a)[-1]
-		out += "This one is yours: %s XP%s" % [LogFormat.xp(value(top) * 10), "" if counts else ", but only your best %d count" % int(rules().best)]
+		var counts := awake(sim, a.id) <= int(rules().best) or int(spot.xp) > int(best(sim, a)[-1].xp)
+		out += "This one is yours, node %d: %s XP%s" % [spot.number, LogFormat.xp(int(spot.xp) * 10), "" if counts else ", but only your best %d count" % int(rules().best)]
 	else:
 		out += "%s woke this one" % (owner.display_name if owner else "Someone")
 	var total := worth(sim, a)
@@ -161,14 +173,19 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 	var fresh := _guard(sim, what.node, spot)
 	for id: int in sim.place.nodes[what.node].ids:
 		sim._notice(sim.find(id), a)
-	sim._emit("node", {"actor": a.id, "node": what.node, "text": "%s a node, %d of %d" % ["You wake" if sim.place.crowd == 1 else a.display_name + " wakes", awake(sim), sim.place.needed]})
+	sim._emit("node", {"actor": a.id, "node": what.node, "text": "%s node %d, worth %s XP: %d of %d" % ["You wake" if sim.place.crowd == 1 else a.display_name + " wakes", spot.number, LogFormat.xp(int(spot.xp) * 10), awake(sim), sim.place.needed]})
 	if awake(sim) >= int(sim.place.needed):
 		for id in fresh:
 			sim.find(id).alive = false
-		_surge(sim, a, spot.rank)
+		_surge(sim, a, spot)
 
 
-static func _surge(sim: Simulation, last: SimActor, top: int) -> void:
+## Whoever is in the group of the one who set it off gets a small part of that bonus, unless the ranks are too far apart to share.
+static func mate_bonus(p: SimActor, last: SimActor, spot: Dictionary) -> int:
+	return 0 if absi(p.rank() - last.rank()) > int(GameData.num("group_ranks_apart")) else roundi(solving(spot) * float(rules().mate_share))
+
+
+static func _surge(sim: Simulation, last: SimActor, spot: Dictionary) -> void:
 	sim._emit("surge", {"actor": last.id, "text": "The Grid surges"})
 	for p in Errands.players(sim):
 		var mine := best(sim, p)
@@ -177,17 +194,17 @@ static func _surge(sim: Simulation, last: SimActor, top: int) -> void:
 			continue
 		p.opened[AmpShop.OPEN] = true
 		Quests.on_errand(sim, p, "surge")
-		if mine.is_empty():
+		var bonus := solving(spot) if p == last else mate_bonus(p, last, spot) if with_last else 0
+		if mine.is_empty() and bonus == 0:
 			continue
 		var total := worth(sim, p)
-		var bonus := solving(top) if p == last else 0
 		var amps := 0
-		for rank in mine:
-			amps += rank * int(rules().amps_node)
+		for one in mine:
+			amps += int(one.rank) * int(rules().amps_node)
 		p.amps += amps
 		var xp := roundi((total + bonus) * p.perk("xp"))
 		sim._emit("quest", {"actor": p.id, "text": "Surge: +%s XP, +%d Amps" % [LogFormat.xp(xp * 10), amps],
-			"detail": "Your best %d nodes: %d XP%s" % [mine.size(), total, "\nFor setting it off: %d XP" % bonus if bonus else ""]})
+			"detail": "\n".join(["Your best %d nodes: %d XP" % [mine.size(), total] if mine else "", ("For setting it off: %d XP" if p == last else "Your group set it off: %d XP") % bonus if bonus else ""].filter(func(s: String) -> bool: return s != ""))})
 		sim._grant_xp(p, xp * 10)
 	# Everything goes dark. Guards who strayed from their node are gone.
 	var all := spots(sim.arena)

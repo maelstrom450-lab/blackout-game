@@ -5,9 +5,9 @@ extends RefCounted
 
 const STYLES := {
 	"street": ["town", "mall", "blocks", "canal", "burnt", "yard", "tickets", "gym", "depot", "butcher", "drivein", "motel", "mile19"],
-	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam", "live", "army", "noon", "shift", "waterline"],
-	"clean": ["cleanroom", "showroom", "payroll", "spire", "vault", "archive", "den", "coldracks", "glasscore", "crypt"],
-	"old": ["baths", "theatre", "threshold", "house", "glass", "hush"],
+	"works": ["pipes", "foundry", "reactor", "substation", "docks", "bottom", "shaft", "academy", "exchange", "dam", "live", "army", "noon", "shift", "waterline", "pressure"],
+	"clean": ["cleanroom", "showroom", "payroll", "spire", "vault", "archive", "den", "coldracks", "glasscore", "crypt", "review", "quietcar", "minute"],
+	"old": ["baths", "theatre", "threshold", "house", "glass", "hush", "claims"],
 }
 const ON_TOP := {"street": ["cooler", "cooler", "hatch", "cables", "mast", "tank"], "works": ["pipes", "pipes", "fan", "valve", "tank", "cables"], "clean": ["strip", "vent", "strip", "fan", "camera"], "old": ["stones", "candles", "ivy", "stones", "urn"]}
 const AT_FOOT := {"street": ["bags", "bottles", "box", "cone", "bags", "crate", "pallet"], "works": ["barrel", "coil", "tools", "barrel", "crate", "pallet", "bucket"], "clean": ["bin", "plant", "case", "papers", "bucket"], "old": ["stones", "urn", "candles", "books", "ivy"]}

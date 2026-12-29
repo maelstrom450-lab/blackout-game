@@ -220,6 +220,32 @@
       "regular": {"name": "Drowned Clerk", "body": "person", "color": "3f7a80", "prop": "collar"},
       "elite": {"name": "Salvage Diver", "body": "brute", "color": "c08a3c", "prop": "helmet"}
     },
+    "wing_claims": {
+      "weak": {"name": "Lost Child's Coat", "body": "robe", "color": "9a8468"},
+      "regular": {"name": "Porter", "body": "person", "color": "8a6a44", "prop": "sack"},
+      "elite": {"name": "Shelf Walker", "body": "crawler", "color": "7a5c3a"},
+      "red": {"name": "Red Tag", "body": "person", "color": "d8483c", "prop": "case"},
+      "yellow": {"name": "Yellow Tag", "body": "person", "color": "d8b030", "prop": "sack"},
+      "blue": {"name": "Blue Tag", "body": "person", "color": "3f7ad0", "prop": "hat"}
+    },
+    "wing_quiet": {
+      "weak": {"name": "Sleepwalker", "body": "robe", "color": "7a86a8"},
+      "regular": {"name": "Commuter", "body": "person", "color": "56607a", "prop": "case"},
+      "elite": {"name": "Night Porter", "body": "brute", "color": "3c4668", "prop": "cap"}
+    },
+    "wing_pressure": {
+      "weak": {"name": "Test Subject", "body": "person", "color": "c8b8a0", "prop": "mask"},
+      "regular": {"name": "Quality Tester", "body": "person", "color": "a87848", "prop": "goggles"},
+      "elite": {"name": "Stress Rig", "body": "machine", "color": "8a8e96"},
+      "heavy": {"name": "Plated Tester", "body": "brute", "color": "7c828c", "prop": "helmet"}
+    },
+    "wing_review": {
+      "weak": {"name": "Press Junior", "body": "person", "color": "a89c88", "prop": "case"},
+      "regular": {"name": "Spokesperson", "body": "person", "color": "6a5a48", "prop": "collar"},
+      "elite": {"name": "Fact Checker", "body": "robe", "color": "4a4038"},
+      "day": {"name": "Day Accountant", "body": "person", "color": "d8942c", "prop": "collar"},
+      "night": {"name": "Night Accountant", "body": "robe", "color": "5a4cb0", "prop": "mask"}
+    },
     "wing_5": {
       "weak": {"name": "Uninvited Guest", "body": "person", "color": "b87898", "prop": "mask"},
       "regular": {"name": "Footman", "body": "person", "color": "4a2c40", "prop": "hat"},

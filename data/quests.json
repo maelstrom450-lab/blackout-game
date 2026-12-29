@@ -285,7 +285,7 @@
       "reward": {"xp_share": 0.2, "credits": 900, "skill": "aftershock"}
     },
     "gatekeeper": {
-      "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_3",
+      "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_review",
       "text": "This one is only for people who want to become a Paragon: to start over and learn every class's skills. For that you must beat the Gatekeeper, past the Threshold. The portal lets nothing through but credits. Bank everything you wear and carry with the Locker clerk first, and buy new gear from the trader inside. Your buffs end at his door too. He won't attack until you do, but his door shuts behind you, and you can't recall: you win, or you die. If you die anywhere in there, you wake up at home and what you bought is gone. If you win, read the terminal in his room. A Paragon keeps only credits and what is in storage. Go before you choose what you become, because afterwards it is too late.",
       "goal": {"kind": "kill", "map": "threshold", "count": 1, "tier": "boss"},
       "reward": {"xp_share": 0.2, "credits": 1500}

@@ -177,6 +177,30 @@ func is_supply() -> bool:
 	return def().has("use")
 
 
+## A chip with a dead caster's routine on it.
+func is_ghost() -> bool:
+	return def().has("casts")
+
+
+## What using it does, in one line.
+func does() -> String:
+	if is_ghost():
+		return "Casts %s at strength %d: %s" % [def().name, amount(), effect_text(def().casts, amount())]
+	return "+%d %s" % [amount(), def().use] if def().has("amount") else ""
+
+
+## What a helpful routine does at a strength.
+static func effect_text(routine: String, power: int) -> String:
+	var rule: Dictionary = GameData.routines[routine]
+	if routine == "barrier":
+		return "+%d armor value that fades as it is hit" % (floori(power * float(rule.seconds_per_power) / float(rule.seconds_per_armor)) + 1)
+	var out: Array[String] = []
+	var mods := Buff.make(routine, 0, power).mods
+	for key: String in mods:
+		out.append("+%d %s" % [mods[key], "to all attributes" if key == "attributes" else GameData.bonus_name(key).to_lower()])
+	return "%s for %d minutes" % [", ".join(out), roundi(float(rule.duration) / 60.0)]
+
+
 func is_weapon() -> bool:
 	return def().has("weapon")
 
@@ -319,6 +343,8 @@ func bonus_text() -> Array[String]:
 func price() -> int:
 	if is_chip():
 		return int(GameData.gear.chips.price) * chip_level() * chip_level()
+	if is_ghost():
+		return int(def().cost[tier])
 	var kind := "weapon" if need_skill() != "" else "armor" if def().has("armor") else "supply" if family in GameData.gear.shop.supplies else ""
 	var base: float = GameData.gear.worth[kind][tier] if kind else tier_data().price
 	return maxi(1, roundi(base * float(def().get("price", 1.0)) * pow(0.5, stage) * _rarity()))

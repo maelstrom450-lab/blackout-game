@@ -24,11 +24,15 @@ func build() -> void:
 	_slot = ItemSlot.new("", 56)
 	row.add_child(_slot)
 	_about = Ui.label(row, "", 14)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	body.add_child(grid)
 	for choice: String in GameData.gear.hone.choices:
-		var b := Ui.button(body, GameData.gear.hone.choices[choice].name, func() -> void:
+		var b := Ui.button(grid, GameData.gear.hone.choices[choice].name, func() -> void:
 			if chosen:
 				main.command(SimCommand.Type.HONE, choice, 0, chosen.id))
 		b.custom_minimum_size.y = 30
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_buttons[choice] = b
 	var top := Ui.row(body)
 	Ui.label(top, "Echo chips in your pack", 14, Color("ffd27a")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -60,7 +64,7 @@ func refresh() -> void:
 	elif able:
 		_about.text = "%s\n%d credits (you have %d)" % [chosen.title(), Trade.hone_price(chosen), p.credits]
 	else:
-		_about.text = "%s\n%s" % [chosen.title(), "Already honed" if chosen.mods.has("honed") else "Can't be honed"]
+		_about.text = "%s\n%s" % [chosen.title(), "Already honed" if chosen.mods.has("honed") else ""]
 	for choice: String in _buttons:
 		_buttons[choice].disabled = not able or p.credits < Trade.hone_price(chosen)
 	var is_chip := chosen != null and chosen.is_chip()

@@ -27,9 +27,9 @@ func refresh() -> void:
 	_key = fresh
 	for c in _list.get_children():
 		c.queue_free()
-	if npc.key == GameData.path_rules.giver and Paths.can_choose(p):
-		Ui.label(_list, "Choose what you become. This is for good.", 15, Color("ffd27a"))
-		for id in Paths.open_to(p):
+	if npc.key == GameData.path_rules.giver and Paths.can_ascend(p):
+		Ui.label(_list, "You beat the Gatekeeper. You can still start over. This is for good.", 15, Color("ffd27a"))
+		for id: String in ["paragon"]:
 			var title: String = GameData.paths[id].name if GameData.paths.has(id) else "Paragon"
 			var box := Ui.panel(_list)
 			var top := Ui.row(box)
@@ -51,10 +51,11 @@ func refresh() -> void:
 			var l := Ui.label(box, GameData.paths[id].text if GameData.paths.has(id) else GameData.path_rules.paragon_text, 13, Color("cbd6df"))
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 530
-	elif npc.key == GameData.path_rules.giver and Paths.unpromoted(p) and p.rank() >= int(GameData.path_rules.from_rank):
-		Ui.label(_list, "Beat %s, and you can choose what you become. Warden Teel has the way down." % GameData.maps[GameData.path_rules.after_wing].name, 14, Color("ffd27a"))
-	if npc.key == GameData.path_rules.giver and Paths.unpromoted(p) and p.rank() < int(GameData.path_rules.from_rank):
-		Ui.label(_list, "At %s you choose an arch class here. The Field guide shows them all, under Arch classes." % GameData.rank_names[int(GameData.path_rules.from_rank)], 13, Ui.DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	elif npc.key == GameData.path_rules.giver and Paths.unpromoted(p):
+		var way := "The shrines in Cold Site 13 are open to you: touch one of your two, and you become it. Or go for the Gatekeeper, and start over as a Paragon." if Paths.has_labs(p) else "Beat the first twelve Cold Sites, and the shrines in the thirteenth let you become an arch class. The Field guide shows them all, under Arch classes."
+		var l := Ui.label(_list, way, 13, Color("ffd27a") if Paths.has_labs(p) else Ui.DIM)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 530
 	if ids.is_empty():
 		Ui.label(_list, "Nothing for you right now. Come back at a higher rank.", 14, Ui.DIM)
 	for id in ids:

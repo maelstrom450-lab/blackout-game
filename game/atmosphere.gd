@@ -17,7 +17,7 @@ const MOODS := {
 	"exchange": {"mist": 0.08, "air": "sparks", "vents": 8}, "coldracks": {"mist": 0.2, "air": "snow", "vents": 10}, "glasscore": {"mist": 0.14, "air": "glints", "vents": 6},
 	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
 	"cleanroom": {"mist": 0.1, "air": "", "vents": 10}, "showroom": {"mist": 0.05, "air": "dust"}, "payroll": {"mist": 0.05, "air": "dust"},
-	"hush": {"mist": 0.14, "air": "dust"}, "army": {"mist": 0.09, "air": "dust", "vents": 10}, "noon": {"mist": 0.05, "air": "embers"}, "shift": {"mist": 0.07, "air": "dust", "vents": 8}, "waterline": {"mist": 0.18, "air": "bubbles", "vents": 6},
+	"hush": {"mist": 0.14, "air": "dust"}, "army": {"mist": 0.09, "air": "dust", "vents": 10}, "noon": {"mist": 0.05, "air": "embers"}, "shift": {"mist": 0.07, "air": "dust", "vents": 8}, "claims": {"mist": 0.07, "air": "dust"}, "quietcar": {"mist": 0.1, "air": "dust", "vents": 6}, "pressure": {"mist": 0.06, "air": "sparks", "vents": 8}, "review": {"mist": 0.05, "air": "dust"}, "minute": {"mist": 0.1, "air": "glints"}, "waterline": {"mist": 0.18, "air": "bubbles", "vents": 6},
 }
 const PLAIN := {"mist": 0.09, "air": "dust", "vents": 5}
 ## amount, seconds, size, gravity, how fast it scatters, color, how bright

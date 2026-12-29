@@ -63,6 +63,8 @@ func _build() -> void:
 			_exchange = ExchangeView.make(main, self)
 		"road", "chores":
 			_road = RoadView.make(main, self)
+		"minute":
+			MinuteView.make(main, self)
 
 
 # --- The Dim Blocks ----------------------------------------------------------------

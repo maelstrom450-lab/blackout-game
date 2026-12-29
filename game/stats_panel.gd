@@ -25,6 +25,7 @@ var equipment := VBoxContainer.new()  # that, and the numbers of a fight
 var _top: VBoxContainer
 var _skills: VBoxContainer
 var _xp: Label
+var _left: Label
 var _fight: Dictionary = {}  # what to its number
 var _rank: TextureRect
 var _who: Label
@@ -40,6 +41,14 @@ func _ready() -> void:
 	var who := Ui.row(self, 10)
 	_rank = Ui.rank(who, 0, -1, Color("ffd27a"), 30)
 	_who = Ui.label(who, "", 14)
+	_who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var purse := VBoxContainer.new()
+	purse.add_theme_constant_override("separation", -4)
+	who.add_child(purse)
+	_xp = Ui.label(purse, "", 24, Ui.GOLD)
+	_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_left = Ui.label(purse, "XP to spend", 12, Ui.DIM)
+	_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_top = VBoxContainer.new()
 	_top.add_theme_constant_override("separation", 0)
 	add_child(_top)
@@ -55,8 +64,7 @@ func _ready() -> void:
 	scroll.add_child(room)
 	room.add_child(_skills)
 	var foot := Ui.row(self)
-	_xp = Ui.label(foot, "", 13)
-	_xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.alignment = BoxContainer.ALIGNMENT_END
 	_reset = Ui.button(foot, "Clear", func() -> void: queued.clear())
 	update_button = Ui.button(foot, "Update", _buy)
 	equipment.add_theme_constant_override("separation", 6)
@@ -182,7 +190,9 @@ func refresh() -> void:
 		_show_button(minus, more > 0)
 		price.text = "max" if _planned.stat_base(s) >= p.stat_cap(s) else LogFormat.xp(_planned.raise_cost(s) * 10)
 		price.modulate = Color.WHITE if _affordable(s) else Ui.DIM
-	_xp.text = "XP %s" % LogFormat.xp(p.xp_free - _cost * 10)
+	_xp.text = LogFormat.xp(p.xp_free - _cost * 10)
+	_xp.modulate.a = 1.0 if p.xp_free >= 10 else 0.4
+	_left.text = "of %s XP" % LogFormat.xp(p.xp_free) if _cost else "XP to spend"
 	update_button.text = "Update  %s" % LogFormat.xp(_cost * 10) if _cost else "Update"
 	update_button.disabled = _cost == 0
 	_reset.visible = _cost > 0

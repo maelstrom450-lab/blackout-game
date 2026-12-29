@@ -1101,22 +1101,24 @@ func _check_log() -> void:
 	game.selected_id = 0
 	await wait(0.4)
 	var still: Array = boxes.call()
-	var moved := false
+	var moved := []
 	for a in game.sim.actors.filter(func(x: SimActor) -> bool: return x.alive).slice(0, 8):
 		game.selected_id = a.id
 		await wait(0.2)
-		moved = moved or boxes.call() != still
+		if not moved and boxes.call() != still:
+			moved = ["looking at " + a.display_name, boxes.call()]
 	for routine: String in ["plating", "sharpen", "overclock"]:
 		game.sim.apply_buff(p, p, routine, 20)
 	var had := p.xp_free
 	p.xp_free = 0 if had else 90000000
 	await wait(0.4)
-	moved = moved or boxes.call() != still
+	if not moved and boxes.call() != still:
+		moved = ["with %s XP to spend" % LogFormat.xp(p.xp_free), boxes.call()]
 	p.xp_free = had
 	var values := hud.gear.values
 	check(values.weapon_value[0].text == str(p.weapon_value()) and values.armor_value[0].text == str(p.armor_value()) and values.armor_value[1].text.begins_with("+"), "Equipment shows weapon and armor: %s %s, %s %s" % [values.weapon_value[0].text, values.weapon_value[1].text, values.armor_value[0].text, values.armor_value[1].text])
 	await _check_effects()
-	check(not moved, "The windows on the right stay put whoever you target %s" % ("" if not moved else str([still, boxes.call()])))
+	check(moved.is_empty(), "The windows on the right stay put whoever you target %s" % ("" if not moved else str([moved, still])))
 	if hud.windows.log.folded:
 		await click(middle(hud.windows.log._arrow))
 	await click(middle(hud.log_tabs.Combat))
@@ -1351,11 +1353,9 @@ func _check_world() -> void:
 	await tap(KEY_H)
 	await talk("smith")
 	game.player().pack.append(Item.make_chip("mastery", 2))
-	game.player().pack.append(Item.make_chip("blades", 2))
+	game.player().pack.append(Item.make_chip("barrier", 2))
 	(game.hud.service as SmithWindow).chosen = game.player().main_item()
 	await wait(0.2)
-	await press("+1 Weapon Skill")
-	check(game.player().main_item().mods.has("honed"), "The smith hones a weapon")
 	await click(middle((game.hud.service as SmithWindow)._chips[0]))
 	check(game.player().main_item().mods.has("chip"), "A chip goes into the weapon")
 	await shot("5_smith")
@@ -1500,10 +1500,13 @@ func _check_promotion() -> void:
 	game.sim.travel("station")
 	var p := game.player()
 	p.xp_total = GameData.rank_xp[14] * 10
-	p.wings["wing_3"] = true
+	p.wings["wing_review"] = true
 	p.touch()
+	game.sim.travel("wing_minute")
+	await wait(0.6)
+	p = game.player()
+	p.pos = game.sim.arena.marks[{"bruiser": "headliner", "operator": "blademaster", "breaker": "dronemaster"}[origin]][0].pos
 	await wait(0.4)
-	await talk("quests", "q")
 	await shot("9_promotion")
 	var path: String = {"bruiser": "headliner", "operator": "blademaster", "breaker": "dronemaster"}[origin]
 	check(Paths.lacking(p, path) != "", "Promotion asks for more of its main stats")
@@ -1511,7 +1514,9 @@ func _check_promotion() -> void:
 		p.attributes[need] = int(GameData.paths[path].needs[need])
 	p.touch()
 	await wait(0.3)
-	await press("Become a " + {"bruiser": "Headliner", "operator": "Blademaster", "breaker": "Dronemaster"}[origin])
+	for i in 2:
+		game.sim.send(SimCommand.make(SimCommand.Type.ERRAND, p.id))
+		await wait(0.4)
 	check(p.arch != "", "Promotion works")
 	game.sim.travel("undercity")
 	p.skills["drone"] = 40

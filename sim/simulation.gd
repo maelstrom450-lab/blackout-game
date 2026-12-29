@@ -694,7 +694,7 @@ func _look(a: SimActor, t: SimActor, dir: Vector2) -> void:
 	if want == Vector2.ZERO or a.cast_routine in ["wide", "charge"] or a.habit == "charge":
 		return
 	if a.team == 1:
-		var most := deg_to_rad(GameData.num("enemy_turn_rate")) * DT
+		var most := deg_to_rad(GameData.num("enemy_turn_rate")) * float(Fighters.habits(a).get("turns", GameData.errands.coldsite.plates.turns if a.folk.ends_with(" heavy") else 1.0)) * DT
 		a.facing = a.facing.rotated(clampf(a.facing.angle_to(want), -most, most)).normalized()
 	else:
 		a.facing = want.normalized()
@@ -975,7 +975,7 @@ func _roll_damage(t: SimActor, info: Dictionary) -> void:
 		info.taken *= float(Fighters.habits(t).guard.lets_through)
 		info.guarded = true
 	if place:
-		info.taken *= Errands.shielded(self, t)
+		info.taken *= Errands.shielded(self, t, by)
 	info.damage = Rules.mitigate(info.raw, info.armor, info.kind) * float(info.taken)
 	if info.has("at_least") and t.is_player:  # you saw it coming, so armor alone does not save you
 		info.damage = maxf(info.damage, t.health_max * float(info.at_least) * float(info.taken))
@@ -1098,8 +1098,8 @@ func _reward(p: SimActor, t: SimActor, share := 1.0, most := INF) -> void:
 	# Every place has kinds of its own, and in the Dim Blocks every rank is one. A name or a key does not make someone a new kind of enemy.
 	var kind := Folk.kind(t)
 	# Under the ward the quest is the bonus for its boss, so nobody is paid twice.
-	# A contract borrows its enemies from everywhere, so meeting one there neither pays the bonus nor uses it up.
-	var paid := arena != null and (arena.map_id == Contracts.MAP or t.tier == "boss" and arena.data.has("inside"))
+	# A contract borrows its enemies from everywhere, so meeting one there neither pays the bonus nor uses it up. The Shaft pays for each new depth instead.
+	var paid := arena != null and (arena.map_id == Contracts.MAP or Shaft.here(self) or t.tier == "boss" and arena.data.has("inside"))
 	var first := not p.known_kinds.has(kind) and tenths > 0 and not paid
 	if first:
 		p.known_kinds[kind] = true
@@ -1383,7 +1383,7 @@ func apply_mend(source: SimActor, target: SimActor, power: int) -> bool:
 
 
 ## Returns false when a stronger buff of the same kind is already on the target.
-func apply_buff(source: SimActor, target: SimActor, routine: String, power: int) -> bool:
+func apply_buff(source: SimActor, target: SimActor, routine: String, power: int, ghost := false) -> bool:
 	var limit := target.attribute_sum()
 	var used := mini(power, limit)
 	var old := target.find_buff(routine)
@@ -1392,11 +1392,21 @@ func apply_buff(source: SimActor, target: SimActor, routine: String, power: int)
 		if old.power > used and old.ticks_left > GameData.ticks(GameData.num("buff_last_part")):
 			return false
 		target.buffs.erase(old)
-	var b := Buff.make(routine, source.id, used, source.origin == "paragon")
+	var b := Buff.make(routine, source.id, used, source.origin == "paragon" and not ghost)
 	target.buffs.append(b)
 	target.touch()
 	_emit("buff", {"source_name": source.display_name, "target_name": target.display_name, "routine": routine,
 		"caster": source.id, "for": target.id, "power": used, "asked": power, "limit": limit, "mods": b.mods})
+	return true
+
+
+## A Barrier of a fixed strength, on anyone. False if theirs is stronger.
+func raise_barrier(source: SimActor, target: SimActor, power: int) -> bool:
+	var full := mini(power, target.attribute_sum()) * float(GameData.routines.barrier.seconds_per_power)
+	if target.barrier > full:
+		return false
+	target.barrier = full
+	_emit("barrier", {"caster": target.id, "name": target.display_name, "armor": target.barrier_armor(), "seconds": target.barrier})
 	return true
 
 

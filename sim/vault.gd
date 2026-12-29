@@ -65,5 +65,7 @@ static func open(sim: Simulation, a: SimActor) -> void:
 	var skills: Array = GameData.gear.chips.skills
 	@warning_ignore("integer_division")
 	var items: Array[Item] = [best, Gear.roll_good(sim.rng, tier), Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + tier / 2), Item.make("med_gel", tier)]
+	if sim.rng.randf() < float(rules.ghost_chance):
+		items.append(Gear.make_ghost(sim.rng, int(sim.arena.data.ranks[1])))
 	Gear.place(sim, v.pos, "Vault", items)
 	Explore._pay(sim, a, rules, "The vault of %s is open" % sim.arena.data.name)

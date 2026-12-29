@@ -10,7 +10,7 @@ const MOODS := {
 	"drains": "tunnel", "shaft": "tunnel", "canalblocks": "tunnel", "burntblocks": "street", "liveblocks": "works", "baths": "tunnel", "crypt": "tunnel", "exchange1": "hall", "exchange2": "works", "exchange3": "tunnel",
 	"longroad": "street", "drivein": "hall", "motel": "street", "farm": "works", "mile19": "works", "dam": "tunnel",
 	"foundry": "works", "docks": "works", "reactor": "works", "substation": "works", "maildepot": "works",
-	"wing_1": "lab", "wing_2": "hall", "wing_3": "lab", "wing_4": "hall", "wing_army": "works", "wing_noon": "works", "wing_shift": "works", "wing_waterline": "tunnel", "glasshouse": "lab", "butchershall": "lab",
+	"wing_1": "lab", "wing_2": "hall", "wing_3": "lab", "wing_4": "hall", "wing_army": "works", "wing_noon": "works", "wing_shift": "works", "wing_waterline": "tunnel", "wing_claims": "hall", "wing_quiet": "works", "wing_pressure": "works", "wing_review": "hall", "wing_minute": "hall", "glasshouse": "lab", "butchershall": "lab",
 	"archive": "hall", "dreamden": "lab", "academy": "hall", "tickethall": "hall", "oldgym": "hall",
 }  # anywhere else is "deep"
 const MOOD_LEVEL := -15.0

@@ -763,6 +763,155 @@ func _named(a: SimActor, color: Color) -> void:
 					s.bar(Vector3(0, 0, -1.12), Vector3(side * 0.3, 0, -0.9), 0.055, STEEL.darkened(0.3), "metal").bar(Vector3(side * 0.3, 0, -0.9), Vector3(side * 0.36, 0, -0.68), 0.06, STEEL.darkened(0.2), "metal", 0.0, 0.01)
 			else:
 				_blade(0.95, 0.09, Color("9fe8ff"), 1.0)
+		"unclaimed red", "unclaimed yellow", "unclaimed blue":  # everything anyone ever left behind, worn at once
+			var bright := Color({"unclaimed red": "ff5a4a", "unclaimed yellow": "ffd23f", "unclaimed blue": "4fa8ff"}[a.look])
+			w = 1.4
+			_frame(Color("6a5844"), Color("3a3028"), 1.35, 1.12)
+			_arm(1.0, "sleeve", Color("7a4438"), bright, 1.45)
+			_arm(-1.0, "sleeve", Color("3f5a78"), bright, 1.45)
+			_head("none", DARK)
+			_hood(Color("5a4a3a"), bright)
+			_eyes(bright, 5.0)
+			_skirt(Color("5a4634"), 0.85, 50.0, bright)
+			_collar(Color("8a6a48"), bright)
+			_cape(Color("4a3c30"), Color("9a7c54"), 1.0)
+			_belt(LEATHER, bright, 5)
+			for i in 9:  # tags on strings, all of them his color today
+				var x := (i - 4) * 0.075
+				var low := 0.12 + (i * 7 % 5) * 0.07
+				s.on("torso").bar(Vector3(x, 0.5, -0.2), Vector3(x, low + 0.1, -0.25), 0.006, Color("e8e0c8"), "cloth").block(Vector3(0.065, 0.1, 0.015), Vector3(x, low + 0.04, -0.26), bright, "cloth", 1.6)
+			for i in 4:  # hats, one on the other
+				s.on("head").tube([[0.0, 0.19 - i * 0.02, 0.2 - i * 0.02], [0.02, 0.19 - i * 0.02, 0.2 - i * 0.02], [0.03, 0.11, 0.12], [0.11, 0.1, 0.11]], [Color("2a2420"), Color("7a3a30"), Color("38507a"), Color("8a7a50")][i], "cloth", 0.0, Transform3D(Basis(Vector3(0, 0, 1), sin(i * 2.0) * 0.1), Vector3(0, 0.33 + i * 0.095, 0)))
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.2), Vector3(0, 0, -1.2), 0.02, STEEL, "chrome").bar(Vector3(0, 0, -0.35), Vector3(0, 0, -1.05), 0.1, Color("20242c"), "cloth", 0.0, 0.025).hoop(0.06, 0.018, Vector3(0, -0.05, 0.22), Color("6a4028"), "leather")
+		"claims clerk", "head of claims":
+			var head := a.look == "head of claims"
+			w = 1.3 if head else 1.12
+			_uniform(Color("6a4a30") if head else Color("8a7a5a"), Color("ff5a9c") if head else Color("ff8a3c"), w)
+			_head("bald" if head else "short", Color("6a6058"))
+			_goggles(Color("ff5a9c") if head else Color("ff8a3c"))
+			_tie(Color("8a2838"))
+			_prop("cap", Color("4a3828"))
+			_belt(LEATHER, Color("c8a040"), 4)
+			for i in 6:  # a book of claims under the arm, or a fan of them
+				s.on("fore_l").block(Vector3(0.02, 0.26, 0.2), Vector3(-0.07 - i * 0.022, -0.2, 0.0), Color("f0e6c8") if i % 2 else Color("d8b070"), "cloth")
+			if head:
+				_pad(1.0, Color("c8a040"), 1.2, Color("ff5a9c"))
+				_pad(-1.0, Color("c8a040"), 1.2, Color("ff5a9c"))
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.1), Vector3(0, 0, -0.5), 0.035, Color("6a4028"), "leather").block(Vector3(0.22, 0.14, 0.12), Vector3(0, 0, -0.56), Color("c8a040"), "chrome", 0.2)
+		"conductor":  # nobody ever saw his face, only the lantern
+			var bright := Color("ffe08a")
+			w = 1.28
+			_frame(Color("202a4a"), Color("161c30"), 1.22, 1.2)
+			_arm(1.0, "sleeve", Color("202a4a"), bright, 1.25)
+			_arm(-1.0, "sleeve", Color("202a4a"), bright, 1.25)
+			_head("none", DARK)
+			_mask(Color("14161e"), bright)
+			_eyes(bright, 6.0)
+			_prop("cap", Color("2a3866"))
+			_collar(Color("2a3866"), Color("d8b050"))
+			_skirt(Color("202a4a"), 0.95, 44.0, Color("d8b050"))
+			_cape(Color("161c30"), Color("d8b050"), 1.15)
+			_pad(1.0, Color("d8b050"), 1.05, bright)
+			_pad(-1.0, Color("d8b050"), 1.05, bright)
+			for i in 8:
+				s.on("torso").block(Vector3(0.035, 0.035, 0.02), Vector3(-0.08 if i % 2 else 0.08, 0.14 + i / 2 * 0.1, -0.205), Color("e8c060"), "chrome", 0.4)
+			s.on("torso").bar(Vector3(0.1, 0.3, -0.21), Vector3(0.2, 0.14, -0.21), 0.01, Color("e8c060"), "chrome", 0.3)
+			s.on("fore_l").tube([[-0.62, 0.05, 0.05], [-0.58, 0.1, 0.1], [-0.36, 0.1, 0.1], [-0.3, 0.04, 0.04]], bright, "metal", 5.0).hoop(0.08, 0.012, Vector3(0, -0.28, 0), Color("d8b050"), "chrome", 0.0, Vector3(90, 0, 0))
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.2), Vector3(0, 0, -1.15), 0.03, Color("2a2420"), "leather").bar(Vector3(0, 0, -1.0), Vector3(0, 0, -1.22), 0.06, Color("d8b050"), "chrome", 0.3)
+			s.block(Vector3(0.02, 0.3, 0.34), Vector3(0, -0.16, -0.78), Color("d84838"), "cloth", 1.2)
+		"fare dodger", "head waiter":
+			var waiter := a.look == "head waiter"
+			var bright := Color("ff5a9c") if waiter else Color("ff8a3c")
+			w = 1.25 if waiter else 1.12
+			_frame(Color("f0ece0") if waiter else Color("7a5a3a"), Color("1c1c24"), w, 1.06)
+			_arm(1.0, "sleeve", Color("1c1c24") if waiter else Color("7a5a3a"), bright, w)
+			_arm(-1.0, "sleeve" if waiter else "chrome", Color("1c1c24") if waiter else CHROME, bright, w)
+			_head("short" if waiter else "mohawk", Color("1a1a1e") if waiter else Color("ff8a3c"))
+			if waiter:
+				_eyes(bright, 4.0)
+				_collar(Color("1c1c24"), bright)
+				_tie(Color("1c1c24"))
+				_prop("apron", bright)
+				s.on("hand_l", Vector3.ZERO).tube([[0.0, 0.3, 0.3], [0.02, 0.32, 0.32], [0.03, 0.2, 0.2], [0.16, 0.12, 0.12], [0.2, 0.03, 0.03]], Color("d8dce4"), "chrome", 0.15, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0)))
+				s.on("main", Vector3.ZERO)
+				_blade(0.7, 0.07, Color("e8ecf0"), 0.5)
+			else:
+				_goggles(bright)
+				_belt(LEATHER, bright, 3)
+				s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.15), Vector3(0, 0, -0.95), 0.02, STEEL, "chrome").bar(Vector3(0, 0, -0.25), Vector3(0, 0, -0.85), 0.08, Color("3a2a4a"), "cloth", 0.0, 0.02)
+		"zero defects":  # every plate that ever passed
+			var bright := Color("ff8a3c")
+			w = 1.75
+			_frame(Color("6a7078"), Color("3a3e46"), 1.7, 1.14)
+			for side: float in [-1.0, 1.0]:
+				_arm(side, "suit", Color("80868e"), bright, 1.9)
+				_pad(side, Color("a0a6ae"), 1.9, bright)
+				s.on("shin_r" if side > 0.0 else "shin_l").block(Vector3(0.28, 0.42, 0.26), Vector3(0, -0.24, -0.03), Color("8a9098"), "metal").block(Vector3(0.3, 0.12, 0.42), Vector3(0, -0.47, -0.05), Color("565c66"), "metal")
+				s.on("fore_r" if side > 0.0 else "fore_l").block(Vector3(0.28, 0.34, 0.28), Vector3(0, -0.18, 0), Color("9aa0a8"), "metal").block(Vector3(0.3, 0.05, 0.3), Vector3(0, -0.05, 0), bright, "metal", 1.2)
+			_head("none", DARK)
+			_helmet(Color("a0a6ae"), bright)
+			_chest(Color("9aa0a8"), bright, false)
+			for i in 3:
+				s.on("torso").block(Vector3(0.72 - i * 0.1, 0.17, 0.1), Vector3(0, 0.5 - i * 0.17, -0.26 + i * 0.02), Color("b0b6be").darkened(i * 0.08), "metal")
+			for i in 3:  # stamped: passed, passed, passed
+				s.block(Vector3(0.09, 0.09, 0.02), Vector3(-0.2 + i * 0.2, 0.5, -0.32), Color("5dff9a"), "metal", 2.0)
+			s.block(Vector3(0.62, 0.6, 0.1), Vector3(0, 0.34, 0.27), Color("6a7078"), "metal")
+			for crack: Array in [[Vector3(-0.2, 0.6, 0.33), Vector3(0.02, 0.42, 0.33)], [Vector3(0.02, 0.42, 0.33), Vector3(-0.1, 0.12, 0.33)], [Vector3(0.02, 0.42, 0.33), Vector3(0.24, 0.3, 0.33)]]:
+				s.bar(crack[0], crack[1], 0.03, bright, "metal", 6.0)
+			_belt(LEATHER, bright, 4)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.25), Vector3(0, 0, -0.9), 0.05, STEEL, "metal").block(Vector3(0.36, 0.36, 0.5), Vector3(0, 0, -1.0), Color("80868e"), "metal").block(Vector3(0.38, 0.38, 0.06), Vector3(0, 0, -1.26), bright, "metal", 1.8)
+		"line inspector":
+			var bright := Color("ff5a9c")
+			w = 1.3
+			_frame(Color("d8dce0"), Color("3a4048"), 1.25, 1.06)
+			_arm(1.0, "suit", Color("8a9098"), bright, 1.4)
+			_arm(-1.0, "sleeve", Color("d8dce0"), bright, 1.3)
+			_head("bald", DARK)
+			_visor(bright)
+			_prop("helmet", bright)
+			_chest(Color("8a9098"), bright, true)
+			_skirt(Color("d8dce0"), 0.6, 70.0, bright)
+			_belt(LEATHER, bright, 4)
+			s.on("fore_l").block(Vector3(0.03, 0.34, 0.26), Vector3(-0.1, -0.24, 0), Color("6b5038"), "leather").block(Vector3(0.02, 0.28, 0.2), Vector3(-0.125, -0.24, 0), Color("f4f0e0"), "cloth", 0.3)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.15), Vector3(0, 0, -0.85), 0.035, Color("6a4028"), "leather").bar(Vector3(0, 0.2, -0.85), Vector3(0, -0.2, -0.85), 0.085, STEEL, "chrome")
+		"board chair", "board treasurer", "board founder":
+			var seat := ["board chair", "board treasurer", "board founder"].find(a.look)
+			var bright: Color = [Color("ffd23f"), Color("5dff9a"), Color("ff5a4a")][seat]
+			var cloth: Color = [Color("2a2e3a"), Color("28403a"), Color("4a2028")][seat]
+			w = [1.3, 1.1, 1.4][seat]
+			skin = [Color("c89a7a"), Color("8a5a40"), Color("b8b0a8")][seat]
+			_frame(cloth, cloth.darkened(0.4), w, [1.08, 1.14, 1.1][seat])
+			_arm(1.0, "sleeve", cloth, bright, w)
+			_arm(-1.0, "chrome" if seat == 2 else "sleeve", CHROME if seat == 2 else cloth, bright, w)
+			_head(["bald", "bun", "long"][seat], [DARK, Color("e8e4e0"), Color("d8d4cc")][seat])
+			_eyes(bright, 4.5)
+			_collar(cloth.darkened(0.25), bright)
+			_tie(bright.darkened(0.3))
+			_chest(cloth.lightened(0.15), bright, true)
+			_skirt(cloth, [0.5, 0.95, 0.8][seat], [70.0, 40.0, 50.0][seat], bright)
+			for side: float in [-1.0, 1.0]:
+				_pad(side, Color("c8a040"), [1.15, 0.9, 1.4][seat], bright)
+			if seat == 2:
+				_cape(Color("2a1418"), Color("c8a040"), 1.15)
+			for i in 9:  # a chain of office
+				var t := (i - 4) / 4.0
+				s.on("torso").ball(Vector3(0.035, 0.035, 0.025), Vector3(t * 0.24, 0.32 + t * t * 0.26, -0.25), Color("e8c050"), "chrome", 0.5)
+			if seat == 1:  # her pen
+				s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.2), Vector3(0, 0, -0.75), 0.05, Color("1c2a28"), "chrome").bar(Vector3(0, 0, -0.75), Vector3(0, 0, -1.0), 0.05, Color("e8c050"), "chrome", 0.8, 0.005)
+			else:  # a gavel that closes any meeting
+				s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.2), Vector3(0, 0, -1.0), 0.035, Color("6a3a24"), "leather").bar(Vector3(0, 0.26, -1.0), Vector3(0, -0.26, -1.0), 0.13, Color("7a4428"), "leather")
+				for y: float in [-0.2, 0.2]:
+					s.hoop(0.135, 0.02, Vector3(0, y, -1.0), Color("e8c050"), "chrome", 0.5)
+		"night auditor":
+			var bright := Color("ffd23f")
+			w = 1.15
+			_uniform(Color("3a3448"), bright, w)
+			_head("short", Color("8a8a90"))
+			_goggles(bright)
+			_tie(Color("a02838"))
+			_belt(LEATHER, bright, 3)
+			s.on("head").block(Vector3(0.3, 0.02, 0.2), Vector3(0, 0.27, -0.13), Color("3a8a5a"), "chrome", 0.5)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.1), Vector3(0, 0, -0.8), 0.04, Color("c83838"), "leather").bar(Vector3(0, 0, -0.8), Vector3(0, 0, -0.95), 0.04, Color("f0d8a8"), "leather", 0.0, 0.004)
 		"target dummy":  # plywood and padding, with a target on the chest
 			_mannequin(Color("c8a070"))
 			for ring: Array in [[0.2, Color("e8e4dc")], [0.13, Color("c8322c")], [0.06, Color("e8e4dc")]]:
@@ -958,7 +1107,7 @@ func _neighbor(key: String, color: Color) -> void:
 			_prop("belt" if key == "orrin" else "towel", coat)
 			if key == "dov":
 				s.on("torso").block(Vector3(0.18, 0.5, 0.36), Vector3(-0.2, 0.42, 0), Color("f4f8f8"))
-		"maren", "teodor", "trader":
+		"maren", "teodor", "trader", "medium":
 			_robe(coat, "")
 			if key == "teodor":
 				_goggles(neon)

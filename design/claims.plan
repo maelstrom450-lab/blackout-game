@@ -1,0 +1,128 @@
+# Everybody here wears a claim tag. Beat one, and everyone with the same color glows and takes more damage. Three jobs, any order.
+zone Cold Site 9: Lost and Found
+named Captain
+ranks 11 11
+scale 17
+size 84 74
+mark K1 D e0c22e Door to the boss, opens after the three jobs
+mark clerk C ff8a3c Clerk to beat
+mark locker L 4fd0ff Locker to empty, with guards
+mark head H c0307a The Head of Claims
+mark note N 5f6a76 Note to read
+paint = 8f7a52 Shelves and conveyor belts, you can see over them
+paint x a07a45 Heaps of lost things
+name B The Unclaimed
+room 36 66 12 7 Drop-Off Counter
+hall 40 62 4 4
+room 28 48 28 14 Sorting Hall
+hall 24 53 4 3
+room 4 46 20 16 Umbrella Hall
+hall 10 42 4 4
+room 4 26 18 16 Lost Luggage
+hall 10 22 4 4
+room 4 8 18 14 Pending Claims
+hall 22 12 6 3
+hall 56 53 4 3
+room 60 46 20 16 Winter Coats
+hall 70 42 4 4
+room 62 26 18 16 Left on the Train
+hall 70 22 4 4
+room 62 8 18 14 Never Asked For
+hall 56 12 6 3
+room 28 4 28 14 Office of the Head of Claims
+fill . 22 36 7 3
+fill . 28 36 3 12
+short S 22 36 1 3 21 37
+fill . 55 36 7 3
+fill . 53 36 3 12
+short S 61 36 1 3 62 37
+hall 40 42 4 6
+gate 1 40 44 4 1
+room 32 24 20 18 The Vault of Things
+fill = 32 52 8 1
+fill = 44 52 8 1
+fill = 32 57 8 1
+fill = 44 57 8 1
+fill = 7 50 1 8
+fill = 11 50 1 8
+fill = 16 50 1 8
+fill = 20 50 1 8
+fill x 6 29 3 2
+fill x 13 33 3 2
+fill x 7 37 3 2
+fill x 17 28 2 3
+fill = 7 11 1 8
+fill = 18 11 1 8
+fill = 63 50 1 8
+fill = 67 50 1 8
+fill = 72 50 1 8
+fill = 76 50 1 8
+fill x 65 29 3 2
+fill x 73 33 3 2
+fill x 66 37 3 2
+fill = 65 11 1 8
+fill = 76 11 1 8
+fill = 32 8 6 1
+fill = 46 8 6 1
+fill = 32 13 6 1
+fill = 46 13 6 1
+fill x 34 26 2 2
+fill x 48 26 2 2
+fill x 34 38 2 2
+fill x 48 38 2 2
+put @ 42 70
+put K1 38 49
+put clerk 14 59 12 28 12 15
+put locker 69 59 78 28 71 10
+put head 42 6
+put note 38 69 30 59 22 48 5 40 20 20 62 60 79 40 63 20 30 16 50 60
+put C 5 9 78 60 63 27 54 5
+put L 21 60 78 9 30 6
+enemy y1 46 55 regular 10 1
+enemy b2 42 56 regular 10 1
+enemy r3 30 51 regular 10 1
+enemy y4 37 54 regular 10 1
+enemy b5 49 50 regular 10 1
+enemy r6 6 51 regular 10 1
+enemy y7 12 48 regular 10 1
+enemy b8 18 58 regular 10 1
+enemy r9 5 55 regular 10 1
+enemy y10 13 56 regular 10 1
+enemy b11 17 53 regular 10 1
+enemy r12 7 60 regular 10 1
+enemy y13 20 33 regular 10 1
+enemy b14 6 35 regular 10 1
+enemy r15 5 31 regular 10 1
+enemy y16 12 36 regular 10 1
+enemy b17 13 40 regular 10 1
+enemy r18 10 32 regular 10 1
+enemy y19 8 12 regular 10 1
+enemy b20 15 14 regular 10 1
+enemy r21 10 17 regular 10 1
+enemy y22 20 11 regular 10 1
+enemy b23 19 16 regular 10 1
+enemy r24 74 55 regular 10 1
+enemy y25 61 57 regular 10 1
+enemy b26 61 47 regular 10 1
+enemy r27 64 50 regular 10 1
+enemy y28 71 50 regular 10 1
+enemy b29 78 47 regular 10 1
+enemy r30 67 47 regular 10 1
+enemy y31 66 36 regular 10 1
+enemy b32 75 37 regular 10 1
+enemy r33 71 30 regular 10 1
+enemy y34 65 40 regular 10 1
+enemy b35 71 40 regular 10 1
+enemy r36 67 27 regular 10 1
+enemy y37 68 20 regular 10 1
+enemy b38 63 14 regular 10 1
+enemy r39 78 18 regular 10 1
+enemy y40 67 13 regular 10 1
+enemy b41 71 15 regular 10 1
+enemy r42 45 11 regular 10 1
+enemy y43 54 10 regular 10 1
+enemy b44 46 15 regular 10 1
+enemy r45 30 11 regular 10 1
+enemy y46 49 10 regular 10 1
+enemy b47 39 8 regular 10 1
+enemy B 42 31 boss 11 1

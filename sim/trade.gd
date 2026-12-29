@@ -3,16 +3,20 @@ extends RefCounted
 ## Shop, storage and smith. Each needs its person within reach.
 
 
+## Where you can buy and sell.
+const COUNTERS: Array[String] = ["shop", "medium"]
+
+
 static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
 	match c.type:
 		SimCommand.Type.BUY:
-			if _with(sim, a, "shop"):
+			if _with(sim, a, COUNTERS):
 				buy(sim, a, c.key, c.amount)
 		SimCommand.Type.SELL:
-			if _with(sim, a, "shop"):
+			if _with(sim, a, COUNTERS):
 				sell(sim, a, a.find_item(c.amount), c.key == "all")
 		SimCommand.Type.SELL_WORSE:
-			if _with(sim, a, "shop"):
+			if _with(sim, a, COUNTERS):
 				for item in worse(a):
 					sell(sim, a, item)
 		SimCommand.Type.STORE:
@@ -45,9 +49,9 @@ static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
 	return true
 
 
-static func _with(sim: Simulation, a: SimActor, role: String) -> bool:
+static func _with(sim: Simulation, a: SimActor, role: Variant) -> bool:
 	var who := sim.arena.near(sim.arena.npcs, a.pos) if sim.arena else {}
-	if who.is_empty() or who.role != role:
+	if who.is_empty() or not (who.role in role if role is Array else who.role == role):
 		sim._reject(a, "Nobody here can help with that")
 		return false
 	return true
@@ -76,6 +80,8 @@ static func sell_price(item: Item, a: SimActor) -> int:
 ## Fresh stock always on offer: supplies up to your rank, and gear up to one tier past what you can use,
 ## so there is always something to train for. Nothing for skills you can't learn.
 static func stock(a: SimActor, arena: Arena = null) -> Array[Item]:
+	if arena and arena.near(arena.npcs, a.pos).get("role", "") == "medium":
+		return ghosts()
 	var best := int(arena.data.trader.tier_max) if arena and arena.data.has("trader") else int(GameData.gear.shop.gear_tier_max)
 	var out: Array[Item] = []
 	@warning_ignore("integer_division")
@@ -92,6 +98,17 @@ static func stock(a: SimActor, arena: Arena = null) -> Array[Item]:
 			out.append(item)
 			if a.cannot_use(item) != "":
 				break
+	return out
+
+
+## What the Medium sells: every chip whole, with all its uses.
+static func ghosts() -> Array[Item]:
+	var out: Array[Item] = []
+	for family: String in GameData.gear.shop.ghosts:
+		for tier in int(GameData.gear.shop.ghost_tier_max) + 1:
+			var item := Item.make(family, tier)
+			item.count = int(item.def().uses)
+			out.append(item)
 	return out
 
 
@@ -113,10 +130,11 @@ static func buy(sim: Simulation, a: SimActor, key: String, item_id: int) -> void
 				price = buy_price(fresh, a, sim.arena)
 				# As many as you can pay for and carry.
 				if fresh.stacks():
+					var lot := int(fresh.def().get("uses", 1))
 					@warning_ignore("integer_division")
-					fresh.count = clampi(a.credits / price, 1, count)
-					while fresh.count > 1 and not Gear.fits(a, fresh):
-						fresh.count -= 1
+					fresh.count = lot * clampi(a.credits / (price * lot), 1, clampi(count, 1, Item.stack_size() / lot))
+					while fresh.count > lot and not Gear.fits(a, fresh):
+						fresh.count -= lot
 					price *= fresh.count
 	if item == null:
 		sim._reject(a, "That is no longer for sale")
@@ -224,6 +242,8 @@ static func chip_blocked(chip: Item, gear: Item) -> String:
 		return "Echo Chips only go into gear"
 	if gear.is_fixed():
 		return "Nothing can be added to a %s" % gear.title()
+	if not chip.chip_skill() in GameData.gear.chips.skills:
+		return "%s chips no longer work. Tune it to another skill, for free" % GameData.bonus_name(chip.chip_skill())
 	if gear.mods.has("chip"):
 		return "%s already holds a chip" % gear.title()
 	if chip.chip_level() > gear.chip_limit():
@@ -273,6 +293,8 @@ static func merge_all(sim: Simulation, a: SimActor) -> void:
 
 
 static func tune_price(chip: Item) -> int:
+	if not chip.chip_skill() in GameData.gear.chips.skills:
+		return 0
 	return int(GameData.gear.chips.tune_price) * chip.chip_level() * chip.chip_level()
 
 
@@ -295,7 +317,7 @@ static func hone_price(item: Item) -> int:
 
 ## Each weapon, shield, gun or armor piece can be honed once.
 static func can_hone(item: Item) -> bool:
-	return item.can_wear_out() and not item.is_fixed() and not item.mods.has("honed")
+	return not GameData.gear.hone.choices.is_empty() and item.can_wear_out() and not item.is_fixed() and not item.mods.has("honed")
 
 
 static func hone(sim: Simulation, a: SimActor, item_id: int, choice: String) -> void:

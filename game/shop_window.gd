@@ -7,6 +7,7 @@ const SHELVES := {
 	"Weapons": {"greatblade": "Two-hand", "blade": "One-hand", "knife": "Knife", "gun": "Jack"},
 	"Armor": {"helmet": "Head", "vest": "Body", "bracers": "Arms", "cloak": "Back", "boots": "Feet", "shield": "Shield"},
 	"Weave armor: less armor, but it helps Barrier and Plating": {"hood": "Head", "coat": "Body", "gloves": "Arms", "mantle": "Back", "shoes": "Feet"},
+	"Ghosts: three uses each, on you or on the friend you have targeted": {"ghost_plating": "Plating", "ghost_sharpen": "Sharpen", "ghost_overclock": "Overclock", "ghost_barrier": "Barrier"},
 	"Supplies": {"med_gel": "Med Gel", "charge_cell": "Cell", "vial": "Empty Vial"}}
 
 var offers: Array[ItemSlot] = []  # everything for sale now, in the order you see it
@@ -61,7 +62,7 @@ func refresh() -> void:
 			name_.custom_minimum_size.x = 65
 			name_.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			for item in stock.filter(func(i: Item) -> bool: return i.family == family):
-				_offer(line, item, Trade.buy_price(item, p, main.sim.arena), "%s %d" % [item.family, item.tier], 0)
+				_offer(line, item, Trade.buy_price(item, p, main.sim.arena) * item.count, "%s %d" % [item.family, item.tier], 0)
 	if main.sim.resale.is_empty():
 		return
 	StatsPanel.heading(_shelves, "Buy back: what you sold costs what you got for it, until you leave")
@@ -96,7 +97,7 @@ static func facts(item: Item) -> String:
 	if item.blast_value():
 		out.append("Spike +%d" % item.blast_value())
 	if item.is_supply() and item.def().has("amount"):
-		out.append("+%d %s" % [item.amount(), str(item.def().use).capitalize()])
+		out.append(item.does())
 	out.append_array(item.bonus_text())
 	if item.stage:
 		out.append(str(item.condition().name).to_lower())
@@ -105,7 +106,8 @@ static func facts(item: Item) -> String:
 
 func describe(item: Item, price: int) -> String:
 	var p := main.player()
-	var text := "%s\n%d credits (you have %d). Click to buy%s." % [facts(item), price, p.credits, ", Shift+click for %d" % Item.stack_size() if item.stacks() and item.count == 1 else ""]
+	var lot := int(item.def().get("uses", 1))
+	var text := "%s\n%d credits (you have %d). Click to buy%s." % [facts(item), price, p.credits, ", Shift+click for %d" % (Item.stack_size() / lot * lot) if item.stacks() and item.count == lot else ""]
 	if item.slots().is_empty():
 		return text
 	var needs := Compare.requirement_lines(p, item)

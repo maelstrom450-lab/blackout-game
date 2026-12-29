@@ -4,7 +4,7 @@
       ["Follow the quests", "Someone with a ! has work for you, and a ? means you can hand something in. L opens the quest log. Its second tab lists every quest in a good order. Press Track and the arrow under the map leads the way."],
       ["Quests teach skills", "Mend, Repair, Recall, Resistance, Overclock and most class moves are taught by someone in the ward. If a skill is missing from your list, look under Your skills in this guide."],
       ["Light the beacons", "Beacons are tall posts with a blue stone on top and blue rings running over the ground around them. Walk up to one and it pays XP, credits and luck, once. Every quest area has one, hidden or at the far end. The map (M) shows how many are left."],
-      ["First kills", "The first time you beat each kind of enemy pays 25 times its usual XP. Weak and strong ones from the same place are one kind, and contracts pay no such bonus. A new place is worth a visit for that alone."]
+      ["First kills", "The first time you beat each kind of enemy pays 25 times its usual XP. Weak and strong ones from the same place are one kind, and contracts and the Shaft pay no such bonus. A new place is worth a visit for that alone."]
     ]},
     {"name": "Fighting", "text": [
       ["Targets", "The first click only looks at someone. The second starts the fight, and it goes on by itself. Walk away to stop."],
@@ -33,6 +33,7 @@
       ["Your Drone", "While it is out it has a window of its own. Attack, Follow, Wait and Away are orders. Defend, Assist and Passive say when it fights by itself. Let it draw enemies when you are alone, and turn that off when a friend holds the front. A Dronemaster can also have it guard a friend, send it to a spot, shield someone and call it back when hurt."],
       ["Spells can fail", "One spell in twenty fails, and a Drone twice as often. You lose the Charge, but you can cast again at once, so don't wait with Mend until the last second. Slow, Curse and Toxin roll against the target's Resistance instead. The Combat log tells you what was resisted. Moves that cost endurance never fail."],
       ["Med Gels", "Red Glowcaps heal a little. Put one in an Empty Vial, 4 credits, and it becomes a Med Gel. Ten of a kind share one slot."],
+      ["Ghosts", "The Medium in town sells spells in a cartridge: Plating, Sharpen, Overclock or Barrier, three uses each. They work on you or on the friend you have targeted, whatever your class. A Whisper is weak, an Echo stronger. Hauntings are never for sale: Cold Site bosses and the Vaults have them. Very rarely an ordinary enemy drops one, an Echo from Master Sergeant and a Haunting from Captain. A Ghost never adds to a spell you already have: a stronger one replaces it, a weaker one fails."],
       ["Repair", "Gear wears out and breaks for good. Learn Repair from Tinker Brask and use it whenever you stand still. Militia gear needs a total of 20, Corporate 32, Military 45, Prototype 63. Overclock counts."],
       ["Dying", "Free below Staff Sergeant. After that it costs some XP, but never a rank. Most of the time that XP waits where you died: walk back and pick it up. Die again first, and it is gone."],
       ["Luck", "From 100 luck on, a blow that would kill you sometimes sends you home with half your health instead. Beacons and quests give luck."],
@@ -49,8 +50,10 @@
       ["The Cold Rift", "The tear in the air on the market square, right outside the station, always takes you to your next site. Warden Teel's One surge wakes it. Beat a site's boss and it counts as complete: a few seconds later you are back at the station."],
       ["Three jobs", "Do them in any order. Finished ones stay finished, even if you die or leave. Dying sends you to the start of the site. After all three, the boss's room opens."],
       ["Read the notes", "Sheets on glowing stands tell you how a place works: one by the entrance, one for each job, one by the boss's door. They stay in your journal (J)."],
-      ["From Cold Site 4 on", "Each site has one rule of its own. You read it at the entrance and it stays under To do. The map marks all three jobs from the start, and every target once you are there."],
-      ["The five new sites", "4 The Hush and 5 Standing Army are for a Sergeant Major, 6 High Noon and 7 Double Shift for a Second Lieutenant, 8 The Waterline for a First Lieutenant."],
+      ["One rule each", "Each site has one rule of its own. You read it at the entrance and it stays under To do, next to what is left of each job. The map marks where the jobs are from the start. In Payroll and in the crowd at the Showroom you have to find the right one yourself."],
+      ["Sites 4 to 8", "4 The Hush and 5 Standing Army are for a Sergeant Major, 6 High Noon and 7 Double Shift for a Second Lieutenant, 8 The Waterline for a First Lieutenant."],
+      ["Sites 9 to 12", "9 Lost and Found and 10 The Quiet Car are for a Captain, 11 Pressure Test for a Major, 12 The Review for a Lieutenant Colonel."],
+      ["Site 13", "The Minute Before has no enemies. It has a shrine for each arch class. Touch one of your two, and you become it, if your attributes are high enough. Then the clock in the middle takes you out. It pays no XP."],
       ["Alone with the boss", "Only one person may go in. Watch for the marked swing, and don't let the boss reach whatever heals it."],
       ["Before you go", "Repair everything, bring three Med Gels or more, and cast your buffs at the door."]
     ]},

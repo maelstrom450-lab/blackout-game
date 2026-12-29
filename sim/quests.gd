@@ -63,7 +63,7 @@ static func is_open(a: SimActor, id: String) -> bool:
 		return false
 	if q.has("unpromoted") and not Paths.unpromoted(a) or q.has("after_wing") and not a.wings.has(q.after_wing):
 		return false
-	return a.rank() >= rank_for(a, id) and (not q.has("after") or a.quests_done.has(q.after))
+	return (a.rank() >= rank_for(a, id) or q.has("after_wing")) and (not q.has("after") or a.quests_done.has(q.after))
 
 
 ## This person's quests in the order shown: finished, under way, then on offer.
@@ -150,7 +150,7 @@ static func next_map(from: String, to: String) -> String:
 ## "?" when a reward is waiting, "!" when there is something new, or "".
 static func mark(a: SimActor, giver: String) -> String:
 	var out := ""
-	if giver == GameData.path_rules.giver and Paths.can_choose(a):
+	if giver == GameData.path_rules.giver and Paths.can_ascend(a):
 		return "?"
 	for id in from(a, giver):
 		if is_ready(a, id):

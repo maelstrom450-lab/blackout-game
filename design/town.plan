@@ -119,5 +119,5 @@ mark blue_cap b 3f7fe0 Blue Glowcap, for Charge
 paint : 34443a Grass
 put red_cap 44 11 63 13 22 34 34 34 12 33 46 34 61 24 64 32 9 52 47 54
 put blue_cap 54 11 73 13 75 28 54 34 31 52 66 55
-put N 30 28 33 28 22 9 27 9 62 40 6 20 25 43
+put N 30 28 33 28 22 9 27 9 62 40 6 20 25 43 16 52
 put L 35 17 67 27 3 33 49 14 9 52 49 60

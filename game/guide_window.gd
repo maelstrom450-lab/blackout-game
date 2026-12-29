@@ -112,7 +112,6 @@ func _arch(p: SimActor, origin: String) -> void:
 			_shown = o
 			refresh())
 		b.add_theme_color_override("font_color", Color("ffd23f") if o == origin else Color("c9d3dc"))
-	var from: String = GameData.rank_names[int(GameData.path_rules.from_rank)]
 	if origin == "paragon":
 		_entry("Paragon", GameData.path_rules.paragon_text, Color("ffd23f"))
 		_wrap(_page, "Any class can become one, by beating the Gatekeeper instead of choosing an arch class.", WIDE, Color("ffb27a"))
@@ -122,7 +121,7 @@ func _arch(p: SimActor, origin: String) -> void:
 		for s: String in GameData.path_rules.signatures:
 			_line(Paths.name_of(s), "%s. %s" % [source(one, s), Paths.text_of(s)], 100, Ui.GOOD if Paths.has(one, s) else Color("ffd27a"))
 		return
-	_wrap(_page, "At %s, after %s, Captain Varn lets you choose one of these for good. The numbers are the highest you can raise something to, before and after." % [from, GameData.maps[GameData.path_rules.after_wing].name], WIDE)
+	_wrap(_page, "Beat the first twelve Cold Sites, and touch the shrine of one of these in the thirteenth. It is for good. No rank is asked for, only the attributes named here. The numbers are the highest you can raise something to, before and after.", WIDE)
 	Ui.label(_page, "", 4)
 	for id: String in GameData.paths:
 		if GameData.paths[id].origin != origin:

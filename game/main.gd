@@ -561,6 +561,12 @@ func supply(kind: String) -> Item:
 	return null
 
 
+## The friend you have targeted, or yourself.
+func _friend(on_self := false) -> int:
+	var t := target()
+	return t.id if t and t.team == 0 and not on_self else player_id
+
+
 func supply_left(key: String) -> int:
 	return Item.total(player().pack, func(x: Item) -> bool: return supply_key(x) == key)
 
@@ -596,7 +602,7 @@ func trigger(slot: int, on_self: bool) -> void:
 			var kind := action.trim_prefix("use_")
 			var one := supply(kind)
 			if one:
-				command(SimCommand.Type.USE_ITEM, "", 0, one.id)
+				command(SimCommand.Type.USE_ITEM, "", _friend(on_self) if one.is_ghost() else 0, one.id)
 			elif picked.get(kind, ""):
 				hud.add_event({"type": "info", "text": "You are out of %ss. Right-click the button to pick another kind" % supply_name(picked[kind])})
 			else:

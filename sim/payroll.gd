@@ -208,7 +208,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	if sim.arena.near(marks.lastvat, a.pos):
 		return {"do": "look", "text": "The label on this vat has your name on it"}
 	if sim.arena.near(marks.personnel, a.pos) or sim.arena.near(marks.override, a.pos):
-		return {"do": "look", "text": Site.status(sim, a)}
+		return {"do": "look", "text": "%s. %s" % [Site.status(sim, a), Site.rules(sim.arena).warning]}
 	return {}
 
 
@@ -323,25 +323,33 @@ static func step(sim: Simulation) -> void:
 
 static func notes(sim: Simulation, p: SimActor) -> Array[String]:
 	var out := Site.notes(sim, p)
+	if sim.place.home.has(p.id):
+		return out
 	if Site.count(sim, p) < Site.JOBS:
 		if Site.has(sim, p, 0) and not sim.place.cut:
-			out.append("The vat budget is yours to cut, in the ledger room")
+			out.append("Optional: cut the vat budget in the northwest. Copies return more slowly")
 		if Site.has(sim, p, 2) and not sim.place.met:
-			out.append("You can call one meeting, from an intercom")
+			out.append("Optional: call a meeting at an intercom. Copies nearby have to leave")
 		if int(sim.place.meeting) > sim.tick:
 			out.append("%s: in a meeting for %d s" % [NAMES[sim.place.called], ceili((int(sim.place.meeting) - sim.tick) / 20.0)])
+	out.append(Site.rules(sim.arena).rule)
 	return out
 
 
+## The departments until you are in one. Who the original is, the map does not say.
 static func spots(sim: Simulation) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	var here := Errands.players(sim)
 	for n in Site.JOBS:
-		if Site.needed(sim, n):
-			out.append({"pos": sim.arena.marks.vat[n].pos, "on": true, "color": "8dff6a"})
-			out.append({"pos": sim.arena.marks.tank[n].pos, "on": not sim.place.tanks[n], "color": "58e0c8"})
+		if not Site.needed(sim, n):
+			continue
+		if not here.any(func(p: SimActor) -> bool: return area(sim, n).has_point(p.pos)):
+			out.append({"pos": area(sim, n).get_center(), "on": true, "color": "8dff6a", "far": true})
+		if not sim.place.tanks[n]:
+			out.append({"pos": sim.arena.marks.tank[n].pos, "on": true, "color": "58e0c8"})
 	if not sim.place.cut:
-		out.append({"pos": sim.arena.marks.budget[0].pos, "on": true, "color": "e0c22e"})
+		out.append({"pos": sim.arena.marks.budget[0].pos, "on": here.any(func(p: SimActor) -> bool: return Site.has(sim, p, 0)), "color": "e0c22e"})
 	if not sim.place.met:
 		for m: Dictionary in sim.arena.marks.intercom:
-			out.append({"pos": m.pos, "on": true, "color": "e04fc0"})
+			out.append({"pos": m.pos, "on": here.any(func(p: SimActor) -> bool: return Site.has(sim, p, 2)), "color": "e04fc0"})
 	return out

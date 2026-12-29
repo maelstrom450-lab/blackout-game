@@ -286,6 +286,9 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 			on.draw_colored_polygon(PackedVector2Array([at.call(0.3, 0.46), at.call(0.42, 0.32), at.call(0.6, 0.34), at.call(0.72, 0.48), at.call(0.62, 0.64), at.call(0.44, 0.66)]), Color("5a1016"))
 			on.draw_polyline(PackedVector2Array([at.call(0.38, 0.5), at.call(0.48, 0.42), at.call(0.52, 0.54), at.call(0.64, 0.48)]), Color("ff4a3c"), 1.5, true)
 			on.draw_polyline(PackedVector2Array([at.call(0.6, 0.3), at.call(0.6, 0.06), at.call(0.7, 0.06), at.call(0.7, 0.36), at.call(0.65, 0.36), at.call(0.65, 0.12)]), Color("a0562c"), 1.5, true)
+		"ghost_plating", "ghost_sharpen", "ghost_overclock", "ghost_barrier":  # a chip with somebody still in it: their face, and the routine they know
+			ActionIcon.paint(on, "ghost", box, color)
+			ActionIcon.paint(on, family.trim_prefix("ghost_"), Rect2(at.call(0.56, 0.54), box.size * 0.42), Color.WHITE if color.a > 0.5 else color)
 		"vial":
 			on.draw_rect(Rect2(at.call(0.34, 0.28), box.size * Vector2(0.32, 0.52)), color, false, 2.0)
 			on.draw_rect(Rect2(at.call(0.42, 0.16), box.size * Vector2(0.16, 0.12)), color)

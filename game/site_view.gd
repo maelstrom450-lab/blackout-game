@@ -34,6 +34,8 @@ static func make(for_main: GameMain, world: Node3D) -> SiteView:
 		"coldsite":
 			v._score_board(v._arena.marks.override[0].pos)
 			ColdSiteView.make(for_main, world)
+	if v._arena.data.get("site", {}).has("warning"):
+		RoomBuilder._sign(v, v._arena.marks.override[0].pos, str(Site.rules(v._arena).warning), Color("ffe6a0"), 2.6).font_size = 34
 	v._build_notes()
 	return v
 

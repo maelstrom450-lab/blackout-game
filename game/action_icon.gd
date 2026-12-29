@@ -12,7 +12,7 @@ const PLAIN := Color("c9d6e0")
 const COLORS := {
 	"rush": HIT, "sweep": HIT, "blast": HIT, "sunder": HIT, "rend": HIT, "slam": HIT, "breach": HIT, "warcry": HIT, "aftershock": HIT, "taunt": HIT,
 	"mend": HEAL, "use_health": Color("ff7080"), "toggle_mend": HEAL, "rally": Color("ffd23f"), "toxin": Color("8dff6a"),
-	"overclock": BUFF, "plating": BUFF, "sharpen": BUFF, "barrier": BUFF, "quicken": BUFF, "arc_field": BUFF, "use_charge": Color("6aa8ff"), "drone": BUFF,
+	"overclock": BUFF, "plating": BUFF, "sharpen": BUFF, "barrier": BUFF, "quicken": BUFF, "arc_field": BUFF, "use_charge": Color("6aa8ff"), "ghost": Color("8fa0ff"), "use_ghost_plating": Color("8fa0ff"), "use_ghost_sharpen": Color("8fa0ff"), "use_ghost_overclock": Color("8fa0ff"), "use_ghost_barrier": Color("8fa0ff"), "drone": BUFF,
 	"lamp": Color("ffe08a"), "flash": Color("ffe08a"), "slow": HEX, "curse": HEX, "scab": Color("ff4a3c"), "taste": Color("ffb04a"), "founders_taste": Color("ff5a6a"), "purge": Color("ffffff"),
 }
 
@@ -49,6 +49,7 @@ const ART := {
 	"slam": [["f", 0.34, 0.12, 0.66, 0.12, 0.66, 0.42, 0.82, 0.42, 0.5, 0.72, 0.18, 0.42, 0.34, 0.42], ["l", 3, 0.12, 0.86, 0.88, 0.86]],
 	"barrier": [["l", 2.5, 0.5, 0.1, 0.84, 0.3, 0.84, 0.7, 0.5, 0.9, 0.16, 0.7, 0.16, 0.3, 0.5, 0.1], ["l", 1.5, 0.5, 0.26, 0.7, 0.38, 0.7, 0.62, 0.5, 0.74, 0.3, 0.62, 0.3, 0.38, 0.5, 0.26]],
 	"use_health": [["l", 2, 0.32, 0.3, 0.68, 0.3, 0.68, 0.86, 0.32, 0.86, 0.32, 0.3], ["f", 0.34, 0.54, 0.66, 0.54, 0.66, 0.84, 0.34, 0.84], ["l", 4, 0.42, 0.18, 0.58, 0.18]],
+	"ghost": [["l", 2, 0.16, 0.86, 0.16, 0.42, 0.24, 0.22, 0.42, 0.12, 0.6, 0.22, 0.68, 0.42, 0.68, 0.5], ["l", 2, 0.16, 0.86, 0.26, 0.76, 0.36, 0.86, 0.46, 0.76], ["d", 0.33, 0.4, 0.055], ["d", 0.52, 0.4, 0.055], ["l", 1.5, 0.36, 0.56, 0.48, 0.56]],
 	"use_charge": [["l", 2, 0.3, 0.24, 0.7, 0.24, 0.7, 0.88, 0.3, 0.88, 0.3, 0.24], ["l", 4, 0.42, 0.14, 0.58, 0.14], ["f", 0.54, 0.32, 0.38, 0.6, 0.48, 0.6, 0.46, 0.8, 0.62, 0.52, 0.52, 0.52]],
 	"refresh": [["a", 0.5, 0.5, 0.32, 20, 160, 3], ["a", 0.5, 0.5, 0.32, 200, 340, 3], ["f", 0.94, 0.5, 0.7, 0.5, 0.82, 0.72], ["f", 0.06, 0.5, 0.3, 0.5, 0.18, 0.28]],
 	"menu_skills": [["d", 0.5, 0.28, 0.17], ["f", 0.18, 0.86, 0.22, 0.6, 0.36, 0.5, 0.64, 0.5, 0.78, 0.6, 0.82, 0.86]],
@@ -88,6 +89,10 @@ static func color_of(what: String) -> Color:
 static func paint(on: CanvasItem, what: String, box: Rect2, color: Color) -> void:
 	var side := minf(box.size.x, box.size.y)
 	var share := side / 32.0
+	if what.begins_with("use_ghost_"):  # whoever is still in there, and the one thing they know
+		paint(on, "ghost", box, color)
+		paint(on, what.trim_prefix("use_ghost_"), Rect2(box.position + Vector2(0.54, 0.52) * side, Vector2(0.44, 0.44) * side), Color.WHITE)
+		return
 	for part: Array in ART.get(what, [["o", 0.5, 0.5, 0.3, 3]]):
 		match part[0]:
 			"l":

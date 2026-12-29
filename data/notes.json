@@ -86,14 +86,73 @@
     {"title": "Clock Room, note to self", "by": "The Shift Manager", "text": ["As long as the clocks run, nobody meets. In the light I am strict. In the dark I am worse.", "If both crews ever saw each other, one of them would have to be fired."]}
   ]},
   "wing_waterline": {"kind": "Wet page", "color": "90e0f0", "notes": [
-    {"title": "Harbor Lift, instructions", "by": "Building services", "text": ["Below the lift there is water. Your air runs down in it, and the blue bells give it back.", "The valves in the Locks drain the lower floors. Nobody has been down to turn them."]},
+    {"title": "Harbor Lift, instructions", "by": "Building services", "text": ["Below the lift there is water. Your air runs down in it, and the blue bells give it back.", "Three valves drain it, each at the far end of its own water. Nobody has been down to turn them."]},
     {"title": "Lock log", "by": "The lock keeper", "text": ["Closed all three valves at 02:10, to save the servers.", "Closed the door at 02:12, to save myself."]},
     {"title": "Drowned Office, reminder", "by": "Human resources", "text": ["The evacuation drill has been moved to Thursday.", "The water came on Wednesday."]},
     {"title": "File Cellar, index", "by": "Records", "text": ["Everything we ever deleted is down here, on paper.", "The black box in the Server Room has the rest."]},
-    {"title": "Server Room, status", "by": "Operator on duty", "text": ["Racks one to six: under water. Racks seven to nine: under water. Performance: excellent.", "They are finally cool."]},
+    {"title": "Server Room, status", "by": "Operator on duty", "text": ["Racks one to six: under water. Racks seven to nine: under water. Performance: excellent.", "They are finally cool. There is no valve for this room, or for the Engine Hall."]},
     {"title": "Turbine Room, sighting", "by": "Salvage crew", "text": ["There is a man in an old brass suit. He walks the floor and checks the gauges.", "The suit is full of water. We don't know what is checking the gauges."]},
     {"title": "Engine Hall, order", "by": "The Chief Diver", "text": ["My people do not come up. Coming up is what kills you.", "Stay down and work."]},
     {"title": "Pressure Room, last reading", "by": "Building services", "text": ["It leans on the door from the other side. Twice a night it lets the water in to look around.", "There are two air bells in the room. Remember where they are."]}
+  ]},
+  "wing_claims": {"kind": "Claim form", "color": "ffd08a", "notes": [
+    {"title": "Lost and Found, how it works", "by": "The Head of Claims", "text": ["Everything here has a tag: red, yellow or blue. When one of a color goes down, all the others of that color lose their nerve, and every hit on them counts for half again as much.", "It lasts ten seconds. Don't mix."]},
+    {"title": "Sorting Hall, open cases", "by": "Second desk", "text": ["Three clerks in the west have the claim books. Three lockers in the east haven't been opened since the Blackout. And the Head of Claims has to sign.", "All three, and the vault opens."]},
+    {"title": "Umbrella Hall, inventory", "by": "A clerk", "text": ["Four thousand and twelve umbrellas.", "It hasn't rained down here once."]},
+    {"title": "Lost Luggage, note on a case", "by": "Unknown", "text": ["If found, please return to me.", "I am in here."]},
+    {"title": "Pending Claims, oldest", "by": "Unsigned", "text": ["Item: one city. Last seen: 2:14 in the morning.", "Status: we are looking into it."]},
+    {"title": "Winter Coats, warning", "by": "Night porter", "text": ["Some of the coats have started to hang themselves up.", "Leave the small ones alone."]},
+    {"title": "Left on the Train, list", "by": "The railway", "text": ["Gloves, 611. Phones, 380. Teeth, one set. Passengers, 40.", "Nobody has asked about the passengers."]},
+    {"title": "Never Asked For", "by": "A clerk", "text": ["This room is for what people were glad to lose.", "It is the fullest one."]},
+    {"title": "Office notice", "by": "The Head of Claims", "text": ["The thing in the vault was handed in with no name on it. We put it on a shelf. It went looking for its owner, and it tries on everybody it meets."]},
+    {"title": "About the vault", "by": "The last clerk", "text": ["It wears one tag at a time and has three helpers, one of each color. Beat the helper with the same color as its tag. Then hit it as hard as you can, before it changes.", "Beating the wrong one does nothing, and another comes."]}
+  ]},
+  "wing_quiet": {"kind": "Ticket", "color": "ffe08a", "notes": [
+    {"title": "Safety on board", "by": "The railway", "text": ["Every minute you hear a whistle. A few seconds later the train brakes hard.", "Stand at a yellow rail when it does. Whoever doesn't will fall."]},
+    {"title": "Service change", "by": "Dispatch", "text": ["Three riders in the front cars never paid. The hand brakes in the rear cars are stuck. The Head Waiter has locked the dining car.", "Until that is settled, nobody goes to the engine."]},
+    {"title": "Second Class, seat 14", "by": "A passenger", "text": ["We left on time. I remember the clock.", "It still says the same."]},
+    {"title": "Luggage Van", "by": "The guard", "text": ["When the brakes go, the locals fall like everyone else. They need longer to get up."]},
+    {"title": "Sleeper Car, do not disturb", "by": "A passenger", "text": ["I went to sleep before the tunnel.", "Please wake me when we come out of it."]},
+    {"title": "Smoking Car, on a napkin", "by": "A card player", "text": ["Four of us sat down. There are five hands on the table."]},
+    {"title": "Commuter Car", "by": "A passenger", "text": ["I have been going to work for a very long time today."]},
+    {"title": "Mail Van, undelivered", "by": "The post", "text": ["To the city: arriving soon. Sorry for the delay."]},
+    {"title": "Night Car, log", "by": "The night porter", "text": ["02:14, lights out. 02:14, lights still out. 02:14, stopped writing down the time."]},
+    {"title": "Rear cars, maintenance", "by": "Workshop", "text": ["Three hand brakes: Commuter, Night and Empty Car. Release them, or the engine door stays shut."]},
+    {"title": "First Class menu", "by": "The Head Waiter", "text": ["Soup. Fish. Whoever is late."]},
+    {"title": "At the engine door", "by": "A stoker", "text": ["He never holds on to anything. He thinks the train does what he says.", "When he pulls the whistle, get to a rail. If you stay up, he goes down, and that is your chance."]}
+  ]},
+  "wing_pressure": {"kind": "Test report", "color": "ffb070", "notes": [
+    {"title": "Read before testing", "by": "Quality control", "text": ["Our plate stops half of everything that comes from the front. The back is another matter. The orange mark on the floor shows you where it is cracked.", "They turn slowly. Walk around them."]},
+    {"title": "First Press, schedule", "by": "The foreman", "text": ["Three presses, and they have been running since the Blackout. Nobody has put anything in them.", "Shut them down if you want to get anywhere."]},
+    {"title": "Crash Lab, result 88", "by": "A tester", "text": ["Wall: passed. Car: passed. Driver: see other sheet."]},
+    {"title": "Drop Tower, result 12", "by": "A tester", "text": ["Dropped from ten meters. Got up. Asked if that was all.", "We raised the tower."]},
+    {"title": "Firing Range, result 301", "by": "A tester", "text": ["The plate held. The man behind it wants to know why he had to be there."]},
+    {"title": "Test Floor, rule one", "by": "Quality control", "text": ["Two people make this easy. One stands in front and gets hit, the other stands behind and does the work."]},
+    {"title": "Second Press, order", "by": "The foreman", "text": ["Make it thicker."]},
+    {"title": "Third Press, order", "by": "The foreman", "text": ["Thicker."]},
+    {"title": "Inspection Line", "by": "The Line Inspector", "text": ["I have sent back forty suits this week. Some of them walked."]},
+    {"title": "Final Approval", "by": "The Line Inspector", "text": ["Nothing leaves without my stamp. Nothing has left."]},
+    {"title": "About the showpiece", "by": "Its engineer", "text": ["It passed everything, because every test came from the front.", "It is slow to turn, and after its big swing it is open for a moment. Go around it."]}
+  ]},
+  "wing_review": {"kind": "Minutes", "color": "ffe8b8", "notes": [
+    {"title": "Welcome, visitor", "by": "Reception", "text": ["Every site you went through reported to this house. Each wing keeps a copy of what it learned.", "West: the transmitters. Middle: the light switch. East: the water. You know how these work."]},
+    {"title": "The Atrium, today", "by": "Reception", "text": ["Three transmitters in the west, three auditors in the middle, one record in the east.", "Then the Board will see you."]},
+    {"title": "Press Office", "by": "A spokesperson", "text": ["Whoever stands near a transmitter believes every word, and hardly feels a thing. Switch it off first, then fight."]},
+    {"title": "Public Relations", "by": "A spokesperson", "text": ["There was no blackout. There was a planned pause. Please use the right words."]},
+    {"title": "The Announcement, draft 9", "by": "The Chair", "text": ["We are sorry that you feel it is dark."]},
+    {"title": "Old Records", "by": "The archive", "text": ["We put the records under water so that nobody could burn them. Your air lasts half a minute. The blue bells fill it up."]},
+    {"title": "Older Records", "by": "The archive", "text": ["There are bells in every room. Go from one to the next, and don't fight away from them."]},
+    {"title": "The First Record", "by": "The archive", "text": ["It names the first one we ever sent into the Cold.", "Read the name. Then read it again."]},
+    {"title": "Night Accounting, the switch", "by": "Day shift", "text": ["Lights on: we work, and nobody can touch the night shift. Lights off: the other way around. The auditors never go home."]},
+    {"title": "Seating plan", "by": "The Secretary", "text": ["One chair, three members. The Chair opens with the gavel. The Treasurer takes over and does it with spells. The Founder closes, and does both.", "There is no break. Bring everything you have."]},
+    {"title": "Night Accounting, final sum", "by": "An auditor", "text": ["We added up what the Blackout cost. We added it up again. Then they turned off our light."]}
+  ]},
+  "wing_minute": {"kind": "Page of a diary", "color": "fff0c8", "notes": [
+    {"title": "02:13", "by": "Unknown", "text": ["This is the minute before it happened. Nobody here can hurt you, and you can't change anything.", "Except yourself. Find the shrine with your own kind on it."]},
+    {"title": "The two on the left and right", "by": "Unknown", "text": ["Every class has two shrines, and you can only take one. Vanguard and Headliner are for a Bruiser, Blademaster and Saboteur for an Operator, Dronemaster and Stormcaller for a Breaker."]},
+    {"title": "What they ask for", "by": "Unknown", "text": ["They don't care about your rank. They look at what you have trained yourself, without your gear. If you fall short, they tell you by how much, and you can come back."]},
+    {"title": "The clock", "by": "Unknown", "text": ["It stopped so that you could decide. Once you have, it goes on, and it takes you with it."]},
+    {"title": "The empty shrine", "by": "Unknown", "text": ["Someone was meant to stand here who could do all of it. They would have to give up everything first.", "Captain Varn knows the way to the Gatekeeper. Go before you choose, not after."]}
   ]},
   "academy": {"kind": "Course paper", "color": "8fd0ff", "notes": [
     {"title": "Notice to recruits", "by": "The Commandant", "text": ["Enroll at the desk machine. It opens the doors on this floor.", "There are four courses. Pass three of them, in any order, and the podium lets you graduate into the basement.", "You pass together. Whoever is in the building when a course is passed has passed it."]},

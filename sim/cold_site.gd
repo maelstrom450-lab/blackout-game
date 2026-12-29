@@ -1,6 +1,6 @@
 class_name ColdSite
 extends RefCounted
-## Cold Sites 4 to 8. Every one has three jobs that say where, what and how many, and one law that its boss plays by too.
+## Cold Sites 4 to 12. Every one has three jobs that say where, what and how many, and one law that its boss plays by too.
 ## What there is to do is in the map's "tasks": use some things, beat some people, or carry something back. The laws are in Laws.
 
 const REACH := 2.2
@@ -80,6 +80,7 @@ static func wanted(sim: Simulation, id: int) -> Vector2i:
 
 
 static func fell(sim: Simulation, t: SimActor) -> void:
+	Laws.fell(sim, t)
 	var w := wanted(sim, t.id)
 	if w.x < 0 or not Site.needed(sim, w.x):
 		return
@@ -94,7 +95,7 @@ static func _tick_off(sim: Simulation, n: int, i: int, at: Vector2) -> void:
 	sim.place.done[n][i] = true
 	var t: Dictionary = tasks(sim)[n]
 	var many: int = sim.place.done[n].count(true)
-	Site.say(sim, "%s%s" % [t.got, "" if int(t.count) == 1 else ". %d of %d" % [many, int(t.count)]], at, "heavy", "%d of %d" % [many, int(t.count)] if int(t.count) > 1 else "Done!")
+	Site.say(sim, "%s%s" % [t.each[i] if t.has("each") else t.got, "" if int(t.count) == 1 else ". %d of %d" % [many, int(t.count)]], at, "heavy", "%d of %d" % [many, int(t.count)] if int(t.count) > 1 else "Done!")
 
 
 # --- What you can do ----------------------------------------------------------------------

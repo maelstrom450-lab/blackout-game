@@ -3,18 +3,22 @@ extends RefCounted
 ## Promotion to an arch class, and the moves that only arch classes have.
 
 
-## As in the original, the last lab before promotion opens the choice. The Gatekeeper is only for those who want to start over.
+## As in the original, the labs open the choice and no rank is asked for. An arch class waits at its shrine in Cold Site 13.
 static func can_choose(a: SimActor) -> bool:
-	return unpromoted(a) and a.rank() >= int(GameData.path_rules.from_rank) and has_labs(a)
+	return unpromoted(a) and has_labs(a)
+
+
+## Captain Varn can still make a Paragon of someone who beat the Gatekeeper and walked out again.
+static func can_ascend(a: SimActor) -> bool:
+	return unpromoted(a) and a.quests_done.has(GameData.path_rules.paragon_after)
 
 
 static func unpromoted(a: SimActor) -> bool:
 	return a.arch == "" and a.origin != "paragon"
 
 
-## Characters from before this rule may have beaten the Gatekeeper without the third wing.
 static func has_labs(a: SimActor) -> bool:
-	return a.wings.has(GameData.path_rules.after_wing) or a.quests_done.has(GameData.path_rules.paragon_after)
+	return a.wings.has(GameData.path_rules.after_wing)
 
 
 ## The moves of the arch classes. A Paragon learns only a few of them, from quests, when others choose an arch class.
@@ -112,14 +116,16 @@ static func promote(sim: Simulation, a: SimActor, id: String) -> void:
 		Locker.ask(sim, a)
 		return
 	var who := sim.arena.near(sim.arena.npcs, a.pos) if sim.arena else {}
-	if who.is_empty() or who.key != GameData.path_rules.giver or not can_choose(a) or not id in open_to(a):
+	if who.is_empty() or who.key != GameData.path_rules.giver or id != "paragon" or not can_ascend(a):
 		sim._reject(a, "You can't choose that here")
 		return
-	if lacking(a, id) != "":
-		sim._reject(a, "There is still room for improvement. A %s needs %s" % [GameData.paths[id].name if GameData.paths.has(id) else "Paragon", lacking(a, id)])
-		return
-	if id == "paragon":
-		_start_over(sim, a)
+	_start_over(sim, a)
+
+
+## Touched the shrine of a class, and it had nothing left to ask for.
+static func become(sim: Simulation, a: SimActor, id: String) -> void:
+	if not can_choose(a) or GameData.paths[id].origin != a.origin or lacking(a, id):
+		sim._reject(a, "Beat %s first" % GameData.maps[GameData.path_rules.after_wing].name if not can_choose(a) else "You can't choose that")
 		return
 	take(a, id, int(GameData.quest_rules.new_skill))
 	a.quests.erase(GameData.path_rules.paragon_after)

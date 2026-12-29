@@ -145,7 +145,7 @@ func _use(s: ItemSlot) -> void:
 	elif s.slot != "":
 		main.command(SimCommand.Type.UNEQUIP, s.slot)
 	elif s.item.is_supply() or s.item.def().has("part") or s.item.family == "cooler":
-		main.command(SimCommand.Type.USE_ITEM, "", 0, s.item.id)
+		main.command(SimCommand.Type.USE_ITEM, "", main._friend() if s.item.is_ghost() else 0, s.item.id)
 	elif not s.item.def().has("stacks"):
 		main.command(SimCommand.Type.EQUIP, "", 0, s.item.id)
 

@@ -15,7 +15,7 @@ static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
 		SimCommand.Type.SWAP_SET:
 			swap_set(sim, a)
 		SimCommand.Type.USE_ITEM:
-			use_item(sim, a, c.amount, c.key)
+			use_item(sim, a, c.amount, c.key, sim.find(c.target_id) if c.target_id else null)
 		SimCommand.Type.DROP:
 			drop(sim, a, c.amount)
 		SimCommand.Type.SORT:
@@ -135,7 +135,7 @@ static func swap_set(sim: Simulation, a: SimActor) -> void:
 
 
 ## Uses one supply by id, or the best kind for a pool when only the kind is given.
-static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "") -> void:
+static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "", target: SimActor = null) -> void:
 	var item := a.find_item(item_id)
 	if item == null:
 		for i in a.pack:
@@ -146,6 +146,9 @@ static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "") -> 
 		return
 	if item == null or not item.is_supply():
 		sim._reject(a, "You have nothing that would help")
+		return
+	if item.is_ghost():
+		_use_ghost(sim, a, item, target if target and target.team == a.team else a)
 		return
 	if a.cooldowns.has("supply"):
 		sim._reject(a, "You used one a moment ago. Wait a little")
@@ -174,6 +177,31 @@ static func use_item(sim: Simulation, a: SimActor, item_id: int, kind := "") -> 
 	Item.take(a.pack, item)
 	a.cooldowns.supply = GameData.ticks(GameData.gear.use_cooldown)
 	sim._emit("info", {"text": "%s: +%d %s" % [item.title(), item.amount(), item.def().use]})
+
+
+## The dead caster casts once through you, at their own strength. Like any spell it takes over from a weaker one and
+## gives way to a stronger one, and then it isn't used up.
+static func _use_ghost(sim: Simulation, a: SimActor, item: Item, target: SimActor) -> void:
+	var routine: String = item.def().casts
+	if a.cooldowns.has("ghost"):
+		return
+	if sim.arena and (sim.arena.no_magic.has_point(a.pos) or sim.arena.no_magic.has_point(target.pos)):
+		sim._reject(a, "That doesn't work in this room")
+	elif not target.alive or a.pos.distance_to(target.pos) > GameData.num("friendly_cast_range") or (sim.place and Site.barred(sim, a, target)):
+		sim._reject(a, "Out of range")
+	elif not (sim.raise_barrier(a, target, item.amount()) if routine == "barrier" else sim.apply_buff(a, target, routine, item.amount(), true)):
+		sim._reject(a, "A stronger %s is already active" % GameData.stat_name(routine))
+	else:
+		Item.take(a.pack, item)
+		a.cooldowns.ghost = GameData.ticks(GameData.gear.ghost_cooldown)
+
+
+## One chip, with all its uses.
+static func make_ghost(rng: RandomNumberGenerator, rank: int) -> Item:
+	var kinds: Array = GameData.gear.shop.ghosts
+	var item := Item.make(kinds[rng.randi_range(0, kinds.size() - 1)], 0 if rank < 6 else 1 if rank < 11 else 2)
+	item.count = int(item.def().uses)
+	return item
 
 
 static func drop(sim: Simulation, a: SimActor, item_id: int) -> void:
@@ -241,6 +269,10 @@ static func drop_from(sim: Simulation, e: SimActor) -> void:
 			items.append(roll_good(sim.rng, tier))
 		else:
 			items.append(Item.make("med_gel" if sim.rng.randf() < 0.6 else "charge_cell", tier))
+	if Site.is_boss(sim, e):
+		items.append(make_ghost(sim.rng, e.enemy_rank))
+	elif e.enemy_rank >= int(rules.ghost_drop_from) and sim.rng.randf() < float(rules.ghost_drop_tough if tough else rules.ghost_drop):
+		items.append(make_ghost(sim.rng, e.enemy_rank))  # an Echo or a Haunting, once in a long while
 	if Errands.kind(sim) == "heist":
 		items.append_array(Heist.spoils(e))
 	elif Errands.kind(sim) == "exchange":
@@ -316,7 +348,7 @@ static func rigged_belt(rng: RandomNumberGenerator, rank: int) -> Item:
 	for n in count:
 		var skill: String = skills[below.call(skills.size())]
 		var amount: int = (rank / (count + 2) + 4) / 3 + below.call(rank / (count + 2) + 1)
-		add.call(item.mods, skill, amount / 2 if skill == "blades" else amount, rules.weapon_skill if skill == "blades" else rules.skill)
+		add.call(item.mods, skill, amount, rules.skill)
 	count = mini(3, 1 + below.call(rank / 8))
 	for n in count:
 		var luck := rng.randf()
@@ -353,9 +385,11 @@ static func make_special(item: Item, rng: RandomNumberGenerator) -> void:
 	if not can_be_special(item.family):
 		return
 	var table: Dictionary = GameData.gear.special
-	var suffixes: Array = table.suffixes.keys()
+	var rolls := func(s: String) -> bool: return not table.only_on.has(s) or item.def().slot in table.only_on[s]
+	var prefixes: Array = table.prefixes.keys().filter(rolls)
+	var suffixes: Array = table.suffixes.keys().filter(rolls)
 	var legendary := rng.randf() < float(table.legendary_share)
-	item.affixes.append("" if not legendary and rng.randf() < float(table.blank_share) else table.prefixes.keys()[rng.randi_range(0, table.prefixes.size() - 1)])
+	item.affixes.append("" if not legendary and rng.randf() < float(table.blank_share) else prefixes[rng.randi_range(0, prefixes.size() - 1)])
 	for n in (2 if legendary else 1):
 		var rare := rng.randf() < float(table.pool_share)
 		var open := suffixes.filter(func(s: String) -> bool: return not s in item.affixes and (s in POOLS) == rare)
