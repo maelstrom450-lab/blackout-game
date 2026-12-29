@@ -1083,7 +1083,7 @@ func _share_out(killer: SimActor, t: SimActor) -> void:
 	if Site.is_boss(self, t):
 		mates = [by]  # you did that alone
 	if place.has("nodes"):
-		Surge.on_kill(self, by, mates, t)
+		Surge.on_kill(self, mates, t)
 	for p in mates:
 		var most := INF
 		if absi(p.rank() - by.rank()) > int(GameData.num("group_ranks_apart")):
@@ -1098,7 +1098,8 @@ func _reward(p: SimActor, t: SimActor, share := 1.0, most := INF) -> void:
 	# Every place has kinds of its own, and in the Dim Blocks every rank is one. A name or a key does not make someone a new kind of enemy.
 	var kind := Folk.kind(t)
 	# Under the ward the quest is the bonus for its boss, so nobody is paid twice.
-	var paid := t.tier == "boss" and arena != null and arena.data.has("inside")
+	# A contract borrows its enemies from everywhere, so meeting one there neither pays the bonus nor uses it up.
+	var paid := arena != null and (arena.map_id == Contracts.MAP or t.tier == "boss" and arena.data.has("inside"))
 	var first := not p.known_kinds.has(kind) and tenths > 0 and not paid
 	if first:
 		p.known_kinds[kind] = true

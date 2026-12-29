@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261229001323,
+                         "day":  "2026-12-28",
+                         "notes":  "• The Lanternbrand never wears out and never breaks. One that was worn down is as new again when you load your character.\n• Becoming a Paragon is a full reset now, as in the original. You start with nothing but your name, your credits and what the Locker clerk in the Station keeps for you. Beacons, the map, quests, XP, the Cold Sites, luck and Amps all start over. Everything you wear or carry is gone. Before you choose, the game says how many things you would lose. Nothing changes for those who are a Paragon already.\n• Only credits get through the Threshold portal. It turns you away while you wear or carry anything, and says so. The Locker clerk has a new button, Bank everything, that puts away both sets and your pack at once. Buy your gear from the trader inside. If you die in there, your own things are still in the bank.\n• Changing sets no longer changes the size of the equipment window.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228214347,
                          "day":  "2026-12-28",
                          "notes":  "• A window for your Drone. It appears when you build one, with its health, its effects and what it is doing. Click its health to target it for Mend and buffs. Once it is gone, the window counts down to the next one and then closes.\n• Orders: Attack your target, Follow, Wait where it is, or Away to shut it down. When it fights: Defend (whatever attacks either of you, as before), Assist (only what you fight) or Passive (only when you send it). Drag any of them onto your hotbar.\n• Draws enemies, on or off. Off, its hits leave enemies on whoever they are after, so a friend can hold them.\n• More for Dronemasters. Guard: it looks after the friend you have targeted. Go there: click a spot and it holds it. Shield: 8 seconds of extra armor for a friend or yourself. And it can come back by itself when hurt, at 25% or 50% health.\n• Everyone who plays together needs this update."

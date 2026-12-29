@@ -55,7 +55,6 @@ var _target_more: Button
 var _target_identify: Button
 var _xp: ProgressBar
 var _more_keys: Button
-var _next: Label
 var _guides: Control  # lights up the edges a window you move is about to join
 var _lent := false  # the pack opened by itself along with a shop
 var _details_button: Button
@@ -74,7 +73,7 @@ var _prompt: Label
 var _prompt_ranks: TextureRect
 var service: ServiceWindow
 var quest_log: QuestLog
-var _tracker: Label
+var todo := TodoPanel.new()
 var _shake_button: Button
 var zone_map: ZoneMap
 var group_window: GroupWindow
@@ -108,16 +107,9 @@ func _ready() -> void:
 	map.main = main
 	_window("map", "", 316, map)
 	windows.map.resize_with(map, Vector2(302, 130), Vector2(520, 520))
-	var goals := VBoxContainer.new()
-	goals.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var list := ScrollContainer.new()
-	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	list.add_child(goals)
-	_window("goals", "To do", 0, list)
-	windows.goals.resize_with(list, Vector2(200, 36), Vector2(800, 700))
-	_next = _tracker_line(goals, Color("ffd23f"))
-	_tracker = _tracker_line(goals, Color("cfe3f2"))
+	todo.main = main
+	_window("goals", "To do", 0, todo)
+	windows.goals.resize_with(todo, Vector2(200, 36), Vector2(800, 700))
 	_build_log()
 	_build_dock()
 	_build_target()
@@ -205,12 +197,6 @@ func _popups() -> Array[HudWindow]:
 	return [quest_log, zone_map, group_window, guide_window, journal, armory, patch_notes]
 
 
-func _tracker_line(parent: Node, color: Color) -> Label:
-	var l := Ui.label(parent, "", 13, color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	return l
-
 ## Adds a window and returns where its content goes.
 func _window(key: String, title: String, width: float, content: Control = null, bare := false) -> VBoxContainer:
 	var w := HudWindow.make(key, title, width, bare)
@@ -240,7 +226,7 @@ func _default_layout() -> void:
 		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)], "drone": [Vector2(0, 1), Vector2(beside, 160)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
-	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 72), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
+	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 190), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
 	for w in _all_windows():
 		w.set_zoom(1.0)
 		w.closed = false
@@ -919,6 +905,13 @@ func _open(npc: Dictionary, role: String) -> void:
 		service.add_switch("Quests  " + Quests.mark(main.player(), npc.key) if other == "quests" else "Back to work", func() -> void: _open(npc, other))
 
 
+## Opens the quest log at one quest.
+func show_quest(id: String) -> void:
+	quest_log.show_mine(id)
+	if not quest_log.visible:
+		_toggle_popup(quest_log)
+
+
 func toggle_quests() -> void:
 	_toggle_popup(quest_log)
 
@@ -1040,41 +1033,13 @@ func refresh() -> void:
 	if way:
 		_prompt_ranks.texture = RankMark.icon(way[0], way[1], 24)
 		_prompt_ranks.modulate = what.get("color", Color.WHITE)
-	var next := Quests.lead(main.sim, p)
 	windows.map.set_title(main.sim.arena.data.name)
 	for w in _popups():
 		w.call("refresh")
 	_update_mates(p)
 	drone_panel.refresh(p)
-	var work: Array[String] = []
-	_next.text = "Next: %s, %d m" % [next.text, roundi(p.pos.distance_to(next.pos))] if next else ""
-	_next.visible = _next.text != ""
-	if Remains.note(main.sim, p):
-		work.append(Remains.note(main.sim, p))
-	if Shaft.here(main.sim):
-		work.append("Next depth %d, record %d" % [main.sim.depth, p.depth_best])
-	if main.sim.contract:
-		var done := Contracts.progress(main.sim)
-		work.append("%s: %s" % [GameData.contracts.goals[main.sim.contract.goal].text, "done" if main.sim.contract.has("done") else "%d / %d" % done])
-	if p.keys.has(main.sim.arena.map_id):
-		work.append("Vault key: find the vault here")
-	work.append_array(Gates.notes(main.sim, p))
-	work.append_array(Errands.notes(main.sim, p))
-	if Strikes.note(main.sim, p):
-		work.append(Strikes.note(main.sim, p))
-	if Notes.hint(main.sim, p):
-		work.append(Notes.hint(main.sim, p))
-	var ids: Array = p.quests.keys()
-	if p.quests.has(p.tracked):
-		ids.erase(p.tracked)
-		ids.push_front(p.tracked)
-	for id: String in ids:
-		var g: Dictionary = GameData.quests[id].goal
-		work.append("%s%s: %s" % ["> " if id == p.tracked else "", GameData.quests[id].name, "hand in" if Quests.is_ready(p, id) else "%s%d / %d" % [str(g.item) + " " if g.has("item") else "", p.quests[id], g.count]])
-	_tracker.text = "\n".join(work.slice(0, 9))
-	_tracker.visible = not work.is_empty()
-	windows.goals.visible = (_next.visible or _tracker.visible) and not windows.goals.closed
-	windows.goals.brief = str(work.size())
+	windows.goals.visible = todo.refresh(p) and not windows.goals.closed
+	windows.goals.brief = str(todo.count)
 	stats.refresh()
 	gear.refresh()
 	_update_dock(p)

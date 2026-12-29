@@ -69,11 +69,19 @@ static func color(e: SimActor) -> Color:
 	return low
 
 
-## What counts as "the same kind" for the first-kill bonus.
+## The kind without its role: "drains weak" belongs to "drains".
+static func family(folk: String) -> String:
+	for role: String in GameData.folk.roles.values():
+		if folk.ends_with(" " + role):
+			return folk.left(-role.length() - 1)
+	return folk
+
+
+## What counts as "the same kind" for the first-kill bonus. As in the original, weak or strong, with or without a gun, they are one kind.
 static func kind(e: SimActor) -> String:
 	if e.tier == "boss" or not GameData.enemies.tiers.has(e.tier):
 		return "%s %d" % [e.display_name, e.enemy_rank]
 	if has_ranks(e):
 		return "%s %d" % [e.folk, e.enemy_rank]
 	var gun := " Gunner" if e.has_gun() else ""
-	return e.folk + gun if e.folk else "%s%s %d" % [GameData.enemies.tiers[e.tier].name, gun, e.enemy_rank]
+	return family(e.folk) if e.folk else "%s%s %d" % [GameData.enemies.tiers[e.tier].name, gun, e.enemy_rank]

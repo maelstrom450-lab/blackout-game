@@ -15,6 +15,7 @@ var _share := 1.0  # of its time left
 var _longest := 0
 var _soon := false
 var _on_board := false
+var _ink := Color(0, 0, 0, 0)  # a color of its own, for worn gear
 
 
 func _init(on_board: bool) -> void:
@@ -69,9 +70,40 @@ func show_effect(b: Buff) -> void:
 	queue_redraw()
 
 
+## Gear that has lost some of its worth: how many pieces, colored like the worst of them. The strip is how much that one has left before it breaks.
+func show_wear(pieces: Dictionary) -> void:
+	var worst := 0
+	var lines: Array[String] = []
+	for slot: String in pieces:
+		var i: Item = pieces[slot]
+		worst = maxi(worst, i.stage)
+		lines.append("%s, %s: %s, at %d%% of its values%s" % [GameData.gear.slot_names[slot], i.title(), str(i.condition().name).to_lower(), roundi(float(i.condition().share) * 100), "" if i.repairable() else ", can't be repaired"])
+	lines.insert(0, "%d worn %s" % [pieces.size(), "piece" if pieces.size() == 1 else "pieces"])
+	if worst == GameData.gear.conditions.size() - 1:
+		lines.append("The next step is broken, and then it is gone")
+	lines.append("Repair what you can, or replace it")
+	tooltip_text = "\n".join(lines)
+	_what = "gear_wear"
+	_bad = true
+	_power = pieces.size()
+	_share = 1.0 - worst / float(GameData.gear.conditions.size())
+	_ink = Color(str(GameData.gear.conditions[worst].color))
+	queue_redraw()
+
+
+## What you wear that has got weaker, by slot. Merely worn costs nothing yet.
+static func weakened(a: SimActor) -> Dictionary:
+	var out := {}
+	for slot: String in GameData.gear.slots:
+		var i: Item = a.worn.get(slot)
+		if i and i.can_wear_out() and float(i.condition().share) < 1.0:
+			out[slot] = i
+	return out
+
+
 func _draw() -> void:
 	var font := get_theme_default_font()
-	var edge := BAD if _bad else GOOD
+	var edge := _ink if _ink.a > 0.0 else BAD if _bad else GOOD
 	var side := size.x if _on_board else 28.0
 	var box := Rect2(0 if _on_board else 3, 0, side, side)
 	draw_rect(box, Color(edge.darkened(0.75), 0.95))
@@ -89,7 +121,7 @@ func _draw() -> void:
 	if _stacks > 1:
 		_write(font, Vector2(2, high - 1), "x%d" % _stacks, side - 2, high - 1, Color("ffe08a"), HORIZONTAL_ALIGNMENT_LEFT)
 	draw_rect(Rect2(0, side + 1, side, 2), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(0, side + 1, side * _share, 2), BAD if _bad else ENDING if _soon else GOOD)
+	draw_rect(Rect2(0, side + 1, side * _share, 2), _ink if _ink.a > 0.0 else BAD if _bad else ENDING if _soon else GOOD)
 
 
 func _write(font: Font, at: Vector2, text: String, wide: float, high: int, ink: Color, where := HORIZONTAL_ALIGNMENT_RIGHT) -> void:

@@ -1,7 +1,7 @@
 class_name Surge
 extends RefCounted
 ## The Dim, Canal, Burnt and Live Blocks. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
-## When enough are awake the whole Grid surges: everyone is paid for their own best five, and it all starts over.
+## When enough are awake the whole Grid surges: everyone is paid for their own best five, whoever woke the last one gets a bonus, and it all starts over.
 
 
 static func rules() -> Dictionary:
@@ -19,7 +19,6 @@ static func spots(arena: Arena) -> Array[Dictionary]:
 
 static func begin(sim: Simulation) -> void:
 	sim.place.nodes = []  # {by, ids, rest}: who holds it, its guards, and the tick it can wake again
-	sim.place.kills = {}  # player to guards beaten since the last surge
 	sim.place.last = -1  # the tick of the last surge
 	sim.place.crowd = 1
 	sim.place.needed = _roll_needed(sim, 1)
@@ -91,10 +90,9 @@ static func worth(sim: Simulation, a: SimActor) -> int:
 	return sum
 
 
-## Beaten guards pay extra, at most as much again as the nodes.
-static func streak(sim: Simulation, a: SimActor, total: int) -> int:
-	var mine := best(sim, a)
-	return 0 if mine.is_empty() else mini(total, roundi(int(sim.place.kills.get(a.id, 0)) * float(rules().streak_share) * value(mine[0])))
+## What waking the last one adds, by that node's rank.
+static func solving(top: int) -> int:
+	return value(top) * int(rules().last_node)
 
 
 static func step(sim: Simulation) -> void:
@@ -125,7 +123,8 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 			return {"text": "This node is spent. It is ready again in %d s" % ceili((node.rest - sim.tick) / float(Simulation.TICKS_PER_SECOND))}
 		if too_low(a, all[i].rank):
 			return {"text": "This node is for %s and below" % GameData.rank_names[int(all[i].rank) + int(rules().ranks_above)]}
-		return {"node": i, "text": "Wake the node: %s XP at the surge" % LogFormat.xp(value(all[i].rank) * 10)}
+		var last := awake(sim) + 1 >= int(sim.place.needed)
+		return {"node": i, "text": "Wake the node: %s XP at the surge%s" % [LogFormat.xp(value(all[i].rank) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i].rank) * 10) if last else ""]}
 	return {}
 
 
@@ -142,7 +141,7 @@ static func state_text(sim: Simulation, a: SimActor, i: int) -> String:
 		out += "%s woke this one" % (owner.display_name if owner else "Someone")
 	var total := worth(sim, a)
 	if total:
-		out += ". At the surge you get %s XP" % LogFormat.xp((total + streak(sim, a, total)) * 10)
+		out += ". At the surge you get %s XP" % LogFormat.xp(total * 10)
 	return out
 
 
@@ -170,7 +169,6 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 
 
 static func _surge(sim: Simulation, last: SimActor, top: int) -> void:
-	var bonus := value(top) * int(rules().last_node)
 	sim._emit("surge", {"actor": last.id, "text": "The Grid surges"})
 	for p in Errands.players(sim):
 		var mine := best(sim, p)
@@ -182,18 +180,14 @@ static func _surge(sim: Simulation, last: SimActor, top: int) -> void:
 		if mine.is_empty():
 			continue
 		var total := worth(sim, p)
-		if p == last:
-			total += bonus
-		elif with_last:
-			total += mini(roundi(bonus * float(rules().group_share)), roundi(total / 3.0))
-		var extra := streak(sim, p, total)
+		var bonus := solving(top) if p == last else 0
 		var amps := 0
 		for rank in mine:
 			amps += rank * int(rules().amps_node)
 		p.amps += amps
-		var xp := roundi((total + extra) * p.perk("xp"))
+		var xp := roundi((total + bonus) * p.perk("xp"))
 		sim._emit("quest", {"actor": p.id, "text": "Surge: +%s XP, +%d Amps" % [LogFormat.xp(xp * 10), amps],
-			"detail": "Your best %d nodes%s: %d XP\n%d guards beaten: %d XP" % [mine.size(), " and the last one" if p == last else "", total, sim.place.kills.get(p.id, 0), extra]})
+			"detail": "Your best %d nodes: %d XP%s" % [mine.size(), total, "\nFor setting it off: %d XP" % bonus if bonus else ""]})
 		sim._grant_xp(p, xp * 10)
 	# Everything goes dark. Guards who strayed from their node are gone.
 	var all := spots(sim.arena)
@@ -205,16 +199,14 @@ static func _surge(sim: Simulation, last: SimActor, top: int) -> void:
 			var e := sim.find(id)
 			if e and e.pos.distance_to(all[i].pos) > float(rules().strays):
 				e.alive = false
-	sim.place.kills = {}
 	sim.place.last = sim.tick
 	sim.place.needed = _roll_needed(sim, sim.place.crowd)
 
 
-## Whoever lands the kill gets it on their streak. Amps are split with the group nearby.
-static func on_kill(sim: Simulation, by: SimActor, mates: Array[SimActor], t: SimActor) -> void:
+## Amps for a guard, split with the group nearby.
+static func on_kill(sim: Simulation, mates: Array[SimActor], t: SimActor) -> void:
 	if not is_guard(sim, t):
 		return
-	sim.place.kills[by.id] = int(sim.place.kills.get(by.id, 0)) + 1
 	for p in mates:
 		p.amps += maxi(1, roundi(t.enemy_rank * float(rules().amps_kill) / mates.size()))
 
@@ -227,7 +219,7 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	var total := worth(sim, a)
 	var out: Array[String] = ["Nodes awake: %d of %d" % [awake(sim), sim.place.needed]]
 	if total:
-		var beaten := int(sim.place.kills.get(a.id, 0))
-		out.append("Your nodes: %s XP%s" % [LogFormat.xp(total * 10), ", and %s for %d guards beaten" % [LogFormat.xp(streak(sim, a, total) * 10), beaten] if beaten else ""])
+		var mine := best(sim, a).size()
+		out.append("Your best %d: %s XP" % [mine, LogFormat.xp(total * 10)] if mine > 1 else "Your node: %s XP" % LogFormat.xp(total * 10))
 	out.append("Amps: %d" % a.amps)
 	return out

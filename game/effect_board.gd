@@ -8,25 +8,31 @@ const STRIP := 4.0  # under each picture: how much of its time is left
 const BIGGEST := 30.0
 const AT_LEAST := 9  # room for this many is kept, so the pictures don't change size all the time
 
-var _tiles: Array[EffectTile] = []
+var wear := EffectTile.new(true)  # worn gear always comes first
+var _tiles: Array[EffectTile] = [wear]
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(wear)
+	wear.hide()
 	resized.connect(_place)
 
 
-func show_effects(effects: Array) -> void:
+func show_effects(effects: Array, weak: Dictionary) -> void:
 	var list := EffectTile.worst_first(effects)
 	var before := _count()
-	while _tiles.size() < list.size():
+	wear.visible = not weak.is_empty()
+	if wear.visible:
+		wear.show_wear(weak)
+	while _tiles.size() <= list.size():
 		var tile := EffectTile.new(true)
 		add_child(tile)
 		_tiles.append(tile)
-	for i in _tiles.size():
-		_tiles[i].visible = i < list.size()
+	for i in _tiles.size() - 1:
+		_tiles[i + 1].visible = i < list.size()
 		if i < list.size():
-			_tiles[i].show_effect(list[i])
+			_tiles[i + 1].show_effect(list[i])
 	if _count() != before:
 		_place()
 
@@ -48,8 +54,12 @@ func fit(count: int) -> Array:
 
 func _place() -> void:
 	var way := fit(_count())
-	for i in _tiles.size():
+	var i := 0
+	for tile in _tiles:
+		if not tile.visible:
+			continue
 		@warning_ignore("integer_division")
-		_tiles[i].position = Vector2(i % int(way[0]), i / int(way[0])) * Vector2(way[1] + GAP, way[1] + STRIP + GAP)
-		_tiles[i].size = Vector2(way[1], way[1] + STRIP)
-		_tiles[i].queue_redraw()
+		tile.position = Vector2(i % int(way[0]), i / int(way[0])) * Vector2(way[1] + GAP, way[1] + STRIP + GAP)
+		tile.size = Vector2(way[1], way[1] + STRIP)
+		tile.queue_redraw()
+		i += 1

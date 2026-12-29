@@ -28,11 +28,12 @@ static func _draw(from: Array, count: int, rng: RandomNumberGenerator) -> Array:
 
 
 ## The original's pay for finishing one: a fixed part, more once you are promoted, and three times the root of what the
-## contract's rank takes. A harder contract counts as that many ranks higher. A Paragon counts as promoted there too.
+## contract's rank takes. A harder contract counts as that many ranks higher. There a Paragon gets the higher part at any
+## rank. That was too much this early, so here it waits until the rank at which others are promoted.
 static func xp(o: Dictionary, a: SimActor) -> int:
 	var rules: Dictionary = GameData.contracts.xp
 	var rank := mini(int(o.rank) + int(o.level) + 1, GameData.rank_xp.size() - 1)
-	var base := float(rules.promoted if a.arch != "" or a.origin == "paragon" else rules.plain)
+	var base := float(rules.promoted if a.arch != "" or a.origin == "paragon" and a.rank() >= int(GameData.path_rules.from_rank) else rules.plain)
 	return roundi((base + sqrt(GameData.rank_xp[rank]) * float(rules.root)) * float(rules.per_level[o.level]))
 
 

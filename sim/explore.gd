@@ -131,6 +131,8 @@ static func check(sim: Simulation) -> void:
 static func _restore_power(sim: Simulation) -> void:
 	sim.relays.erase(sim.arena.map_id)
 	sim.power_until[sim.arena.map_id] = sim.tick + GameData.ticks(GameData.world.relays.stays_lit)
+	if sim.arena.map_id == Contracts.MAP:
+		return  # the contract pays for them, and nobody is paid twice
 	@warning_ignore("integer_division")
 	var tier := clampi(int(sim.arena.data.ranks[1]) / int(GameData.gear.loot.ranks_per_tier), 0, 5)
 	for p in sim.actors:

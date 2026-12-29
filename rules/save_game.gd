@@ -55,7 +55,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	if d.get("body", {}):
 		a.body = {"map": d.body.map, "x": d.body.x, "y": d.body.y, "total": int(d.body.total), "free": int(d.body.free)}
 	for kind: String in d.get("known_kinds", []):
-		a.known_kinds[kind] = true
+		a.known_kinds[Folk.family(kind.trim_suffix(" Gunner"))] = true  # older saves told weak, strong and armed ones apart
 	for map: String in d.get("strikes", {}):
 		if GameData.maps.has(map):
 			a.strikes[map] = {}

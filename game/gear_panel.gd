@@ -81,7 +81,7 @@ func _value(at: Control, entry: Array) -> void:
 
 
 func show_effects(p: SimActor, list: Array) -> void:
-	effects.show_effects(list)
+	effects.show_effects(list, EffectTile.weakened(p))
 	for which: String in values:
 		var added := p.buff_sum(which) + (p.barrier_armor() if which == "armor_value" else 0)
 		values[which][0].text = str(p.weapon_value() if which == "weapon_value" else p.armor_value())

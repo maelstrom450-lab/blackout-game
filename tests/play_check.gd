@@ -1075,6 +1075,19 @@ func _check_effects() -> void:
 	await shot("5_effects_many")
 	p.buffs.assign(had)
 	p.barrier = 0.0
+	# Worn gear shows here too, once it has got weaker.
+	var held: Item = p.worn.main
+	var was := held.stage
+	held.stage = 1
+	await wait(0.3)
+	check(not board.wear.visible, "Gear that is merely worn is not worth a warning")
+	held.stage = 2
+	await wait(0.3)
+	check(board.wear.visible and board.wear.tooltip_text.contains("Main hand") and board.wear.tooltip_text.contains("90%") and board.get_global_rect().grow(1).encloses(board.wear.get_global_rect()), "Damaged gear shows among the effects: " + board.wear.tooltip_text.replace("\n", " / "))
+	await shot("5_effects_wear")
+	held.stage = was
+	await wait(0.3)
+	check(not board.wear.visible, "and is gone once it is repaired")
 
 
 ## The log says what a first kill paid and can be filtered, and nothing on the right side moves by itself.
@@ -1316,6 +1329,18 @@ func _check_world() -> void:
 	await press("My quests")
 	await press("Tracking")
 	check(game.player().tracked == "", "and once more lets the arrow pick")
+	await tap(KEY_L)
+	await wait(0.3)
+	var todo: TodoPanel = game.hud.todo
+	var lines := todo._rows.filter(func(r: TodoPanel.Row) -> bool: return r.visible and str(r.entry.key).begins_with("quest "))
+	check(lines.size() == 1, "The quest is in the To do window")
+	await click(lines[0].get_global_rect().position + Vector2(60, 8))
+	check(game.player().tracked == lines[0].entry.quest, "A click there follows it with the arrow")
+	todo._asked = lines[0].entry.quest
+	todo._picked(TodoPanel.Do.HIDE)
+	await wait(0.2)
+	check(game.player().tracked == "" and game.player().quests.size() == 1 and not todo._rows.any(func(r: TodoPanel.Row) -> bool: return r.visible and str(r.entry.key).begins_with("quest ")), "Hiding it only takes it off the list")
+	todo._picked(TodoPanel.Do.SHOW_ALL)
 	await tap(KEY_H)
 	for page in GameData.guide.topics.size():
 		game.hud.guide_window.topic = page

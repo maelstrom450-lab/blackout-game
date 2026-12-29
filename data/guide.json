@@ -4,7 +4,7 @@
       ["Follow the quests", "Someone with a ! has work for you, and a ? means you can hand something in. L opens the quest log. Its second tab lists every quest in a good order. Press Track and the arrow under the map leads the way."],
       ["Quests teach skills", "Mend, Repair, Recall, Resistance, Overclock and most class moves are taught by someone in the ward. If a skill is missing from your list, look under Your skills in this guide."],
       ["Light the beacons", "Beacons are tall posts with a blue stone on top and blue rings running over the ground around them. Walk up to one and it pays XP, credits and luck, once. Every quest area has one, hidden or at the far end. The map (M) shows how many are left."],
-      ["First kills", "The first time you beat each kind of enemy pays 25 times its usual XP. A new place is worth a visit for that alone."]
+      ["First kills", "The first time you beat each kind of enemy pays 25 times its usual XP. Weak and strong ones from the same place are one kind, and contracts pay no such bonus. A new place is worth a visit for that alone."]
     ]},
     {"name": "Fighting", "text": [
       ["Targets", "The first click only looks at someone. The second starts the fight, and it goes on by itself. Walk away to stop."],

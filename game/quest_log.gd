@@ -181,6 +181,13 @@ func _row(p: SimActor, id: String, next := false) -> Control:
 	return row
 
 
+## Turns to your own quests, with this one picked.
+func show_mine(id: String) -> void:
+	_page = Page.MINE
+	_dropping = ""
+	_choose(id)
+
+
 func _choose(id: String) -> void:
 	if _pick != id:
 		_pick = id

@@ -1069,6 +1069,33 @@ func _test_explore() -> void:
 	check(saved.found == p.found and saved.explored == p.explored, "Discoveries are saved")
 
 
+## Everything one contract pays, with every enemy in it beaten: the relays in there pay nothing of their own.
+func _contract_pay() -> void:
+	for i in 60:
+		var sim := Simulation.new(i, true, false, "station")
+		var p := sim.add(ActorFactory.typical("operator", 11), Vector2.ZERO)
+		p.offer_seed = i
+		var o: Dictionary = Contracts.offers(p)[2]
+		if o.goal != "relays":
+			continue
+		Contracts.open(sim, o)
+		var before := p.xp_total
+		var money := p.credits
+		for r in sim.arena.relays:
+			Explore.states(sim)[r.index] = {"lit": true, "ids": []}
+		Explore.check(sim)
+		for n in 21:
+			sim.step()
+		var bonus := Contracts.xp(o, p) * 10
+		check(sim.contract.has("done") and p.xp_total - before == bonus and p.credits - money == Contracts.credits(o), "Five relays pay for the contract alone: %d XP, %d credits" % [(p.xp_total - before) / 10, p.credits - money])
+		before = p.xp_total
+		for e: SimActor in sim.actors.filter(func(x: SimActor) -> bool: return x.team == 1):
+			e.hp = 0.0
+			sim._check_death(e, p)
+		check(p.known_kinds.is_empty() and p.xp_total > before and p.xp_total - before < bonus, "Kills in there pay no first-kill bonus and leave it for later: %d XP for all of them" % ((p.xp_total - before) / 10))
+		return
+
+
 func _test_contracts() -> void:
 	var a := ActorFactory.typical("operator", 12)
 	var kinds := {}
@@ -1087,7 +1114,11 @@ func _test_contracts() -> void:
 	check(absi(Contracts.xp(routine, plain) - 6750) < 10 and Contracts.xp(worst_one, plain) < 12000, "They pay the original's XP: %d to %d at First Lieutenant" % [Contracts.xp(routine, plain), Contracts.xp(worst_one, plain)])
 	plain.arch = "vanguard"
 	check(absi(Contracts.xp({"rank": 13, "level": 0}, plain) - 20320) < 10, "and 20,300 for someone promoted at Lieutenant Colonel")
+	var young_one := ActorFactory.typical("paragon", 11)
+	var old_one := ActorFactory.typical("paragon", 13)
+	check(Contracts.xp({"rank": 11, "level": 3}, young_one) < 13500 and Contracts.xp({"rank": 13, "level": 0}, old_one) > 20000, "A Paragon gets the higher rate only from Lieutenant Colonel: %d at Captain" % Contracts.xp({"rank": 11, "level": 3}, young_one))
 	check(Contracts.credits(routine) < 120 and Contracts.credits(worst_one) < 1000 and Contracts.credits(worst_one) > Contracts.credits(routine) * 4, "%d to %d credits" % [Contracts.credits(routine), Contracts.credits(worst_one)])
+	_contract_pay()
 	var worst := 1000
 	for i in 24:
 		var sim := Simulation.new(i, true, false, "station")
@@ -1490,7 +1521,7 @@ func _bodies() -> void:
 
 ## Every skill has a move, and whoever makes it ends up standing as before.
 func _gestures() -> void:
-	var missing := GameData.routines.keys().filter(func(r: String) -> bool: return not Gestures.SKILLS.has(r) and not r in ["slam", "sneak", "glance", "repair"])
+	var missing := GameData.routines.keys().filter(func(r: String) -> bool: return not Gestures.SKILLS.has(r) and not r in ["slam", "sneak", "glance", "repair", "drone_shield"])  # the drone makes that one
 	check(missing.is_empty(), "Every skill has a move of its own %s" % [missing if missing else ""])
 	var wild: Array[String] = []
 	var changed := 0
@@ -1631,7 +1662,12 @@ func _test_folk() -> void:
 		return p.xp_total - had
 	var first: int = pay.call(0)
 	var second: int = pay.call(1)
-	check(first > second * 10 and p.known_kinds.has("drains weak"), "The first Pipe Gnawer pays %d, one of another rank %d tenths" % [first, second])
+	check(first > second * 10 and p.known_kinds.has("drains"), "The first Pipe Gnawer pays %d, one of another rank %d tenths" % [first, second])
+	var strong := sim.find(sim._place_group("elite", 1, 1, "melee", p.pos + Vector2(3, 0))[0])
+	check(Folk.kind(strong) == "drains", "A stronger one from the same place is no new kind")
+	var older := SaveGame.pack_actor(p)
+	older.known_kinds = ["crypt weak", "crypt regular Gunner", "Doc Marrow 11", "dimblocks skulk 1"]
+	check(SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(older))).known_kinds.keys() == ["crypt", "Doc Marrow 11", "dimblocks skulk 1"], "An older save keeps what it has met")
 	# The Dim Blocks: one type for each set of ranks, and a bonus for every rank of it.
 	sim.travel("dimblocks")
 	var types := {}
@@ -2220,9 +2256,10 @@ func _start_out(origin: String) -> void:
 			sum[key] += float(r[key]) / seeds.size()
 		for key: String in late:
 			late[key] += float(later[key]) / seeds.size()
-	# Quests come on top of this, so rank 2 (1,750 XP) by fighting alone takes about this long.
+	# Quests come on top of this, so rank 2 (1,750 XP) by fighting alone takes about this long. The limit was 1,100 while
+	# weak, normal and armed enemies each paid a first-kill bonus: about 240 XP in the Drains.
 	check(sum.early_deaths <= 2.0, "A new %s survives the first five minutes: %.1f deaths on average" % [origin, sum.early_deaths])
-	check(sum.gained >= 1100 and sum.deaths <= 5.0 and sum.kills >= (30 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
+	check(sum.gained >= 860 and sum.deaths <= 5.0 and sum.kills >= (30 if origin == "breaker" else 60), "and gets going in the Drains: %.0f XP, %.1f deaths" % [sum.gained, sum.deaths])
 	check(late.kills >= 8 and late.deaths <= 4.0, "and holds up in the Foundry later: %.1f deaths" % late.deaths)
 
 func _test_moves() -> void:
@@ -3634,8 +3671,7 @@ func _delve(origin: String, map: String, rank: int, dice: int) -> Dictionary:
 			p.skills[q.reward.skill] = 4
 		if q.goal.map == map and Quests.suits(p, q):
 			p.quests[id] = 0
-	for role: String in ["weak", "regular"]:
-		p.known_kinds["%s %s" % [map, role]] = true  # met while hunting
+	p.known_kinds[map] = true  # met while hunting
 	ActorFactory._fill(p)
 	sim.travel(map)
 	var arena := sim.arena
@@ -8358,13 +8394,22 @@ func _test_surge() -> void:
 	# Killing guards.
 	var guard := sim.find(sim.place.nodes[40].ids[0])
 	var had := p.amps
-	var beaten := int(sim.place.kills.get(p.id, 0))
 	guard.hp = 0.0
 	sim._check_death(guard, p)
-	check(sim.place.kills[p.id] == beaten + 1 and p.amps > had, "A guard pays %d Amps and counts for the streak" % (p.amps - had))
-	sim.place.kills[p.id] = 100000
-	sim.place.nodes[42].by = p.id
-	check(Surge.streak(sim, p, 500) == 500, "A streak pays at most as much again")
+	check(p.amps > had, "A guard pays %d Amps" % (p.amps - had))
+	# Two in a group: each is paid for their own best five, and only the one who sets it off gets the bonus.
+	var mate := sim.add(ActorFactory.player("operator"), p.pos)
+	mate.group = 7
+	p.group = 7
+	for n: Dictionary in sim.place.nodes:
+		n.by = 0
+	for i in 7:
+		sim.place.nodes[14 + i].by = p.id
+	sim.place.nodes[28].by = mate.id
+	var mine := [p.xp_total, mate.xp_total]
+	Surge._surge(sim, mate, 4)
+	check(p.xp_total - mine[0] == 5 * Surge.value(3) * 10 and mate.xp_total - mine[1] == (Surge.value(4) + Surge.solving(4)) * 10, "Seven nodes pay for five, %d XP, and the bonus goes to whoever sets it off: %d XP" % [(p.xp_total - mine[0]) / 10, (mate.xp_total - mine[1]) / 10])
+	p.group = 0
 	p.xp_total = GameData.rank_xp[8] * 10
 	check(Surge.too_low(p, 2) and not Surge.too_low(p, 3), "Nodes six ranks below you don't answer")
 	# The vault.

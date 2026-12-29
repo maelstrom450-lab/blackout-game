@@ -353,7 +353,10 @@ static func lead(sim: Simulation, a: SimActor) -> Dictionary:
 				if e.to == Arena.way_out(arena.map_id):
 					return {"pos": e.pos, "text": GameData.maps[e.to].name}
 	var best := {}
+	var advised := recommended(a)
 	for n in arena.npcs:
+		if advised and n.key == quest(advised).giver:
+			return {"pos": n.pos, "text": n.name}  # whoever has the next one we recommend comes before whoever is close
 		if mark(a, n.key) != "" and (best.is_empty() or a.pos.distance_to(n.pos) < a.pos.distance_to(best.pos)):
 			best = {"pos": n.pos, "text": n.name}
 	return best
