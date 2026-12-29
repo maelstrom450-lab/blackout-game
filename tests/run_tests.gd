@@ -9322,7 +9322,16 @@ func _grid_think(sim: Simulation, p: SimActor, state: Dictionary) -> void:
 	_walk_to(sim, p, goal)
 
 
+func _nobody_after(sim: Simulation) -> void:
+	for e in sim.actors:
+		if e.team == 1 and e.mind == SimActor.Mind.CHASE:
+			e.mind = SimActor.Mind.WANDER
+			e.attacking = false
+
+
+## Goes to a node and wakes it, as if whoever was after them had been beaten.
 func _wake(sim: Simulation, p: SimActor, i: int) -> void:
+	_nobody_after(sim)
 	p.pos = Surge.spots(sim.arena)[i].pos
 	p.prev_pos = p.pos
 	order(sim, p, SimCommand.Type.ERRAND)
@@ -9352,6 +9361,7 @@ func _test_surge() -> void:
 	for i in 5:
 		_wake(sim, p, 14 + i)
 	check(Surge.awake(sim) == 5 and sim.place.nodes[14].ids.size() == 3 and p.xp_total == before, "Waking pays nothing yet")
+	check(sim.find(sim.place.nodes[18].ids[0]).mind == SimActor.Mind.CHASE, "Its guards come for you")
 	_wake(sim, p, 14)
 	check(Surge.awake(sim) == 5, "A node wakes once")
 	for id: int in sim.place.nodes[14].ids:
@@ -9361,8 +9371,17 @@ func _test_surge() -> void:
 	check(Surge.awake(sim) == 5 and not sim.place.nodes[14].ids.any(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive), "Using it again brings nobody back")
 	var told: String = Surge.near(sim, p).get("text", "")
 	check(told.contains("5 of 6 nodes, 1 to go") and told.contains("This one is yours") and told.contains("At the surge you get"), "It says how things stand instead: " + told)
-	check(sim.find(sim.place.nodes[18].ids[0]).mind == SimActor.Mind.CHASE, "Its guards come for you")
 	check(not p.opened.has(AmpShop.OPEN), "The vault is still shut")
+	p.pos = all[20].pos
+	p.prev_pos = p.pos
+	sim._notice(sim.find(sim.place.nodes[20].ids[0]), p)
+	order(sim, p, SimCommand.Type.ERRAND)
+	check(Surge.awake(sim) == 5 and str(Surge.near(sim, p).get("text", "")).contains("fighting"), "No node wakes while they are after you: " + str(Surge.near(sim, p).get("text", "")))
+	for e in sim.actors:
+		if e.target_id == p.id:
+			e.mind = SimActor.Mind.WANDER
+			e.attacking = false
+	check(Surge.near(sim, p).has("node"), "Once they are beaten or give up, it does")
 	check(range(4).all(func(d: int) -> bool: return all.slice(d * 14, d * 14 + 14).map(func(s: Dictionary) -> int: return s.number).all(func(n: int) -> bool: return all.slice(d * 14, d * 14 + 14).filter(func(s: Dictionary) -> bool: return s.number == n).size() == 1)), "Every node of a district has a number of its own")
 	for d in 4:
 		var paid: Array = all.slice(d * 14, d * 14 + 14).map(func(s: Dictionary) -> int: return s.xp)
@@ -9383,6 +9402,7 @@ func _test_surge() -> void:
 	var saved := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(p))))
 	check(saved.amps == p.amps and saved.opened.has(AmpShop.OPEN), "Amps and the open vault are saved")
 	_run(sim, 420)
+	_nobody_after(sim)
 	check(Surge.near(sim, p).has("node"), "Twenty seconds later it can start over")
 	# Killing guards.
 	var guard := sim.find(sim.place.nodes[40].ids[0])

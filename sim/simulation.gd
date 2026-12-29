@@ -762,7 +762,10 @@ func _mark_combat(a: SimActor, b: SimActor) -> void:
 
 
 func _separate(a: SimActor) -> void:
+	var widest := maxf(GameData.num("enemy_spacing"), GameData.num("actor_radius") * 2.0) ** 2
 	for o in actors:
+		if a.pos.distance_squared_to(o.pos) >= widest:
+			continue  # nearly everybody, so first of all
 		if o == a or not o.alive or (a.is_player and o.owner_id != 0 and o.team == a.team):
 			continue  # your drone gives way to you
 		if a.is_player and o.team != a.team:

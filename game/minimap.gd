@@ -18,6 +18,9 @@ var middle := Vector2.ZERO  # and the spot in the middle of it
 var _shown := ""
 var _fog: ImageTexture
 var _fog_of: Array = []
+var _ground := Node2D.new()
+var keys := VBoxContainer.new()  # closer and farther
+var _ground_of: Array = []
 
 
 func _init() -> void:
@@ -27,6 +30,16 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var under := ColorRect.new()
+	under.color = Color(0.03, 0.04, 0.055, 0.92)
+	under.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	under.show_behind_parent = true
+	add_child(under)
+	under.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ground.show_behind_parent = true
+	_ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_ground.draw.connect(_draw_ground)
+	add_child(_ground)
 	if whole:
 		visibility_changed.connect(_show_all)
 	else:
@@ -35,7 +48,6 @@ func _ready() -> void:
 		var kept: Variant = file.get_value("view", "minimap", SCALE)
 		if kept is float and is_finite(kept):
 			scale_now = clampf(kept, FARTHEST, CLOSEST)
-	var keys := VBoxContainer.new()
 	keys.add_theme_constant_override("separation", 2)
 	add_child(keys)
 	for way: Array in [["+", 1.25, "Closer"], ["-", 0.8, "Farther"]]:
@@ -111,63 +123,82 @@ func zoom_by(factor: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
-
-
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.03, 0.04, 0.055, 0.92))
-	var p := main.player()
+	if not is_visible_in_tree():
+		return
 	var arena := main.sim.arena
-	var half := arena.half
 	if whole and _shown != arena.map_id:
 		_shown = arena.map_id
 		_show_all()
 	var zoom := _zoom()
-	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
-	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre()))
-	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
+	_ground.transform = Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre())
+	var state := [arena.get_instance_id(), main.player_id, arena.tall.hash(), arena.pits.hash(), arena.gates.map(func(g: Dictionary) -> bool: return g.open),
+		arena.shrine and Shrines.door(arena).open, main.player().explored.get(arena.map_id, {}).size()]
+	if Errands.kind(main.sim) == "coldsite":
+		state.append(ColdSiteView.ground(main.sim))
+	if state != _ground_of:
+		_ground_of = state
+		_ground.queue_redraw()
+	queue_redraw()
+
+
+## The ground, walls, doors and the dark over what you have not seen. It hardly ever changes, so it is drawn once and
+## then only moved along under you.
+func _draw_ground() -> void:
+	var p := main.player()
+	var arena := main.sim.arena
+	var half := arena.half
+	_ground.draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
 	if arena.land:
-		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color({"grow": "17110d", "cornices": "1a2430", "spincycle": "10181c", "sealedlot": "1a1016", "unbuilt": "17160f", "fallentower": "10141a", "stadium": "12161a", "starport": "10161e", "overlook": "14121a"}.get(arena.data.get("look", ""), "0c2a36")))
+		_ground.draw_rect(Rect2(-half, -half, half * 2, half * 2), Color({"grow": "17110d", "cornices": "1a2430", "spincycle": "10181c", "sealedlot": "1a1016", "unbuilt": "17160f", "fallentower": "10141a", "stadium": "12161a", "starport": "10161e", "overlook": "14121a"}.get(arena.data.get("look", ""), "0c2a36")))
 		for piece in arena.land.pieces:
 			if piece.kind != "rock":
-				draw_colored_polygon(piece.shape, Color("1f4a39") if piece.get("safe", false) else DimsView.LOOKS[int(piece.rank)][1].darkened(0.35) if piece.has("rank") else Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52", "tunnel": "4a3e30", "hall": "4c5a3c", "pocket": "5a4c38", "ledge": "6a7680", "bridge": "8a7450", "pad": "6e7a84", "room": "56666c", "way": "46525a", "lane": "46525a", "drum": "7a8e96", "stage": "a07c50", "ramp": "545a60", "grass": "3f5c34"}.get(piece.kind, "566068")))
+				_ground.draw_colored_polygon(piece.shape, Color("1f4a39") if piece.get("safe", false) else DimsView.LOOKS[int(piece.rank)][1].darkened(0.35) if piece.has("rank") else Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52", "tunnel": "4a3e30", "hall": "4c5a3c", "pocket": "5a4c38", "ledge": "6a7680", "bridge": "8a7450", "pad": "6e7a84", "room": "56666c", "way": "46525a", "lane": "46525a", "drum": "7a8e96", "stage": "a07c50", "ramp": "545a60", "grass": "3f5c34"}.get(piece.kind, "566068")))
 		for s in arena.land.solids:
-			draw_colored_polygon(s.shape, Color("9aa6ae"))
-	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
+			_ground.draw_colored_polygon(s.shape, Color("9aa6ae"))
+	_ground.draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
 	for r in arena.safe_too:
-		draw_rect(r, Color("1f4a39"))
+		_ground.draw_rect(r, Color("1f4a39"))
 	var laws := Errands.kind(main.sim) == "coldsite"
 	for part: Array in ColdSiteView.ground(main.sim) if laws else []:
-		draw_rect(part[0], part[1])
+		_ground.draw_rect(part[0], part[1])
 	for r in ([] as Array[Rect2] if laws else arena.greens):
-		draw_rect(r, Color("2c4a34"))
+		_ground.draw_rect(r, Color("2c4a34"))
 	for r in arena.veils:
-		draw_rect(r, Color("6e3a42"))
+		_ground.draw_rect(r, Color("6e3a42"))
 	for r in arena.interiors:
-		draw_rect(r, Color("8a5c30"))
+		_ground.draw_rect(r, Color("8a5c30"))
 	for r in ([] as Array[Rect2] if laws else arena.water):
-		draw_rect(r, Color("1c4a4c"))
+		_ground.draw_rect(r, Color("1c4a4c"))
 	for r in arena.low:
-		draw_rect(r, Color("3f4c58"))
+		_ground.draw_rect(r, Color("3f4c58"))
 	for r in arena.tall:
-		draw_rect(r, Color("39434e") if arena.interiors else Color("70808e"))
+		_ground.draw_rect(r, Color("39434e") if arena.interiors else Color("70808e"))
 	for r in arena.pits:
-		draw_rect(r, Color(str(arena.data.get("pit", "1d4f8a"))).darkened(0.35))
+		_ground.draw_rect(r, Color(str(arena.data.get("pit", "1d4f8a"))).darkened(0.35))
 	for r in arena.solid_ground:
-		draw_rect(r, Color("0a0d11"))
+		_ground.draw_rect(r, Color("0a0d11"))
 	if arena.shrine and not arena.land and not Shrines.door(arena).open:
-		draw_rect(arena.shrine.rect, Color("0a0d11"))
+		_ground.draw_rect(arena.shrine.rect, Color("0a0d11"))
 	for g in arena.gates:
 		if not g.open:
-			draw_rect(g.rect, RoomBuilder.gate_color(g.key))
+			_ground.draw_rect(g.rect, RoomBuilder.gate_color(g.key))
 	if arena.data.has("ranks"):
 		var seen: Dictionary = p.explored.get(arena.map_id, {})
 		var wide := ceili(half * 2 / Explore.SQUARE)
 		if _fog == null or _fog_of != [p.id, arena.map_id, seen.size(), wide]:
 			_fog_of = [p.id, arena.map_id, seen.size(), wide]
 			_fog = _dark(seen, wide)
-		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		draw_texture_rect(_fog, Rect2(Vector2(-half, -half), Vector2.ONE * wide * Explore.SQUARE), false)
+		_ground.draw_texture_rect(_fog, Rect2(Vector2(-half, -half), Vector2.ONE * wide * Explore.SQUARE), false)
+
+
+func _draw() -> void:
+	var p := main.player()
+	var arena := main.sim.arena
+	var zoom := _zoom()
+	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
+	draw_set_transform_matrix(_ground.transform)
+	if arena.data.has("ranks"):
+		var seen: Dictionary = p.explored.get(arena.map_id, {})
 		var states := Explore.states(main.sim)
 		for r in arena.relays:
 			if seen.has(Explore.square(arena, r.pos)):

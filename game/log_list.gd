@@ -10,6 +10,7 @@ var last_line := ""
 var window: HudWindow  # its sizes are in the same menu
 var _hidden: Array[String] = []
 var _menu := PopupMenu.new()
+var _bare := StyleBoxEmpty.new()
 var _follow := true  # at the bottom, so new lines pull the view along
 
 
@@ -96,12 +97,13 @@ func add(text: String, detail: String, color: Color, kind: String) -> void:
 	b.mouse_filter = Control.MOUSE_FILTER_PASS  # so the wheel still scrolls
 	b.add_theme_color_override("font_color", color)
 	for state: String in ["normal", "hover", "pressed"]:
-		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		b.add_theme_stylebox_override(state, _bare)
 	if detail != "":
-		var more := Ui.label(entry, detail, 12, Ui.DIM)
-		more.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		more.visible = false
-		b.pressed.connect(func() -> void: more.visible = not more.visible)
+		b.pressed.connect(func() -> void:  # most are never read, so it is only made when you ask
+			if entry.get_child_count() < 2:
+				Ui.label(entry, detail, 12, Ui.DIM).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			else:
+				(entry.get_child(1) as Label).visible = not (entry.get_child(1) as Label).visible)
 	# Each kind keeps its own lines, so a long fight never pushes your XP out.
 	var same := list.get_children().filter(func(c: Node) -> bool: return c.get_meta("kind") == kind)
 	if same.size() > LIMIT:

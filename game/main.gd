@@ -955,12 +955,12 @@ func pick(at: Vector2) -> SimActor:
 	var best: SimActor = null
 	var best_distance := PICK_PIXELS
 	for a in sim.actors:
-		if a.id == player_id or not sees(a):
+		if a.id == player_id:
 			continue
 		var dist := camera.unproject_position(to_world(a.pos) + Vector3.UP * 0.9).distance_to(at)
 		if a.owner_id != 0:
 			dist += PICK_PIXELS * 0.6  # in a scuffle the click is meant for the enemy
-		if dist < best_distance:
+		if dist < best_distance and sees(a):
 			best = a
 			best_distance = dist
 	return best
@@ -1035,9 +1035,8 @@ func _sync_views(alpha: float, delta: float) -> void:
 			v.setup(a, a.id == player_id)
 			views[a.id] = v
 		var view: ActorView = views[a.id]
-		var seen := (sees(a) or a.look == "target dummy")  # those of plywood are always there, so these must be too
-		if seen and a.id != player_id and not frame.has_point(camera.unproject_position(to_world(a.pos) + Vector3.UP)):
-			seen = false  # off the screen, so nobody would notice it standing still
+		# Off the screen nobody would notice it standing still. Those of plywood are always there, so these must be too.
+		var seen := (a.id == player_id or frame.has_point(camera.unproject_position(to_world(a.pos) + Vector3.UP))) and (sees(a) or a.look == "target dummy")
 		if seen and view.shown_outfit != ActorView.outfit(a):
 			view.setup(a, a.id == player_id)
 		if a.team == 1 and seen:

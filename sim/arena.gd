@@ -558,11 +558,17 @@ static func crossing(a: Vector2, b: Vector2, r: Rect2) -> Vector2:
 	return Vector2(t0, t1) if t0 < t1 else Vector2(-1, -1)
 
 
+## The box around a line. What it does not touch, the line does not cross: the engine tells that much faster than crossing().
+static func _around(a: Vector2, b: Vector2) -> Rect2:
+	return Rect2(a, Vector2.ZERO).expand(b).grow(0.01)
+
+
 func sees(a: Vector2, b: Vector2) -> bool:
 	if land and land.blocks(a, b):
 		return false
+	var around := _around(a, b)
 	for r in tall:
-		if crossing(a, b, r).x >= 0.0:
+		if r.intersects(around) and crossing(a, b, r).x >= 0.0:
 			return false
 	for r in veils:
 		var t := crossing(a, b, r)
@@ -576,9 +582,11 @@ func walkable(a: Vector2, b: Vector2, is_enemy: bool) -> bool:
 	var pad := GameData.num("actor_radius")
 	if land and not (enemy_land if is_enemy and enemy_land else land).clear(a, b, pad):
 		return false
-	for r in low + tall + pits:
-		if crossing(a, b, r.grow(pad)).x >= 0.0:
-			return false
+	var around := _around(a, b).grow(pad)
+	for list: Array[Rect2] in [low, tall, pits]:
+		for r in list:
+			if r.intersects(around) and crossing(a, b, r.grow(pad)).x >= 0.0:
+				return false
 	return not is_enemy or (crossing(a, b, safe_zone.grow(pad)).x < 0.0 and not safe_too.any(func(r: Rect2) -> bool: return crossing(a, b, r.grow(pad)).x >= 0.0))
 
 
@@ -646,12 +654,10 @@ func find_way(from: Vector2, to: Vector2) -> Array[Vector2]:
 func resolve(p: Vector2, radius: float, is_enemy: bool) -> Vector2:
 	if land:
 		p = (enemy_land if is_enemy and enemy_land else land).hold(p, radius)
-	for r in low:
-		p = _push_out(p, radius, r)
-	for r in tall:
-		p = _push_out(p, radius, r)
-	for r in pits:
-		p = _push_out(p, radius, r)
+	for list: Array[Rect2] in [low, tall, pits]:
+		for r in list:
+			if r.grow(radius).has_point(p):
+				p = _push_out(p, radius, r)
 	if is_enemy:
 		p = _push_out(p, radius, safe_zone)
 		for r in safe_too:

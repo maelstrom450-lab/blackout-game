@@ -374,12 +374,12 @@ func _check_windows() -> void:
 		if direction == MOUSE_BUTTON_WHEEL_UP:
 			check(mini.scale_now > close, "The wheel zooms the small map in")
 	check(mini.scale_now < close and game.zoom == world_zoom, "and out, and leaves the world alone")
-	await click(middle(mini.get_child(0).get_child(1)))
-	await click(middle(mini.get_child(0).get_child(1)))
+	await click(middle(mini.keys.get_child(1)))
+	await click(middle(mini.keys.get_child(1)))
 	await wait(0.1)
 	await shot("14_map_far")
 	for i in 5:
-		await click(middle(mini.get_child(0).get_child(0)))
+		await click(middle(mini.keys.get_child(0)))
 	await wait(0.1)
 	check(mini.scale_now > close, "Its buttons do the same")
 	await shot("14_map_close")
@@ -1570,6 +1570,14 @@ func _check_promotion() -> void:
 		await click(middle(game.hud.drone_panel._tiles.passive))
 		check(p.drone_stance == "passive" and not mate.attacking, "A click there ends its fight")
 		await click(middle(game.hud.drone_panel._tiles.defend))
+		check(not game.hud._to_drone.visible, "With its window open there is no button for it")
+		pet.close()
+		await wait(0.3)
+		check(not pet.visible and game.hud._to_drone.visible, "Closed, a Drone button stands by your health")
+		await shot("9_drone_button")
+		await click(middle(game.hud._to_drone))
+		await wait(0.3)
+		check(pet.visible and not pet.closed and not game.hud._to_drone.visible, "and brings it back")
 		await shot("9_drone")
 		prey.alive = false
 		game.selected_id = 0

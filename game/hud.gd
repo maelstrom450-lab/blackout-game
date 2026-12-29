@@ -38,6 +38,7 @@ var _name: Label
 var _rank: TextureRect
 var _pace: Button
 var _stand: Button
+var _to_drone: Button  # only while your drone is out and its window is closed
 var _menu_tiles: Array[KeyTile] = []
 var _target: Label
 var _target_bar: ProgressBar
@@ -66,6 +67,7 @@ var _menu := PopupMenu.new()
 var _bar_sizes := PopupMenu.new()
 var _menu_slot := 0
 var _refresh := 0.0
+var _second_half := false
 var _pause: Control
 var _pause_title: Label
 var _lock_button: Button
@@ -322,7 +324,9 @@ func _build_dock() -> void:
 	_pace.tooltip_text = "How fast you walk, and what it costs in endurance (%s)" % GameData.controls.keys.change_pace
 	_stand = Ui.button(ways, "", func() -> void: main.switch_ground())
 	_stand.tooltip_text = "Fighting back: you swing at whoever attacks you.\nStanding ground: you only parry, and heal at the full rate while you stand still (%s)" % GameData.controls.keys.fight_back
-	for b: Button in [_pace, _stand]:
+	_to_drone = Ui.button(ways, "Drone", func() -> void: windows.drone.reopen())
+	_to_drone.tooltip_text = "Your drone's window is closed. This brings it back"
+	for b: Button in [_pace, _stand, _to_drone]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 11)
 
@@ -828,8 +832,12 @@ func _process(delta: float) -> void:
 	_refresh -= delta
 	if _refresh > 0.0:
 		return
-	_refresh = 0.1
-	refresh()
+	_refresh = 0.05  # half of it each time, so no single frame has to do it all
+	_second_half = not _second_half
+	if _second_half:
+		_refresh_fight()
+	else:
+		_refresh_windows()
 
 
 ## Opens the window for someone's trade. A second press closes it.
@@ -1010,6 +1018,11 @@ func _watch_quests(p: SimActor) -> void:
 
 
 func refresh() -> void:
+	_refresh_windows()
+	_refresh_fight()
+
+
+func _refresh_windows() -> void:
 	var p := main.player()
 	if is_instance_valid(service) and not service.is_queued_for_deletion():
 		service.refresh()
@@ -1047,6 +1060,10 @@ func refresh() -> void:
 	windows.worn.brief = "%d effects" % p.buffs.size() if p.buffs else ""
 	for w: HudWindow in windows.values():
 		w.show_brief()
+
+
+func _refresh_fight() -> void:
+	var p := main.player()
 	_update_target(p)
 	gear.show_effects(p, _effects_of(p))
 	spell_alarm.watch(p, _effects_of(p))
@@ -1071,6 +1088,7 @@ func _update_dock(p: SimActor) -> void:
 	_pace.text = p.pace_now().name + (", winded" if p.winded else "") + (", sneaking" if p.sneaking else "")
 	_stand.text = "Fights back" if p.fight_back else "Stands ground"
 	_stand.modulate = Color.WHITE if p.fight_back else Color("ffd98a")
+	_to_drone.visible = windows.drone.closed and Drone.of(main.sim, p) != null
 	var safe := main.sim.arena.is_safe(p.pos)
 	var stance := p.stance()
 	var now := "in a safe place" if safe else ["standing still", "walking", "fighting"][stance] as String

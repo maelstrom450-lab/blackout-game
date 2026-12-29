@@ -6,6 +6,18 @@ extends RefCounted
 const SPIKE := Color("9ff2ff")
 const SPIKE_EDGE := Color("7a6bff")
 
+static var _looks := {}  # one paint of each sort
+
+
+## The first paint of each sort is never let go. Without it the engine throws the sort away with the last flash that used it,
+## and has to build it again for the next: about 2 ms at every swing.
+static func _kept(mat: StandardMaterial3D) -> StandardMaterial3D:
+	var sort := [mat.shading_mode, mat.transparency, mat.blend_mode, mat.cull_mode, mat.vertex_color_use_as_albedo, mat.no_depth_test, mat.emission_enabled, mat.billboard_mode]
+	if not _looks.has(sort):
+		_looks[sort] = mat.duplicate()
+		(_looks[sort] as StandardMaterial3D).get_rid()  # asking for it builds it
+	return mat
+
 
 ## A crooked line of light from the fingertips into a head. The ring shows how far it catches others.
 static func spike(parent: Node3D, from: Vector3, to: Vector3, reach: float) -> void:
@@ -60,7 +72,7 @@ static func bolt(parent: Node3D, from: Vector3, to: Vector3, strength: float) ->
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(layer[1], layer[2])
-		m.material_override = mat
+		m.material_override = _kept(mat)
 		parent.add_child(m)
 		var t := m.create_tween()
 		t.tween_property(mat, "albedo_color:a", 0.0, layer[3]).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
@@ -96,7 +108,7 @@ static func _pop(parent: Node3D, at: Vector3, radius: float, color: Color, secon
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(color, 0.85)
-	m.material_override = mat
+	m.material_override = _kept(mat)
 	m.position = at
 	m.scale = Vector3.ONE * 0.4
 	parent.add_child(m)
@@ -120,7 +132,7 @@ static func glow(parent: Node3D, who: Figure, color: Color, seconds: float) -> v
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.material_override = mat
+	m.material_override = _kept(mat)
 	m.top_level = true
 	parent.add_child(m)
 	var id := who.get_instance_id()  # new gear means a new body, maybe before the light is out
@@ -148,7 +160,7 @@ static func tracer(parent: Node3D, from: Vector3, to: Vector3, color: Color, thi
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = color
-	m.material_override = mat
+	m.material_override = _kept(mat)
 	parent.add_child(m)
 	m.look_at_from_position((from + to) / 2.0, to)
 	var t := m.create_tween()
@@ -166,7 +178,7 @@ static func aim(parent: Node3D, from: Node3D, to: Node3D, seconds: float) -> voi
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.albedo_color = Color(1.0, 0.25, 0.2, 0.15)
-	m.material_override = mat
+	m.material_override = _kept(mat)
 	parent.add_child(m)
 	# Kept as ids, since either of them can be gone before the shot.
 	var from_id := from.get_instance_id()
@@ -204,7 +216,7 @@ static func warning(parent: Node3D, at: Vector3, radius: float, seconds: float) 
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(1.0, 0.3, 0.15, ring[1])
-		m.material_override = mat
+		m.material_override = _kept(mat)
 		m.position = at + Vector3.UP * (0.08 if ring[2] else 0.05)
 		m.scale = Vector3(ring[0], 1, ring[0])
 		parent.add_child(m)
@@ -235,7 +247,7 @@ static func warning_fan(parent: Node3D, at: Vector3, facing: Vector2, radius: fl
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		mat.albedo_color = Color(1.0, 0.3, 0.15, ring[1])
-		m.material_override = mat
+		m.material_override = _kept(mat)
 		m.position = at + Vector3.UP * (0.08 if ring[2] else 0.05)
 		m.scale = Vector3(ring[0], 1, ring[0])
 		parent.add_child(m)
@@ -266,7 +278,7 @@ static func arc(parent: Node3D, at: Vector3, facing: Vector2, radius: float, deg
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.vertex_color_use_as_albedo = true
 	mat.albedo_color = Color(color, 0.55)
-	m.material_override = mat
+	m.material_override = _kept(mat)
 	m.position = at
 	parent.add_child(m)
 	var t := m.create_tween()

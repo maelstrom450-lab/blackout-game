@@ -325,6 +325,16 @@ func _show_stone(a: SimActor) -> void:
 
 
 func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, threat := Threat.NONE, named := false, fight := false) -> void:
+	if not _local:
+		var here := GameMain.to_world(a.prev_pos.lerp(a.pos, alpha))
+		if position != here:  # moving somebody moves every part of them, so only those who walk
+			position = here
+	if visible != seen:
+		visible = seen
+	if not seen:  # nobody watches, so nothing else has to change
+		_last = Vector3.INF
+		_flash = 0.0
+		return
 	if _mark:
 		var who := a.display_name if selected and fight else "%s\n%s" % [a.display_name, GameData.rank_names[a.rank()]]
 		_mark.show_threat(threat, who, named, fight and not named)
@@ -332,13 +342,6 @@ func sync(a: SimActor, alpha: float, seen: bool, selected: bool, delta: float, t
 		_fill.visible = _back.visible
 		(_ring.material_override as StandardMaterial3D).albedo_color = Threat.COLORS[threat]
 		(_ring.material_override as StandardMaterial3D).emission = Threat.COLORS[threat]
-	if not _local:
-		position = GameMain.to_world(a.prev_pos.lerp(a.pos, alpha))
-	visible = seen
-	if not seen:  # nobody watches, so nothing has to move
-		_last = Vector3.INF
-		_flash = 0.0
-		return
 	_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-a.facing.x, -a.facing.y), 1.0 - exp(-22.0 * delta))
 	_swing_time += delta
 	_flash = maxf(0.0, _flash - delta * 7.0)

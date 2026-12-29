@@ -26,6 +26,7 @@ var _master: VBoxContainer
 var _pull: Button
 var _post: MeshInstance3D
 var _was_low := false
+var _known := 0  # the drone it showed last
 var _wait_of := 0.0  # how long the next one takes
 
 
@@ -91,6 +92,10 @@ func _on_health(event: InputEvent) -> void:
 ## Called ten times a second.
 func refresh(p: SimActor) -> void:
 	var d := Drone.of(main.sim, p) if p.alive else null
+	if d and d.id != _known:  # a new one brings its window back, even if you closed it for the last one
+		if window.closed:
+			window.reopen()
+		_known = d.id
 	var wait: float = p.cooldowns.get("drone", 0) * Simulation.DT
 	_wait_of = maxf(_wait_of, wait) if wait > 0.0 else 0.0
 	window.visible = (d != null or wait > 0.0) and p.knows("drone") and not window.closed

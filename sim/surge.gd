@@ -130,6 +130,9 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 			return {"text": "This node is spent. It is ready again in %d s" % ceili((node.rest - sim.tick) / float(Simulation.TICKS_PER_SECOND))}
 		if too_low(a, all[i].rank):
 			return {"text": "This node is for %s and below" % GameData.rank_names[int(all[i].rank) + int(rules().ranks_above)]}
+		var foes := after(sim, a)
+		if foes:
+			return {"text": "Not while you are fighting: %s still after you" % ("someone is" if foes == 1 else "%d are" % foes)}
 		var last := awake(sim) + 1 >= int(sim.place.needed)
 		return {"node": i, "text": "Wake node %d: %s XP at the surge%s" % [all[i].number, LogFormat.xp(int(all[i].xp) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i]) * 10) if last else ""]}
 	return {}
@@ -150,6 +153,16 @@ static func state_text(sim: Simulation, a: SimActor, i: int) -> String:
 	if total:
 		out += ". At the surge you get %s XP" % LogFormat.xp(total * 10)
 	return out
+
+
+## How many are fighting someone or their drone, or running after them. Until they are beaten or have given up, no node wakes:
+## our own rule, so nobody runs from node to node with a crowd behind them.
+static func after(sim: Simulation, a: SimActor) -> int:
+	return sim.actors.filter(func(e: SimActor) -> bool:
+		if not e.alive or e.team == a.team or not (e.attacking or e.mind == SimActor.Mind.CHASE):
+			return false
+		var prey := sim.find(e.target_id)
+		return prey != null and (prey == a or prey.owner_id == a.id)).size()
 
 
 static func too_low(a: SimActor, top: int) -> bool:
