@@ -42,13 +42,6 @@ func _ready() -> void:
 	_rank = Ui.rank(who, 0, -1, Color("ffd27a"), 30)
 	_who = Ui.label(who, "", 14)
 	_who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var purse := VBoxContainer.new()
-	purse.add_theme_constant_override("separation", -4)
-	who.add_child(purse)
-	_xp = Ui.label(purse, "", 24, Ui.GOLD)
-	_xp.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_left = Ui.label(purse, "XP to spend", 12, Ui.DIM)
-	_left.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_top = VBoxContainer.new()
 	_top.add_theme_constant_override("separation", 0)
 	add_child(_top)
@@ -65,8 +58,16 @@ func _ready() -> void:
 	room.add_child(_skills)
 	var foot := Ui.row(self)
 	foot.alignment = BoxContainer.ALIGNMENT_END
+	var purse := VBoxContainer.new()
+	purse.add_theme_constant_override("separation", -4)
+	purse.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(purse)
+	_xp = Ui.label(purse, "", 24, Ui.GOLD)
+	_left = Ui.label(purse, "XP to spend", 12, Ui.DIM)
 	_reset = Ui.button(foot, "Clear", func() -> void: queued.clear())
 	update_button = Ui.button(foot, "Update", _buy)
+	_reset.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	update_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	equipment.add_theme_constant_override("separation", 6)
 	equipment.add_child(worn)
 	equipment.add_child(HSeparator.new())

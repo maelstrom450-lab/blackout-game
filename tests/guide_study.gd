@@ -19,7 +19,6 @@ const PLANS := {
 
 var stages: Array = []
 var build: Dictionary = {}
-var hones := false
 var last_base := {}
 var visit := {"done": [], "buy": [], "take": []}
 var trip := 0
@@ -54,7 +53,6 @@ func _init() -> void:
 	var origin := who.get_slice(":", 0)
 	build = GameData.origins[origin].styles.drone if ":drone" in who else GameData.origins[origin].build
 	stages = PLANS[who] if args[1] == "guide" else [{"repair": 14}] if args[1] == "even_repair" else []
-	hones = args[1] == "guide"
 	var sim := Simulation.new(int(args[2]), true, false, GameData.home_map)
 	var p := sim.add(ActorFactory.newcomer(origin), Vector2.ZERO)
 	sim.travel(GameData.home_map)
@@ -186,13 +184,4 @@ func _at_home(sim: Simulation, p: SimActor, state: Dictionary) -> void:
 	if p.credits >= 60 and Item.total(p.pack, func(i: Item) -> bool: return i.family == "med_gel") < 3:
 		_talk(sim, p, "s", SimCommand.Type.BUY, "med_gel 0")
 		return
-	if hones and p.rank() >= 4:
-		for item: Item in p.worn.values():
-			if Trade.can_hone(item) and item.tier >= (2 if p.origin == "bruiser" else 1) and p.credits >= Trade.hone_price(item) + 100:
-				for n in sim.arena.npcs:
-					if n.key == "k":
-						_walk_to(sim, p, n.pos)
-						if p.pos.distance_to(n.pos) < GameData.use_reach * 0.8:
-							order_only(sim, p, SimCommand.Type.HONE, "blades", 0, item.id)
-				return
 	super(sim, p, state)

@@ -206,7 +206,9 @@ static func make_ghost(rng: RandomNumberGenerator, rank: int) -> Item:
 
 static func drop(sim: Simulation, a: SimActor, item_id: int) -> void:
 	var item := a.find_item(item_id)
-	if item:
+	if item and item.is_bound():
+		sim._reject(a, "%s is yours alone" % item.title())
+	elif item:
 		a.pack.erase(item)
 		var items: Array[Item] = [item]
 		place(sim, a.pos, "Dropped by you", items)

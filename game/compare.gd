@@ -121,7 +121,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 		lines.append(state)
 	elif item.def().has("unbreakable"):
 		lines.append("Never wears out")
-	lines.append("Worth %d credits%s" % [item.price(), " each" if item.count > 1 else ""])
+	lines.append("Yours alone: it can't be sold or dropped" if item.is_bound() else "Worth %d credits%s" % [item.price(), " each" if item.count > 1 else ""])
 	if slot == "":
 		var reason := p.cannot_use(item)
 		if reason != "" and not reason.begins_with("Needs") and not (item.stacks() or item.family == "cooler"):  # those stand above, with what you have
@@ -135,7 +135,7 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 	if service != "":
 		lines.append(service)
 	elif slot != "":
-		lines.append("Click to take off, right-click to switch it %s" % ("off" if item.on else "on") if item.def().has("sizes") else "Click to take off, right-click to repair")
+		lines.append("Click to take off, right-click to switch it %s" % ("off" if item.on else "on") if item.def().has("sizes") else "Click to take off" if item.is_bound() else "Click to take off, right-click to repair")
 	elif item.def().has("part"):
 		lines.append("Click to put one in your cooler, right-click to drop")
 	elif item.family == "cooler":
@@ -144,6 +144,8 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 		lines.append("Right-click to drop")
 	elif item.is_supply():
 		lines.append("Click to use%s, right-click to drop%s" % [" one" if item.count > 1 else "", " all" if item.count > 1 else ""])
+	elif item.is_bound():
+		lines.append("Click to put on")
 	elif item.is_chip():
 		lines.append("Take it to Tinker Brask in the workshop. Right-click to drop")
 	else:

@@ -1354,6 +1354,18 @@ func _check_world() -> void:
 	await talk("smith")
 	game.player().pack.append(Item.make_chip("mastery", 2))
 	game.player().pack.append(Item.make_chip("barrier", 2))
+	var glass := Item.make("ghostglass", 0)
+	glass.count = 20
+	game.player().pack.append(glass)
+	game.player().credits += 300
+	await wait(0.3)
+	var had_implant := game.player().rank() >= int(Implant.steps()[0].rank)
+	check((game.hud.service as SmithWindow)._build.disabled != had_implant, "The Tinker offers to build an implant from Sergeant on")
+	if had_implant:
+		await click(middle((game.hud.service as SmithWindow)._build))
+		check(Implant.of(game.player()) != null, "and builds it")
+	check(not (game.hud.service as SmithWindow)._chips[0].is_visible_in_tree(), "Chips have a tab of their own")
+	await press("Echo chips")
 	(game.hud.service as SmithWindow).chosen = game.player().main_item()
 	await wait(0.2)
 	await click(middle((game.hud.service as SmithWindow)._chips[0]))

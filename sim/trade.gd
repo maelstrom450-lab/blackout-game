@@ -28,9 +28,9 @@ static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
 		SimCommand.Type.UNSTORE:
 			if _with(sim, a, "storage"):
 				unstore(sim, a, c.amount)
-		SimCommand.Type.HONE:
+		SimCommand.Type.IMPLANT:
 			if _with(sim, a, "smith"):
-				hone(sim, a, c.amount, c.key)
+				Implant.work(sim, a, c.key)
 		SimCommand.Type.CHIP_SET:
 			if _with(sim, a, "smith"):
 				set_chip(sim, a, a.find_item(c.amount), owned(a, c.target_id))
@@ -154,6 +154,9 @@ static func buy(sim: Simulation, a: SimActor, key: String, item_id: int) -> void
 ## What you sell can be bought back at the same price until you leave the station. Sells one of a stack, or all of it.
 static func sell(sim: Simulation, a: SimActor, item: Item, whole := false) -> void:
 	if item == null:
+		return
+	if item.is_bound():
+		sim._reject(a, "%s is yours alone" % item.title())
 		return
 	var price := sell_price(item, a)
 	if whole or item.count == 1:
@@ -307,32 +310,3 @@ static func tune_chip(sim: Simulation, a: SimActor, chip: Item, skill: String) -
 	a.credits -= tune_price(chip)
 	chip.mods = {skill: chip.chip_level()}
 	sim._emit("info", {"text": "Tuned to %s" % chip.title()})
-
-
-# --- Smith ------------------------------------------------------------------
-
-static func hone_price(item: Item) -> int:
-	return int(GameData.gear.hone.price_flat) + ceili(item.price() * float(GameData.gear.hone.price_share))
-
-
-## Each weapon, shield, gun or armor piece can be honed once.
-static func can_hone(item: Item) -> bool:
-	return not GameData.gear.hone.choices.is_empty() and item.can_wear_out() and not item.is_fixed() and not item.mods.has("honed")
-
-
-static func hone(sim: Simulation, a: SimActor, item_id: int, choice: String) -> void:
-	var item := owned(a, item_id)
-	if item == null or not GameData.gear.hone.choices.has(choice):
-		return
-	if not can_hone(item):
-		sim._reject(a, "%s can't be honed again" % item.title())
-	elif a.credits < hone_price(item):
-		sim._reject(a, "You need %d credits" % hone_price(item))
-	else:
-		a.credits -= hone_price(item)
-		var mods: Dictionary = GameData.gear.hone.choices[choice].mods
-		for mod: String in mods:
-			item.mods[mod] = int(item.mods.get(mod, 0)) + int(mods[mod])
-		item.mods.honed = 1
-		a.touch()
-		sim._emit("info", {"text": "Honed %s: %s" % [item.title(), GameData.gear.hone.choices[choice].name]})

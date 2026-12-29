@@ -146,6 +146,11 @@ func is_fixed() -> bool:
 	return def().has("fixed")
 
 
+## Nobody can sell it or drop it.
+func is_bound() -> bool:
+	return def().has("bound")
+
+
 func is_legendary() -> bool:
 	return affixes.size() > 2
 
@@ -268,6 +273,8 @@ func needs() -> Dictionary:
 func need_rank() -> int:
 	if def().has("ranks"):
 		return int(def().ranks[tier])
+	if family == Implant.FAMILY:
+		return int(Implant.steps()[maxi(Implant.level(self), 1) - 1].rank)
 	var most := 0
 	if family in ["ring", "pendant"] or family == "belt" and wants.is_empty():
 		for mod: String in mods:

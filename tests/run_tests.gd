@@ -996,8 +996,55 @@ func _test_trade() -> void:
 	check(p.storage.is_empty() and p.pack.has(ring), "and gives it back")
 	at.call("smith")
 	p.credits = 500
-	order(sim, p, SimCommand.Type.HONE, "blades", 0, p.main_item().id)
-	check(p.credits == 500 and not p.main_item().mods.has("honed"), "The Tinker hones nothing for now")
+	_check_implant(sim, p)
+
+
+## Tinker Brask's implant, from nothing to its last step.
+func _check_implant(sim: Simulation, p: SimActor) -> void:
+	var give := func(tier: int, count: int) -> void:
+		var glass := Item.make("ghostglass", tier)
+		glass.count = count
+		Item.put(p.pack, glass)
+	p.pack.clear()
+	p.credits = 100000
+	p.xp_total = GameData.rank_xp[4] * 10
+	p.touch()
+	order(sim, p, SimCommand.Type.IMPLANT, "muscle")
+	check(Implant.of(p) == null and p.credits == 100000, "No glass, no implant")
+	give.call(0, 40)
+	order(sim, p, SimCommand.Type.IMPLANT, "blades")
+	check(Implant.of(p) == null, "Only the five attributes, never Weapon Skill")
+	order(sim, p, SimCommand.Type.IMPLANT, "muscle")
+	var mine := Implant.of(p)
+	check(mine != null and mine.mods == {"muscle": 3} and p.credits == 99800 and Exchange.glass(p, 0) == 28, "12 Dim Ghostglass and 200 credits build +3")
+	var muscle := p.attribute_total("muscle")
+	order(sim, p, SimCommand.Type.EQUIP, "", 0, mine.id)
+	check(p.worn.get("implant") == mine and p.attribute_total("muscle") == muscle + 3, "Worn, it gives 3 Muscle")
+	order(sim, p, SimCommand.Type.IMPLANT, "muscle")
+	check(mine.mods.muscle == 3, "+4 waits for Staff Sergeant")
+	order(sim, p, SimCommand.Type.IMPLANT, "reflex")
+	check(mine.mods == {"reflex": 3} and p.credits == 99600 and Exchange.glass(p, 0) == 28, "Another attribute costs credits but no glass")
+	order(sim, p, SimCommand.Type.IMPLANT, "muscle")
+	p.xp_total = GameData.rank_xp[11] * 10
+	p.touch()
+	give.call(1, 105)
+	give.call(2, 155)
+	for n in 9:
+		order(sim, p, SimCommand.Type.IMPLANT, "muscle")
+	check(mine.mods == {"muscle": 10} and p.credits == 99400 - 78000 and range(3).all(func(t: int) -> bool: return Exchange.glass(p, t) == (4 if t == 0 else 0)), "A Captain gets it to +10 for all the glass, and no further: %s, %d credits" % [mine.mods, p.credits])
+	check(Implant.offer(p, "muscle").is_empty() and p.worn.implant == mine and p.attribute_total("muscle") == muscle + 10, "It stays in place while Brask works on it")
+	var same := Item.from_dict(JSON.parse_string(JSON.stringify(mine.to_dict())))
+	check(same.mods == mine.mods and same.need_rank() == 11, "It is saved, and +10 takes a Captain to wear")
+	check(Trade.chip_blocked(Item.make_chip("mastery", 1), mine) != "", "It takes no chip")
+	order(sim, p, SimCommand.Type.UNEQUIP, "implant")
+	order(sim, p, SimCommand.Type.DROP, "", 0, mine.id)
+	check(p.pack.has(mine), "It can't be dropped")
+	p.pos = sim.arena.npcs.filter(func(n: Dictionary) -> bool: return n.role == "shop")[0].pos
+	order(sim, p, SimCommand.Type.SELL, "", 0, mine.id)
+	check(p.pack.has(mine), "It can't be sold")
+	p.xp_total = GameData.rank_xp[4] * 10
+	p.touch()
+	check(p.cannot_use(mine) != "", "Nobody below Captain wears +10, not even a new Paragon who kept it in storage")
 
 
 func _length(way: Array) -> float:
@@ -2147,7 +2194,7 @@ func _test_old_paragon() -> void:
 		check(now.main_item().family == "lanternbrand" and not now.worn.has("off") and now.worn.size() + now.spare.size() + now.pack.size() + now.storage.size() == count, "%s: the sword is in both hands, and nothing is lost" % case)
 		var sword := now.main_item()
 		check(sword.mods == {"value": 12} and sword.weapon_value() == 27 and sword.kindled() == 1, "%s: the shrines count, and everything else is off the sword: %s" % [case, sword.mods])
-		check(not Trade.can_hone(sword) and Trade.chip_blocked(Item.make_chip("blades", 1), sword) != "", "%s: nothing can be added to it" % case)
+		check(Trade.chip_blocked(Item.make_chip("blades", 1), sword) != "", "%s: nothing can be added to it" % case)
 		check(now.pack.size() <= int(GameData.gear.pack_size) and now.has_gun() and now.fighting_skill() == now.skill_total("two_hand"), "%s: it fights with Two-Hand and can still use Spike" % case)
 		var again := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(now))))
 		check(again.xp_free == now.xp_free and again.stat_base("blades") == 4, "%s: only once" % case)

@@ -220,9 +220,9 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 			for k in 3:
 				line.call([0.36 + k * 0.14, 0.14, 0.36 + k * 0.14, 0.28], 2.0)
 				line.call([0.36 + k * 0.14, 0.72, 0.36 + k * 0.14, 0.86], 2.0)
-		"wide_lens", "quick_lens", "full_circle", "blind_side", "running_start", "second_wind", "loudhailer", "warm_hands":
+		"brask_implant", "wide_lens", "quick_lens", "full_circle", "blind_side", "running_start", "second_wind", "loudhailer", "warm_hands":
 			fill.call([0.5, 0.16, 0.8, 0.34, 0.8, 0.66, 0.5, 0.84, 0.2, 0.66, 0.2, 0.34])
-			on.draw_circle(at.call(0.5, 0.5), box.size.x * 0.13, Color(str({"wide_lens": "c58bff", "quick_lens": "8b6bff", "full_circle": "ffb03a", "blind_side": "ff5a5a",
+			on.draw_circle(at.call(0.5, 0.5), box.size.x * 0.13, Color(str({"brask_implant": "7fe0ff", "wide_lens": "c58bff", "quick_lens": "8b6bff", "full_circle": "ffb03a", "blind_side": "ff5a5a",
 				"running_start": "5fd7ff", "second_wind": "9be38d", "loudhailer": "ffe066", "warm_hands": "ff9ad0"}[family])))
 		"red_cap", "blue_cap":
 			line.call([0.5, 0.5, 0.5, 0.84], 4.0)

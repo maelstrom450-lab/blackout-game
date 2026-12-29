@@ -79,7 +79,8 @@
       ["If you die", "You wake up at the closest camp that the lamps reach."]
     ]},
     {"name": "The Dead Exchange", "text": [
-      ["What for", "Take the train from the station. Break the glass on the dead phone lines, and bring it to Professor Crumb in the hut by the platform. It becomes gems, and gems go into rings."]
+      ["What for", "Take the train from the station. Break the glass on the dead phone lines, and bring it to Professor Crumb in the hut by the platform. It becomes gems, and gems go into rings."],
+      ["Your implant", "Tinker Brask in the workshop builds one implant for you, from Sergeant on. It gives one attribute of your choice, +3 at first and up to +10 for a Captain. Every step takes Ghostglass and credits. You can change the attribute later for credits alone."]
     ]},
     {"name": "Bargain Mile", "text": [
       ["What for", "Auntie Fizz, at the north end of Lamp Street, gives you a cooler. Get one ingredient from each of the nine stores, bring the cooler back full, and she makes you two Scabs."],

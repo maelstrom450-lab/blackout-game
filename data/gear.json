@@ -65,6 +65,7 @@
     "deadman_tag": {"name": "Deadman Tag", "slot": "neck", "single": true, "regen": {"always": 0.125}, "price": 0.1, "text": "You always get back an extra eighth of your full recovery, Health, Endurance and Charge alike. While you fight, that doubles Health and Charge"},
     "belt": {"name": "Belt", "slot": "belt", "bonus": true, "price": 2.0},
     "chip": {"name": "Echo Chip", "slot": "none", "chip": true, "single": true, "text": "Adds its level to one skill. Tinker Brask can set it into a piece of gear, for good"},
+    "brask_implant": {"name": "Brask's Implant", "slot": "implant", "single": true, "bound": true, "fixed": true, "unbreakable": true, "text": "Built by Tinker Brask, for you and nobody else. He makes it stronger for Ghostglass and credits"},
     "wide_lens": {"name": "Wide Lens", "slot": "implant", "rules": {"blast_radius": 1.4}, "price": 20.0, "single": true, "text": "Your Spike catches people 40% further from the target"},
     "quick_lens": {"name": "Quick Lens", "slot": "implant", "rules": {"blast_cooldown": 0.8}, "price": 20.0, "single": true, "text": "Your Spike is ready 20% sooner"},
     "full_circle": {"name": "Full Circle", "slot": "implant", "rules": {"finisher_arc": 360}, "price": 20.0, "single": true, "text": "Your finisher hits everyone around you"},
@@ -127,9 +128,17 @@
       {"key": "worn", "chance": 0.2, "text": "comes back worn, which repair fixes", "wear": 1}
     ]}
   },
-  "hone": {
-    "price_share": 0.5, "price_flat": 20,
-    "choices": {}
+  "implant": {
+    "steps": [
+      {"gives": 3, "rank": 4, "glass": 0, "count": 12, "credits": 200},
+      {"gives": 4, "rank": 5, "glass": 0, "count": 24, "credits": 500},
+      {"gives": 5, "rank": 6, "glass": 1, "count": 20, "credits": 1500},
+      {"gives": 6, "rank": 7, "glass": 1, "count": 35, "credits": 3000},
+      {"gives": 7, "rank": 8, "glass": 1, "count": 50, "credits": 6000},
+      {"gives": 8, "rank": 9, "glass": 2, "count": 30, "credits": 12000},
+      {"gives": 9, "rank": 10, "glass": 2, "count": 50, "credits": 20000},
+      {"gives": 10, "rank": 11, "glass": 2, "count": 75, "credits": 35000}
+    ]
   },
   "special": {
     "only_on": {"blades": ["head", "body"]},

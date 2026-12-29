@@ -38,6 +38,9 @@ static func shelves(p: SimActor, page: String, which: Show) -> Array[Dictionary]
 			"implants":
 				shelf.wide = true
 				shelf.note = "You can wear one"
+				var built := Item.make(Implant.FAMILY)
+				built.mods = {main_attribute(p): int(Implant.steps()[0].gives)}
+				shelf.entries.append(entry(built))
 				for family: String in GameData.gear.implants:
 					shelf.entries.append(entry(Item.make(family)))
 			"special_necks":
@@ -253,6 +256,8 @@ static func sources(p: SimActor, e: Dictionary) -> Array[String]:
 			return ["Now and then from enemies with a name of their own, %s" % ("about %s and up" % around if item.tier else "of any rank")]
 		"rigged_belt":
 			return ["Rare loot, and vaults. The higher the rank of the enemy, the more bonuses it has and the more it asks for", "At best +%d to an attribute and +%d to a skill" % [GameData.gear.rigged.attribute[1], GameData.gear.rigged.skill[1]]]
+	if item.family == Implant.FAMILY:
+		return ["Tinker Brask builds it for Ghostglass from the Dead Exchange and credits", "He raises it step by step, up to +%d" % int(Implant.steps()[-1].gives)]
 	if item.family in GameData.gear.implants:
 		return ["Only from a vault", "The Vault in the Dim Blocks sells it for %s Amps" % LogFormat.xp(int(GameData.gear.amp_shop.implant) * 10)]
 	if item.family in GameData.gear.rings:
