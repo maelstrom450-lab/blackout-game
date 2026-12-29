@@ -64,6 +64,7 @@ func build(pack: VBoxContainer, worn: VBoxContainer) -> void:
 	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(effects)
 	_swap = Ui.button(side, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
+	_swap.clip_text = true  # a 2 is wider than a 1, and the window would grow with it
 
 
 ## A number as wide as two slots, and next to it the part that comes from effects.

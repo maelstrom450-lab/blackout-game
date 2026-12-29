@@ -17,7 +17,10 @@ static func handle(sim: Simulation, a: SimActor, c: SimCommand) -> bool:
 					sell(sim, a, item)
 		SimCommand.Type.STORE:
 			if _with(sim, a, "storage"):
-				store(sim, a, c.amount)
+				if c.key == "all":
+					store_all(sim, a)
+				else:
+					store(sim, a, c.amount)
 		SimCommand.Type.UNSTORE:
 			if _with(sim, a, "storage"):
 				unstore(sim, a, c.amount)
@@ -172,6 +175,27 @@ static func store(sim: Simulation, a: SimActor, item_id: int) -> void:
 		a.pack.erase(item)
 	else:
 		sim._reject(a, "Your storage is full")
+
+
+## Everything you wear, in both sets, and everything you carry.
+static func store_all(sim: Simulation, a: SimActor) -> void:
+	var most := int(GameData.gear.storage.pages) * int(GameData.gear.storage.page_size)
+	var count := 0
+	for from: Dictionary in [a.worn, a.spare]:
+		for slot: String in from.keys():
+			if Item.put(a.storage, from[slot], most):
+				from.erase(slot)
+				count += 1
+	for item: Item in a.pack.duplicate():
+		if Item.put(a.storage, item, most):
+			a.pack.erase(item)
+			count += 1
+	Locker._settle(a)
+	if Paths.would_lose(a) > 0:
+		sim._reject(a, "Your storage is full. You still have %d items on you" % Paths.would_lose(a))
+	else:
+		a.second = false
+		sim._emit("info", {"text": "The Locker clerk keeps all %d items. You have only your credits on you" % count})
 
 
 static func unstore(sim: Simulation, a: SimActor, item_id: int) -> void:

@@ -28,7 +28,10 @@ func build() -> void:
 				main.command(SimCommand.Type.UNSTORE, "", 0, which.item.id))
 		s.hovered.connect(func(which: ItemSlot, _inside: bool) -> void:
 			which.tooltip_text = Ui.plain(Compare.item_text(main, which.item, "")) if which.item else "")
-	Ui.label(body, "Click a pack item to store it, or an item here to take it.", 13, Ui.DIM)
+	var foot := Ui.row(body, 8)
+	Ui.label(foot, "Click a pack item to store it, or an item here to take it.", 13, Ui.DIM).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var all := Ui.button(foot, "Bank everything", func() -> void: main.command(SimCommand.Type.STORE, "all"))
+	all.tooltip_text = "Puts away all you wear, in both sets, and all you carry.\nOnly credits get past the Threshold portal"
 	refresh()
 
 

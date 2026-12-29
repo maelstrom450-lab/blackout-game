@@ -73,20 +73,20 @@ static func open_to(a: SimActor) -> Array[String]:
 	return out
 
 
-## A new Private with every basic skill, who has the Cold Sites and their perk points ahead again, as in the original. What was worn goes to storage, or stays in the pack if that is full.
+## How many things someone would lose by becoming a Paragon: worn, carried or waiting at the door of the last lab.
+static func would_lose(a: SimActor) -> int:
+	var out := a.worn.size() + a.spare.size() + a.pack.size()
+	return out if a.left.is_empty() else out + a.left.worn.size() + a.left.spare.size() + a.left.pack.size()
+
+
+## A new Private with every basic skill. As in the original, only the name, the credits and what is in storage stay: what you wear and carry is gone, and so is everything you found or finished.
 static func _start_over(sim: Simulation, a: SimActor) -> void:
 	var fresh := ActorFactory.player("paragon")
 	fresh.id = a.id
 	fresh.display_name = "Paragon" if a.display_name == a.class_title() else a.display_name
-	for key: String in ["credits", "face", "found", "shrines", "explored", "offer_seed", "contracts_done", "depth_best", "kills", "deaths", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
+	for key: String in ["credits", "face", "offer_seed", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
 		fresh.set(key, a.get(key))
-	fresh.pack = a.pack
 	fresh.storage = a.storage
-	for item: Item in a.worn.values() + a.spare.values():
-		if fresh.storage.size() < int(GameData.gear.storage.pages) * int(GameData.gear.storage.page_size):
-			fresh.storage.append(item)
-		else:
-			fresh.pack.append(item)
 	sim.actors[sim.actors.find(a)] = fresh
 	sim.by_id[a.id] = fresh
 	grow_blade(fresh)
@@ -103,7 +103,6 @@ static func grow_blade(a: SimActor) -> void:
 
 ## Out of the Gatekeeper's room and into a new life, at the starting spot of the Station.
 static func ascend(sim: Simulation, a: SimActor) -> void:
-	Locker.give_back(a)
 	_start_over(sim, a)
 	sim.send_home(sim.find(a.id))
 

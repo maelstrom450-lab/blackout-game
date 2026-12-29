@@ -11,7 +11,7 @@ func build() -> void:
 
 func refresh() -> void:
 	var p := main.player()
-	var fresh := str([Locker.won(main.sim), p.said_yes])
+	var fresh := str([Locker.won(main.sim), p.said_yes, Paths.would_lose(p)])
 	if fresh == _shown:
 		return
 	_shown = fresh
@@ -24,6 +24,7 @@ func refresh() -> void:
 	_say("Nobody does the thing. See that light over there? Step in, and find out what the powers upstairs think you are good for.", Color("cbd6df"))
 	_say("WHAT IT DOES", Color("9fe8ff"))
 	_say(GameData.path_rules.paragon_text, Color("cbd6df"))
+	_say("You would lose the %d things you wear and carry now. What you banked is safe. To keep any of the rest, walk out first and take it to the Locker clerk in the Station." % Paths.would_lose(p), Color("ff8a78"), 15)
 	_say("This is for good. You wake up in the Station as a Private. If you only came for the fight, the door is open. Captain Varn can still make you a Paragon later, as long as you haven't chosen an arch class.", Color("ffb27a"))
 	if p.said_yes:
 		_say("The light is waiting for you.", Ui.GOOD)

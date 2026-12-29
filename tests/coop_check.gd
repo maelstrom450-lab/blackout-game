@@ -175,6 +175,7 @@ func _guest() -> void:
 	check(await until(func() -> bool: return game.hud.messages.last_line == "Ash: Hi Bo"), "and the answer comes")
 	await wait(1.5)
 	await shot("1_joined")
+	await until(func() -> bool: return game.net.lag < 0.3, 15.0)  # a busy computer slows the first answers; a slow line stays slow
 	check(game.net.lag > 0.08 and game.net.lag < 0.3, "The line takes %.0f ms there and back" % (game.net.lag * 1000))
 	game.hud.toggle_group()
 	# Walking has to feel like playing alone, however slow the line is.

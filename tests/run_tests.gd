@@ -1863,7 +1863,7 @@ func _test_promotion() -> void:
 	check(p.arch == "", "No promotion before the third wing")
 	check(not Quests.is_open(p, "gatekeeper") and sim.map_locked(p, "threshold") != "", "nor a way to the Gatekeeper")
 	p.wings.wing_3 = true
-	check(Quests.is_open(p, "gatekeeper") and sim.map_locked(p, "threshold") == "", "The third wing opens both")
+	check(Quests.is_open(p, "gatekeeper") and sim.map_locked(p, "threshold").begins_with("Only credits"), "The third wing opens both, but the portal lets no gear through")
 	check(sim.map_locked(p, "wing_4") == "", "Site 4 is open to someone who has not been promoted")
 	p.wings.wing_waterline = true
 	check(Descent.blocked(p, "wing_5").begins_with("Choose"), "Site 15 waits until you choose")
@@ -1918,10 +1918,21 @@ func _test_promotion() -> void:
 	old.credits = 500
 	old.found = {"drains 0": true, "drains 1": true}
 	old.perks.health = 1
-	var worn := old.worn.size()
+	old.luck = 40
+	old.amps = 9
+	old.depth_best = 7
+	old.contracts_done = 3
+	old.explored = {"drains": {1: true}}
+	old.xp_free = 5000
+	old.pack.append(Item.make("vest"))
+	old.storage.assign([Item.make("blade", 2)])
+	var kept: int = old.storage[0].id
 	order(sim, old, SimCommand.Type.PROMOTE, "paragon")
 	var again := sim.find(old.id)
-	check(again.origin == "paragon" and again.rank() == 0 and again.credits == 500 and again.storage.size() == worn, "A Paragon starts over, with credits and old gear in storage")
+	check(again.origin == "paragon" and again.rank() == 0 and again.credits == 500 and again.storage.size() == 1 and again.storage[0].id == kept, "A Paragon starts over, with the credits and what was in storage")
+	var new_one := ActorFactory.player("paragon")
+	check(again.found.is_empty() and again.explored.is_empty() and again.quests_done.is_empty() and again.luck == new_one.luck and again.amps == 0 and again.depth_best == 0 and again.contracts_done == 0 and again.xp_total == new_one.xp_total and again.xp_free == new_one.xp_free, "Beacons, map, quests, luck, Amps, records and XP are all gone")
+	check(again.worn.size() == new_one.worn.size() and again.pack.size() == new_one.pack.size() and again.spare.is_empty(), "and so is everything worn or carried: a new Paragon has what every new Paragon has")
 	check(again.main_item().weapon_value() == 15 and again.knows("mend") and not again.can_use("rush"), "The Lanternbrand starts at 15, and every basic skill is known, but not Rush")
 	check(again.wings.is_empty() and again.perks.is_empty() and Descent.points(again) == 0 and Descent.next(again) == "wing_1", "The Cold Sites and their perk points start over too")
 	check(again.stat_cap("blades") == 90 and again.stat_cap("muscle") == 90 and int(again.aptitude("blades").d) == 6, "Stats stop at 90 and cost more")
@@ -2030,8 +2041,29 @@ func _test_paragon_moves() -> void:
 	check(bruiser.stat_base("taunt") == 20 and bruiser.stat_base("warcry") == 20 and bruiser.can_use("rush"), "A Bruiser keeps all three")
 
 
+## The Lanternbrand never wears, however hard it is used, and one that was worn down before is as new after loading.
+func _unbreakable() -> void:
+	var sim := Simulation.new(3, true, false, "drains")
+	var p := sim.add(ActorFactory.newcomer("paragon"), Vector2.ZERO)
+	var sword := p.main_item()
+	for i in 500:
+		Gear.wear(sim, p, "main", 100000.0)
+	check(p.worn.has("main") and p.main_item() == sword and sword.stage == 0 and sword.wear == 0.0, "500 crushing hits do nothing to the Lanternbrand")
+	sword.stage = GameData.gear.conditions.size() - 1
+	sword.wear = 5.0
+	var worn_down := sword.weapon_value()
+	var loaded := SaveGame.unpack_actor(JSON.parse_string(JSON.stringify(SaveGame.pack_actor(p))))
+	check(loaded.main_item().stage == 0 and loaded.main_item().wear == 0.0 and loaded.main_item().weapon_value() >= worn_down, "One about to break is as new after loading, %d to %d" % [worn_down, loaded.main_item().weapon_value()])
+	p.worn.main = Item.make("greatblade", 1)
+	for i in 500:
+		if p.worn.has("main"):
+			Gear.wear(sim, p, "main", 100000.0)
+	check(not p.worn.has("main"), "Any other weapon still breaks")
+
+
 ## A Paragon from before the Lanternbrand took both hands gets back what One-Hand and Shield cost, once, and keeps all gear.
 func _test_old_paragon() -> void:
+	_unbreakable()
 	for case: String in ["sword and jack", "blade and shield", "full pack"]:
 		var old := ActorFactory.newcomer("paragon")
 		old.xp_total = GameData.rank_xp[9] * 10
@@ -6562,6 +6594,7 @@ func _two_sets(sim: Simulation) -> void:
 
 ## The last lab: gear stays at the door, a trader sells more, and no magic passes the last door.
 func _test_threshold() -> void:
+	_threshold_bare()
 	var sim := Simulation.new(5, true, false, "station")
 	var p := sim.add(ActorFactory.typical("breaker", 13, "", "drone"), Vector2.ZERO)
 	p.credits = 20000
@@ -6622,6 +6655,43 @@ func _test_threshold() -> void:
 
 
 ## His room lets nobody out until one of them is dead, and after the win a light makes you a Paragon.
+## Only credits get in: bank everything, buy inside, and die or walk out.
+func _threshold_bare() -> void:
+	var sim := Simulation.new(5, true, false, "station")
+	var p := sim.add(ActorFactory.typical("bruiser", 13), Vector2.ZERO)
+	p.wings.wing_3 = true
+	p.credits = 20000
+	p.pack.append(Item.make("med_gel", 1))
+	p.spare = {"main": Item.make("blade", 2)}
+	var many := Paths.would_lose(p)
+	var had := p.storage.size()
+	check(sim.map_locked(p, "threshold") == "Only credits may pass. Bank your %d items with the Locker clerk in the Station first" % many, "The portal turns you away: " + sim.map_locked(p, "threshold"))
+	check(sim.map_locked(p, "drains") == "", "Everywhere else you may wear what you like")
+	order(sim, p, SimCommand.Type.STORE, "all")
+	check(Paths.would_lose(p) == many, "Only the Locker clerk can take it")
+	p.pos = sim.arena.npcs.filter(func(n: Dictionary) -> bool: return n.role == "storage")[0].pos
+	order(sim, p, SimCommand.Type.STORE, "all")
+	check(Paths.would_lose(p) == 0 and p.storage.size() == had + many and p.credits == 20000, "He takes both sets and the pack at once: %d items" % many)
+	check(sim.map_locked(p, "threshold") == "", "and the portal lets you through")
+	sim.travel("threshold")
+	check(p.left.is_empty() and p.worn.is_empty() and p.credits == 20000, "You come in with your credits")
+	p.pos = sim.arena.npcs[0].pos
+	for item in Trade.stock(p, sim.arena):
+		if item.family in ["greatblade", "vest"] and p.cannot_use(item) == "" and not p.pack.any(func(i: Item) -> bool: return i.family == item.family):
+			order(sim, p, SimCommand.Type.BUY, "%s %d" % [item.family, item.tier])
+	for item: Item in p.pack.duplicate():
+		Gear.equip(sim, p, item.id)
+	var bought := p.worn.size()
+	check(bought > 0, "The trader sells you %d pieces" % bought)
+	sim.travel("station")
+	check(p.worn.size() == bought, "Walk out, and you keep wearing them")
+	p.worn = {}
+	sim.travel("threshold")
+	p.worn.main = Item.make("blade", 2)
+	Locker.lost(sim, p)
+	check(p.worn.is_empty() and p.pack.is_empty() and p.storage.size() == had + many, "Die in there and they are gone, but the bank is not")
+
+
 func _threshold_end() -> void:
 	var sim := Simulation.new(6, true, false, "station")
 	var p := sim.add(ActorFactory.typical("bruiser", 13), Vector2.ZERO)
@@ -6688,13 +6758,16 @@ func _threshold_end() -> void:
 	p.pos = sim.arena.npcs[-1].pos + Vector2(0, 1)
 	order(sim, p, SimCommand.Type.PROMOTE, "light")
 	check(p.said_yes and sim.arena.npcs[-1].pos.distance_to(sim.arena.light) > 2.0, "You have to say yes at the terminal first")
-	var bought := p.worn.size()
+	p.storage.append(Item.make("vest"))
+	var put_away: int = p.storage[-1].id
+	var many := p.storage.size()
+	var bought := 0
 	p.pos = sim.arena.light
 	sim.step()
 	sim.step()
 	var risen := sim.find(p.id)
 	check(risen.origin == "paragon" and risen.rank() == 0 and sim.arena.map_id == "station" and risen.pos.distance_to(sim.arena.spawn) < 4.0, "Then it takes you to the Station as a Paragon and a Private")
-	check(risen.left.is_empty() and (risen.storage + risen.pack).any(func(i: Item) -> bool: return i.id == weapon) and (risen.storage + risen.pack).size() >= worn.size() + bought, "with your old gear and the new set put away")
+	check(risen.left.is_empty() and risen.storage.size() == many and risen.storage[-1].id == put_away and not (risen.worn.values() + risen.storage + risen.pack).any(func(i: Item) -> bool: return i.id == weapon), "with what you had in storage. What you wore, bought or left at the door is gone")
 	sim = Simulation.new(7, true, false, "station")
 	p = sim.add(ActorFactory.typical("bruiser", 13), Vector2.ZERO)
 	bought = p.worn.size()

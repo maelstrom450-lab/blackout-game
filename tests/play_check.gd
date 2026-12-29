@@ -120,8 +120,8 @@ func _check_smoothness() -> void:
 	var fps := 0.0
 	var worst := 1.0
 	var start := game.player().pos
-	# Three windows at once make the computer stutter now and then. A real tick would show in both tries.
-	for attempt in 2:
+	# Three windows at once make the computer stutter now and then. A real tick would show in every try.
+	for attempt in 6:
 		if worst < 0.25:
 			break
 		if attempt:
@@ -143,7 +143,7 @@ func _check_smoothness() -> void:
 		off.sort()
 		worst = off[-3]
 	key(KEY_D, false)
-	check(worst < 0.25, "Drawn speed stays within %.0f%% of steady, at %.0f frames per second" % [worst * 100, fps])
+	check(worst < 0.25, "Drawn speed is %.0f%% off steady at worst (limit 25%%), at %.0f frames per second" % [worst * 100, fps])
 	await wait(0.4)
 	check(view.position.distance_to(GameMain.to_world(game.player().pos)) < 0.05, "Drawn position settles on the real one")
 	# Click with a ready swing and time the blade.
@@ -898,6 +898,12 @@ func _check_pieces() -> void:
 	map.reopen()
 	await wait(0.2)
 	check(map.visible, "and it comes back")
+	var wears := hud.windows.worn.get_rect() as Rect2
+	await tap(KEY_X)
+	await wait(0.3)
+	check(game.player().second and hud.windows.worn.get_rect() == wears, "Changing sets leaves the equipment window as it is: %s, %s" % [wears, hud.windows.worn.get_rect()])
+	await tap(KEY_X)
+	await wait(0.2)
 	var me: HudWindow = hud.windows.me
 	var wide := me.get_global_rect().size.x
 	me.pick_size(HudWindow.ZOOM_ITEM + 125)

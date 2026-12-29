@@ -21,7 +21,7 @@ func build() -> void:
 func refresh() -> void:
 	var p := main.player()
 	var ids := Quests.from(p, npc.key)
-	var fresh := str(ids) + str(p.quests) + p.origin + p.arch + str(p.attributes) + str(p.wings.size())
+	var fresh := str(ids) + str(p.quests) + p.origin + p.arch + str(p.attributes) + str(p.wings.size()) + str(Paths.would_lose(p))
 	if fresh == _key:
 		return
 	_key = fresh
@@ -35,9 +35,19 @@ func refresh() -> void:
 			var top := Ui.row(box)
 			Ui.label(top, title, 17).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var needs := Paths.lacking(p, id)
-			Ui.button(top, "Become a %s" % title, func() -> void: main.command(SimCommand.Type.PROMOTE, id)).disabled = needs != ""
+			var go := Ui.button(top, "Become a %s" % title, func() -> void: pass)
+			go.disabled = needs != ""
+			go.pressed.connect(func() -> void:
+				# Starting over costs all you carry, so that takes a second click.
+				if id == "paragon" and not go.has_meta("sure"):
+					go.set_meta("sure", true)
+					go.text = "Yes, lose %d things and start over" % Paths.would_lose(p)
+				else:
+					main.command(SimCommand.Type.PROMOTE, id))
 			if needs:
 				Ui.label(box, "Needs " + needs, 13, Color("ffb27a"))
+			if id == "paragon" and needs == "":
+				Ui.label(box, "The %d things you wear and carry would be gone. The Locker clerk keeps what you give them." % Paths.would_lose(p), 13, Color("ff8a78"))
 			var l := Ui.label(box, GameData.paths[id].text if GameData.paths.has(id) else GameData.path_rules.paragon_text, 13, Color("cbd6df"))
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 530

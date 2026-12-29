@@ -66,7 +66,7 @@ static func wearing(p: SimActor, item: Item, slot := "") -> SimActor:
 
 static func is_better(p: SimActor, item: Item) -> bool:
 	var slots := item.slots()
-	if slots.is_empty() or p.cannot_use(item) != "" or not (item.can_wear_out() or item.blast_value() > 0):
+	if slots.is_empty() or p.cannot_use(item) != "" or not (item.is_weapon() or item.can_wear_out() or item.blast_value() > 0):
 		return false
 	if not p.worn.has(slots[0]):
 		return not (slots[0] == "off" and p.worn.has("main") and p.main_item().def().has("two_handed"))
@@ -115,6 +115,8 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 			var chance := Rules.repair_chance(p.skill_total("repair"), power)
 			state += ", repair %.0f%% for %.0f endurance" % [chance * 100, power * float(GameData.gear.repair_endurance_share)] if chance > 0.0 else ", needs Repair %d to fix" % power
 		lines.append(state)
+	elif item.def().has("unbreakable"):
+		lines.append("Never wears out")
 	lines.append("Worth %d credits%s" % [item.price(), " each" if item.count > 1 else ""])
 	if slot == "":
 		var reason := p.cannot_use(item)

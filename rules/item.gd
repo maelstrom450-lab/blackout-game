@@ -336,7 +336,7 @@ func wear_limit() -> float:
 
 
 func can_wear_out() -> bool:
-	return is_weapon() or def().has("armor")
+	return (is_weapon() or def().has("armor")) and not def().has("unbreakable")
 
 
 func repairable() -> bool:
@@ -367,6 +367,9 @@ static func from_dict(d: Dictionary) -> Item:
 	var i := make(MERGED.get(d.family, d.family), int(d.tier))
 	i.stage = clampi(int(d.stage), 0, GameData.gear.conditions.size() - 1)
 	i.wear = float(d.wear)
+	if i.def().has("unbreakable"):  # one that was worn down before it became so is as new again
+		i.stage = 0
+		i.wear = 0.0
 	if GameData.gear.exchange.gems.has(d.get("gem", "")):
 		i.gem = d.gem
 		i.on = bool(d.get("on", false))

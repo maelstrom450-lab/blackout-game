@@ -422,6 +422,8 @@ static func wear_from_hit(sim: Simulation, a: SimActor, t: SimActor, info: Dicti
 
 static func wear(sim: Simulation, a: SimActor, slot: String, amount: float) -> void:
 	var item: Item = a.worn[slot]
+	if not item.can_wear_out():
+		return
 	item.wear += amount
 	if item.wear < item.wear_limit():
 		return

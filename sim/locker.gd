@@ -1,6 +1,7 @@
 class_name Locker
 extends RefCounted
-## The last lab: everything you carry stays at the door, you get it back when you leave, and no magic passes the last door.
+## The last lab: only credits get in, so everything else has to be in storage first, and no magic passes the last door.
+## Should anyone still come in with something, it waits at the door until they leave.
 
 
 const KEY := "keeper"  # the doors of his room
@@ -9,12 +10,21 @@ const CLEAR := 14.0  # and nobody may be hunting you this close when you open it
 const STEP_IN := 0.9  # meters from the middle of the light
 
 
+## Why someone may not go in yet, or "".
+static func not_bare(a: SimActor) -> String:
+	var many := Paths.would_lose(a)
+	return "" if many == 0 else "Only credits may pass. Bank %s with the Locker clerk in the Station first" % ("your last item" if many == 1 else "your %d items" % many)
+
+
 static func leave_gear(sim: Simulation, a: SimActor) -> void:
 	if not sim.actors.any(func(p: SimActor) -> bool: return p.is_player and p != a):
 		for key: String in sim.cleared.keys():
 			if key.begins_with(sim.arena.map_id + " "):
 				sim.cleared.erase(key)  # whoever left starts over
 	if not a.left.is_empty():
+		return
+	if Paths.would_lose(a) == 0:
+		sim._emit("info", {"text": "Nothing but your credits came through. The trader sells what you need"})
 		return
 	a.left = {"worn": a.worn, "spare": a.spare, "second": a.second, "pack": a.pack}
 	a.worn = {}
@@ -47,8 +57,10 @@ static func lost(sim: Simulation, a: SimActor) -> void:
 	a.worn = {}
 	a.spare = {}
 	a.pack = []
+	var had := not a.left.is_empty()
 	give_back(a)
-	sim._emit("info", {"text": "You wake up at the Station with your own gear. What you bought behind the Threshold is gone"})
+	_settle(a)
+	sim._emit("info", {"text": "You wake up at the Station%s. What you bought behind the Threshold is gone" % (" with your own gear" if had else ". Your own things are with the Locker clerk")})
 	sim.send_home(a)
 
 

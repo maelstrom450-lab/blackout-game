@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261228214347,
+                         "day":  "2026-12-28",
+                         "notes":  "• A window for your Drone. It appears when you build one, with its health, its effects and what it is doing. Click its health to target it for Mend and buffs. Once it is gone, the window counts down to the next one and then closes.\n• Orders: Attack your target, Follow, Wait where it is, or Away to shut it down. When it fights: Defend (whatever attacks either of you, as before), Assist (only what you fight) or Passive (only when you send it). Drag any of them onto your hotbar.\n• Draws enemies, on or off. Off, its hits leave enemies on whoever they are after, so a friend can hold them.\n• More for Dronemasters. Guard: it looks after the friend you have targeted. Go there: click a spot and it holds it. Shield: 8 seconds of extra armor for a friend or yourself. And it can come back by itself when hurt, at 25% or 50% health.\n• Everyone who plays together needs this update."
+                     },
+                     {
                          "number":  20261228212210,
                          "day":  "2026-12-28",
                          "notes":  "• The chat window takes the size you pick. Right-click its title and choose a percentage: that did nothing before. Pulled bigger by its corner, it now stops at the edge of the screen instead of sliding up over other windows.\n• A size for the hotbar. Right-click any key and choose \"Size of the hotbar\". Right-clicking the menu buttons does the same for those.\n• Hidden windows stay hidden. After Hide UI (U), C only brings up your skills and equipment, I only your pack, and Enter only the chat while you type. Press the key again to put them away, or U for everything."

@@ -189,7 +189,8 @@ func travel_blocked(a: SimActor, map: String) -> String:
 func map_locked(a: SimActor, map: String) -> String:
 	var ranks: Array = GameData.maps[map].get("ranks", [0, 0])
 	var least := int(GameData.maps[map].get("least_rank", maxi(0, int(ranks[0]) - int(GameData.world.early_ranks))))
-	return Descent.blocked(a, map) if a.rank() >= least else "Opens at %s" % GameData.rank_names[least]
+	var why := Descent.blocked(a, map) if a.rank() >= least else "Opens at %s" % GameData.rank_names[least]
+	return why if why or not GameData.maps[map].has("leave_gear") else Locker.not_bare(a)
 
 
 ## Moves everyone to another map. What was cleared there stays cleared until it returns.
