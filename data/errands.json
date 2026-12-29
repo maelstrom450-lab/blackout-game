@@ -22,12 +22,32 @@
       {"mark": "lamp", "do": "Set the lens and light the lamp", "got": "The lighthouse burns again", "note": "Light the lamp in the lighthouse"}]},
     "cornices": {"waits": true, "wakes": "The landing lights come on. Something big on the helipad opens one eye", "steps": [
       {"mark": "bulb", "do": "Take the landing light", "got": "You have a landing light", "note": "Find the landing lights: pigeon loft, laundry roof, the Spike, roof garden, Hotel Astra", "guards": ["regular", 12, 1]},
-      {"mark": "switch", "do": "Fit the lights and switch them on", "got": "The helipad is lit again", "note": "Switch on the landing lights at the helipad"}]}
+      {"mark": "switch", "do": "Fit the lights and switch them on", "got": "The helipad is lit again", "note": "Switch on the landing lights at the helipad"}]},
+    "spincycle": {"waits": true, "wakes": "The big drum stops turning. Mrs. Bleach is waiting in it", "steps": [
+      {"mark": "jacket", "do": "Take a Suds jacket out of the dryer", "got": "Still warm", "note": "Find a Suds jacket in the dryers", "dresses": "You wear the gang's own jacket. They leave you alone until you attack. The foremen know every face", "worn": "Suds jacket: all but the foremen leave you alone until you attack", "lost": "The jacket fools nobody now. There are more in the dryer"},
+      {"mark": "bag", "do": "Take the bag of money", "got": "Money bag", "note": "Take the three money bags: card room, drying loft, back alley", "guards": ["regular", 5, 2]},
+      {"mark": "ledger", "do": "Take the ledger", "got": "You have the ledger", "note": "Take the ledger from the counting room", "guards": ["regular", 5, 2]}]},
+    "sealedlot": {"waits": true, "wakes": "Sold. The Underbidder is waiting for you in the car park", "steps": [
+      {"mark": "lot", "got": "Sold, to you. Somebody in the rows gets up", "note": "Bid on one of the three lots on the stage. You can only win one", "pick": [
+        {"name": "the small crate: one bonus", "price": 3000, "guards": [["regular", 13, 1]]},
+        {"name": "the tall crate: two bonuses", "price": 8000, "guards": [["regular", 13, 1], ["grunt", 13, 2]]},
+        {"name": "the long crate: three bonuses", "price": 16000, "guards": [["elite", 13, 1], ["grunt", 13, 2]]}]}]},
+    "unbuilt": {"waits": true, "wakes": "The lights go on in the sales office. The Developer has noticed you", "steps": [
+      {"mark": "home", "do": "Turn off the show home's lights", "got": "The home goes dark", "note": "Turn off the five show homes, one at the end of every side street", "guards": ["regular", 15, 1]}]}
   },
   "tide": {
-    "breakwater": {"every": 16.0, "boss_every": 9.0, "warns": 2.6, "radius": 3.4, "hurts": 0.15, "hurts_enemies": 0.3, "down": 0.6, "enemies_down": 2.5, "boss_down": 3.0, "washes": 3.0}
+    "breakwater": {"every": 16.0, "boss_every": 9.0, "warns": 2.6, "half_wide": 2.6, "behind": 3.6, "ahead": 4.4, "hurts": 0.15, "hurts_enemies": 0.3, "down": 0.6, "enemies_down": 2.5, "boss_down": 3.0, "washes": 3.0}
   },
   "looks": {
+    "mrs bleach": {"weapon": "Steam press", "mends": false, "health": 1.5, "tempo": 0.85,
+      "charge": {"wind_up": 1.1, "nearest": 2.4, "room": 5.0, "backs_for": 1.4, "gives_up": 5.0, "far": 18.0, "speed": 11.0, "wide": 1.5, "damage": 1.2, "every": 6.0, "open": 2.4}},
+    "underbidder": {"weapon": "Auction gavel", "mends": false, "health": 1.2, "tempo": 0.9,
+      "guard": {"holds": 2.5, "opens": 6.0, "lets_through": 0.25, "says": ["hides behind the case. Wait, or get behind them", "drops the case and swings"]},
+      "wide": {"wind_up": 1.1, "radius": 3.8, "arc": 140, "starts_at": 0.8, "damage": 1.1, "every": 8.0, "open_miss": 1.6, "open_hit": 0.5}},
+    "developer": {"weapon": "Golden shovel", "mends": false, "health": 1.3, "tempo": 0.85,
+      "walls": {"at": [0.75, 0.5, 0.25], "away": 6.0, "long": 5, "stands": 9.0, "seconds": 5.0, "found": 3.2, "heals": 0.008,
+        "says": {"walled": "%s puts up a wall and refinances. Walk around it", "found": "You walk around it, and %s has to fight on", "paid": "%s is back from the bank"}},
+      "wide": {"wind_up": 1.1, "radius": 3.8, "arc": 150, "starts_at": 0.8, "damage": 1.1, "every": 8.0, "open_miss": 1.6, "open_hit": 0.5}},
     "old perch": {"weapon": "Stone claws", "mends": false, "health": 2.2, "tempo": 0.85,
       "dive": {"wind_up": 1.7, "radius": 3.2, "far": 14.0, "damage": 1.1, "every": 10.0, "open_miss": 2.6, "open_hit": 1.0}},
     "head grower": {"weapon": "Pruning shears", "mends": false, "health": 2.0, "tempo": 0.85,
@@ -167,9 +187,9 @@
   },
   "surge": {
     "ranks_below": 2, "numbers_per_rank": 9, "needed_base": 2, "needed_each": [4, 6], "best": 5, "last_node": 3, "mate_share": 0.15, "ranks_above": 5,
-    "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0024, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014, "13": 0.0025, "14": 0.0025, "15": 0.0025, "16": 0.0025, "19": 0.0022, "20": 0.0022, "21": 0.0022, "24": 0.0022}, "guard_xp": 0.5, "guard_drops": 0.6, "rest": [10, 20], "refill": 45, "strays": 22,
-    "guards": {"2": 3, "3": 3, "4": 3, "5": 3, "7": 3, "8": 3, "9": 3, "10": 3, "13": 3, "14": 3, "15": 3, "16": 3, "19": 3, "20": 3, "21": 3, "24": 3},
-    "tiers": {"2": ["regular"], "3": ["regular"], "4": ["regular"], "5": ["regular"], "7": ["regular"], "8": ["regular"], "9": ["regular"], "10": ["regular"], "13": ["regular"], "14": ["regular"], "15": ["regular"], "16": ["regular"], "19": ["regular"], "20": ["regular"], "21": ["regular"], "24": ["regular"]},
+    "node_share": {"2": 0.001, "3": 0.002, "4": 0.0025, "5": 0.0024, "6": 0.002, "7": 0.0016, "8": 0.0016, "9": 0.0016, "10": 0.0014, "11": 0.0018, "12": 0.0022, "13": 0.0025, "14": 0.0025, "15": 0.0025, "16": 0.0025, "17": 0.0024, "18": 0.0023, "19": 0.0022, "20": 0.0022, "21": 0.0022, "22": 0.0022, "23": 0.0022, "24": 0.0022}, "guard_xp": 0.5, "guard_drops": 0.6, "rest": [10, 20], "refill": 45, "strays": 22,
+    "guards": 3,
+    "tier": "regular",
     "amps_kill": 1.0, "amps_node": 2
   },
   "dig": {

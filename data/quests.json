@@ -6,7 +6,7 @@
     "edge_work", "light_fingers", "sump_warden",
     "two_choirs", "hot_water", "last_act_bruiser", "last_act_operator", "last_act_breaker", "keepers_lamp", "foundry_clear", "foundry_find",
     "lights_on", "fair_price", "roar", "bright_idea", "heavy_air", "one_surge",
-    "foundry_boss", "sweet_dreams", "long_road", "feature", "road_mail", "night_work", "nine_shops",
+    "foundry_boss", "dirty_laundry", "sweet_dreams", "long_road", "feature", "road_mail", "night_work", "nine_shops",
     "static", "archive_clear", "archive_find", "clean_hands", "thick_skin", "slow_water",
     "no_vacancy", "lost_bags", "cracks", "bad_words", "last_class",
     "windfall", "straw_men", "high_beams", "last_cup",
@@ -15,8 +15,8 @@
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "undercity_boss",
     "reactor_clear", "reactor_find", "somebodys_light", "landing_lights",
-    "gatekeeper", "first_through", "deep_cut", "short_fuse", "longest_jump", "open_line", "whole_choir", "second_knock",
-    "reactor_boss",
+    "gatekeeper", "first_through", "deep_cut", "short_fuse", "going_once", "longest_jump", "open_line", "whole_choir", "second_knock",
+    "reactor_boss", "never_built",
     "docks_clear", "docks_find", "docks_boss",
     "vault_clear", "vault_find", "vault_boss",
     "spire_clear", "spire_find", "spire_boss"],
@@ -535,6 +535,24 @@
       "text": "I wash windows forty floors up, so listen. The clinic flies its worst cases out from a helipad on the roofs. It has been dark since somebody stole the landing lights, and the pilot won't land on a guess. The rope gangs have five of the lights: pigeon loft, laundry roof, the tip of the Spike, the roof garden and the old Hotel Astra. Take the fire escape behind me, get them back and light that pad. One more thing. Some of the statues up there aren't. Dusty ones are asleep, so walk past. Clean ones are waiting for you. And the big one on the pad, Old Perch? When he goes up, look at your feet. If there is a ring around them, move.",
       "goal": {"kind": "kill", "map": "cornices", "count": 1, "tier": "boss", "text": "Find five landing lights, light the helipad and beat Old Perch"},
       "reward": {"xp_share": 0.2, "credits": 1100, "item": {"family": "cloak", "tier": 3, "mods": {"nerve": 5, "muscle": 5}}}
+    },
+    "dirty_laundry": {
+      "giver": "dov", "name": "Dirty laundry", "rank": 5,
+      "text": "The Suds wash my towels. Two hundred towels a week, and every week I pay for six hundred! Because it is not towels they are washing, eh? It is money. There is a ledger in the counting room behind the laundrette next door. Bring them down with it. And listen, listen: nobody there looks at a face, they look at the jacket. Take one out of dryer three and walk in like you own the place. It works until you hit somebody. Then you fight whoever is in the room. But not Mrs. Bleach. She has washed every jacket they own, and yours is not one of them.",
+      "goal": {"kind": "kill", "map": "spincycle", "count": 1, "tier": "boss", "text": "Take a jacket from the dryers, get the ledger from the counting room and beat Mrs. Bleach"},
+      "reward": {"xp_share": 0.2, "credits": 420, "item": {"family": "belt", "tier": 1, "mods": {"reflex": 3, "muscle": 3}}}
+    },
+    "going_once": {
+      "giver": "vesper", "name": "Going once", "rank": 13,
+      "text": "Darling, you own a mask? You do now. There is an auction behind the Night Market, and nobody there will say what is for sale. Three sealed crates on a stage. You bid, you win one, and everyone who wanted it comes to discuss that with you. The dearer the crate, the better the contents, and the more of them get up. I have sent four people. All four were robbed in the car park by the same person: the Underbidder, who has come second for eleven years and takes it terribly. Win a lot, whichever you can afford, and carry it past them. What is inside is yours.",
+      "goal": {"kind": "kill", "map": "sealedlot", "count": 1, "tier": "boss", "text": "Buy one of the three lots and beat the Underbidder in the car park. The lot opens when they fall"},
+      "reward": {"xp_share": 0.2, "credits": 1300}
+    },
+    "never_built": {
+      "giver": "ada", "name": "Never built", "rank": 15,
+      "text": "That path behind me goes to Quarry Rise. Two hundred of us bought a home there. He built five to show people, and a sales office, and then he stopped. The five are lit every evening. There are families in the windows. I went and knocked once. Please don't knock. Go up every side street and turn the lights off, all five, so nobody else sees them from the road and falls in love. He'll come out of the sales office for that. When he is losing he puts a wall between you and him, and by the time you've got through it he has found new money. So don't go through it. Go around.",
+      "goal": {"kind": "kill", "map": "unbuilt", "count": 1, "tier": "boss", "text": "Turn off the five show homes and beat the Developer at the sales office"},
+      "reward": {"xp_share": 0.2, "credits": 1500, "item": {"family": "vest", "tier": 5, "mods": {"muscle": 4, "nerve": 4}}}
     },
     "somebodys_light": {
       "giver": "halloran", "name": "Somebody's light", "rank": 12,

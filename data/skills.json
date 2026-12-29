@@ -20,7 +20,7 @@
     "focus": {"name": "Focus", "group": "caster", "links": ["signal", "signal", "signal"], "text": "How fast your Charge comes back: in full while you rest, half while you stand your ground in a fight, a quarter while you walk, an eighth while you swing"},
     "repair": {"name": "Repair", "group": "utility", "links": ["signal", "reflex", "muscle"], "text": "Repairs worn gear, for endurance. A higher skill makes it more likely to work"},
     "sneak": {"name": "Sneak", "group": "utility", "links": ["signal", "reflex", "reflex"], "text": "While you sneak, enemies notice you later. The higher this is, the closer you get"},
-    "recall": {"name": "Recall", "group": "utility", "links": ["wits", "wits", "signal"], "text": "Takes you to Lantern Station, also from elsewhere in town. The higher it is, the sooner you can use it again"},
+    "recall": {"name": "Recall", "group": "utility", "links": ["wits", "wits", "signal"], "text": "Takes you to Lantern Station, also from elsewhere in town, as often as you like. One point is enough"},
     "lockwork": {"name": "Lockwork", "group": "utility", "links": ["wits", "reflex", "reflex"], "text": "Opens locked caches out in the zones"},
     "haggle": {"name": "Haggle", "group": "utility", "links": ["wits", "wits", "wits"], "text": "Better prices when you buy and when you sell"},
     "slow": {"name": "Slow", "group": "caster", "links": ["nerve", "signal", "signal"], "text": "The enemy you target walks and swings slower. Their Resistance can halve it"},

@@ -37,7 +37,7 @@
       ["Repair", "Gear wears out and breaks for good. Learn Repair from Tinker Brask and use it whenever you stand still. Militia gear needs a total of 20, Corporate 32, Military 45, Prototype 63. Overclock counts."],
       ["Dying", "Free below Staff Sergeant. After that it costs some XP, but never a rank. Most of the time that XP waits where you died: walk back and pick it up. Die again first, and it is gone."],
       ["Luck", "From 100 luck on, a blow that would kill you sometimes sends you home with half your health instead. Beacons and quests give luck."],
-      ["Recall", "Recall takes you to Lantern Station after 3 seconds, from anywhere, also from the far end of town. Put it on any button: right-click one, or drag it there from the Skills window."]
+      ["Recall", "Recall takes you to Lantern Station after 3 seconds, from anywhere, also from the far end of town, and as often as you like. Put it on any button: right-click one, or drag it there from the Skills window."]
     ]},
     {"name": "Together", "text": [
       ["Group up", "P opens the group window: host, invite a friend, join. Enter lets you talk to them."],
@@ -61,7 +61,7 @@
       ["What it is", "Beat everyone who belongs to a quest area and you get bonus XP: half of what they are worth together."],
       ["Take your time", "Whoever you have beaten stays counted, even if they come back, you die, or you quit and play on tomorrow."],
       ["Where you are", "The count is under To do. The log tells you at every 10 left and for each of the last 5, and the map puts a ring where the last 5 belong."],
-      ["Again", "A finished strike stays finished until everyone has left the area. Then it starts over. Areas far below your rank pay nothing. The Dim, Canal, Burnt and Live Blocks, Bargain Mile and the Cold Sites have rewards of their own instead."]
+      ["Again", "A finished strike stays finished until everyone has left the area. Then it starts over. Areas far below your rank pay nothing. The Dims, Bargain Mile and the Cold Sites have rewards of their own instead."]
     ]},
     {"name": "Dream Den and Academy", "text": [
       ["The Dream Den", "Ines Vale waits in the alley by the Bathhouse. Made for one Staff Sergeant. Her reward, the Dreamer's Collar, doubles the Charge you get back in a fight, whether you swing or stand your ground."],

@@ -11,6 +11,8 @@ const STEEL := Color("8a96a2")
 const DARK := Color("20262c")
 const WARM := Color("ffd08a")
 const FOAM := Color("d8f0f4")
+const LANE_Y := 0.3  # just over the kerbs, so nothing cuts through it
+const WAVE_SPEED := 11.0  # meters a second
 const PAINTS: Array[Color] = [Color("b8502e"), Color("3f7f8a"), Color("c8a040"), Color("5a7a4a"), Color("7a4a5a")]
 ## How each kind of ground looks: material, color, size of its pattern, how high its top lies, how far its foot reaches out.
 const GROUND := {
@@ -19,17 +21,82 @@ const GROUND := {
 	"blocks": ["concrete", Color("6e7476"), 0.6, -0.12, 0.0], "rock": ["concrete", Color("5a5f5c"), 0.7, -0.08, 0.8],
 }
 
+## The marked lane. Its long axis is the way the wave runs.
+const LANE := "
+shader_type spatial;
+render_mode unshaded, cull_disabled, shadows_disabled;
+uniform vec2 size;
+uniform float filled;
+uniform float wet;
+uniform float front;
+uniform float now;
+float grain(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+float smooth_grain(vec2 p) {
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(grain(p), grain(p + vec2(1, 0)), f.x), mix(grain(p + vec2(0, 1)), grain(p + vec2(1, 1)), f.x), f.y);
+}
+void fragment() {
+	vec2 at = vec2(UV.x * size.x, (UV.y - 0.5) * size.y);  // meters from the water, meters from the middle
+	float side = size.y * 0.5 - abs(at.y);
+	float end = min(at.x, size.x - at.x);
+	float ends = smoothstep(0.0, 1.2, at.x);
+	if (wet >= 0.0) {  // foam that runs off
+		float bubbles = smooth_grain(at * vec2(1.6, 3.0)) * 0.6 + smooth_grain(at * 6.0 + 7.0) * 0.4;
+		ALBEDO = vec3(0.86, 0.96, 0.98);
+		ALPHA = smoothstep(0.95 - wet * 0.75, 1.2 - wet * 0.75, bubbles) * 0.5 * smoothstep(front, front - 1.5, at.x) * smoothstep(0.0, 0.5, side) * ends * smoothstep(0.0, 0.6, end);
+	} else {
+		float edge = max(1.0 - smoothstep(0.1, 0.16, side), 1.0 - smoothstep(0.1, 0.16, size.x - at.x));
+		float bend = fract((at.x + abs(at.y) * 0.75 - now * (2.5 + filled * 3.0)) / 2.0);
+		float arrow = smoothstep(0.0, 0.05, bend) * (1.0 - smoothstep(0.24, 0.29, bend)) * smoothstep(0.35, 0.45, side);
+		float water = 1.0 - smoothstep(filled * size.x - 0.1, filled * size.x + 0.1, at.x);
+		ALBEDO = mix(vec3(0.35, 0.8, 0.92), vec3(0.95, 1.0, 1.0), max(edge, arrow));
+		ALPHA = max(max(edge * 0.95, arrow * 0.75), 0.14 + water * 0.26) * ends;
+	}
+}
+"
+
+
+## The wave itself: dark water with streaks running up its back, foam on the crest and at its foot.
+const WATER := "
+shader_type spatial;
+render_mode cull_disabled, depth_draw_always;
+uniform float now;
+varying vec3 at;
+float grain(vec2 p) { return fract(sin(dot(floor(p), vec2(12.9898, 78.233))) * 43758.5453); }
+float smooth_grain(vec2 p) {
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(grain(p), grain(p + vec2(1, 0)), f.x), mix(grain(p + vec2(0, 1)), grain(p + vec2(1, 1)), f.x), f.y);
+}
+void vertex() { at = VERTEX; }
+void fragment() {
+	float up = clamp(at.y / 1.7, 0.0, 1.0);
+	float streaks = smooth_grain(vec2(at.z * 3.2, (at.x - at.y) * 0.7 - now * 1.5));
+	float froth = smooth_grain(vec2(at.z * 5.0, at.y * 5.0 + at.x * 3.0 + now * 4.0));
+	float crest = smoothstep(1.2, 1.55, at.y + froth * 0.45 - 0.1);
+	float foot = smoothstep(0.55, 0.15, at.y - froth * 0.35) * smoothstep(-0.2, 0.3, at.x);
+	float foam = max(max(crest, foot), smoothstep(0.62, 0.8, streaks) * 0.55 * up);
+	ALBEDO = mix(mix(vec3(0.015, 0.11, 0.16), vec3(0.05, 0.3, 0.36), up), vec3(0.62, 0.72, 0.74), foam);
+	ROUGHNESS = mix(0.35, 0.95, foam);
+	SPECULAR = 0.3;
+	ALPHA = smoothstep(-3.4, -1.8, at.x + froth * 0.4) * 0.97;
+}
+"
+
+
 var main: GameMain
 var _arena: Arena
 var _things: Dictionary = {}  # kind to its nodes, by number
 var _beam := Node3D.new()
 var _lamp := OmniLight3D.new()
 var _glass: StandardMaterial3D
-var _spot: MeshInstance3D  # where the next wave comes down
-var _rim: MeshInstance3D
+var _lane: MeshInstance3D  # where the next wave runs, with arrows the way it goes
+var _paint: ShaderMaterial
 var _wave: MeshInstance3D
+var _water: ShaderMaterial
+var _run := -9.0  # seconds since the wave landed, below zero while it is still coming
 var _spray: GPUParticles3D
-var _wash := -1.0  # seconds since the wave landed
 var _from := Vector2.ZERO
 var _to := Vector2.DOWN
 
@@ -447,27 +514,6 @@ func _lens(at: Vector2) -> Node3D:
 	return node
 
 
-func _disc(inner: float, outer: float, color: Color) -> MeshInstance3D:
-	var st := RoadView._strips()
-	for i in 48:
-		var a := Vector2.from_angle(TAU * i / 48.0)
-		var b := Vector2.from_angle(TAU * (i + 1) / 48.0)
-		RoadView._flat(st, a * inner, b * outer, a * outer, 0.0)
-		RoadView._flat(st, a * inner, b * inner, b * outer, 0.0)
-	var m := MeshInstance3D.new()
-	m.mesh = st.commit()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.material_override = mat
-	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	m.visible = false
-	add_child(m)
-	return m
-
-
 func _build() -> void:
 	_things.lens = _arena.marks.lens.map(func(m: Dictionary) -> Node3D: return _lens(m.pos))
 	_things.lamp = _arena.marks.lamp.map(func(m: Dictionary) -> Node3D: return _pointer(m.pos, 2.4))
@@ -520,37 +566,32 @@ func _build() -> void:
 		ray.visible = false
 		ray.name = "ray%d" % int(side)
 		_beam.add_child(ray)
-	var reach := Tide.num(main.sim, "radius")
-	_spot = _disc(0.0, reach, Color(0.86, 0.97, 1.0, 0.3))
-	_rim = _disc(reach - 0.22, reach, Color(0.94, 1.0, 1.0, 0.95))
-	var roll := CylinderMesh.new()
-	roll.top_radius = 1.0
-	roll.bottom_radius = 1.0
-	roll.height = reach * 2.4
+	var wide := Tide.num(main.sim, "half_wide")
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(Tide.num(main.sim, "behind") + Tide.num(main.sim, "ahead"), wide * 2.0)
+	_lane = MeshInstance3D.new()
+	_lane.mesh = plane
+	_paint = ShaderMaterial.new()
+	_paint.shader = Shader.new()
+	_paint.shader.code = LANE
+	_paint.set_shader_parameter("size", plane.size)
+	_lane.material_override = _paint
+	_lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_lane.visible = false
+	add_child(_lane)
 	_wave = MeshInstance3D.new()
-	_wave.mesh = roll
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.62, 0.86, 0.92, 0.75)
-	water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	water.roughness = 0.15
-	water.emission_enabled = true
-	water.emission = Color("2a6a7a")
-	water.emission_energy_multiplier = 0.5
-	_wave.material_override = water
+	_wave.mesh = _breaker(wide + 0.25)
+	_water = ShaderMaterial.new()
+	_water.shader = Shader.new()
+	_water.shader.code = WATER
+	_water.render_priority = 1  # over the foam along the shore
+	_wave.material_override = _water
 	_wave.visible = false
 	add_child(_wave)
-	var crest := MeshInstance3D.new()
-	crest.mesh = roll
-	crest.scale = Vector3(0.55, 1.03, 0.42)
-	crest.position = Vector3(0.45, 0, -0.68)
-	var white := StandardMaterial3D.new()
-	white.albedo_color = FOAM
-	crest.material_override = white
-	_wave.add_child(crest)
 	_spray = GPUParticles3D.new()
 	var act := ParticleProcessMaterial.new()
-	act.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	act.emission_sphere_radius = reach * 0.8
+	act.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	act.emission_box_extents = Vector3(0.6, 0.3, wide)
 	act.direction = Vector3.UP
 	act.spread = 40.0
 	act.initial_velocity_min = 3.0
@@ -575,8 +616,9 @@ func _build() -> void:
 func landed(e: Dictionary) -> void:
 	_from = e.pos
 	_to = e.to
-	_wash = 0.0
-	_spray.position = _v(_from, 0.2)
+	_run = maxf(_run, 0.0) if _run < 0.3 else 0.0
+	_spray.position = _v(_from + _to * 0.8, 0.9)
+	_spray.rotation.y = -_to.angle()
 	_spray.restart()
 
 
@@ -602,20 +644,58 @@ func _process(delta: float) -> void:
 		if ray.name.begins_with("ray"):
 			(ray as Node3D).visible = _lamp.light_energy > 0.3
 	var wave: Dictionary = place.get("wave", {})
-	_spot.visible = not wave.is_empty()
-	_rim.visible = _spot.visible
 	if wave:
-		var left := clampf((int(wave.lands) - main.sim.tick) / maxf(1.0, float(GameData.ticks(Tide.num(main.sim, "warns")))), 0.0, 1.0)
-		_spot.position = _v(wave.pos, 0.09)
-		_rim.position = _v(wave.pos, 0.1)
-		_spot.scale = Vector3.ONE * maxf(0.05, 1.0 - left)
-		((_rim.material_override) as StandardMaterial3D).albedo_color.a = 0.65 + 0.35 * sin(now * (8.0 + 14.0 * (1.0 - left)))
-	if _wash >= 0.0:
-		_wash += delta
-		var k := _wash / 0.75
-		_wave.visible = k < 1.0
-		if k >= 1.0:
-			_wash = -1.0
-			return
-		_wave.position = _v(_from + _to * lerpf(-5.5, 5.0, k), 0.1)
-		_wave.basis = Basis(Vector3.UP, -_to.angle()) * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(1.3, 1.0, 1.5 * sin(PI * minf(1.0, k * 0.9 + 0.1)) + 0.05))
+		_from = wave.pos
+		_to = wave.to
+		var due := (main.sim.tick - int(wave.lands)) / float(GameData.ticks(1.0))  # its own clock, so that it glides between two ticks
+		_run = minf(-0.001, _run + delta if absf(_run - due) < 0.12 else due)
+	else:
+		_run += delta
+	_show_wave(now)
+
+
+## The lane fills with water from the shore while the wave is on its way, and dries afterwards.
+func _show_wave(now: float) -> void:
+	var warns := Tide.num(main.sim, "warns")
+	var behind := Tide.num(main.sim, "behind")
+	var ahead := Tide.num(main.sim, "ahead")
+	_lane.visible = _run > -warns - 0.1 and _run < 1.6
+	if _lane.visible:
+		_lane.position = _v(_from + _to * (ahead - behind) / 2.0, LANE_Y)
+		_lane.rotation.y = -_to.angle()
+		_paint.set_shader_parameter("filled", clampf(1.0 + _run / warns, 0.0, 1.0))
+		_paint.set_shader_parameter("wet", clampf(1.0 - (_run - 0.1) / 1.5, 0.0, 1.0) if _run >= 0.0 else -1.0)
+		_paint.set_shader_parameter("now", now)
+		_paint.set_shader_parameter("front", _run * WAVE_SPEED + behind)
+	var at := _run * WAVE_SPEED
+	_water.set_shader_parameter("now", now)
+	_wave.visible = at > -behind - 5.0 and at < ahead + 1.0
+	if _wave.visible:
+		var high := smoothstep(-behind - 5.0, -behind, at) * (1.0 - smoothstep(ahead - 2.5, ahead + 1.0, at))
+		_wave.position = _v(_from + _to * at, lerpf(SEA, 0.05, smoothstep(-behind - 2.0, -behind + 0.5, at)))
+		_wave.basis = Basis(Vector3.UP, -_to.angle()) * Basis.from_scale(Vector3(0.7 + high * 0.3, maxf(0.05, high), 1.0))
+
+
+## A wave about to break: its side view, drawn out to the width of the lane, lower at both ends.
+static func _breaker(half: float) -> ArrayMesh:
+	var side: Array[Vector2] = [Vector2(-3.6, -1.4), Vector2(-3.0, -0.3), Vector2(-2.2, 0.15), Vector2(-1.3, 0.7), Vector2(-0.6, 1.25), Vector2(0.0, 1.6), Vector2(0.55, 1.65),
+		Vector2(0.95, 1.4), Vector2(1.05, 1.05), Vector2(0.75, 1.15), Vector2(0.4, 0.95), Vector2(0.25, 0.6), Vector2(0.4, 0.25), Vector2(0.9, 0.03), Vector2(1.4, 0.0), Vector2(1.4, -1.4)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := 14
+	var spot := func(row: int, i: int) -> Vector3:
+		var u := row * 2.0 / rows - 1.0
+		var low := 1.0 - 0.55 * pow(absf(u), 3.0)
+		var wobble := sin(row * 2.3) * 0.09
+		return Vector3(side[i].x * low + wobble - absf(u) * 0.35, side[i].y * (low + wobble * 0.5) if side[i].y > 0.0 else side[i].y, u * half)
+	for row in rows:
+		for i in side.size() - 1:
+			for c: Array in [[row, i], [row + 1, i], [row + 1, i + 1], [row, i], [row + 1, i + 1], [row, i + 1]]:
+				st.add_vertex(spot.call(c[0], c[1]))
+	for row: int in [0, rows]:  # both ends closed
+		var middle := Vector3(-0.6, 0.3, (row * 2.0 / rows - 1.0) * half)
+		for i in side.size() - 1:
+			for p: Vector3 in [middle, spot.call(row, i), spot.call(row, i + 1)]:
+				st.add_vertex(p)
+	st.generate_normals()
+	return st.commit()

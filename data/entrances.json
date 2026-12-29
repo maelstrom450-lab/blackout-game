@@ -25,6 +25,9 @@
     "top": {"title": "Top of the Class", "words": "Pencils down", "where": "The Academy", "hue": "2c6a58", "back": "ranks", "cut": "shut", "near": 1.15},
     "harbormaster": {"title": "The Harbormaster", "words": "No light, no landing", "where": "The Breakwater", "hue": "1f6a7a", "back": "depth", "cut": "flood", "near": 1.12},
     "old perch": {"title": "Old Perch", "words": "He was here before the roof", "where": "The Cornices", "hue": "565f7a", "back": "bars", "cut": "split", "near": 1.12},
+    "mrs bleach": {"title": "Mrs. Bleach", "words": "That jacket is not one of mine", "where": "Spin Cycle", "hue": "3a8aa8", "back": "depth", "cut": "flood", "near": 1.12},
+    "underbidder": {"title": "The Underbidder", "words": "I have always come second", "where": "Sealed Lot", "hue": "7a2f4a", "back": "bars", "cut": "split", "near": 1.12},
+    "developer": {"title": "The Developer", "words": "Have you thought about financing?", "where": "The Unbuilt", "hue": "8a7a3a", "back": "ranks", "cut": "shut", "near": 1.12},
     "moth": {"title": "The Moth", "words": "It only wants the light", "where": "The Long Road", "hue": "8a7a4a", "back": "moths", "cut": "lights", "near": 1.7}
   }
 }

@@ -48,6 +48,7 @@ var margin := 0  # cells added around a generated layout, so its red door has a 
 var lit := false
 var grid := AStarGrid2D.new()  # where enemies can walk
 var land: Land = null  # ground with an outline of its own, instead of squares
+var enemy_land: Land = null  # the same without the safe streets
 var _doorstep: Array[Vector2i] = []  # the safe zone's open cells, which only players and drones may cross
 
 
@@ -72,9 +73,11 @@ func _init(empty := false, id := "yard") -> void:
 	grid.update()
 	if land:
 		grid.fill_solid_region(grid.region)
-		for c in land.open:
+		for c in (enemy_land if enemy_land else land).open:
 			if grid.is_in_boundsv(c):
 				grid.set_point_solid(c, false)
+		if enemy_land:
+			_doorstep = land.open.filter(func(c: Vector2i) -> bool: return grid.is_in_boundsv(c) and not is_open(c))
 	for r in low + tall + pits + solid_ground:
 		grid.fill_solid_region(Rect2i(r))
 	if not data.has("safe"):
@@ -120,6 +123,7 @@ func _read_rows(layout: Dictionary) -> void:
 		solid.merge({"o": pits} if layout.has("land") else {"o": pits, " ": solid_ground})
 		if layout.has("land"):
 			land = Land.of(map_id, layout.land, half)
+			enemy_land = Land.for_enemies(map_id, layout.land, half)
 		spawn = _spot(layout.start)
 		_merge(rows, "b", buildings)
 		var service: Array[Rect2] = []
@@ -162,7 +166,12 @@ func _read_rows(layout: Dictionary) -> void:
 	else:
 		var room := float(data.get("safe_room", CELL))
 		safe_zone = Rect2(spawn - Vector2(room, room), Vector2(room, room) * 2)
+		if enemy_land:
+			safe_zone = Rect2(spawn, Vector2.ZERO)  # its streets are pieces of the land instead
 		for d: Dictionary in data.get("districts", []):
+			if enemy_land:
+				districts.append(_shaped_district(d, layout))
+				continue
 			districts.append({"name": d.name, "rank": int(d.rank), "floor": d.floor, "wall": d.get("wall", ""), "lamps": d.get("lamps", []), "rect": Rect2(Vector2(d.at[0], d.at[1]) * CELL - Vector2(half, half), Vector2(d.at[2], d.at[3]) * CELL)})
 		if data.has("safe_tiles"):
 			for r: Array in data.safe_tiles:
@@ -196,6 +205,15 @@ func _read_rows(layout: Dictionary) -> void:
 		var r := Rect2(shrine.door - Vector2.ONE * CELL / 2.0, Vector2.ONE * CELL)
 		gates.append({"rect": r, "pos": shrine.door, "key": Shrines.KEY, "id": map_id + " shrine", "inward": shrine.to, "open": false, "wet": false})
 		tall.append(r)
+
+
+## A district that is no box. Its rect only goes around it; `at` is where its name stands on the map.
+func _shaped_district(d: Dictionary, layout: Dictionary) -> Dictionary:
+	var out := {"name": d.name, "rank": int(d.rank), "at": _spot(layout.labels[str(int(d.rank))]), "rect": Rect2()}
+	for p in land.pieces:
+		if int(p.get("rank", -1)) == out.rank:
+			out.rect = out.rect.merge(p.box) if out.rect.has_area() else p.box
+	return out
 
 
 ## The same layout with empty ground all around. The middle stays the middle, so everything keeps its place.
@@ -556,7 +574,7 @@ func sees(a: Vector2, b: Vector2) -> bool:
 ## True when a body can walk straight from one point to another.
 func walkable(a: Vector2, b: Vector2, is_enemy: bool) -> bool:
 	var pad := GameData.num("actor_radius")
-	if land and not land.clear(a, b, pad):
+	if land and not (enemy_land if is_enemy and enemy_land else land).clear(a, b, pad):
 		return false
 	for r in low + tall + pits:
 		if crossing(a, b, r.grow(pad)).x >= 0.0:
@@ -575,7 +593,7 @@ func has_cover(attacker: Vector2, target: Vector2) -> bool:
 
 
 func is_safe(p: Vector2) -> bool:
-	return safe_zone.has_point(p) or inside(safe_too, p) or calm.has_point(p)
+	return safe_zone.has_point(p) or inside(safe_too, p) or calm.has_point(p) or (enemy_land != null and land.is_safe(p))
 
 
 func cell(p: Vector2) -> Vector2i:
@@ -627,7 +645,7 @@ func find_way(from: Vector2, to: Vector2) -> Array[Vector2]:
 ## Pushes a circle out of walls. Enemies also cannot enter the safe zone.
 func resolve(p: Vector2, radius: float, is_enemy: bool) -> Vector2:
 	if land:
-		p = land.hold(p, radius)
+		p = (enemy_land if is_enemy and enemy_land else land).hold(p, radius)
 	for r in low:
 		p = _push_out(p, radius, r)
 	for r in tall:

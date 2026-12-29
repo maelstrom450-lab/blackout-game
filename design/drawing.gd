@@ -130,3 +130,42 @@ func save(id: String, plan: Dictionary, wide: int) -> void:
 	print("%s: edges %d, open %d" % [id, ground.edges.size(), ground.open.size()])
 	for row in rows:
 		if row.strip_edges(): print(row)
+
+
+## A point of a round shape, by its middle, reach and angle.
+static func on_ring(x: float, y: float, reach: float, turn: float) -> Array:
+	return [x + cos(deg_to_rad(turn)) * reach, y + sin(deg_to_rad(turn)) * reach]
+
+
+## The outline of a piece of a ring.
+static func arc(x: float, y: float, near: float, far: float, from: float, to: float, steps := 8) -> Array:
+	var out: Array = []
+	for i in steps + 1:
+		out.append(on_ring(x, y, far, lerpf(from, to, float(i) / steps)))
+	for i in steps + 1:
+		out.append(on_ring(x, y, near, lerpf(to, from, float(i) / steps)))
+	return out
+
+
+static func rect(x: float, y: float, w: float, h: float) -> Array:
+	return [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+
+
+## Groups from [x, y, how many] or [x, y, tier, how many]: pairs of weak ones, and a regular one leading every second group.
+func crowd(list: Array, rank: int, letters: Array) -> Array:
+	var out: Array = []
+	var many := {}
+	var add := func(letter: String, at: Array, tier: String, count: int) -> void:
+		many[letter] = many.get(letter, 0) + 1
+		out.append({"key": "%s%d" % [letter, many[letter]], "at": at, "tier": tier, "rank": rank, "count": count})
+	for i in list.size():
+		var g: Array = list[i]
+		var letter: String = g[4] if g.size() > 4 else letters[i % letters.size()]
+		if g[2] is String:
+			add.call(letter, tile(g[0], g[1]), g[2], g[3])
+		elif g[2] == 1 or i % 2:
+			add.call(letter, tile(g[0], g[1]), "regular", 1)
+			if g[2] > 1: add.call(letter, tile(g[0] + 14, g[1] + 6), "grunt", g[2] - 1)
+		else:
+			add.call(letter, tile(g[0], g[1]), "grunt", g[2])
+	return out

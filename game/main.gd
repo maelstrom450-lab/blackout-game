@@ -1027,6 +1027,7 @@ var _behind: Dictionary[int, Rect2] = {}  # the wall between you and somebody
 func _sync_views(alpha: float, delta: float) -> void:
 	var fight := fighting()
 	var pointed := pick(get_viewport().get_mouse_position())
+	var frame := get_viewport().get_visible_rect().grow(260.0)  # room for tall ones, long blades and bosses
 	for a in sim.actors:
 		if not views.has(a.id):
 			var v := ActorView.new()
@@ -1034,9 +1035,11 @@ func _sync_views(alpha: float, delta: float) -> void:
 			v.setup(a, a.id == player_id)
 			views[a.id] = v
 		var view: ActorView = views[a.id]
-		if view.shown_outfit != ActorView.outfit(a):
+		var seen := (sees(a) or a.look == "target dummy")  # those of plywood are always there, so these must be too
+		if seen and a.id != player_id and not frame.has_point(camera.unproject_position(to_world(a.pos) + Vector3.UP)):
+			seen = false  # off the screen, so nobody would notice it standing still
+		if seen and view.shown_outfit != ActorView.outfit(a):
 			view.setup(a, a.id == player_id)
-		var seen := sees(a) or a.look == "target dummy"  # those of plywood are always there, so these must be too
 		if a.team == 1 and seen:
 			view.sync(a, alpha, seen, a.id == selected_id, delta, threat(a), a.id == selected_id or a == pointed, fight)
 		else:
@@ -1271,8 +1274,8 @@ func _draw_event(e: Dictionary) -> void:
 		_place.show_event(e)
 		return
 	if e.type == "habit" and views.has(e.actor):
-		var said: String = {"guard": "Guard up", "opens": "Now!", "open": "Open!", "back": "Backing up!", "limp": "Limping", "rest": "Resting", "blocked": "Blocked!"}.get(e.habit, "")
-		Effects.number(self, (views[e.actor] as ActorView).position + Vector3.UP * 2.7, said, Color("8dffb0") if e.habit in ["opens", "open", "blocked"] else Color("ffd23f"), 60)
+		var said: String = {"guard": "Guard up", "opens": "Now!", "open": "Open!", "back": "Backing up!", "limp": "Limping", "rest": "Resting", "blocked": "Blocked!", "walled": "Walk around!", "found": "Found!"}.get(e.habit, "")
+		Effects.number(self, (views[e.actor] as ActorView).position + Vector3.UP * 2.7, said, Color("8dffb0") if e.habit in ["opens", "open", "blocked", "found"] else Color("ffd23f"), 60)
 		return
 	if e.type == "wide" and views.has(e.actor):
 		Effects.arc(self, (views[e.actor] as ActorView).position + Vector3.UP * 0.5, sim.find(e.actor).facing if sim.find(e.actor) else Vector2.DOWN, e.radius, e.arc, Color("ff7a4d"))

@@ -1,6 +1,6 @@
 class_name Surge
 extends RefCounted
-## The Dim, Canal, Burnt and Live Blocks. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
+## All of the Dims, from the Dim Blocks up to the Overlook. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
 ## When enough are awake the whole Grid surges: everyone is paid for their own best five, whoever woke the last one gets a bonus, and it all starts over.
 
 
@@ -53,21 +53,16 @@ static func _roll_needed(sim: Simulation, crowd: int) -> int:
 	return int(rules().needed_base) + crowd * sim.rng.randi_range(int(each[0]), int(each[1]))
 
 
-static func most_guards(top: int) -> int:
-	return int(rules().guards[str(top)])
-
-
 ## Fills up a node's guards. The node's rank is the most any of them can have. Each one rolls for itself, with equal odds for that rank,
 ## one below and two below, the same before the node is woken and after.
 static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> Array[int]:
 	var node: Dictionary = sim.place.nodes[i]
 	node.ids = node.ids.filter(func(id: int) -> bool: return sim.by_id.has(id) and sim.find(id).alive)
 	var fresh: Array[int] = []
-	while node.ids.size() < most_guards(spot.rank) and fresh.size() < at_once:
-		var tiers: Array = rules().tiers[str(spot.rank)]
+	while node.ids.size() < int(rules().guards) and fresh.size() < at_once:
 		var rank := maxi(0, int(spot.rank) - sim.rng.randi_range(0, int(rules().ranks_below)))
 		var beside := Vector2.RIGHT.rotated(sim.rng.randf() * TAU) * 2.2
-		var id: int = sim._place_group(tiers[sim.rng.randi_range(0, tiers.size() - 1)], rank, 1, "melee", spot.pos + beside)[0]
+		var id: int = sim._place_group(rules().tier, rank, 1, "melee", spot.pos + beside)[0]
 		sim.find(id).patrols = false
 		node.ids.append(id)
 		fresh.append(id)

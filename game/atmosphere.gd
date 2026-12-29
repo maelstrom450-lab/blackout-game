@@ -7,7 +7,7 @@ const MOODS := {
 	"town": {"mist": 0.07, "air": "dust", "city": 1.0, "vents": 12},
 	"mall": {"mist": 0.12, "air": "dust", "city": 0.8, "vents": 8},
 	"blocks": {"mist": 0.08, "air": "rain", "city": 1.0, "vents": 12}, "canal": {"mist": 0.11, "air": "rain", "city": 1.0, "vents": 8},
-	"burnt": {"mist": 0.16, "air": "embers", "city": 0.6, "vents": 16}, "live": {"mist": 0.1, "air": "sparks", "city": 1.2, "vents": 10},
+	"fallentower": {"mist": 0.03, "air": "dust"}, "stadium": {"mist": 0.04, "air": "rain"}, "starport": {"mist": 0.03, "air": "dust"}, "overlook": {"mist": 0.0, "air": "fireflies"},
 	"docks": {"mist": 0.16, "air": "rain", "city": 0.8, "vents": 6}, "yard": {"mist": 0.11, "air": "rain", "city": 0.7, "vents": 6},
 	"spire": {"mist": 0.06, "air": "dust", "city": 1.3, "vents": 4},
 	"foundry": {"mist": 0.09, "air": "embers", "vents": 14}, "reactor": {"mist": 0.12, "air": "embers", "vents": 12}, "substation": {"mist": 0.08, "air": "sparks", "vents": 10},
@@ -15,7 +15,7 @@ const MOODS := {
 	"crypt": {"mist": 0.2, "air": "dust"}, "threshold": {"mist": 0.2, "air": "dust"}, "archive": {"mist": 0.08, "air": "dust"},
 	"theatre": {"mist": 0.1, "air": "dust"}, "butcher": {"mist": 0.0, "air": "dust"},
 	"exchange": {"mist": 0.08, "air": "sparks", "vents": 8}, "coldracks": {"mist": 0.2, "air": "snow", "vents": 10}, "glasscore": {"mist": 0.14, "air": "glints", "vents": 6},
-	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "breakwater": {"mist": 0.0, "air": "rain"}, "grow": {"mist": 0.025, "air": "spores"}, "cornices": {"mist": 0.0, "air": "rain"}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
+	"road": {"mist": 0.13, "air": "fireflies"}, "drivein": {"mist": 0.12, "air": "fireflies"}, "motel": {"mist": 0.1, "air": "rain", "vents": 3}, "farm": {"mist": 0.12, "air": "chaff"}, "mile19": {"mist": 0.08, "air": "embers", "vents": 6}, "breakwater": {"mist": 0.0, "air": "rain"}, "grow": {"mist": 0.025, "air": "spores"}, "cornices": {"mist": 0.0, "air": "rain"}, "spincycle": {"mist": 0.04, "air": "bubbles"}, "sealedlot": {"mist": 0.04, "air": "dust"}, "unbuilt": {"mist": 0.05, "air": "fireflies"}, "dam": {"mist": 0.18, "air": "dust", "vents": 4},
 	"cleanroom": {"mist": 0.1, "air": "", "vents": 10}, "showroom": {"mist": 0.05, "air": "dust"}, "payroll": {"mist": 0.05, "air": "dust"},
 	"hush": {"mist": 0.14, "air": "dust"}, "army": {"mist": 0.09, "air": "dust", "vents": 10}, "noon": {"mist": 0.05, "air": "embers"}, "shift": {"mist": 0.07, "air": "dust", "vents": 8}, "claims": {"mist": 0.07, "air": "dust"}, "quietcar": {"mist": 0.1, "air": "dust", "vents": 6}, "pressure": {"mist": 0.06, "air": "sparks", "vents": 8}, "review": {"mist": 0.05, "air": "dust"}, "minute": {"mist": 0.1, "air": "glints"}, "waterline": {"mist": 0.18, "air": "bubbles", "vents": 6},
 }

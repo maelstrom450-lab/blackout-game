@@ -34,6 +34,8 @@ static func act(sim: Simulation, e: SimActor, t: SimActor) -> bool:
 		return true
 	if def.has("guard"):
 		_guard(sim, e, def.guard)
+	if def.has("walls") and _wall_off(sim, e, t, def.walls):
+		return true
 	if def.has("corner") and _corner(sim, e, def.corner):
 		return true
 	if not def.get("plain", true):
@@ -245,6 +247,42 @@ static func _corner(sim: Simulation, e: SimActor, def: Dictionary) -> bool:
 				return false
 			e.hp = minf(e.health_max, e.hp + e.health_max * float(def.heals) * Simulation.DT)
 			return true
+	return false
+
+
+# --- Walls --------------------------------------------------------------------------
+
+## Whenever he is losing, he steps back and there is a wall between you and him. Behind it he recovers until someone walks around.
+static func _wall_off(sim: Simulation, e: SimActor, t: SimActor, def: Dictionary) -> bool:
+	if e.habit == "walled":
+		var found := Errands.players(sim).any(func(p: SimActor) -> bool: return p.pos.distance_to(e.pos) <= float(def.found) and sim.arena.sees(e.pos, p.pos))
+		if found or not e.cooldowns.has("breath"):
+			e.habit = ""
+			_tell(sim, e, def, "found" if found else "paid", "%s has to fight on")
+			return false
+		e.attacking = false
+		e.path.clear()
+		e.hp = minf(e.health_max, e.hp + e.health_max * float(def.heals) * Simulation.DT)
+		return true
+	if e.act >= (def.at as Array).size() or e.hp >= e.health_max * float(def.at[e.act]) or e.cast_routine != "":
+		return false
+	var away := (e.pos - t.pos).normalized() if e.pos != t.pos else Vector2.RIGHT
+	for turn: float in [0.0, 30.0, -30.0, 60.0, -60.0, 95.0, -95.0]:
+		var to := t.pos + away.rotated(deg_to_rad(turn)) * float(def.away)
+		var way := to - t.pos
+		var size := Vector2(1, def.long) if absf(way.x) > absf(way.y) else Vector2(def.long, 1)
+		var wall := Rect2(((t.pos + to) / 2.0 - size / 2.0).round(), size)
+		if not sim.arena.is_open(sim.arena.cell(to)) or not sim.arena.walkable(t.pos, to, true) or sim.actors.any(func(o: SimActor) -> bool: return o != e and o.alive and wall.grow(0.7).has_point(o.pos)):
+			continue
+		e.act += 1
+		e.pos = to
+		e.habit = "walled"
+		e.path.clear()
+		e.attacking = false
+		e.cooldowns.breath = GameData.ticks(def.seconds)
+		Chores.raise_wall(sim, wall, GameData.ticks(def.stands))
+		_tell(sim, e, def, "walled", "%s puts up a wall. Walk around it")
+		return true
 	return false
 
 

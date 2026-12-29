@@ -166,7 +166,7 @@ static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGen
 		_dress(a, suited(weaver, family) if gunner else family)
 	if gunner:
 		_dress(a, "gun")
-	if a._held_worth() > int(a.sheet.weapon) or a._worn_worth() > int(a.sheet.armor):  # better armed than in the original: deadlier, but easier to bring down
+	if not a.sheet.has("as_is") and (a._held_worth() > int(a.sheet.weapon) or a._worn_worth() > int(a.sheet.armor)):  # better armed than in the original: deadlier, but easier to bring down
 		a.base_health = roundi(a.base_health * float(GameData.enemies.armed_health))
 	set_hit(a)
 	a.mind = SimActor.Mind.WANDER

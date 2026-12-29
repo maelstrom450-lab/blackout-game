@@ -12,9 +12,17 @@ var solids: Array[Dictionary] = []  # the same. "tall" ones block sight too
 var edges: Array[PackedVector2Array] = []  # pairs of points: where walking ends
 var open: Array[Vector2i] = []  # cells of the path grid
 var _near: Dictionary = {}  # square to the edges around it
-var _walls: Array[PackedVector2Array] = []  # edges nobody sees through
+var _under: Dictionary = {}  # square to the pieces that may lie there
+var _upon: Dictionary = {}  # and to the solids
+var _hides := PackedByteArray()  # for every edge, whether it blocks sight
 var _closed := false  # underground: the ground ends at rock, so every edge hides what is behind it
 var rims := 0  # so many of the edges are where the ground ends; the rest go around solid things
+
+
+## The same land as enemies know it: the safe parts are not ground for them, but something in the way.
+static func for_enemies(id: String, def: Dictionary, half: float) -> Land:
+	var safe: Array = def.pieces.filter(func(p: Dictionary) -> bool: return p.get("safe", false))
+	return Land.of(id + " enemies", {"pieces": def.pieces.filter(func(p: Dictionary) -> bool: return not p.get("safe", false)), "solids": def.get("solids", []) + safe}, half) if safe else null
 
 
 ## The land of a plan. Its measures are in tiles from the corner of the map, like everything else in a plan.
@@ -33,15 +41,17 @@ func _read(def: Dictionary, half: float) -> void:
 			one.shape = _shape(one, half)
 			one.box = _box(one.shape)
 			(part[1] as Array[Dictionary]).append(one)
+	_by_square(pieces, _under)
+	_by_square(solids, _upon)
 	for i in pieces.size():
 		_outline(pieces[i].shape, i, false)
 	rims = edges.size()
+	_hides.resize(rims)
+	_hides.fill(1 if _closed else 0)
 	for i in solids.size():
 		_outline(solids[i].shape, i, true)
-		if solids[i].get("tall", false):
-			var s: PackedVector2Array = solids[i].shape
-			for n in s.size():
-				_walls.append(PackedVector2Array([s[n], s[(n + 1) % s.size()]]))
+		while _hides.size() < edges.size():
+			_hides.append(1 if solids[i].get("tall", false) else 0)
 	var lists := {}
 	for i in edges.size():
 		var r := Rect2(edges[i][0], Vector2.ZERO).expand(edges[i][1]).grow(2.0)
@@ -51,6 +61,7 @@ func _read(def: Dictionary, half: float) -> void:
 	for square: Vector2i in lists:
 		_near[square] = PackedInt32Array(lists[square])
 	var seen := {}
+	var plain := {}  # squares without an edge anywhere near are ground throughout, or not at all
 	for p in pieces:
 		var box: Rect2 = p.box
 		for x in range(floori(box.position.x), ceili(box.end.x)):
@@ -59,7 +70,14 @@ func _read(def: Dictionary, half: float) -> void:
 				if not seen.has(c):
 					seen[c] = true
 					var at := Vector2(c) + Vector2(0.5, 0.5)
-					if on(at) and gap(at) >= 0.45:
+					var square := Vector2i((at / SQUARE).floor())
+					if _near.has(square):
+						if on(at) and gap(at) >= 0.45:
+							open.append(c)
+						continue
+					if not plain.has(square):
+						plain[square] = on(at)
+					if plain[square]:
 						open.append(c)
 
 
@@ -128,8 +146,23 @@ func _outline(shape: PackedVector2Array, own: int, solid: bool) -> void:
 
 ## Whether there is ground here with nothing standing on it.
 func on(at: Vector2) -> bool:
-	return pieces.any(func(p: Dictionary) -> bool: return (p.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, p.shape)) \
-		and not solids.any(func(s: Dictionary) -> bool: return (s.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, s.shape))
+	var square := Vector2i((at / SQUARE).floor())
+	return _within(at, _under.get(square, [])) and not _within(at, _upon.get(square, []))
+
+
+static func _within(at: Vector2, list: Array) -> bool:
+	for p: Dictionary in list:
+		if (p.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, p.shape):
+			return true
+	return false
+
+
+static func _by_square(list: Array[Dictionary], out: Dictionary) -> void:
+	for p in list:
+		var box: Rect2 = p.box
+		for x in range(floori(box.position.x / SQUARE), floori(box.end.x / SQUARE) + 1):
+			for y in range(floori(box.position.y / SQUARE), floori(box.end.y / SQUARE) + 1):
+				(out.get_or_add(Vector2i(x, y), []) as Array).append(p)
 
 
 func _around(at: Vector2) -> PackedInt32Array:
@@ -184,18 +217,22 @@ func clear(a: Vector2, b: Vector2, pad: float) -> bool:
 
 
 func blocks(a: Vector2, b: Vector2) -> bool:
-	if _closed:
-		var steps := ceili(a.distance_to(b) / 1.5) + 1
-		var seen := {}
-		for k in steps + 1:
-			var square := Vector2i((a.lerp(b, float(k) / steps) / SQUARE).floor())
-			if seen.has(square):
-				continue
-			seen[square] = true
-			for i: int in _near.get(square, PackedInt32Array()):
-				if i < rims and Geometry2D.segment_intersects_segment(a, b, edges[i][0], edges[i][1]) != null:
-					return true
-	return _walls.any(func(w: PackedVector2Array) -> bool: return Geometry2D.segment_intersects_segment(a, b, w[0], w[1]) != null)
+	var steps := ceili(a.distance_to(b) / 1.5) + 1
+	var seen := {}
+	for k in steps + 1:
+		var square := Vector2i((a.lerp(b, float(k) / steps) / SQUARE).floor())
+		if seen.has(square):
+			continue
+		seen[square] = true
+		for i: int in _near.get(square, PackedInt32Array()):
+			if _hides[i] and Geometry2D.segment_intersects_segment(a, b, edges[i][0], edges[i][1]) != null:
+				return true
+	return false
+
+
+## Whether this is on a safe street, where no enemy can go.
+func is_safe(at: Vector2) -> bool:
+	return pieces.any(func(p: Dictionary) -> bool: return p.get("safe", false) and (p.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, p.shape))
 
 
 ## What kind of ground this is. The piece that comes last in the plan lies on top.

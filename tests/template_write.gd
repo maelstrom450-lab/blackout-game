@@ -25,7 +25,7 @@ func _init() -> void:
 	for i in lines.size():
 		var head := lines[i].strip_edges()
 		var rank := head.get_slice("\"", 1)
-		if head.begins_with("\"") and rank.is_valid_int() and int(rank) in ranks and "{\"xp\"" in head:
+		if head.begins_with("\"") and rank.is_valid_int() and not "as_is" in head and int(rank) in ranks and "{\"xp\"" in head:
 			lines[i] = _line(lines[i], int(rank), "regular")
 			changed += 1
 	_save(args[1] + "/breeds.json", lines)

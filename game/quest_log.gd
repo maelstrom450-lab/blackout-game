@@ -321,5 +321,5 @@ func _show_shrines(p: SimActor) -> void:
 		var marks := Threat.marks(map)
 		if marks:
 			Ui.rank(row, marks[0], marks[1], Ui.DIM if has else Threat.COLORS[Threat.of_place(p.rank(), map)], 15)
-		Ui.label(row, GameData.maps[map].name + (" (in the Dims)" if GameData.maps[map].get("errand", "") == "surge" else "") + (" (the door is gone, yours still counts)" if map in GameData.shrines.retired else ""), 14, Ui.DIM if has else Color.WHITE)
+		Ui.label(row, GameData.shrines.gone.get(map, GameData.maps.get(map, {}).get("name", "")) + (" (in the Dims)" if GameData.maps.get(map, {}).get("errand", "") == "surge" else "") + (" (the door is gone, yours still counts)" if map in GameData.shrines.retired else ""), 14, Ui.DIM if has else Color.WHITE)
 	_count.text = "%d of %d red doors found" % [Shrines.count(p), Shrines.total(p)]

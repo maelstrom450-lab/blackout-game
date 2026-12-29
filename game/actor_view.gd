@@ -91,6 +91,9 @@ func setup(a: SimActor, is_local: bool) -> void:
 	add_child(_bar)
 	_back = _bar_quad(Vector2(1.28, 0.2), Color("0b0e12"), 1)
 	_fill = _bar_quad(Vector2(1.2, 0.12), Color("5fd07a") if a.team == 0 else Color("ff5a3c"), 2)
+	if is_local:  # yours is drawn on the screen, over everything in the world (see Nameplates)
+		_back.layers = 0
+		_fill.layers = 0
 	if a.team == 1:
 		_mark = RankMark.new(a.rank(), a.tier)
 		_mark.position.y = 0.36
@@ -141,6 +144,15 @@ func _mesh(parent: Node3D, mesh: Mesh, at: Vector3, color: Color, emission: floa
 	m.material_override = mat
 	parent.add_child(m)
 	return m
+
+
+## Where the life bar is on the screen, or nothing while it is hidden.
+func bar_on(camera: Camera3D) -> Rect2:
+	if _back == null or not _back.is_visible_in_tree():
+		return Rect2()
+	var from := camera.unproject_position(_back.to_global(Vector3(-0.64, 0.1, 0)))
+	var to := camera.unproject_position(_back.to_global(Vector3(0.64, -0.1, 0)))
+	return Rect2(from, to - from).abs()
 
 
 func _bar_quad(size: Vector2, color: Color, order: int) -> MeshInstance3D:

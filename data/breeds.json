@@ -5,11 +5,11 @@
     "wing_noon": {"weak": "bones", "regular": "skeleton"},
     "undercity": {"weak": "ratling", "regular": "lizard_knight", "elite": "lizard_knight"},
     "academy": {"weak": "ratling", "regular": "riot", "elite": "riot"},
-    "thegrow": {"weak": "greenling", "regular": "greenling", "elite": "greenling"},
+    "thegrow": {"weak": "grower", "regular": "grower", "elite": "grower", "boss": "green_king"},
     "exchange3": {"weak": "greenling", "regular": "lizard_knight", "elite": "greenling"},
     "reactor": {"weak": "gargoyle", "regular": "gargoyle_knight", "elite": "gargoyle_knight"}
   },
-  "gates": {"archive": 76, "wing_noon": 76, "thegrow": 107, "exchange3": 107, "reactor": 161},
+  "gates": {"archive": 76, "wing_noon": 76, "thegrow": 110, "exchange3": 107, "reactor": 161},
   "families": {
     "spellcaster": {
       "6": {"xp": 207353, "health": 173, "charge": 119, "hit": 40, "weapon": 12, "armor": 18, "resistance": 22, "immunity": 0, "stats": [18, 26, 26, 18, 18], "hexes": {"slow": 22, "curse": 22}, "knows": {"recovery": 20, "focus": 20, "finesse": 26}, "casts": {"plating": 17, "sharpen": 17, "overclock": 17, "barrier": 17, "mend": 17}},
@@ -53,6 +53,14 @@
       "9": {"xp": 868547, "health": 243, "charge": 122, "hit": 79, "weapon": 35, "armor": 30, "resistance": 45, "immunity": 0, "stats": [23, 45, 34, 45, 34], "knows": {"recovery": 15, "focus": 15}, "casts": {"plating": 27, "sharpen": 27, "overclock": 27, "mend": 27}},
       "10": {"xp": 1334136, "health": 310, "charge": 152, "hit": 92, "weapon": 38, "armor": 30, "resistance": 51, "immunity": 0, "stats": [37, 48, 42, 48, 42], "knows": {"recovery": 12, "focus": 22}, "casts": {"plating": 29, "sharpen": 29, "overclock": 29, "barrier": 29, "mend": 29}},
       "11": {"xp": 2049307, "health": 390, "charge": 189, "hit": 105, "weapon": 42, "armor": 30, "resistance": 57, "immunity": 0, "stats": [50, 49, 49, 49, 49], "knows": {"recovery": 10, "focus": 30}, "casts": {"plating": 34, "sharpen": 34, "overclock": 34, "barrier": 34}}
+    },
+    "grower": {
+      "9": {"as_is": true, "xp": 768840, "health": 240, "charge": 240, "hit": 82, "weapon": 24, "armor": 30, "resistance": 45, "immunity": 0, "stats": [39, 39, 39, 39, 39], "hexes": {"slow": 47}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 39, "sharpen": 39, "overclock": 39}},
+      "10": {"as_is": true, "xp": 1341581, "health": 292, "charge": 280, "hit": 95, "weapon": 32, "armor": 30, "resistance": 51, "immunity": 0, "stats": [45, 45, 45, 45, 45], "hexes": {"slow": 54}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 45, "sharpen": 45, "overclock": 45}},
+      "11": {"as_is": true, "xp": 2411808, "health": 364, "charge": 320, "hit": 108, "weapon": 32, "armor": 30, "resistance": 57, "immunity": 0, "stats": [51, 51, 51, 51, 51], "hexes": {"slow": 60}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 51, "sharpen": 51, "overclock": 51}}
+    },
+    "green_king": {
+      "13": {"as_is": true, "xp": 5181492, "health": 400, "charge": 400, "hit": 141, "weapon": 40, "armor": 42, "resistance": 67, "immunity": 0, "stats": [60, 60, 60, 60, 60], "hexes": {"slow": 60}, "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 60, "sharpen": 60, "overclock": 60}}
     },
     "lizard_knight": {
       "9": {"xp": 758209, "health": 243, "charge": 122, "hit": 83, "weapon": 34, "armor": 30, "resistance": 45, "immunity": 0, "stats": [33, 33, 33, 44, 44], "knows": {"recovery": 10, "focus": 10}, "casts": {"plating": 27, "sharpen": 27, "overclock": 27, "mend": 27}},

@@ -48,7 +48,7 @@ static func settle(e: SimActor, place: String, named: bool, crew := "") -> void:
 static func breed(arena: Arena, tier: String) -> String:
 	if arena == null or arena.data.has("contract"):
 		return ""
-	return GameData.breeds.places[arena.map_id].get(GameData.folk.roles.get(tier, ""), "own") if GameData.breeds.places.has(arena.map_id) else ""
+	return GameData.breeds.places[arena.map_id].get(GameData.folk.roles.get(tier, tier), "own") if GameData.breeds.places.has(arena.map_id) else ""
 
 
 static func has_ranks(e: SimActor) -> bool:

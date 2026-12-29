@@ -38,7 +38,7 @@ static func now(p: SimActor, skill: String) -> String:
 		"rend":
 			return "Bleeds for %d%% of the hit over %s" % [roundi(float(def.bleed_share) * 100.0), lasts]
 		"recall":
-			return "Ready again after %d s" % ceili(float(def.cooldown) / (1.0 + p.skill_total("recall") / float(def.quicker_per)))
+			return "You leave after %d s, and can use it again at once" % int(def.duration)
 	match skill:
 		"blades", "two_hand":
 			return "You hit with %d and parry with %d" % [p.attack_total(), p.parry_total()] if p.weapon_skill() == skill else ""
@@ -84,7 +84,7 @@ static func price(p: SimActor, skill: String) -> String:
 		parts.append("%.0f Charge" % cost)
 	if cost > 0.0 and skill != "recall":
 		parts.append("%.1f s to cast" % Spells.seconds(skill))
-	if def.has("cooldown") and skill != "recall":
+	if def.has("cooldown"):
 		parts.append("ready again after %.0f s" % p.cooldown_of(skill))
 	return ", ".join(parts)
 

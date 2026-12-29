@@ -104,6 +104,8 @@ static func restore(bytes: PackedByteArray, had: Arena = null) -> Simulation:
 		sim.set(f, unpack(d.sim[f]))
 	for a in sim.actors:
 		sim.by_id[a.id] = a
+	for w: Dictionary in sim.place.get("walls", []):
+		Chores.block(sim.arena, w, true)
 	return sim
 
 

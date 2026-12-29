@@ -267,7 +267,7 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 		"road":
 			return Road.notes(sim, a)
 		"chores":
-			return Chores.notes(sim)
+			return Chores.notes(sim, a)
 		"minute":
 			return Minute.notes(sim, a)
 	return []

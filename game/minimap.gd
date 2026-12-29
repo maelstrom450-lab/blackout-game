@@ -127,10 +127,10 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre()))
 	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
 	if arena.land:
-		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color({"grow": "17110d", "cornices": "1a2430"}.get(arena.data.get("look", ""), "0c2a36")))
+		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color({"grow": "17110d", "cornices": "1a2430", "spincycle": "10181c", "sealedlot": "1a1016", "unbuilt": "17160f", "fallentower": "10141a", "stadium": "12161a", "starport": "10161e", "overlook": "14121a"}.get(arena.data.get("look", ""), "0c2a36")))
 		for piece in arena.land.pieces:
 			if piece.kind != "rock":
-				draw_colored_polygon(piece.shape, Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52", "tunnel": "4a3e30", "hall": "4c5a3c", "pocket": "5a4c38", "ledge": "6a7680", "bridge": "8a7450", "pad": "6e7a84"}.get(piece.kind, "566068")))
+				draw_colored_polygon(piece.shape, Color("1f4a39") if piece.get("safe", false) else DimsView.LOOKS[int(piece.rank)][1].darkened(0.35) if piece.has("rank") else Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52", "tunnel": "4a3e30", "hall": "4c5a3c", "pocket": "5a4c38", "ledge": "6a7680", "bridge": "8a7450", "pad": "6e7a84", "room": "56666c", "way": "46525a", "lane": "46525a", "drum": "7a8e96", "stage": "a07c50", "ramp": "545a60", "grass": "3f5c34"}.get(piece.kind, "566068")))
 		for s in arena.land.solids:
 			draw_colored_polygon(s.shape, Color("9aa6ae"))
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
@@ -246,7 +246,7 @@ func _draw() -> void:
 		for n in arena.npcs:
 			_name(n.pos, n.name, zoom, Color(str(n.color)).lightened(0.4))
 		for d in arena.districts:
-			_name(d.rect.get_center(), "%s, %s" % [d.name, GameData.rank_names[d.rank]], zoom, Color("c8d4ff"))
+			_name(d.get("at", d.rect.get_center()), "%s, %s" % [d.name, GameData.rank_names[d.rank]], zoom, Color("c8d4ff"))
 		for e in arena.exits:
 			_name(e.pos, e.get("name", GameData.maps[e.to].name), zoom, Color("cbbcff"))
 		for a in _friends(p):

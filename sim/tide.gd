@@ -1,7 +1,7 @@
 class_name Tide
 extends RefCounted
-## Big waves by the sea. The water pulls back from a spot and marks it, and a moment later the wave comes down there.
-## It hits everyone on that spot alike, so where you stand decides who gets wet. The numbers are in data/errands.json.
+## Big waves by the sea. The water pulls back and marks a lane from the shore inland, and a moment later the wave runs along it.
+## It hits everyone in that lane alike, so where you stand decides who gets wet. The numbers are in data/errands.json.
 
 
 static func here(sim: Simulation) -> bool:
@@ -10,6 +10,13 @@ static func here(sim: Simulation) -> bool:
 
 static func num(sim: Simulation, key: String) -> float:
 	return float(Errands.rules("tide")[sim.arena.map_id][key])
+
+
+## Whether the wave takes whoever stands here. `more` widens the lane, for those who want to be sure.
+static func hits(sim: Simulation, wave: Dictionary, at: Vector2, more := 0.0) -> bool:
+	var off: Vector2 = at - wave.pos
+	var along := off.dot(wave.to)
+	return along > -num(sim, "behind") - more and along < num(sim, "ahead") + more and absf(off.cross(wave.to)) < num(sim, "half_wide") + more
 
 
 static func begin(sim: Simulation) -> void:
@@ -42,12 +49,13 @@ static func step(sim: Simulation) -> void:
 static func _in_fight(sim: Simulation, p: SimActor) -> bool:
 	return sim.actors.any(func(e: SimActor) -> bool: return e.team == 1 and e.alive and e.mind == SimActor.Mind.CHASE and e.pos.distance_to(p.pos) < 9.0)
 
+
 static func _land(sim: Simulation) -> void:
 	var wave: Dictionary = sim.place.wave
 	sim.place.wave = {}
 	sim._emit("tide", {"pos": wave.pos, "to": wave.to, "landed": true})
 	for a: SimActor in sim.actors.duplicate():
-		if not a.alive or a.pos.distance_to(wave.pos) > num(sim, "radius") or sim.arena.is_safe(a.pos):
+		if not a.alive or not hits(sim, wave, a.pos) or sim.arena.is_safe(a.pos):
 			continue
 		if a.tier == "boss":
 			sim._stop_acting(a)
@@ -64,4 +72,4 @@ static func _land(sim: Simulation) -> void:
 		if not sim.arena.is_open(sim.arena.cell(a.pos)) and not sim.arena.walkable(from, a.pos, false):
 			a.pos = from
 		if a.is_player:
-			sim._emit("info", {"actor": a.id, "text": "The wave takes you off your feet for %d damage. Leave the marked spot next time" % hurt})
+			sim._emit("info", {"actor": a.id, "text": "The wave takes you off your feet for %d damage. Step aside when the arrows show" % hurt})

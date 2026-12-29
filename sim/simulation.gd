@@ -1691,6 +1691,8 @@ func _land_blast(a: SimActor, t: SimActor) -> void:
 func _wake(t: SimActor, by: SimActor) -> void:
 	if t.team != 1:
 		return  # players and drones decide for themselves
+	if place.has("dressed"):
+		Chores.unmask(self, by)
 	if not Drone.keeps_quiet(self, by):
 		_turn_to(t, by)
 	if place and t.mind == SimActor.Mind.ERRAND:
@@ -1744,7 +1746,7 @@ func _notice(e: SimActor, p: SimActor) -> void:
 
 
 func _notices(e: SimActor, p: SimActor) -> bool:
-	if ActorFactory.leaves_alone(e, p):
+	if ActorFactory.leaves_alone(e, p) or Chores.fooled(self, e, p):
 		return false
 	var reach := GameData.num("notice_range")
 	if p.buff_sum("light_radius") > 0:

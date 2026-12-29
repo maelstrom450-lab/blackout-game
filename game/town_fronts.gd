@@ -23,7 +23,7 @@ const HOUSES := {
 	"chapel": [3, 45, 15, 7, "bricks", "9c98a4", "", ""],
 	"morgue": [3, 53, 15, 10, "tiles", "a8bcb8", "concrete", "4c5a5c"],
 	"bathhouse": [20, 45, 7, 7, "tiles", "4e8a98", "", ""],
-	"pawnshop": [28, 45, 9, 7, "bricks", "6e4a6a", "roof", "42344a"],
+	"pawnshop": [28, 45, 9, 7, "tiles", "8fb8c4", "roof", "3a5660"],
 	"baths": [20, 53, 17, 10, "tiles", "3c7084", "tiles", "2c4e5c"],
 	"market": [41, 45, 17, 9, "planks", "8a4a5c", "planks", "4a3444"],
 	"engineer": [41, 55, 7, 8, "metal", "a07038", "", ""],
@@ -290,17 +290,15 @@ func _trolley(at: Vector3, turned: bool) -> void:
 		d.box(at + (Vector3(0, 0.27, x) if turned else Vector3(x, 0.27, 0)), size.call(0.05, 0.54, 0.6), Color("7c868c"))
 
 
-func _pawnshop() -> void:
+func _pawnshop() -> void:  # a laundrette now: a drum on the roof, and washing on a line
 	var c := _p(32.4, 48.4, TOP)
-	d.rod(c + Vector3(0, 0.9, 0), 0.08, 1.8, Color("6a5a3a"))
-	d.box(c + Vector3(0, 1.8, 0), Vector3(2.4, 0.1, 0.1), Color("6a5a3a"))
-	for spot: Vector3 in [Vector3(-1.0, 1.35, 0), Vector3(1.0, 1.35, 0), Vector3(0, 0.85, 0.1)]:
-		for k in 5:  # a ball, from slices
-			var y := (k - 2) * 0.17
-			d.rod(c + spot + Vector3(0, y, 0), sqrt(0.2 - y * y), 0.175, Color("f0b838"))
-	var things: Array[Color] = [Color("7a4a34"), Color("3c5a7a"), Color("8a8a90"), Color("a83a3a")]
-	for i in 4:  # what nobody came back for
-		d.box(_p(29.8 + i * 1.7, 50.2, TOP + 0.35), Vector3(0.9, 0.7, 0.7), things[i], i * 0.5)
+	d.box(c + Vector3(0, 0.12, 0), Vector3(2.6, 0.24, 1.4), Color("4a6a74"))
+	d.rod(c + Vector3(0, 1.35, 0), 1.15, 0.8, Color("c4d4d8"), "z").rod(c + Vector3(0, 1.35, 0.42), 0.95, 0.1, Color("5a7680"), "z").rod(c + Vector3(0, 1.35, 0.48), 0.72, 0.1, Color("6fe0ff"), "z")
+	for x: float in [-3.4, 3.4]:
+		d.rod(c + Vector3(x, 0.8, -1.0), 0.05, 1.6, Color("8a949a"))
+	d.box(c + Vector3(0, 1.55, -1.0), Vector3(6.8, 0.03, 0.03), Color("d8dcd4"))
+	for i in 6:
+		d.box(c + Vector3(-2.8 + i * 1.1, 1.15, -1.0), Vector3(0.8, 0.75, 0.04), HallsView.CLOTHS[i % 5])
 
 
 func _baths() -> void:

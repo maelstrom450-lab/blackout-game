@@ -35,11 +35,11 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 		var hall := str(p.get("hall", ""))
 		CoastView.slab(parent, p, ["grass", FLOORS.get(hall, Color("4e4030")), 0.8, 0.02 if hall else 0.01 if p.kind == "pocket" else 0.0, 0.1], -0.9)
 	_walls(parent, arena)
-	var tunnels := CoastView._along(_path(arena, (GameData.plans[arena.map_id].land.stream as Array)), 13.0, 9.0)
-	for spot in tunnels:  # work lamps along the stream
-		RoomBuilder._lamp(parent, spot.at, Color("ffd8a0"), 13.0, 2.0, false)
 	var plan: Dictionary = GameData.plans[arena.map_id].land
-	_stream(parent, arena, plan.stream)
+	for line: Array in plan.stream:  # from hall to hall, with work lamps along it
+		_stream(parent, arena, line)
+		for spot in CoastView._along(_path(arena, line), 15.0, 9.0):
+			RoomBuilder._lamp(parent, spot.at, Color("ffd8a0"), 13.0, 2.0, false)
 	var roots := RoadView._strips()
 	for line: Array in plan.roots:
 		_tube(roots, _path(arena, line), 0.34, 0.05)

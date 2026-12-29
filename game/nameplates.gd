@@ -38,7 +38,12 @@ func _draw() -> void:
 		all.append([at, l])
 	# Whoever stands nearest to you on the screen keeps the best spot. The others make room above.
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y > b[0].y)
+	# Your own life bar comes before all of them: they keep off its spot, and it is drawn last.
+	var me: ActorView = main.views.get(main.player_id)
+	var bar := me.bar_on(main.camera) if me else Rect2()
 	var taken: Array[Rect2] = []
+	if bar.has_area():
+		taken.append(bar.grow(2))
 	for entry: Array in all:
 		var l: Label3D = entry[1]
 		var big := l.font_size >= 100  # the mark over someone with work for you
@@ -64,3 +69,8 @@ func _draw() -> void:
 			var from := box.position + Vector2(0, tall * i + points - 1.0)
 			draw_string_outline(font, from, lines[i], HORIZONTAL_ALIGNMENT_CENTER, wide, points, 5, Color(DARK, l.modulate.a))
 			draw_string(font, from, lines[i], HORIZONTAL_ALIGNMENT_CENTER, wide, points, ink)
+	if bar.has_area():
+		draw_rect(bar.grow(1), Color("0b0e12"))
+		var inside := bar.grow(-maxf(1.0, bar.size.y * 0.2))
+		inside.size.x *= clampf(main.player().hp / main.player().health_max, 0.0, 1.0)
+		draw_rect(inside, Color("5fd07a"))

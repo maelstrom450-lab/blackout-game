@@ -65,6 +65,10 @@ func _build() -> void:
 		"road", "chores":
 			if _arena.map_id == "cornices":
 				CorniceView.make(main, self)
+			elif _arena.map_id in ["spincycle", "sealedlot"]:
+				HallsView.make(main, self)
+			elif _arena.map_id == "unbuilt":
+				SuburbView.make(main, self)
 			elif _arena.land:
 				_coast = CoastView.make(main, self)
 			else:

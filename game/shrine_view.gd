@@ -43,7 +43,7 @@ static func make(for_main: GameMain, world: Node3D) -> ShrineView:
 	if arena.data.get("look", "") == "cornices":
 		CorniceView.hut(v._lid, s.rect)
 	elif arena.land:
-		CoastView.rocks(v._lid, s.rect, CaveView.ROCK if arena.data.get("look", "") == "grow" else Color("585e5c"))
+		CoastView.rocks(v._lid, s.rect, {"grow": CaveView.ROCK, "sealedlot": Color("4a3a40"), "unbuilt": Color("40502e"), "starport": Color("4c5664")}.get(arena.data.get("look", ""), Color("585e5c")))
 	v._show(false)
 	return v
 

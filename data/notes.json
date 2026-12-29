@@ -39,13 +39,28 @@
     {"title": "Night of the Blackout", "by": "Shift engineer", "text": ["Orders came by radio: close all three sluices, shut down the lights, leave the building. Nobody would say who gave them.", "The wheels are in the north gatehouse, in the pump room on the south side, and in the middle of the top walkway."]},
     {"title": "A crate label", "by": "No sender", "text": ["CONTENTS: ONE UNIT, MOTH, 7 OF 12. Seeks and removes light sources. Do not feed. Do not stand between unit and light source.", "Somebody has crossed out the last two sentences and written: DO THAT."]}
   ]},
+  "spincycle": {"kind": "Receipt", "color": "d8f0f8", "notes": [
+    {"title": "Sign on the shop door", "by": "Spin Cycle", "text": ["WASH 2. DRY 1. QUESTIONS 500.", "Dryer three is out of order. It has been out of order for six years. Do not open dryer three."]},
+    {"title": "House rules", "by": "Card room", "text": ["Wear the jacket. No jacket, no cards.", "Nobody hits anybody in a jacket. We had that once, and it took a week to work out who started it."]},
+    {"title": "A list on the drying line", "by": "Mrs. B.", "text": ["Forty-one jackets out. Forty-one jackets back. I sewed the numbers in myself.", "I know every stain in this city by its first name."]}
+  ]},
+  "sealedlot": {"kind": "Auction slip", "color": "f0d8b0", "notes": [
+    {"title": "To our guests", "by": "The house", "text": ["Masks stay on. Names stay out. The deposit stays here.", "You may win one lot. What is in it is your own business, and so is getting it home."]},
+    {"title": "Kitchen door", "by": "Catering", "text": ["The small crate gets one of them up. The tall one gets three. The long one gets the big man too.", "Nobody ever asks us. We see all of it, with a tray."]},
+    {"title": "Found in the store", "by": "Unsigned", "text": ["I came second again. Eleven years of coming second.", "It is fine. They always park on the lower deck, and there is only one ramp."]}
+  ]},
+  "unbuilt": {"kind": "Brochure", "color": "f8e0a0", "notes": [
+    {"title": "Welcome home!", "by": "Quarry Rise Estates", "text": ["Two hundred homes. Five of them real.", "Somebody wrote the second line in by hand."]},
+    {"title": "Site diary", "by": "Foreman, week 90", "text": ["The pit has filled with water again. We are to call it the lake.", "The families in the show homes came with the furniture. They only move when you get close. I stopped taking my lunch near them."]},
+    {"title": "Notes for the sales team", "by": "The Developer", "text": ["If a customer is winning the argument, put something between you. A desk will do. A wall is better.", "Never let them walk around it."]}
+  ]},
   "cornices": {"kind": "Roof tag", "color": "d8c8a0", "notes": [
     {"title": "Chalk on a lift door", "by": "Juno Rask", "text": ["DUST = ASLEEP. CLEAN = WAITING.", "I dust the ones I like. Don't touch my dust."]},
     {"title": "Pigeon loft, feeding list", "by": "Whoever feeds them", "text": ["Monday: bread. Tuesday: bread. Wednesday: we don't go out on Wednesday, that is when he hunts.", "He goes straight up first. Then you have about two breaths. He lands where you WERE."]},
     {"title": "Pinned to the washing line", "by": "Laundry roof", "text": ["To whoever took the landing light: my daughter's operation is on the other side of the river.", "Under it, in another hand: it was only for the glass. I'm sorry. It's behind the last sheet, but there's a statue now."]}
   ]},
   "thegrow": {"kind": "Farm log", "color": "b8f08a", "notes": [
-    {"title": "Welcome to the Grow", "by": "Farm office", "text": ["Eight halls, eight crops. Follow the stream and you'll reach the head office. Every hall also has a back way to the next one, so you never have to carry a crate twice.", "Please don't pick anything. The growers will bring it to you."]},
+    {"title": "Welcome to the Grow", "by": "Farm office", "text": ["Eight halls, eight crops. There is one way through: every hall leads to the next, and the last one to the head office. Follow the stream if you get lost.", "Please don't pick anything. The growers will bring it to you."]},
     {"title": "Scratched into a bunk", "by": "One of the first growers", "text": ["Day 900 or so. The lift doesn't answer. The lamps are fine. We are fine. Dorrit's hair has come in green.", "The water from the tanks makes you slow for a while. After that you don't mind it."]},
     {"title": "Head Grower's rules", "by": "The Head Grower", "text": ["When I raise the shears, step back. I have told you this before.", "I sleep a quarter of an hour. Then I expect the rows to be straight."]}
   ]},

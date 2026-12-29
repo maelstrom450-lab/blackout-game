@@ -3,16 +3,18 @@ open
 export
 scale 17
 zone The Dim Blocks
-ranks 2 5
-size 80 66
+ranks 2 6
+size 84 98
 mark R2 2 4f9a5a Node, enemies rank 0-2
 mark R3 3 3f7fc0 Node, enemies rank 1-3
 mark R4 4 b8762a Node, enemies rank 2-4
 mark R5 5 b83a3a Node, enemies rank 3-5
+mark R6 M 2fb8a8 Node, enemies rank 4-6
 mark N V d98a1f Vault, where you spend your points
 mark L B 3aa0b8 Dead beacon
 fill , 2 31 76 4
 fill , 38 2 4 62
+fill , 2 64 76 4
 house 2 2 36 29 . Rank 2: Corner shops
 corner 3 3 34 27 2
 fill . 8 30 3 1
@@ -82,6 +84,24 @@ fill x 71 42 2 1
 fill x 48 57 2 1
 put R5 46 39 53 39 61 40 74 39 49 48 57 49 63 49 69 46 74 48 45 54 51 59 60 58 68 59 74 56
 put L 44 61
+house 20 68 40 28 . Rank 6: Public library
+fill . 33 68 3 1
+fill . 53 68 3 1
+fill = 25 72 1 7
+fill = 29 72 1 7
+fill = 33 72 1 7
+fill x 42 72 4 2
+fill x 50 72 4 2
+fill x 42 77 4 2
+fill x 50 77 4 2
+fill # 21 82 14 1
+fill # 38 82 8 1
+fill # 49 82 10 1
+fill = 30 87 10 1
+fill # 48 83 1 4
+fill # 48 90 1 5
+put R6 22 71 27 75 31 80 36 71 39 76 48 75 57 71 57 79 22 93 25 87 35 84 35 91 44 88 54 88
+put L 57 93
 way 39 62 To the Canal Blocks
 put @ 3 32
 put N 76 32

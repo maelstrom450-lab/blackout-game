@@ -15,7 +15,11 @@
     "Signal Box": "substation", "Waste Plant": "scrapyard", "Old Embassy": "vault", "Flooded Mall": "baths", "Data Vault": "archive", "Prison Annex": "wing_4"
   },
   "sets": {
-    "dimblocks": [["skulk", 10], ["husk", 16], ["arc_husk", 21], ["sump_titan", 99]]
+    "dimblocks": [["skulk", 99]],
+    "fallentower": [["warden", 11], ["temp", 14], ["bodyguard", 99]],
+    "stadium": [["supporter", 16], ["steward", 99]],
+    "starport": [["passenger", 18], ["loader", 19], ["customs", 99]],
+    "overlook": [["guard", 21], ["gardener", 22], ["owner", 99]]
   },
   "places": {
     "tickethall": {
@@ -77,6 +81,23 @@
       "regular": {"name": "Ledge Walker", "body": "person", "color": "4a6a8a", "prop": "tank"},
       "elite": {"name": "Roof Boss", "body": "brute", "color": "a8443a", "prop": "helmet"},
       "statue": {"name": "Stone Sitter", "body": "brute", "color": "8c9296", "prop": "wings"}
+    },
+    "spincycle": {
+      "weak": {"name": "Sock Runner", "body": "person", "color": "5fa8c0", "prop": "hood"},
+      "regular": {"name": "Suds", "body": "person", "color": "3f7f9c", "prop": "gloves"},
+      "elite": {"name": "Starch", "body": "brute", "color": "d8e4e8", "prop": "mask"}
+    },
+    "sealedlot": {
+      "weak": {"name": "Low Bidder", "body": "person", "color": "7a4a6a", "prop": "mask"},
+      "regular": {"name": "High Bidder", "body": "robe", "color": "a83a5a", "prop": "mask"},
+      "elite": {"name": "House Muscle", "body": "brute", "color": "3a3440", "prop": "gloves"},
+      "kitchen": {"name": "Caterer", "body": "person", "color": "d8d0c0", "prop": "hat"}
+    },
+    "unbuilt": {
+      "weak": {"name": "Unpaid Builder", "body": "person", "color": "d8903a", "prop": "helmet"},
+      "regular": {"name": "Site Foreman", "body": "person", "color": "c85a2c", "prop": "helmet"},
+      "elite": {"name": "Closing Agent", "body": "brute", "color": "4a5a8a", "prop": "hat"},
+      "family": {"name": "Model Resident", "body": "person", "color": "d8a8b0", "prop": "hat"}
     },
     "thegrow": {
       "weak": {"name": "Seedling", "body": "person", "color": "5f8a4a", "prop": "hood"},
@@ -286,10 +307,26 @@
       "elite": {"name": "Examiner", "body": "robe", "color": "f0e8d0"}
     },
     "dimblocks": {
-      "skulk": {"name": "Skulk", "body": "beast", "color": "8a9a6a", "high": "c0503a"},
-      "husk": {"name": "Husk", "body": "brute", "color": "9a8a78", "high": "4a3a34"},
-      "arc_husk": {"name": "Arc Husk", "body": "brute", "color": "b89ae0", "high": "7a2fc0"},
-      "sump_titan": {"name": "Sump Titan", "body": "machine", "color": "4a8a80", "high": "1f4048"}
+      "skulk": {"name": "Skulk", "body": "beast", "color": "8a9a6a", "high": "c0503a"}
+    },
+    "fallentower": {
+      "warden": {"name": "Evacuation Warden", "body": "person", "color": "d8a038", "high": "c05a28", "prop": "helmet"},
+      "temp": {"name": "Eternal Temp", "body": "person", "color": "8a9cb0", "high": "4a5a78", "prop": "collar"},
+      "bodyguard": {"name": "Executive Protection", "body": "brute", "color": "4a4e5c", "high": "24262e", "prop": "badge"}
+    },
+    "stadium": {
+      "supporter": {"name": "Away Supporter", "body": "person", "color": "c83a4a", "high": "8a2030", "prop": "hood"},
+      "steward": {"name": "Camp Steward", "body": "brute", "color": "d8c040", "high": "a87828", "prop": "cap"}
+    },
+    "starport": {
+      "passenger": {"name": "Stranded Passenger", "body": "person", "color": "9a8a74", "high": "6a5a50", "prop": "case"},
+      "loader": {"name": "Cargo Loader", "body": "machine", "color": "d88a30", "high": "b05a20"},
+      "customs": {"name": "Baggage Inspector", "body": "brute", "color": "3f5f8c", "high": "24385c", "prop": "cap"}
+    },
+    "overlook": {
+      "guard": {"name": "Tower Guard", "body": "brute", "color": "6a7080", "high": "3a3e4c", "prop": "helmet"},
+      "gardener": {"name": "Hedge Trimmer", "body": "person", "color": "5a9a50", "high": "2f6a3a", "prop": "hat"},
+      "owner": {"name": "Penthouse Owner", "body": "robe", "color": "e8d8b0", "high": "c89a4a", "prop": "mask"}
     }
   }
 }

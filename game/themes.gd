@@ -23,6 +23,7 @@ const DISTRICTS := {
 	3: {"top": ["fan", "cables", "tank", "hatch"], "foot": ["reel", "bundles", "reel", "inks"], "wall": ["frontpage", "frontpage", "meter", "duct"], "often": true},
 	4: {"top": ["cooler", "hatch", "books", "mast"], "foot": ["books", "satchel", "globe", "satchel"], "wall": ["blackboard", "lockers", "lockers", "drawing"], "often": true},
 	5: {"top": ["camera", "hatch", "camera", "cooler"], "foot": ["rope", "moneybag", "rope", "plant"], "wall": ["column", "deposit", "deposit", "column"], "often": true},
+	6: {"top": ["books", "files", "strip", "books"], "foot": ["books", "globe", "books", "files"], "wall": ["bookcase", "bookcase", "drawers", "sign"], "often": true},
 	13: {"top": ["beams", "chimney", "beams", "stones"], "foot": ["ash", "ash", "tools", "bags", "ash"], "wall": ["scorched", "scorched", "crack"], "often": true},
 	14: {"top": ["beams", "cooler", "hatch", "beams"], "foot": ["dummy", "bags", "dummy", "ash", "box"], "wall": ["display", "display", "scorched", "poster"], "often": true},
 	15: {"top": ["fan", "beams", "cooler", "pipes"], "foot": ["drip", "ash", "drip", "case", "bin"], "wall": ["lightbox", "curtain", "curtain", "scorched"], "often": true},
@@ -122,6 +123,7 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> bool:
 				3: _press(row)
 				4: _desks(row)
 				5: _teller(row)
+				6: _reading(row) if crate else _shelf(row)
 				_: return false
 		"canal":
 			if Scenery._district(arena, r.get_center()) != 10:
@@ -225,6 +227,35 @@ static func _desks(row: Row) -> void:
 			row.box(k, 0.52, 0, Vector3(0.4, 0.4, 0.06), Color("4a545c"))
 		if pick % 3:
 			row.box(k + 0.16, -0.24, 0.69, Vector3(0.34, 0.02 + pick % 4 * 0.05, 0.26), [Color("e8e2d0"), Color("3a5a8a"), Color("8a3a34")][pick / 4 % 3] as Color)
+
+
+## A long bookcase, open on both sides. Somebody still puts the books back.
+static func _shelf(row: Row) -> void:
+	row.box(0, 0, 0, Vector3(row.long - 0.1, 0.12, 1.1), Color("4a3626"))
+	row.box(0, 0, 0.12, Vector3(row.long - 0.16, 0.98, 0.1), Color("5a4430"))
+	for up: float in [0.52, 1.02]:
+		row.box(0, 0, up, Vector3(row.long - 0.1, 0.07, 1.06), Color("6e5238"))
+	for k in row.steps(0.3):
+		for side: float in [-0.3, 0.3]:
+			for shelf in 2:
+				var pick := row.pick(k * 3.0 + side + shelf * 7.0)
+				if pick % 8:
+					row.box(k, side, 0.13 + shelf * 0.46, Vector3(0.24, 0.24 + pick % 4 * 0.035, 0.36), [Color("8a3a34"), Color("3a5a7a"), Color("5a7a4a"), Color("b8924a"), Color("6a4a70"), Color("d0c4a8")][pick / 8 % 6] as Color)
+
+
+## A reading table with a green lamp for everybody. The lamps are off, as only nodes may glow here.
+static func _reading(row: Row) -> void:
+	row.box(0, 0, 0.66, Vector3(row.long - 0.4, 0.1, row.wide - 1.5), Color("7a5636"))
+	for k: float in [-0.38, 0.38]:
+		row.box(k * row.long, 0, 0, Vector3(0.3, 0.66, row.wide - 2.2), Color("5a3e28"))
+	for k in row.steps(1.9):
+		var pick := row.pick(k)
+		row.box(k, 0, 0.76, Vector3(0.08, 0.34, 0.08), BRASS)
+		row.box(k, 0, 1.08, Vector3(0.56, 0.14, 0.26), Color("2f7a54"))
+		for side: float in [-1.0, 1.0]:
+			row.box(k, side * (row.wide / 2.0 - 0.45), 0.0, Vector3(0.56, 0.44, 0.5), Color("6a4a30"))
+			if (pick + int(side)) % 3:
+				row.box(k + 0.1, side * 0.6, 0.76, Vector3(0.5, 0.05 + pick % 3 * 0.05, 0.36), Color("e8e0cc") if pick % 2 else Color("8a3a34"))
 
 
 ## A marble counter with brass rails and glass between the tellers. No lights: here only nodes may glow.
@@ -510,6 +541,11 @@ static func _district_floor(d: Detail, parent: Node3D, arena: Arena, part: Dicti
 						for i in 6:
 							for side: float in ([-0.36, 0.36] if i % 3 == 2 else [0.0]):
 								_outline(d, Vector2(at.x - 1.9 + i * 0.72, at.y + side), Vector2(0.68, 0.68), 0.05, Color("e8e4dc"))
+				6:  # a round of stars, for story hour
+					if pick % 3 == 0 and _clear(arena, Rect2(at - Vector2(1.9, 1.9), Vector2(3.8, 3.8))):
+						_outline(d, at, Vector2(3.4, 3.4), 0.12, Color("c8a860"))
+						for i in 8:
+							d.box(Vector3(at.x + cos(i * 0.785) * 1.1, 0.018, at.y + sin(i * 0.785) * 1.1), Vector3(0.36, 0.008, 0.36), [Color("a84a44"), Color("4a7a9a"), Color("6a9a5a")][i % 3] as Color, i * 0.6)
 				5:  # brass set into the marble
 					if (x + y) % 2 == 0 and _clear(arena, Rect2(at - Vector2(1.6, 1.6), Vector2(3.2, 3.2))):
 						_outline(d, at, Vector2(3.0, 3.0), 0.1, BRASS)

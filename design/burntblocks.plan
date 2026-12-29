@@ -1,6 +1,6 @@
-# Husks, Captain to Major General. The quarter that burned when the Grid died. The exchange sits in the middle, and the streets run all around it.
+# Replaced on 2026-12-29 by the places in dims.gd. Husks, Captain to Major General. The quarter that burned when the Grid died. The exchange sits in the middle, and the streets run all around it.
 open
-export
+draft
 scale 17
 zone The Burnt Blocks
 ranks 13 16

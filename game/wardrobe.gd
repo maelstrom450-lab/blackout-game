@@ -510,6 +510,53 @@ func _named(a: SimActor, color: Color) -> void:
 			for tag: String in ["l", "r"]:
 				for i in 3:
 					s.on("fore_" + tag).bar(Vector3((i - 1) * 0.055, -0.36, -0.05), Vector3((i - 1) * 0.075, -0.56, -0.13), 0.026, Color("d8dcd8"), "chrome", 0.0, 0.005)
+		"mrs bleach":  # white from hair to boots, a laundry apron, and a press on a pole
+			w = 1.4
+			skin = Color("e8c8b4")
+			_frame(Color("e8f0f2"), Color("b8c8ce"), 1.35, 1.06)
+			_arm(1.0, "bare", skin, Color("7df0ff"), 1.6)
+			_arm(-1.0, "bare", skin, Color("7df0ff"), 1.6)
+			_head("bun", Color("f8fbff"))
+			_eyes(Color("7df0ff"), 3.0)
+			_prop("apron", Color("e8f0f2"))
+			_belt(Color("3a7a90"), Color("7df0ff"), 2)
+			for tag: String in ["l", "r"]:  # rubber gloves
+				s.on("fore_" + tag).tube([[-0.38, 0.075, 0.08], [-0.12, 0.085, 0.09]], Color("e87aa0"), "leather")
+			for i in 4:  # clothes pegs along the collar
+				s.on("torso").block(Vector3(0.03, 0.09, 0.04), Vector3(-0.12 + i * 0.08, 0.5, -0.15), Color("e0c070"), "leather")
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.35), Vector3(0, 0, -1.0), 0.035, Color("8a949a")).block(Vector3(0.44, 0.1, 0.62), Vector3(0, -0.02, -1.2), CHROME, "chrome").block(Vector3(0.4, 0.03, 0.56), Vector3(0, -0.08, -1.2), Color("ff9a5a"), "metal", 2.2)
+		"underbidder":  # evening dress, a gold mask, and the case with somebody else's money as a shield
+			w = 1.12
+			skin = Color("c79a78")
+			_frame(Color("2a1c2e"), Color("1c1622"), 1.1, 1.05)
+			_arm(1.0, "suit", Color("2a1c2e"), Color("ffd070"), 1.1)
+			_arm(-1.0, "suit", Color("2a1c2e"), Color("ffd070"), 1.1)
+			_head("short", Color("1c1a1e"))
+			_prop("mask", Color("ffd070"))
+			_prop("hat", Color("2a1c2e"))
+			_collar(Color("7c2338"), Color("ffd070"))
+			_tie(Color("c83a4a"))
+			_skirt(Color("2a1c2e"), 0.74, 90.0, Color("ffd070"))
+			_belt(Color("7c2338"), Color("ffd070"), 0)
+			plan.off_kind = "shield"
+			s.on("off", Vector3.ZERO).block(Vector3(0.78, 0.62, 0.16), Vector3(0, -0.02, -0.12), Color("5a3422"), "leather").block(Vector3(0.82, 0.06, 0.18), Vector3(0, 0.27, -0.12), Color("ffd070"), "chrome", 0.3).block(Vector3(0.82, 0.06, 0.18), Vector3(0, -0.31, -0.12), Color("ffd070"), "chrome", 0.3).block(Vector3(0.14, 0.1, 0.04), Vector3(0, 0.02, -0.22), Color("ffd070"), "chrome", 0.8)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.2), Vector3(0, 0, -0.8), 0.03, Color("5a3422"), "leather").tube([[-0.24, 0.12, 0.12], [-0.16, 0.14, 0.14], [0.16, 0.14, 0.14], [0.24, 0.12, 0.12]], Color("7a4a2c"), "leather", 0.0, Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.85)), 10, 2.0)
+		"developer":  # a cream suit, a hard hat, plans on the back, and the golden shovel of every opening day
+			w = 1.25
+			skin = Color("d9a988")
+			_frame(Color("e4d6b4"), Color("cbbb94"), 1.25, 1.06)
+			_arm(1.0, "suit", Color("e4d6b4"), Color("6affb0"), 1.25)
+			_arm(-1.0, "suit", Color("e4d6b4"), Color("6affb0"), 1.25)
+			_head("short", Color("8a8c94"))
+			_eyes(Color("6affb0"), 2.6)
+			_prop("helmet", Color("e4d6b4"))
+			_tie(Color("2f7a5a"))
+			_belt(Color("4a3a28"), Color("6affb0"), 3)
+			for i in 3:
+				s.on("torso").bar(Vector3(-0.12 + i * 0.12, 0.08, 0.2), Vector3(-0.2 + i * 0.16, 0.78, 0.24), 0.045, Color("7ab8d8") if i % 2 else Color("e8f0f4"), "cloth")
+			plan.two_handed = true
+			plan.shaft = true
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.6), Vector3(0, 0, -1.3), 0.032, Color("8a5a34"), "leather").block(Vector3(0.36, 0.05, 0.5), Vector3(0, 0, -1.5), Color("ffd040"), "chrome", 0.6).block(Vector3(0.22, 0.045, 0.16), Vector3(0, 0, -1.8), Color("ffd040"), "chrome", 0.6)
 		"head grower":  # thirty years under the lamps: bark for skin, leaves for a cape, shears as long as a leg
 			w = 1.35
 			skin = Color("6a7a44")
@@ -1164,7 +1211,7 @@ func _neighbor(key: String, color: Color) -> void:
 			_collar(Color("c8d0d8") if key == "p" else coat, neon)
 			if key == "q":
 				_cape(coat.darkened(0.3), neon, 0.8)
-		"m", "k", "wren":  # those with an apron
+		"m", "k", "wren", "ada":  # those with an apron
 			_frame(coat, DARK)
 			_arm(1.0, "bare", skin, neon)
 			_arm(-1.0, "chrome" if key != "m" else "bare", CHROME if key != "m" else skin, neon)

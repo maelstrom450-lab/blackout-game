@@ -81,15 +81,12 @@ static func recall(sim: Simulation, a: SimActor) -> void:
 		return
 	if a.find_buff("recall"):
 		sim._reject(a, "You are already on your way")
-	elif a.cooldowns.has("recall"):
-		sim._reject(a, "Recall is ready in %d s" % ceili(a.cooldowns.recall * Simulation.DT))
 	elif a.charge < cost:
 		sim._reject(a, "Not enough Charge for Recall")
 	else:
 		a.charge -= cost
 		if Spells.fizzles(sim, a, "recall"):
 			return
-		a.cooldowns.recall = GameData.ticks(def.cooldown / (1.0 + a.skill_total("recall") / float(def.quicker_per)))
 		a.buffs.append(Buff.make("recall", a.id, 1))
 		sim._emit("recall", {"actor": a.id, "seconds": def.duration})
 

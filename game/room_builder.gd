@@ -24,6 +24,12 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 			CorniceView.ground(parent, arena)
 		"breakwater":
 			CoastView.ground(parent, arena)
+		"spincycle", "sealedlot":
+			HallsView.ground(parent, arena)
+		"unbuilt":
+			SuburbView.ground(parent, arena)
+		"fallentower", "stadium", "starport", "overlook":
+			DimsView.ground(parent, arena)
 	for part in ([] as Array[Rect2] if arena.land else Subway.around(Rect2(-h, -h, h * 2, h * 2), Subway.trench(arena))):
 		var ground := box(parent, part, -slab, slab, floor_color)
 		if looks.has("floor"):
@@ -49,11 +55,11 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 				Dressing.cap(parent, edge, 3.0, Color(str(looks.get("cap", "6a7480"))))
 			else:
 				box(parent, edge, 0.0, 3.0, Color("3d434c"))
-	for d in arena.districts:
+	for d in ([] as Array[Dictionary] if arena.land else arena.districts):
 		for part in Subway.around(d.rect, Subway.trench(arena).intersection(d.rect)):
 			Surface.box(parent, part, 0.0, 0.012, d.get("kind", "concrete"), Color(str(d.floor)).lightened(0.2), d.get("size", 1.0), 0.3)
-	if RoadView.look_of(arena) == "road":
-		pass  # its lamps come and go
+	if RoadView.look_of(arena) == "road" or arena.enemy_land:
+		pass  # the lamps of the road come and go, and these streets are part of the land
 	elif arena.safe_too:
 		_street(parent, arena)
 	elif not arena.data.has("safe"):

@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 16
+const VERSION := 17
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -54,6 +54,13 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			a.attributes[s] = int(d.attributes[s])
 	if d.get("body", {}):
 		a.body = {"map": d.body.map, "x": d.body.x, "y": d.body.y, "total": int(d.body.total), "free": int(d.body.free)}
+		if d.body.map == "dimblocks" and int(d.version) < 17:  # a street and a library were added in the south
+			a.body.x -= 32.0
+			a.body.y -= 32.0
+		elif d.body.map in ["burntblocks", "liveblocks"]:  # both are gone, so nobody could walk back to it
+			a.xp_total += a.body.total
+			a.xp_free += a.body.free
+			a.body = {}
 	for kind: String in d.get("known_kinds", []):
 		a.known_kinds[Folk.family(kind.trim_suffix(" Gunner"))] = true  # older saves told weak, strong and armed ones apart
 	for map: String in d.get("strikes", {}):
@@ -64,6 +71,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	for key: String in d.get("found", []):
 		a.found[key] = true
 	for map: String in d.get("shrines", []):
+		map = GameData.shrines.moved.get(map, map)
 		if GameData.shrines.places.has(map) or map in GameData.shrines.retired:
 			a.shrines[map] = true
 	for key: String in d.get("keys", []):
@@ -84,6 +92,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			continue  # these grew an edge for their red door, so the squares lie differently
 		if int(d.version) < 16 and map in GameData.shrines.retired and GameData.maps.has(map) and GameData.maps[map].has("generate"):
 			continue  # and these lost that edge again
+		if int(d.version) < 17 and map == "dimblocks" or not GameData.maps.has(map) and map in ["burntblocks", "liveblocks"]:
+			continue  # one grew, the others made room for new places
 		a.explored[map] = {}
 		for square: float in d.explored[map]:
 			a.explored[map][int(square)] = true

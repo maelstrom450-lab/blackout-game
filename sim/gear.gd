@@ -386,15 +386,16 @@ static func special_of(rng: RandomNumberGenerator, families: Array, tier: int) -
 
 ## Turns plain gear into a named find. Two-handed weapons get double, as they fill two slots.
 ## As in the original, one in three plain finds has only an ending, and Health, Charge and Endurance are the rare endings.
-static func make_special(item: Item, rng: RandomNumberGenerator) -> void:
+## `wanted` asks for exactly so many bonuses, up to three.
+static func make_special(item: Item, rng: RandomNumberGenerator, wanted := 0) -> void:
 	if not can_be_special(item.family):
 		return
 	var table: Dictionary = GameData.gear.special
 	var rolls := func(s: String) -> bool: return not table.only_on.has(s) or item.def().slot in table.only_on[s]
 	var prefixes: Array = table.prefixes.keys().filter(rolls)
 	var suffixes: Array = table.suffixes.keys().filter(rolls)
-	var legendary := rng.randf() < float(table.legendary_share)
-	item.affixes.append("" if not legendary and rng.randf() < float(table.blank_share) else prefixes[rng.randi_range(0, prefixes.size() - 1)])
+	var legendary := wanted == 3 if wanted else rng.randf() < float(table.legendary_share)
+	item.affixes.append("" if wanted == 1 or not wanted and not legendary and rng.randf() < float(table.blank_share) else prefixes[rng.randi_range(0, prefixes.size() - 1)])
 	for n in (2 if legendary else 1):
 		var rare := rng.randf() < float(table.pool_share)
 		var open := suffixes.filter(func(s: String) -> bool: return not s in item.affixes and (s in POOLS) == rare)
