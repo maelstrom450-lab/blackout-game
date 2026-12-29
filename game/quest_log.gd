@@ -258,7 +258,7 @@ func _show_info(p: SimActor) -> void:
 	_head("You get")
 	_say(Quests.reward_text(p, id), 14, Ui.GOOD)
 	_head("%s says" % giver.name)
-	_say(q.text, 13, Color("aab6c0"))
+	_say(Quests.words(p, id), 13, Color("aab6c0"))
 
 
 func _head(text: String) -> void:
@@ -321,5 +321,5 @@ func _show_shrines(p: SimActor) -> void:
 		var marks := Threat.marks(map)
 		if marks:
 			Ui.rank(row, marks[0], marks[1], Ui.DIM if has else Threat.COLORS[Threat.of_place(p.rank(), map)], 15)
-		Ui.label(row, GameData.maps[map].name, 14, Ui.DIM if has else Color.WHITE)
+		Ui.label(row, GameData.maps[map].name + (" (in the Dims)" if GameData.maps[map].get("errand", "") == "surge" else ""), 14, Ui.DIM if has else Color.WHITE)
 	_count.text = "%d of %d red doors found" % [p.shrines.size(), GameData.shrines.places.size()]

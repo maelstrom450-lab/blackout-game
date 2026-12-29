@@ -637,8 +637,7 @@ static func _conveyor(parent: Node3D, r: Rect2) -> void:
 	for i in int(maxf(r.size.x, r.size.y) / 0.8):
 		var at := 0.4 + i * 0.8
 		RoomBuilder.box(parent, Rect2(r.position + Vector2(at, 0.25), Vector2(0.1, r.size.y - 0.5)) if along else Rect2(r.position + Vector2(0.25, at), Vector2(r.size.x - 0.5, 0.1)), 0.77, 0.03, Color("8a6a3c"))
-		if i % 4 == 1:
-			RoomBuilder.box(parent, Rect2((r.position + Vector2(at, r.size.y / 2 - 0.35)) if along else (r.position + Vector2(r.size.x / 2 - 0.35, at)), Vector2(0.7, 0.7)), 0.77, 0.35, Color("a2714a"))
+	WallPieces.table(parent, r, 0.79, ["crate", "", "", "drum", "", "parts", "", "", "box", "", "sack"])
 
 
 ## A waist-high bookcase with a row of books on top.

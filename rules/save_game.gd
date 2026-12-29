@@ -153,6 +153,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 		_leave_to_bruisers(a)
 	if a.origin == "paragon":
 		Paths.grow_blade(a)  # the shrines count, whatever was saved with the sword
+	_unhone(a)
 	a.xp_total = Rules.whole_xp(a.xp_total)  # older saves held fractions
 	a.xp_free = Rules.whole_xp(a.xp_free)
 	a.touch()
@@ -281,6 +282,59 @@ static func _leave_to_bruisers(a: SimActor) -> void:
 			a.quests.erase(q)
 		if early_pick and not GameData.quests[q].has("no_paragon"):
 			a.quests_done.erase(q)  # so it can be done again when the time comes
+
+
+## What honing cost: a flat price and a share of what the piece was worth new.
+const HONE_FLAT := 20
+const HONE_SHARE := 0.5
+
+
+## Honing and Echo Chips no longer give Weapon Skill. What they put on gear comes off, the credits for honing are paid back, and the chip
+## can be tuned to another skill. The bonus of a special find stays. Gear without such a mark is left alone, so this only happens once.
+static func _unhone(a: SimActor) -> void:
+	var news := {"pieces": 0, "credits": 0, "chips": 0}
+	for item: Item in a.worn.values() + a.spare.values() + a.pack + a.storage:
+		var parts := _skill_added(item)
+		if parts.hone + parts.chip == 0:
+			continue
+		news.pieces += 1
+		item.mods.blades = int(item.mods.blades) - parts.hone - parts.chip
+		if item.mods.blades <= 0:
+			item.mods.erase("blades")
+		if parts.hone:
+			item.mods.erase("honed")
+			item.mods.erase("value")
+			var fresh := item.copy()
+			fresh.stage = 0
+			news.credits += HONE_FLAT + ceili(fresh.price() * HONE_SHARE)
+		if parts.chip:
+			item.mods.erase("chip")
+			news.chips += 1
+			_put_away(a, Item.make_chip("blades", parts.chip))
+	if news.pieces:
+		a.credits += news.credits
+		a.set_meta("unhoned", news)
+
+
+## How much of the Weapon Skill on a piece came from honing and how much from a chip. Only their marks were saved, not the amounts.
+static func _skill_added(item: Item) -> Dictionary:
+	var out := {"hone": 0, "chip": 0}
+	var left := int(item.mods.get("blades", 0))
+	if left <= 0 or item.is_fixed() or item.is_chip():
+		return out
+	if "blades" in item.affixes:
+		left -= mini(left, int(GameData.gear.special.most.blades) * (2 if item.def().has("two_handed") else 1))
+	if item.mods.has("honed"):
+		var amount := 2 if int(item.mods.get("value", 0)) < 0 else 1
+		var was_parry := int(item.mods.get("parry", 0)) >= amount and not "parry" in item.affixes
+		if not was_parry:
+			out.hone = mini(left, amount)
+			left -= out.hone
+	if item.mods.has("chip") and left > 0:
+		var other: bool = GameData.gear.chips.skills.any(func(s: String) -> bool: return item.mods.has(s) and not s in item.affixes)
+		if not other:
+			out.chip = mini(left, int(GameData.gear.chips.level_max))
+	return out
 
 
 ## Into the pack, or into storage if that is full.

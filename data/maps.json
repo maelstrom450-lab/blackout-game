@@ -72,9 +72,10 @@
         "ott": {"at": "n6", "name": "Little Ott", "where": "the farm camp", "role": "quests", "color": "d89058"},
         "dot": {"at": "n7", "name": "Dot", "where": "the Last Cup", "role": "quests", "color": "e06a7a"},
         "roadshop": {"at": "n8", "name": "Tailgate Sale", "where": "the Last Cup", "role": "shop", "color": "7fc9b0"},
-        "tam": {"at": "n9", "name": "Old Tam Wick", "where": "the camp below the dam", "role": "quests", "color": "c8b080"}
+        "tam": {"at": "n9", "name": "Old Tam Wick", "where": "the camp below the dam", "role": "quests", "color": "c8b080"},
+        "wren": {"at": "n11", "name": "Wren Halloran", "where": "the camp below the dam", "role": "quests", "color": "5fa8b8"}
       },
-      "exits": [{"at": "w1", "to": "drivein"}, {"at": "w2", "to": "motel"}, {"at": "w3", "to": "farm"}, {"at": "w4", "to": "mile19"}, {"at": "w5", "to": "dam"}]
+      "exits": [{"at": "w1", "to": "drivein"}, {"at": "w2", "to": "motel"}, {"at": "w3", "to": "farm"}, {"at": "w4", "to": "mile19"}, {"at": "w5", "to": "dam"}, {"at": "w6", "to": "breakwater"}]
     },
     "drivein": {
       "name": "Starlite Drive-In", "text": "The last show never ended. Nobody in the cars has blinked since.", "ranks": [5, 6], "least_rank": 5, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.45, "plan": "drivein", "look": "drivein",
@@ -105,6 +106,12 @@
       "floor": "646a70", "wall": "707880", "light": "a8c8f0", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.6, "grime": 0.7, "wall": "concrete", "cap": "8a949c", "lamps": ["9fd8ff"], "lamp_power": 0.8, "litter": [["rubble", "7a8088", 14], ["leaves", "6a6458", 14]]},
       "landmarks": ["The last logbook"], "beacon_shares": [0.03], "boss": "The Moth", "boss_group": {"look": "moth", "style": "melee"}, "named": {"a": {"style": "melee"}, "b": {"style": "melee"}},
       "locks": {"1": {"mark": "sluice", "shut": "The deck is locked down until all three sluice wheels are open", "opened": "Water roars through the dam. The floodlights come on, and the deck opens"}}
+    },
+    "breakwater": {
+      "name": "The Breakwater", "text": "Six kilometers of sea wall. People live on it, and somebody put their light out.", "ranks": [12, 13], "least_rank": 11, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.62, "plan": "breakwater", "look": "breakwater", "pit": "123a48",
+      "floor": "7a7f82", "wall": "7a7f82", "light": "a8c4e8", "surface": {"floor": "concrete", "size": 2.0, "wet": 0.7, "grime": 0.7, "wall": "concrete", "cap": "9aa2a4"},
+      "landmarks": ["The ferry bell"], "beacon_shares": [0.03], "boss": "The Harbormaster", "boss_group": {"look": "harbormaster", "style": "melee"},
+      "named": {"a": {"style": "melee"}, "c": {"style": "melee"}, "d": {"style": "melee"}, "e": {"style": "melee"}, "f": {"style": "melee"}, "g": {"style": "melee"}, "h": {"style": "melee"}, "i": {"style": "melee"}, "k": {"style": "melee"}, "l": {"style": "melee"}}
     },
     "yard": {
       "name": "Training Yard", "look": "training", "floor": "4a4e56", "wall": "5a626e", "light": "ffe2b8", "surface": {"floor": "concrete", "size": 1.5, "wet": 0.5, "grime": 0.7, "wall": "panels", "cap": "7c8694", "lamps": ["ffb45a", "4fd8ff"], "litter": [["scrap", "8a7a68", 14], ["rubble", "5a5e66", 14]]}, "text": "Groups keep coming at your rank.", "waves": true, "ally": [-17, 17], "transit": false,
@@ -332,7 +339,7 @@
       "floor": "78849c", "wall": "5e6a86", "light": "ffeccc", "sun": 1.1, "surface": {"floor": "plate", "size": 1.0, "wet": 0.1, "grime": 0.3, "wall": "panels", "cap": "6a748a", "lamps": ["ffe0a0"], "lamp_power": 1.4, "litter": [["paper", "d8d4c4", 6]]},
       "landmarks": ["The seat still warm", "A ticket to yesterday", "Departures, all on time"],
       "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
-      "site": {"law": "brakes", "rule": "Every minute a whistle blows, and then the train brakes. Whoever isn't at a yellow rail falls over, enemies too", "warning": "When the whistle blows, hold on",
+      "site": {"law": "brakes", "rule": "Every so often a whistle blows, and then the train brakes. Whoever isn't at a yellow rail falls over, enemies too", "warning": "When the whistle blows, hold on",
         "gate": "1", "room": [62, 4, 24, 17], "porch": [58, 12, 4, 3], "door": [55, 13], "first_win": 202000, "score": "Jobs done",
         "tasks": [
           {"mark": "passenger", "count": 3, "color": "ff8a3c", "halls": [[14, 41, 15, 9], [2, 25, 15, 9], [20, 25, 15, 9]], "beat": {"tier": "elite", "look": "fare dodger", "name": "Fare Dodger"}, "got": "You have the ticket they never paid for"},

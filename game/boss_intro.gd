@@ -285,6 +285,31 @@ func _behind(reach: float, open: float) -> void:
 				var x := float(hash(i * 17) % 1600)
 				if x < reach:
 					_face.draw_circle(Vector2(x + sin(time * 2.0 + i) * 16.0, 690.0 - fposmod(time * (90.0 + i % 4 * 40.0) + float(hash(i * 13) % 500), 500.0) - (x - 800.0) * 0.16), 2.5 + i % 3, Color(hot, 0.8))
+		"curtain":  # the folds of it, a row of footlights, and the two masks of the house
+			for i in 14:
+				var x := i * 122.0
+				if x + 61.0 < reach:
+					_slab(-236.0, 508.0, x, x + 61.0, Color(dark, 0.45))
+			for i in 2:
+				var at := Vector2(395.0 + i * 112.0, 322.0 - i * 20.0 + sin(time * 1.6 + i * 2.0) * 4.0)
+				if at.x + 60.0 > reach:
+					continue
+				_face.draw_set_transform(at, -0.17 + (0.1 if i else -0.1), Vector2.ONE * 0.42)
+				var mask := PackedVector2Array()
+				for k in 21:
+					var turn := PI * k / 20.0
+					mask.append(Vector2(cos(turn) * 88.0, sin(turn) * 122.0 - 20.0))
+				mask.append(Vector2(-88, -76))
+				mask.append(Vector2(88, -76))
+				_face.draw_colored_polygon(mask, Color("f2e6cf"))
+				for side: float in [-1.0, 1.0]:
+					var lean := 12.0 if i else -12.0
+					_face.draw_line(Vector2(side * 56.0, -30.0 + lean), Vector2(side * 20.0, -30.0 - lean), dark, 15.0, true)
+				_face.draw_arc(Vector2(0, 74) if i else Vector2(0, 14), 42.0, PI * 1.12 if i else PI * 0.12, PI * 1.88 if i else PI * 0.88, 20, dark, 14.0, true)
+			_face.draw_set_transform(Vector2.ZERO)
+			for i in 14:
+				if 40.0 + i * 120.0 < reach:
+					_face.draw_circle(Vector2(40.0 + i * 120.0, 712.0 - i * 20.4), 15.0, Color(1.0, 0.9, 0.6, 0.55 + 0.25 * sin(time * 5.0 + i)))
 		"frames":  # pictures on a wall
 			for i in 9:
 				var r := Rect2(60.0 + i * 175.0, 280.0 + (i % 2) * 190.0 - i * 27.0, 128, 160)

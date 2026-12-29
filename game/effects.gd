@@ -298,22 +298,31 @@ static func tally(parent: Node3D, key: String, at: Vector3, damage: float, crit:
 	var old: Dictionary = _running.get(key, {})
 	var l: Label3D = null
 	var since := now
+	var parts: Array = [damage]
 	if old and is_instance_valid(old.label) and now - int(old.since) < TOGETHER:
 		if damage <= 0.0:
 			return
 		l = old.label
 		(old.rise as Tween).kill()
 		damage += float(old.damage)
+		parts = old.parts + parts
 		crit = crit or old.crit
 		since = old.since
 	else:
 		if _running.size() > 200:
 			_running.clear()
 		l = _text(parent, at, "", color, size)
-	l.text = "miss" if damage <= 0.0 else str(ceili(damage)) + ("!" if crit else "")
+	l.text = "miss" if damage <= 0.0 else _sum(parts) + ("!" if crit else "")
 	l.font_size = roundi(size * (0.7 if damage <= 0.0 else 1.3 if crit else 1.0))
 	l.modulate = Color(0.7, 0.7, 0.7, 0.7) if damage <= 0.0 else color
-	_running[key] = {"label": l, "damage": damage, "crit": crit, "since": since, "rise": _rise(l, at.y + 0.7)}
+	_running[key] = {"label": l, "damage": damage, "parts": parts, "crit": crit, "since": since, "rise": _rise(l, at.y + 0.7)}
+
+
+## Two or three hits at once show one by one, so each number is one line of the Combat log. More than that is one sum.
+static func _sum(parts: Array) -> String:
+	if parts.size() > 3:
+		return str(maxi(1, roundi(parts.reduce(func(a: float, b: float) -> float: return a + b, 0.0))))
+	return "+".join(parts.map(func(d: float) -> String: return str(maxi(1, roundi(d)))))
 
 
 static func _text(parent: Node3D, at: Vector3, text: String, color: Color, size: int) -> Label3D:

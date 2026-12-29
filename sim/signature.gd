@@ -45,7 +45,7 @@ static func echo(a: SimActor, t: SimActor, info: Dictionary) -> void:
 	var def: Dictionary = GameData.routines.aftershock
 	if t.echoes.size() >= int(def.stacks):
 		return
-	info.echo = maxf(0.0, a.buff_sum("aftershock") * 2.0 * a.dealt_share() - t.armor_value()) * float(def.per_power) * t.taken_share()
+	info.echo = maxf(0.0, a.buff_sum("aftershock_power") * 2.0 * a.dealt_share() - t.armor_value()) * float(def.per_power) * t.taken_share()
 	if info.echo <= 0.0:
 		return
 	t.echoes.append({"ticks": GameData.ticks(def.delay), "damage": info.echo, "source": a.id})
@@ -83,9 +83,9 @@ static func pulse(sim: Simulation, a: SimActor) -> void:
 	sim._emit("pulse", {"actor": a.id, "radius": reach})
 	for o in struck:
 		var immunity := o.skill_total("immunity")
-		var power := Rules.blast_power(a.buff_sum("arc_field"), immunity)
+		var power := Rules.blast_power(a.buff_sum("arc_power"), immunity)
 		var info := {"attacker": a.id, "target": o.id, "attacker_name": a.display_name, "target_name": o.display_name, "hit": true, "label": "Arc Field",
-			"power": power, "total": a.buff_sum("arc_field"), "immunity": immunity, "base": power * float(def.per_power), "kind": "pulse"}
+			"power": power, "total": a.buff_sum("arc_power"), "immunity": immunity, "base": power * float(def.per_power), "kind": "pulse"}
 		sim._mark_combat(a, o)
 		sim._roll_damage(o, info)
 		sim._emit("shock", info)

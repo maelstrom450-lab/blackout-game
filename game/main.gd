@@ -135,6 +135,10 @@ func begin(data: Dictionary, id: String) -> void:
 		sim._emit("info", {"text": "Walk with WASD. Click someone to look at them, and again to fight or talk. H opens the field guide."})
 	if data.has("actor") and int(data.actor.version) < 5:
 		sim._emit("info", {"text": "Skills and stats have new prices, so all your XP is free to spend again (C)"})
+	if hero.has_meta("unhoned"):
+		var news: Dictionary = hero.get_meta("unhoned")
+		sim._emit("info", {"text": "Honing and Echo Chips no longer give Weapon Skill. It came off %d of your things. You got back %d credits%s" % [news.pieces, news.credits,
+			" and %d %s, which Tinker Brask tunes to another skill for free" % [news.chips, "chip" if news.chips == 1 else "chips"] if news.chips else ""]})
 	_show_world()
 	if _menu:
 		_menu.queue_free()
@@ -1032,7 +1036,7 @@ func _sync_views(alpha: float, delta: float) -> void:
 		var view: ActorView = views[a.id]
 		if view.shown_outfit != ActorView.outfit(a):
 			view.setup(a, a.id == player_id)
-		var seen := sees(a)
+		var seen := sees(a) or a.look == "target dummy"  # those of plywood are always there, so these must be too
 		if a.team == 1 and seen:
 			view.sync(a, alpha, seen, a.id == selected_id, delta, threat(a), a.id == selected_id or a == pointed, fight)
 		else:
@@ -1156,7 +1160,7 @@ func _quest_words(e: Dictionary) -> void:
 		return
 	for npc in sim.arena.npcs:
 		if npc.key == Quests.quest(id).giver:
-			var words: String = Quests.quest(id).text if e.has("begins") else People.about(npc).get("thanks", "")
+			var words: String = Quests.words(player(), id) if e.has("begins") else People.about(npc).get("thanks", "")
 			if words:
 				npc_says(npc, words, e.has("ends"))
 
@@ -1257,7 +1261,7 @@ func _draw_event(e: Dictionary) -> void:
 		Effects.arc(self, (views[e.actor] as ActorView).position + Vector3.UP * 0.2, Vector2.RIGHT, 5.0, 360.0, Color("ffb0a0"))
 		_shake = maxf(_shake, 0.5)
 		return
-	if e.type in ["smoke", "corner", "spotted", "caught", "node", "surge", "crash", "shock", "sip", "cannon", "lamps", "chore", "find", "wakes"]:
+	if e.type in ["smoke", "corner", "spotted", "caught", "node", "surge", "crash", "shock", "sip", "cannon", "lamps", "chore", "find", "wakes", "tide"]:
 		_errand.show_event(e)
 		return
 	if e.type == "site":

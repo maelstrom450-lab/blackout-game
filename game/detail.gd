@@ -151,7 +151,7 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 			var hung: Array = kit.get("wall", ON_WALL[style])
 			if pick / 5 % 4 == 0:
 				things._thing(foot[pick / 23 % foot.size()], Vector3(spot.x, 0, spot.y), pick, wall)
-			elif pick / 5 % 4 == 1 or kit.has("often") and pick / 5 % 4 == 2:
+			elif not WallPieces.PLACES.has(look) and (pick / 5 % 4 == 1 or kit.has("often") and pick / 5 % 4 == 2):  # some places have pieces of their own
 				things._hang(hung[pick / 23 % hung.size()], edge + Vector2(way) * 0.03, along, pick, wall)
 	trims.build(parent, false)
 	things.build(parent, true)
@@ -412,8 +412,8 @@ func _hang(what: String, at: Vector2, along: bool, pick: int, wall: Color) -> vo
 			put.call(place.call(0.62, 0.7, 0.08, 0.08), Color("8a5a3a"))
 		"sign":
 			put.call(place.call(0.95, 0.5, 0.36, 0.09), Color("e0b030") if pick % 2 else Color("3a78a8"))
-			put.call(place.call(0.95, 0.08, 0.22, 0.106), Color("16181c"))
-			put.call(place.call(0.95, 0.3, 0.06, 0.106), Color("16181c"))
+			put.call(place.call(1.03, 0.36, 0.07, 0.106), Color("16181c"))
+			put.call(place.call(0.88, 0.24, 0.05, 0.106, -0.06), Color("16181c"))
 		"screen", "panel":
 			put.call(place.call(0.88, 0.8, 0.52, 0.07), Color("20262e"))
 			var face: Array = place.call(0.88, 0.7, 0.42, 0.08)

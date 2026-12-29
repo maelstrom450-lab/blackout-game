@@ -210,11 +210,11 @@ static func mod_text(key: String, amount: int) -> String:
 			return "+%d speed" % amount
 		"guard":
 			return "%d%% less damage taken" % amount
-		"aftershock":
+		"aftershock_power":
 			return "up to %.1f damage again a second after each hit" % (amount * 2.0 * float(GameData.routines.aftershock.per_power))
-		"arc_field":
+		"arc_power":
 			return "up to %.1f damage around you every %d s of fighting" % [amount * float(GameData.routines.arc_field.per_power) * float(GameData.tuning.lands.pulse), GameData.routines.arc_field.every]
-	return "-%d speed" % amount if key == "slow" else "%+d %s" % [amount, mod_name(key)]
+	return "-%d speed" % amount if key == "slowed" else "%+d %s" % [amount, mod_name(key)]
 
 
 ## The same in a few letters, for the effects window.
@@ -222,11 +222,11 @@ static func mod_short(key: String, amount: int) -> String:
 	match key:
 		"haste":
 			return "+%d speed" % amount
-		"slow":
+		"slowed":
 			return "-%d speed" % amount
 		"guard":
 			return "-%d%% hurt" % amount
-		"aftershock", "arc_field":
+		"aftershock_power", "arc_power":
 			return ""
 	return "%+d %s" % [amount, {"attributes": "all", "armor_value": "armor", "weapon_value": "weapon", "light_radius": "m"}.get(key, mod_name(key))]
 

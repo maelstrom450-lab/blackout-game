@@ -67,6 +67,11 @@
       "regular": {"name": "Dimmed One", "body": "robe", "color": "4a5468"},
       "elite": {"name": "Moth Keeper", "body": "robe", "color": "8a7a60", "prop": "hood"}
     },
+    "breakwater": {
+      "weak": {"name": "Net Cutter", "body": "person", "color": "4f7a78", "prop": "mask"},
+      "regular": {"name": "Dock Hook", "body": "brute", "color": "3a5a74", "prop": "gloves"},
+      "elite": {"name": "Wreck Boss", "body": "brute", "color": "b85a2c", "prop": "helmet"}
+    },
     "exchange1": {
       "weak": {"name": "Dead Caller", "body": "person", "color": "a08860", "prop": "case"},
       "regular": {"name": "Lineman", "body": "brute", "color": "d8884a", "prop": "helmet"},
@@ -230,7 +235,7 @@
     },
     "wing_quiet": {
       "weak": {"name": "Sleepwalker", "body": "robe", "color": "7a86a8"},
-      "regular": {"name": "Commuter", "body": "person", "color": "56607a", "prop": "case"},
+      "regular": {"name": "Night rider", "body": "person", "color": "56607a", "prop": "case"},
       "elite": {"name": "Night Porter", "body": "brute", "color": "3c4668", "prop": "cap"}
     },
     "wing_pressure": {

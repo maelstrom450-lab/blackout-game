@@ -16,8 +16,10 @@ if (-not (Test-Path "$to\.git")) {
 if ($LASTEXITCODE) { "Can't reach the repository. Nothing was sent."; exit 1 }
 & $git -C $to reset --quiet --hard "@{u}"
 if ($LASTEXITCODE) { "The gathered copy could not be renewed. Nothing was sent."; exit 1 }
+& $git -C $to clean -fdxq  # files gathered last time that no longer belong
+if ($LASTEXITCODE) { "The gathered copy could not be tidied. Nothing was sent."; exit 1 }
 foreach ($part in "addons", "data", "design", "game", "rules", "sim", "tests") {
-    robocopy "$root\$part" "$to\$part" /MIR /NJH /NJS /NDL /NFL /NP | Out-Null
+    robocopy "$root\$part" "$to\$part" /MIR /XF *.html *.pdf *.TMP /NJH /NJS /NDL /NFL /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { "Couldn't copy $part."; exit 1 }
 }
 foreach ($file in "project.godot", "pack.ps1", "publish.ps1", "source.ps1", "updates.json") { Copy-Item "$root\$file" $to -Force }

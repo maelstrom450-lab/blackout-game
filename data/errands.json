@@ -16,9 +16,17 @@
     "mile19": {"wakes": "Headlight Hattie: \"Those are MY lights!\"", "steps": [
       {"mark": "globe", "do": "Take the lamp globe", "got": "You have a lamp globe", "note": "Take back the lamp globes", "guards": ["regular", 8, 1]}]},
     "dam": {"waits": true, "wakes": "Every light on the dam comes on at once. The Moth comes down to eat", "steps": [
-      {"mark": "wheel", "do": "Turn the sluice wheel", "got": "The sluice opens", "note": "Open the sluice wheels along the dam", "opens": "1", "guards": ["regular", 9, 1]}]}
+      {"mark": "wheel", "do": "Turn the sluice wheel", "got": "The sluice opens", "note": "Open the sluice wheels along the dam", "opens": "1", "guards": ["regular", 9, 1]}]},
+    "breakwater": {"waits": true, "wakes": "A bell rings out on the water. The Harbormaster is coming to put it out", "steps": [
+      {"mark": "lens", "do": "Take the piece of the lens", "got": "You have a piece of the lens", "note": "Find the lens: fishing hut, gun post, beach", "guards": ["regular", 12, 1]},
+      {"mark": "lamp", "do": "Set the lens and light the lamp", "got": "The lighthouse burns again", "note": "Light the lamp in the lighthouse"}]}
+  },
+  "tide": {
+    "breakwater": {"every": 16.0, "boss_every": 9.0, "warns": 2.6, "radius": 3.4, "hurts": 0.15, "hurts_enemies": 0.3, "down": 0.6, "enemies_down": 2.5, "boss_down": 3.0, "washes": 3.0}
   },
   "looks": {
+    "harbormaster": {"weapon": "Ship's anchor", "health": 1.15, "tempo": 0.75,
+      "wide": {"wind_up": 1.1, "radius": 4.0, "arc": 160, "starts_at": 0.8, "damage": 1.1, "every": 7.0, "open_miss": 1.6, "open_hit": 0.5}},
     "leading man": {"weapon": "Stage sword", "health": 0.65,
       "wide": {"wind_up": 1.0, "radius": 3.8, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5}},
     "night clerk": {"weapon": "Key ring", "health": 0.85,
@@ -92,7 +100,7 @@
     "fare dodger": {"weapon": "Stolen umbrella", "health": 1.2, "speed": 1.05}, "head waiter": {"weapon": "Carving knife", "health": 1.6, "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 150, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5}},
     "zero defects": {"weapon": "Stamping fist", "health": 1.05, "speed": 0.85, "turns": 0.4, "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 130, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5}},
     "line inspector": {"weapon": "Test hammer", "health": 1.6, "turns": 0.6, "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 6.0, "open_miss": 1.7, "open_hit": 0.5}},
-    "board chair": {"weapon": "Gavel", "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 7.0, "open_miss": 1.7, "open_hit": 0.5}},
+    "board chair": {"weapon": "Gavel", "health": 1.7, "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 7.0, "open_miss": 1.7, "open_hit": 0.5}},
     "board treasurer": {"weapon": "Fountain pen"},
     "board founder": {"weapon": "Gavel", "wide": {"wind_up": 1.0, "radius": 4.0, "arc": 140, "starts_at": 0.8, "damage": 1.3, "every": 8.0, "open_miss": 1.7, "open_hit": 0.5}},
     "night auditor": {"weapon": "Red pencil", "health": 1.2},
@@ -123,7 +131,7 @@
     "shift": {"shot": 1.0, "lit_tempo": 1.1, "dark_tempo": 0.9},
     "waterline": {"air": 30.0, "flood_air": 14.0, "fills_in": 2.5, "bell": 3.0, "drowns": 0.05, "flood": 18.0},
     "tags": {"open": 1.5, "open_for": 10.0, "boss_takes": 0.6, "boss_open": 1.4, "boss_open_for": 10.0, "first": 3.0, "help_back": 8.0, "help_below": 4, "apart": 7.0},
-    "brakes": {"every": 60.0, "boss_every": 20.0, "first": 10.0, "warns": 5.0, "reach": 2.2, "falls": 0.12, "down": 1.5, "enemy_down": 2.5, "boss_down": 4.0, "resistance": 250},
+    "brakes": {"every": [15.0, 30.0], "boss_every": [15.0, 30.0], "first": 10.0, "warns": 5.0, "reach": 2.2, "falls": 0.12, "down": 2.5, "enemy_down": 2.5, "boss_down": 4.0, "resistance": 250},
     "plates": {"front": 0.5, "boss_front": 0.55, "back": 1.25, "behind": 100.0, "turns": 0.6},
     "review": {"reach": 7.0, "takes": 0.5, "air": 30.0, "flood_air": 30.0, "fills_in": 2.5, "bell": 3.0, "drowns": 0.05, "shot": 1.0}
   },

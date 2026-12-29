@@ -96,6 +96,19 @@ static func near_relay(sim: Simulation, a: SimActor) -> Dictionary:
 	return {} if r.is_empty() or states(sim).has(r.index) or has_power(sim) else r
 
 
+## A spot three meters or less from here with a clear way to it, for a group of this size.
+static func open_spot(sim: Simulation, from: Vector2, size := 1) -> Vector2:
+	var turn := sim.rng.randf() * TAU
+	for far: float in [3.0, 2.0]:
+		for k in 12:
+			var at := from + Vector2.RIGHT.rotated(turn + TAU * k / 12.0) * far
+			if range(size).all(func(i: int) -> bool:
+					var to := at + (Vector2.ZERO if i == 0 else Vector2(1.5, 0).rotated(TAU * i / size))
+					return sim.arena.is_open(sim.arena.cell(to)) and sim.arena.walkable(from, to, true)):
+				return at
+	return from
+
+
 ## Throwing a switch wakes guards. The relay lights once they are dead.
 static func use(sim: Simulation, a: SimActor) -> void:
 	var r := near_relay(sim, a) if sim.arena else {}
@@ -106,8 +119,12 @@ static func use(sim: Simulation, a: SimActor) -> void:
 	var rank := roundi(lerpf(ranks[0], ranks[1], r.index / float(sim.arena.relays.size())))
 	var kinds: Array = [["regular", 1], ["grunt", 2]] if r.index < 2 else [["regular", 1], ["grunt", 2], ["grunt", 3]]
 	var kind: Array = kinds[sim.rng.randi_range(0, kinds.size() - 1)]
-	var away := Vector2.RIGHT.rotated(sim.rng.randf() * TAU) * 4.0
-	var ids := sim._place_group(kind[0], rank, kind[1], "melee", r.pos + away)
+	var ids := sim._place_group(kind[0], rank, kind[1], "melee", open_spot(sim, r.pos, kind[1]))
+	for id: int in ids:  # nobody starts behind a wall
+		var e := sim.find(id)
+		if not sim.arena.walkable(r.pos, e.pos, true):
+			e.pos = Arena.center(sim.arena.nearest_open(r.pos))
+			e.prev_pos = e.pos
 	states(sim)[r.index] = {"lit": false, "ids": ids}
 	sim._emit("relay", {"text": "The relay hums, and enemies heard it", "index": r.index})
 	sim._notice(sim.find(ids[0]), a)

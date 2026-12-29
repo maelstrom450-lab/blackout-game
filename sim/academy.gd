@@ -5,6 +5,7 @@ extends RefCounted
 ## passes together, and a pass stays yours until you beat the best of the class.
 
 const COURSES := 4
+const CLUES_NEEDED := 2  # every pair of suspects differs in two of the three
 const NAMES := ["Mock Street", "Riot Hall", "Crime Scene", "Pursuit"]
 
 
@@ -16,9 +17,17 @@ static func begin(sim: Simulation) -> void:
 	var there := Gates.guard(sim) != null
 	sim.place.merge({"tasks": {}, "fakes": {}, "soaked": 0, "cannon": 0, "radio_next": 0, "radio": [], "fights": {}, "cages": sim.arena.marks.cage.map(func(_m: Dictionary) -> bool: return true),
 		"hounds": {}, "chargers": sim.arena.marks.charger.map(func(_m: Dictionary) -> bool: return there), "sip": 0, "case": {}, "runner": 0, "run": {}, "since": sim.tick, "graduated": false}, true)
+	# Which of them are people is drawn anew each time, so nobody learns it by heart.
+	var stands: Array = (sim.arena.marks.fake + sim.arena.marks.dummy).map(func(m: Dictionary) -> Vector2: return m.pos)
+	for i in range(stands.size() - 1, 0, -1):
+		var j := sim.rng.randi_range(0, i)
+		var kept: Vector2 = stands[i]
+		stands[i] = stands[j]
+		stands[j] = kept
+	sim.place.merge({"plywood": stands.slice(sim.arena.marks.fake.size())}, true)
 	for m: Dictionary in sim.arena.marks.fake:
 		if int(sim.cleared.get(m.key, 0)) <= sim.tick:
-			var e := Site.spawn(sim, "grunt", int(rules().fake_rank), m.pos, "target dummy", "Target dummy")
+			var e := Site.spawn(sim, "grunt", int(rules().fake_rank), stands[m.index], "target dummy", "Target dummy")
 			e.mind = SimActor.Mind.ERRAND
 			e.facing = Vector2.DOWN
 			sim.place.fakes[e.id] = m.index
@@ -359,6 +368,11 @@ static func has_tag(a: SimActor) -> bool:
 	return (a.worn.values() + a.pack + a.storage).any(func(i: Item) -> bool: return i.family == "deadman_tag")
 
 
+## Whoever has the quest can finish it here, even with a tag from an earlier visit in the bank.
+static func needs_tag(sim: Simulation, a: SimActor) -> bool:
+	return not has_tag(a) or Quests.wants(a, sim.arena.map_id, "tag")
+
+
 static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	var busy := Timed.text(sim, a)
 	if busy:
@@ -379,7 +393,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	for i in 3:
 		var e := sim.find(sim.place.case.ids[i])
 		if e and e.alive and e.habit == "suspect" and a.pos.distance_to(e.pos) <= GameData.use_reach:
-			return {"do": "accuse", "n": i, "text": "Accuse %s: %s" % [e.display_name, clue(sim, e).to_lower()]}
+			return {"do": "accuse", "n": i, "text": "Accuse %s: %s" % [e.display_name, clue(sim, e).to_lower()] if sim.place.case.found.size() >= CLUES_NEEDED else "%s: %s. Find two clues at the crime scene before you accuse anyone" % [e.display_name, clue(sim, e).to_lower()]}
 	if radio_on(sim) and at.call("radio"):
 		return {"do": "radio", "text": "Smash the radio"}
 	for m: Dictionary in marks.cage:
@@ -389,7 +403,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 		if sim.place.chargers[m.index] and a.pos.distance_to(m.pos) <= GameData.use_reach:
 			return {"do": "charger", "n": m.index, "text": "Shut off the charger"}
 	if Gates.guard(sim) == null:
-		if not has_tag(a) and at.call("tag"):
+		if needs_tag(sim, a) and at.call("tag"):
 			return {"do": "tag", "text": "Take a Deadman Tag"}
 		if at.call("lift"):
 			return {"do": "lift", "text": "Take the lift up to the Atrium"}
@@ -417,7 +431,11 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 			sim.place.case.found[what.n] = true
 			sim._emit("info", {"text": "Clue %d of 3: %s" % [sim.place.case.found.size(), clue_text(sim, what.n)]})
 		"accuse":
-			_accuse(sim, a, what.n)
+			var short: int = CLUES_NEEDED - sim.place.case.found.size()
+			if short > 0:
+				sim._reject(a, "No proof yet. Look at %s at the crime scene first" % ("two clues" if short > 1 else "one more clue"))
+			else:
+				_accuse(sim, a, what.n)
 		"radio":
 			sim.cleared["academy radio"] = sim.tick + GameData.ticks(rules().radio_back)
 			Site.say(sim, "The radio is in pieces. Nobody will call for help for a good while", sim.arena.marks.radio[0].pos, "slam", "Smash")
@@ -443,11 +461,14 @@ static func _finish(sim: Simulation, a: SimActor, t: Dictionary) -> void:
 	Site.say(sim, "The charger goes dark. %s" % ("%d still running" % left if left else "That was the last one"), a.pos, "power", "Off")
 
 
-## One each, for everyone who is there and has none.
+## One each, for everyone who is there and has none. The one you already own counts for the quest.
 static func _take_tags(sim: Simulation) -> void:
 	sim.place.graduated = true
 	for p in Errands.players(sim):
 		if has_tag(p):
+			if Quests.wants(p, sim.arena.map_id, "tag"):
+				sim._emit("info", {"actor": p.id, "text": "You already own a Deadman Tag, so that one counts"})
+				Quests.on_errand(sim, p, "tag")
 			continue
 		var item := Item.make("deadman_tag")
 		if not Gear.fits(p, item):
@@ -464,7 +485,7 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	var out: Array[String] = []
 	var boss := Gates.guard(sim)
 	if boss == null:
-		out.append("Take a Deadman Tag from the table in the Recovery Ward" if not has_tag(a) else "The lift in the Recovery Ward goes back up to the Atrium")
+		out.append("Take a Deadman Tag from the table in the Recovery Ward" if needs_tag(sim, a) else "The lift in the Recovery Ward goes back up to the Atrium")
 		return out
 	if not enrolled(sim):
 		return ["Enroll at the desk machine in the Atrium"]
@@ -472,7 +493,8 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 		var on: int = sim.place.chargers.count(true)
 		out.append("Basement: %s" % ("shut off the chargers that heal the boss, %d still running" % on if on else "beat %s in the Recovery Ward" % boss.display_name))
 		return out
-	out.append("Courses passed: %d of %d" % [count(a), rules().needed])
+	var names := range(COURSES).filter(func(n: int) -> bool: return has(a, n)).map(func(n: int) -> String: return NAMES[n])  # some may be from an earlier visit
+	out.append("Courses passed: %d of %d%s" % [count(a), rules().needed, " (%s)" % ", ".join(names) if names else ""])
 	if count(a) >= int(rules().needed):
 		out.append("Graduate at the podium in the Atrium")
 		return out

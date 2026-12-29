@@ -41,6 +41,9 @@ static func recount(a: SimActor) -> void:
 static func suits(a: SimActor, q: Dictionary) -> bool:
 	if a.origin == "paragon" and q.has("no_paragon"):
 		return false  # it teaches what they never learn, or learn elsewhere
+	# One quest teaches a Paragon what the classes learn in one each. Whoever finished the first part before that still gets the rest.
+	if a.origin == "paragon" and q.has("paragon_part_of") and (not a.quests_done.has(q.paragon_part_of) or a.knows(q.reward.skill)):
+		return false
 	var pick := Paths.is_pick(a, Paths.lesson(q))
 	if pick and not Paths.may_pick(a, Paths.lesson(q)):
 		return false
@@ -260,6 +263,12 @@ static func finish(sim: Simulation, a: SimActor, id: String) -> void:
 		sim.handed.append({"group": a.group, "quest": id, "by": a.display_name})  # those elsewhere who are done with it
 
 
+## What the giver tells you.
+static func words(a: SimActor, id: String) -> String:
+	var q := quest(id)
+	return q.paragon_text if a.origin == "paragon" and q.has("paragon_text") else q.text
+
+
 ## Ends a quest and gives everything it promised.
 static func pay(sim: Simulation, a: SimActor, id: String, by := "") -> void:
 	var r: Dictionary = quest(id).reward
@@ -268,6 +277,9 @@ static func pay(sim: Simulation, a: SimActor, id: String, by := "") -> void:
 	if quest(id).goal.kind == "cooler" and Heist.cooler(a):
 		a.pack.erase(Heist.cooler(a))
 	_end(a, id)
+	for other: String in a.quests.keys():
+		if a.origin == "paragon" and quest(other).get("paragon_part_of", "") == id:
+			_end(a, other)
 	a.quests_done[id] = int(a.quests_done.get(id, 0)) + 1
 	a.credits += int(r.credits)
 	if Errands.kind(sim) == "road":
@@ -365,7 +377,7 @@ static func lead(sim: Simulation, a: SimActor) -> Dictionary:
 ## What a reward teaches that you don't know yet.
 static func _new_skills(a: SimActor, reward: Dictionary) -> Array[String]:
 	var out: Array[String] = []
-	for s: String in ([reward.skill] if reward.has("skill") else []) + also(reward):
+	for s: String in ([reward.skill] if reward.has("skill") else []) + also(reward) + (reward.get("paragon_also", []) if a.origin == "paragon" else []):
 		if not a.knows(s) and not s in GameData.origins[a.origin].get("never_learns", []):
 			out.append(s)
 	return out

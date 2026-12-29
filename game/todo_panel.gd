@@ -39,7 +39,7 @@ func _ready() -> void:
 	unlisted = saved.filter(func(id: Variant) -> bool: return id is String) if saved is Array else []
 
 
-## Shows what there is to do now. False if there is nothing at all.
+## Shows what there is to do now, or that there is nothing.
 func refresh(p: SimActor) -> bool:
 	var sim := main.sim
 	var out: Array[Dictionary] = []
@@ -65,6 +65,8 @@ func refresh(p: SimActor) -> bool:
 		var id := Quests.recommended(p)
 		if id:
 			out.append({"key": "new " + id, "quest": id, "title": Quests.quest(id).name, "right": "new", "color": Ui.GOLD, "detail": "From %s, %s" % [Quests.giver(id).name, Quests.giver(id).where], "tip": "What we recommend next. Click to read about it"})
+	if out.is_empty():
+		out.append({"key": "none", "title": "Nothing to do right now", "right": "", "color": Ui.DIM, "detail": "People with work for you have a mark over their heads"})
 	while _rows.size() < out.size():
 		var row := Row.new()
 		row.panel = self

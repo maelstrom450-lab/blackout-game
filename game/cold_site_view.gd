@@ -223,7 +223,9 @@ func _build_noon() -> void:
 	add_child(pool)
 	_box = pool
 	for r in _arena.water:
-		RoomBuilder.box(self, r, 0.0, 0.015, Color("5a5344"))  # the dry basin
+		Surface.box(self, r, 0.0, 0.015, "tiles", Color("7fb0b4"), 0.5, 0.0, 0.3)  # the dry basin: pale tiles, so it never looks like shade
+		for edge: Rect2 in [Rect2(r.position, Vector2(r.size.x, 0.3)), Rect2(r.position.x, r.end.y - 0.3, r.size.x, 0.3), Rect2(r.position, Vector2(0.3, r.size.y)), Rect2(r.end.x - 0.3, r.position.y, 0.3, r.size.y)]:
+			RoomBuilder.box(self, edge, 0.0, 0.05, Color("e8dcc0"))
 		Scenery._water(pool, r, Color("2f8a96"))
 	for m: Dictionary in _arena.marks.lens:  # where they measured the lamp
 		_tube(m.pos + Vector2(1.6, -1.0), 0.45, 0.0, 0.05, STEEL)
@@ -650,87 +652,18 @@ static func ground(sim: Simulation) -> Array:
 # --- What stands and hangs around ------------------------------------------------------------------------------------------
 
 static func dress(parent: Node3D, arena: Arena) -> void:
+	WallPieces.dress(parent, arena, str(arena.data.look))
 	match str(arena.data.look):
 		"army":
 			for r in arena.greens:  # painted lines to stand on
 				RoomBuilder._glow(RoomBuilder.box(parent, r.grow(-0.75) if minf(r.size.x, r.size.y) > 1.6 else r, 0.012, 0.01, Color("b8a040")), Color("ffd23f"), 0.25)
-			Scenery._wall_row(parent, arena, 3.1, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 4
-				if pick == 0:  # a locker for a suit, with its number light
-					Ward._on_wall(node, at, along, 1.3, 0.3, 0.0, minf(height, 1.4), Color("3c4234"))
-					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.3) if along else Vector2(0.3, 0)), along, 0.5, 0.03, 1.0, 0.1, Color("ffd23f")), Color("ffd23f"), 1.3)
-				elif pick == 1:  # hazard stripes
-					for i in 5:
-						Ward._on_wall(node, at, along, 0.22, 0.03, 0.25, 0.3, Color("c8a020") if i % 2 == 0 else Color("20221c"), -0.5 + i * 0.25))
-		"noon":
-			Scenery._wall_row(parent, arena, 3.4, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 3
-				if pick == 0:  # a mirror that sends the light back
-					Ward._on_wall(node, at, along, 1.7, 0.08, 0.3, minf(height - 0.2, 0.95), Color("6a5a3a"))
-					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.08) if along else Vector2(0.08, 0)), along, 1.5, 0.03, 0.4, 0.75, Color("fff0c0")), Color("ffe8a0"), 0.7)
-				elif pick == 1:
-					Ward._on_wall(node, at, along, 0.9, 0.02, 0.0, 0.8, Color("4a3a24")))  # scorched
 		"shift":
 			for i in 2:
 				for r: Rect2 in [arena.greens, arena.glass][i]:
 					Surface.box(parent, r, 0.0, 0.014, "plate", [Color("80704a"), Color("4c4870")][i], 1.0, 0.2, 0.4)
-			Scenery._wall_row(parent, arena, 3.3, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 4
-				if pick == 0:  # time cards in their slots
-					Ward._on_wall(node, at, along, 1.5, 0.12, 0.35, minf(height - 0.4, 0.8), Color("5a4634"))
-					for i in 5:
-						Ward._on_wall(node, at + (Vector2(0, 0.12) if along else Vector2(0.12, 0)), along, 0.16, 0.03, 0.5 + (i % 2) * 0.3, 0.2, Color("f0e4c0"), -0.56 + i * 0.28)
-				elif pick == 1:
-					RoomBuilder._glow(Ward._on_wall(node, at, along, 1.8, 0.05, 1.05, 0.08, Color("ffd890")), Color("ffd890"), 0.8))
-		"claims":
-			Scenery._wall_row(parent, arena, 2.6, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 3
-				if pick < 2:  # shelves full of what nobody came for
-					Ward._on_wall(node, at, along, 2.2, 0.34, 0.0, 0.06, Color("6a5038"))
-					for y: float in [0.55, 1.1]:
-						if y < height:
-							Ward._on_wall(node, at, along, 2.2, 0.34, y, 0.06, Color("6a5038"))
-							for i in 5:
-								var h := absi(hash(at + Vector2(i, y)))
-								Ward._on_wall(node, at + (Vector2(0, 0.05) if along else Vector2(0.05, 0)), along, 0.24, 0.22, y - 0.5, 0.18 + h % 4 * 0.07, [Color("b8483c"), Color("c8a040"), Color("3f6aa8"), Color("6a8a5a"), Color("8a7a6a")][h % 5], -0.86 + i * 0.43)
-				else:  # umbrellas
-					for i in 5:
-						Ward._on_wall(node, at, along, 0.09, 0.12, 0.05, 0.95, [Color("20242c"), Color("a03838"), Color("38508a")][(i + pick) % 3], -0.5 + i * 0.25))
-		"quietcar":
-			Scenery._wall_row(parent, arena, 2.4, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				if height > 0.9:  # a lit window, and the night going past
-					Ward._on_wall(node, at, along, 1.5, 0.05, 0.5, minf(height - 0.55, 0.75), Color("2a3040"))
-					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.05) if along else Vector2(0.05, 0)), along, 1.3, 0.02, 0.58, minf(height - 0.7, 0.58), Color("ffdf9a")), Color("ffd890"), 0.5 if absi(hash(at)) % 3 else 0.08))
-		"pressure":
-			Scenery._wall_row(parent, arena, 3.0, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 4
-				if pick == 0:  # plates that passed, and one that did not
-					for i in 3:
-						Ward._on_wall(node, at, along, 0.55, 0.07, 0.35, minf(height - 0.4, 0.8), Color("8a8e96").darkened(0.1 * i), -0.65 + i * 0.65)
-					RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.08) if along else Vector2(0.08, 0)), along, 0.08, 0.02, 0.45, 0.6, ORANGE, 0.65), ORANGE, 1.6)
-				elif pick == 1:
-					for i in 6:
-						Ward._on_wall(node, at, along, 0.22, 0.03, 0.1, 0.2, Color("d8962c") if i % 2 == 0 else Color("20221c"), -0.62 + i * 0.25))
-		"review":
-			Scenery._wall_row(parent, arena, 3.2, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 4
-				if pick < 2 and height > 1.0:  # a portrait of someone who used to matter
-					Ward._on_wall(node, at, along, 0.9, 0.07, 0.35, minf(height - 0.4, 1.1), Color("c8a040"))
-					Ward._on_wall(node, at + (Vector2(0, 0.07) if along else Vector2(0.07, 0)), along, 0.74, 0.02, 0.43, minf(height - 0.56, 0.94), Color("2a2420"))
-				elif pick == 2:
-					Ward._on_wall(node, at, along, 1.9, 0.28, 0.0, minf(height, 1.0), Color("5a4634"))
-					for i in 4:
-						Ward._on_wall(node, at + (Vector2(0, 0.28) if along else Vector2(0.28, 0)), along, 0.14, 0.03, 0.45, 0.05, Color("d8b860"), -0.69 + i * 0.46))
 		"waterline":
-			Scenery._wall_row(parent, arena, 2.8, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-				var pick := absi(hash(at)) % 4
-				Ward._on_wall(node, at, along, 2.8, 0.03, 0.0, 0.42, Color("24504a"))  # weed, up to where the water stood
-				if pick == 0:  # a rack that still answers
-					Ward._on_wall(node, at, along, 1.1, 0.3, 0.0, minf(height, 1.35), Color("16222a"))
-					for i in 6:
-						RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.3) if along else Vector2(0.3, 0)), along, 0.08, 0.02, 0.4 + (i / 3) * 0.35, 0.08, Color.WHITE, -0.3 + (i % 3) * 0.3), [Color("5dff9a"), Color("4fd0ff"), Color("ff5a4a")][(pick + i) % 3], 1.8)
-				elif pick == 1:
-					Scenery._pipe(node, at + (Vector2(0, 0.16) if along else Vector2(0.16, 0)), 0.95, 2.6, 0.12, along, Color("5a7a80")))
+			Scenery._wall_row(parent, arena, 2.8, func(node: Node3D, at: Vector2, along: bool, _height: float) -> void:
+				Ward._on_wall(node, at, along, 2.8, 0.03, 0.0, 0.42, Color("24504a")))  # weed, up to where the water stood
 
 
 ## Furniture you can look over. False when this place has nothing of its own for it.
@@ -768,12 +701,7 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> bool:
 		"claims":  # a counter with things on it
 			RoomBuilder.box(parent, r.grow(-0.15), 0.0, 0.8, Color("6a5038"))
 			RoomBuilder.box(parent, r.grow(-0.05), 0.8, 0.07, Color("9a7c54"))
-			for i in n:
-				var at: Vector2 = spot.call(i)
-				var h := absi(hash(at))
-				if h % 3:
-					var size := Vector2(0.34 + h % 3 * 0.1, 0.3)
-					RoomBuilder.box(parent, Rect2(at - size / 2.0, size), 0.87, 0.16 + h % 4 * 0.09, [Color("b8483c"), Color("c8a040"), Color("3f6aa8"), Color("5a4030")][h % 4])
+			WallPieces.table(parent, r, 0.87, ["case", "bear", "", "hat", "radio", "boots", "box", "skull", "", "clock", "case2", "toolbox"])
 		"quietcar":  # seats, back to back
 			if crate:
 				return false
@@ -790,12 +718,7 @@ static func low(parent: Node3D, r: Rect2, arena: Arena) -> bool:
 				return false
 			RoomBuilder.box(parent, r.grow(-0.25), 0.0, 0.75, Color("4a3828"))
 			RoomBuilder.box(parent, r.grow(-0.1), 0.75, 0.07, Color("7a5a3a"))
-			for i in n:
-				var at: Vector2 = spot.call(i)
-				if absi(hash(at)) % 2:
-					RoomBuilder._glow(RoomBuilder.box(parent, Rect2(at - Vector2(0.24, 0.05), Vector2(0.48, 0.08)), 0.86, 0.34, Color("9adfff")), Color("8fd0ff"), 0.6)
-				else:
-					RoomBuilder.box(parent, Rect2(at - Vector2(0.16, 0.2), Vector2(0.32, 0.4)), 0.82, 0.05 + absi(hash(at)) % 5 * 0.05, Color("e8e2d0"))
+			WallPieces.table(parent, r, 0.82, ["laptop", "papers", "", "lamp", "files", "mug", "papers2", "phone", "plant", "", "tray"])
 		"waterline":
 			if crate:
 				return false

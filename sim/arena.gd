@@ -47,6 +47,7 @@ var carved: Array = []  # the text map with the shrine's room in it, for what dr
 var margin := 0  # cells added around a generated layout, so its red door has a room to lead to
 var lit := false
 var grid := AStarGrid2D.new()  # where enemies can walk
+var land: Land = null  # ground with an outline of its own, instead of squares
 var _doorstep: Array[Vector2i] = []  # the safe zone's open cells, which only players and drones may cross
 
 
@@ -69,6 +70,11 @@ func _init(empty := false, id := "yard") -> void:
 	grid.region = Rect2i(-n, -n, n * 2, n * 2)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
+	if land:
+		grid.fill_solid_region(grid.region)
+		for c in land.open:
+			if grid.is_in_boundsv(c):
+				grid.set_point_solid(c, false)
 	for r in low + tall + pits + solid_ground:
 		grid.fill_solid_region(Rect2i(r))
 	if not data.has("safe"):
@@ -111,7 +117,9 @@ func _read_rows(layout: Dictionary) -> void:
 	half = rows.size() * CELL / 2.0
 	var solid := {"#": tall, "=": low, "x": crates, "T": trains, "~": water}
 	if data.has("plan"):
-		solid.merge({"o": pits, " ": solid_ground})
+		solid.merge({"o": pits} if layout.has("land") else {"o": pits, " ": solid_ground})
+		if layout.has("land"):
+			land = Land.of(map_id, layout.land, half)
 		spawn = _spot(layout.start)
 		_merge(rows, "b", buildings)
 		var service: Array[Rect2] = []
@@ -533,6 +541,8 @@ static func crossing(a: Vector2, b: Vector2, r: Rect2) -> Vector2:
 
 
 func sees(a: Vector2, b: Vector2) -> bool:
+	if land and land.blocks(a, b):
+		return false
 	for r in tall:
 		if crossing(a, b, r).x >= 0.0:
 			return false
@@ -546,6 +556,8 @@ func sees(a: Vector2, b: Vector2) -> bool:
 ## True when a body can walk straight from one point to another.
 func walkable(a: Vector2, b: Vector2, is_enemy: bool) -> bool:
 	var pad := GameData.num("actor_radius")
+	if land and not land.clear(a, b, pad):
+		return false
 	for r in low + tall + pits:
 		if crossing(a, b, r.grow(pad)).x >= 0.0:
 			return false
@@ -614,6 +626,8 @@ func find_way(from: Vector2, to: Vector2) -> Array[Vector2]:
 
 ## Pushes a circle out of walls. Enemies also cannot enter the safe zone.
 func resolve(p: Vector2, radius: float, is_enemy: bool) -> Vector2:
+	if land:
+		p = land.hold(p, radius)
 	for r in low:
 		p = _push_out(p, radius, r)
 	for r in tall:

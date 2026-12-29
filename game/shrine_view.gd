@@ -40,6 +40,8 @@ static func make(for_main: GameMain, world: Node3D) -> ShrineView:
 	if RoadView.look_of(arena) == "farm":
 		for part in arena.pieces_without_walls(s.rect):
 			Surface.box(v._lid, part, 0.0, 1.42, "grass", Color("3c4430"), 1.4, 0.0, 0.9)
+	if arena.land:
+		CoastView.rocks(v._lid, s.rect)
 	v._show(false)
 	return v
 

@@ -653,12 +653,13 @@ func _build_pause() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var box := Ui.plate(center)
-	_pause_title = Ui.label(box, "Paused", 22)
+	box.add_theme_constant_override("separation", 4)
+	_pause_title = Ui.label(box, "Paused", 20)
 	_pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var pairs := GridContainer.new()
 	pairs.columns = 2
-	pairs.add_theme_constant_override("h_separation", 6)
-	pairs.add_theme_constant_override("v_separation", 6)
+	pairs.add_theme_constant_override("h_separation", 4)
+	pairs.add_theme_constant_override("v_separation", 4)
 	var choices: Array[Button] = [Ui.button(box, "Resume", toggle_menu)]
 	box.add_child(pairs)
 	for entry: Array in [["Play together", func() -> void:
@@ -667,14 +668,10 @@ func _build_pause() -> void:
 			toggle_menu()
 			toggle_guide()], ["Save", main.save], ["Switch character", main.leave]]:
 		choices.append(Ui.button(pairs, entry[0], entry[1]))
-	var last := pairs.duplicate() as GridContainer
-	for old in last.get_children():
-		old.free()
-	box.add_child(last)
-	choices.append(Ui.button(last, "Patch notes", func() -> void:
+	choices.append(Ui.button(pairs, "Patch notes", func() -> void:
 		toggle_menu()
 		_toggle_popup(patch_notes)))
-	choices.append(Ui.button(last, "Save and quit", main.quit))
+	choices.append(Ui.button(pairs, "Save and quit", main.quit))
 	Ui.label(box, "Screen", 13, Ui.DIM)
 	var screen := pairs.duplicate() as GridContainer
 	for old in screen.get_children():
@@ -701,12 +698,12 @@ func _build_pause() -> void:
 	choices.append(Sounds.mute_button(box))
 	Sounds.volume_sliders(box)
 	for b in choices:
-		b.custom_minimum_size = Vector2(210, 36)
+		b.custom_minimum_size = Vector2(190, 31)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
-	var help := Ui.label(box, HELP, 13, Ui.DIM)
+		b.add_theme_font_size_override("font_size", 14)
+	var help := Ui.label(box, HELP, 12, Ui.DIM)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.custom_minimum_size.x = 426
+	help.custom_minimum_size.x = 384
 
 
 ## The windows that are always there can be closed. Here they come back.
@@ -1038,7 +1035,8 @@ func refresh() -> void:
 		w.call("refresh")
 	_update_mates(p)
 	drone_panel.refresh(p)
-	windows.goals.visible = todo.refresh(p) and not windows.goals.closed
+	todo.refresh(p)
+	windows.goals.visible = not windows.goals.closed
 	windows.goals.brief = str(todo.count)
 	stats.refresh()
 	gear.refresh()

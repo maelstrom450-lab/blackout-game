@@ -148,6 +148,7 @@ static func land_wide(sim: Simulation, e: SimActor) -> void:
 	e.cooldowns.wide = GameData.ticks(def.every)
 	e.cooldowns.open = GameData.ticks(def.open_hit if struck else def.open_miss)
 	space_out(e, "wide")
+	e.attack_progress = minf(e.attack_progress, 0.4)  # the next swing comes after it, never in the same breath
 	e.acted_ticks = 0
 	if not struck:
 		sim._emit("habit", {"actor": e.id, "habit": "open", "text": "%s swings at nothing and is wide open" % e.display_name})

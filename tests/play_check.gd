@@ -386,7 +386,7 @@ func _check_windows() -> void:
 	mini.scale_now = close
 	for damage: float in [3.0, 0.0, 4.0]:
 		Effects.tally(game, "check", Vector3.ZERO, damage, false, Color.WHITE)
-	check((Effects._running.check.label as Label3D).text == "7", "Quick hits on the same body are one number, and a miss adds nothing")
+	check((Effects._running.check.label as Label3D).text == "3+4", "Quick hits on the same body share one number, and a miss adds nothing")
 	var crate := LootView.new()
 	game.add_child(crate)
 	var pile := {"pos": game.player().pos, "items": [Item.make("blade", 1), Item.make("blade", 1), Item.make("blade", 1), Item.make("blade", 1)] as Array[Item]}
@@ -1497,6 +1497,14 @@ func _check_ward() -> void:
 		var boss := Gates.guard(game.sim)
 		p.pos = boss.pos + Vector2(4, 0)
 		game.sim._notice(boss, p)
+		await wait(0.6)
+		if not Entrances.of(boss).is_empty():
+			check(is_instance_valid(game._intro) and Entrances.on(game.sim), "The boss introduces itself")
+			await wait(0.8)  # keys count only after half a second, or you would skip it by accident in a fight
+			await shot("11_intro")
+			await tap(KEY_SPACE)
+			await wait(0.6)
+			check(not Entrances.on(game.sim), "A key skips that")
 		boss.hp = boss.health_max * 0.6
 		await wait(0.6)
 		await shot("11_boss")

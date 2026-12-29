@@ -22,6 +22,7 @@ static func _due(sim: Simulation) -> bool:
 static func begin(sim: Simulation) -> void:
 	sim.place.merge({"step": 0, "did": [], "absent": [], "fell": 0}, true)
 	Errands.keep_away(sim, [boss_spawn(sim.arena)])
+	Tide.begin(sim)
 	if _due(sim):
 		Gates.relock(sim)
 	else:  # beaten a short while ago
@@ -34,6 +35,7 @@ static func is_done(sim: Simulation) -> bool:
 
 ## Long after the boss has fallen, the place is back as it was.
 static func step(sim: Simulation) -> void:
+	Tide.step(sim)
 	if sim.tick % 20 == 0 and sim.tick > int(sim.place.fell) + 60 and is_done(sim) and boss_spawn(sim.arena) in sim.place.absent and _due(sim):
 		sim.place.step = 0
 		sim.place.did = []

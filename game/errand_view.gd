@@ -21,6 +21,7 @@ var _den: DenView
 var _academy: AcademyView
 var _exchange: ExchangeView
 var _road: RoadView
+var _coast: CoastView
 var _nodes: Array[Dictionary] = []  # {core, ring, light}
 
 
@@ -62,7 +63,10 @@ func _build() -> void:
 		"exchange":
 			_exchange = ExchangeView.make(main, self)
 		"road", "chores":
-			_road = RoadView.make(main, self)
+			if _arena.land:
+				_coast = CoastView.make(main, self)
+			else:
+				_road = RoadView.make(main, self)
 		"minute":
 			MinuteView.make(main, self)
 
@@ -324,7 +328,15 @@ func _process(delta: float) -> void:
 
 
 func show_event(e: Dictionary) -> void:
-	if _road:
+	if e.type == "tide":
+		if _coast and e.landed:
+			_coast.landed(e)
+		if main.player().pos.distance_to(e.pos) < 26.0:
+			main.sounds.play("heavy" if e.landed else "raise")
+			if e.landed:
+				main._shake = maxf(main._shake, 0.35)
+		return
+	if _road or _coast:
 		match str(e.type):
 			"lamps":
 				_road.light_up(e.stretch)

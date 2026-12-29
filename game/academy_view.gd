@@ -116,16 +116,18 @@ func _build() -> void:
 
 ## The harmless ones look the same as the others. Except that they never breathe.
 func _dummies() -> void:
-	for m: Dictionary in _arena.marks.dummy:
+	for m: Dictionary in _arena.marks.dummy + _arena.marks.fake:
+		_stand(m.pos)
+	var wood: Array = main.sim.place.get("plywood", [])
+	for i in wood.size():
 		var a := SimActor.new()
-		a.id = m.index
+		a.id = i
 		a.look = "target dummy"
 		a.tier = "grunt"
-		var f := Figure.new(Wardrobe.of(a, Color("c8a070"), "academy dummy %d" % (m.index % 4)))
-		f.position = GameMain.to_world(m.pos)
+		var f := Figure.new(Wardrobe.of(a, Color("c8a070"), "academy dummy %d" % (i % 4)))
+		f.position = GameMain.to_world(wood[i])
 		f.rotation.y = PI
 		add_child(f)
-		_stand(m.pos)
 
 
 func _stand(at: Vector2) -> void:

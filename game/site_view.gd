@@ -105,16 +105,10 @@ func _show_board() -> void:
 
 ## White light in strips along the walls, and a colored line on the floor towards each hall.
 static func dress_cleanroom(parent: Node3D, arena: Arena) -> void:
-	Scenery._wall_row(parent, arena, 3.0, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-		var pick := absi(hash(at)) % 5
-		Ward._on_wall(node, at, along, 2.6, 0.05, minf(height - 0.2, 1.2), 0.08, Color("eafcff"))
-		RoomBuilder._glow(node.get_child(-1), Color("d8f8ff"), 1.6)
-		if pick == 0:  # a control cabinet
-			Ward._on_wall(node, at, along, 1.0, 0.35, 0.0, minf(height, 1.05), Color("54707c"))
-			for i in 3:
-				RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.35) if along else Vector2(0.35, 0)), along, 0.16, 0.03, 0.7, 0.1, Color.WHITE, -0.25 + i * 0.25), [Color("5dff9a"), Color("4fd0ff"), Color("ffb13c")][i], 1.8)
-		elif pick == 1:  # a pane with something moving behind it
-			RoomBuilder._glow(Ward._on_wall(node, at, along, 1.4, 0.04, 0.35, 0.6, Color("3c7088")), Color("3c90b0"), 0.7))
+	Scenery._wall_row(parent, arena, 3.0, func(node: Node3D, at: Vector2, along: bool, _height: float) -> void:
+		Ward._on_wall(node, at, along, 2.6, 0.05, 0.35, 0.08, Color("eafcff"))
+		RoomBuilder._glow(node.get_child(-1), Color("d8f8ff"), 1.6))
+	WallPieces.dress(parent, arena, "cleanroom")
 	for r in arena.tall:
 		if minf(r.size.x, r.size.y) <= 2.1 and maxf(r.size.x, r.size.y) >= 8.0 and not RoomBuilder._hides_room(arena, r):
 			RoomBuilder.box(parent, r.grow(0.04), 0.0, 0.18, Color("3a5662"))
@@ -230,16 +224,9 @@ const GOLD := Color("e8b850")
 ## Velvet and brass: a pink line of light along every wall, framed mirrors, price cards.
 static func dress_showroom(parent: Node3D, arena: Arena) -> void:
 	Scenery._wall_row(parent, arena, 3.0, func(node: Node3D, at: Vector2, along: bool, height: float) -> void:
-		var pick := absi(hash(at)) % 6
 		RoomBuilder._glow(Ward._on_wall(node, at, along, 2.7, 0.05, 0.12, 0.06, PINK), PINK, 1.5)
-		Ward._on_wall(node, at, along, 2.9, 0.07, minf(height, 1.4) - 0.12, 0.08, GOLD)
-		if pick < 3:  # a tall mirror in a brass frame
-			Ward._on_wall(node, at, along, 1.0, 0.05, 0.3, 0.95, GOLD.darkened(0.25))
-			RoomBuilder._glow(Ward._on_wall(node, at + (Vector2(0, 0.05) if along else Vector2(0.05, 0)), along, 0.84, 0.02, 0.38, 0.79, Color("b8a8c8")), Color("a890c0"), 0.35)
-		elif pick == 3:  # an alcove with half a model in it
-			Ward._on_wall(node, at, along, 1.1, 0.06, 0.25, 1.0, Color("2a1c28"))
-			RoomBuilder._glow(Ward._on_wall(node, at, along, 0.34, 0.16, 0.45, 0.5, Color("e8d8cc")), Color("e8d8cc"), 0.3)
-			RoomBuilder._glow(Ward._on_wall(node, at, along, 0.2, 0.16, 0.99, 0.2, Color("e8d8cc")), Color("e8d8cc"), 0.3))
+		Ward._on_wall(node, at, along, 2.9, 0.07, minf(height, 1.4) - 0.12, 0.08, GOLD))
+	WallPieces.dress(parent, arena, "showroom")
 	# A carpet in the middle of every suite.
 	for rug: Array in [[6.5, 30.0, 5, 8, "6a2440"], [7.0, 16.5, 7, 7, "2c2858"], [36.5, 30.0, 5, 8, "6a5428"], [21.0, 30.0, 11, 6, "5a2038"], [21.0, 7.0, 7, 6, "5a2038"], [35.0, 16.5, 7, 6, "383840"]]:
 		var size := Vector2(rug[2], rug[3]) * Arena.CELL * 0.92
@@ -349,14 +336,14 @@ static func dress_payroll(parent: Node3D, arena: Arena) -> void:
 		RoomBuilder._lamp(parent, arena._spot(lamp), Color("eef8e8"), 14.0, 2.7, false)
 
 
-static func _office_wall(node: Node3D, at: Vector2, along: bool, height: float) -> void:
+static func _office_wall(node: Node3D, at: Vector2, along: bool, _height: float) -> void:
 	var out := Vector2(0, 1) if along else Vector2(1, 0)
 	for y: float in [0.16, 0.3]:  # what the vats drink runs along every wall
 		RoomBuilder._glow(Ward._on_wall(node, at, along, 2.8, 0.09, y, 0.06, Color("4a6a44")), VAT, 0.35 if y < 0.2 else 0.0)
 	match absi(hash(at)) % 7:
 		0, 1:  # filing cabinets
 			for i in 3:
-				Ward._on_wall(node, at, along, 0.56, 0.42, 0.0, minf(height, 1.15), Color("7c8784"), -0.62 + i * 0.62)
+				Ward._on_wall(node, at, along, 0.56, 0.42, 0.0, 1.15, Color("7c8784"), -0.62 + i * 0.62)
 				for y: float in [0.3, 0.62, 0.94]:
 					Ward._on_wall(node, at + out * 0.42, along, 0.2, 0.03, y, 0.05, Color("2c3434"), -0.62 + i * 0.62)
 		2:

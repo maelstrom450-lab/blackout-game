@@ -305,6 +305,8 @@ func stat_total(stat: String) -> int:
 
 
 func stat_cap(stat: String) -> int:
+	if tier != "":
+		return int(MonsterTemplate.def().caps["pool" if stat in ["health", "charge"] else "attribute" if attributes.has(stat) else "skill"])
 	var pool := "pool_" if stat == "health" or stat == "charge" else ""
 	var late := clampi(rank() - int(GameData.num("rank_pools_until")) + 1, 0, 5) if origin != "" and attributes.has(stat) else 0
 	if arch == "":
@@ -371,7 +373,7 @@ func base_speed() -> float:
 
 
 func attack_rate() -> float:
-	var speed := base_speed() + attribute_total("reflex") / GameData.num("reflex_per_attack_speed") + buff_sum("haste") - buff_sum("slow")
+	var speed := base_speed() + attribute_total("reflex") / GameData.num("reflex_per_attack_speed") + buff_sum("haste") - buff_sum("slowed")
 	return maxf(20.0, speed) / GameData.num("speed_per_swing") * tempo * (path_mod("dual", 1.0) if worn.has("off") and (worn.off as Item).is_weapon() else 1.0)
 
 
@@ -379,7 +381,7 @@ func attack_rate() -> float:
 func move_share() -> float:
 	var usual := GameData.num("speed_base") + 2.0 * GameData.num("attribute_start") / GameData.num("attributes_per_speed") + GameData.num("move_speed_extra")
 	var quick := base_speed() + GameData.num("move_speed_extra") - (GameData.num("enemy_speed") if origin == "" else 0.0)
-	return maxf(0.3, (quick + (buff_sum("haste") - buff_sum("slow")) * 2.0 / 3.0) / usual)
+	return maxf(0.3, (quick + (buff_sum("haste") - buff_sum("slowed")) * 2.0 / 3.0) / usual)
 
 
 ## Ticks until a move is ready again. Signal shortens the wait a little.

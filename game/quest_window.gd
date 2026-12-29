@@ -78,7 +78,7 @@ static func entry(parent: Node, p: SimActor, id: String, main: GameMain, at_give
 			Ui.button(top, "Drop", func() -> void: main.command(SimCommand.Type.QUEST_DROP, id))
 	elif at_giver:
 		Ui.button(top, "Accept", func() -> void: main.command(SimCommand.Type.QUEST_ACCEPT, id))
-	var lines := [[q.text, Color("cbd6df")], [Quests.goal_text(id), Color("8fc4e8")], ["Reward: " + Quests.reward_text(p, id), Ui.GOOD]]
+	var lines := [[Quests.words(p, id), Color("cbd6df")], [Quests.goal_text(id), Color("8fc4e8")], ["Reward: " + Quests.reward_text(p, id), Ui.GOOD]]
 	if Paths.is_pick(p, Paths.lesson(q)):
 		lines.append(["This is one of the %d signature moves a Paragon can learn, for good. %s: %s" % [int(GameData.path_rules.picks), Paths.name_of(Paths.lesson(q)), Paths.text_of(Paths.lesson(q))], Color("ffb27a")])
 	for line: Array in lines:

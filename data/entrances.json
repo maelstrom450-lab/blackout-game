@@ -13,6 +13,7 @@
     "conductor": {"title": "The Conductor", "words": "This train does not stop", "where": "The Quiet Car", "hue": "3a4a8a", "back": "rays", "cut": "lights", "near": 1.08},
     "zero defects": {"title": "Zero Defects", "words": "Nothing gets through", "where": "Pressure Test", "hue": "8a5a3a", "back": "bars", "cut": "drop", "near": 1.25},
     "board chair": {"title": "The Board", "words": "We have a few notes", "where": "The Review", "hue": "8a7a3a", "back": "sheets", "cut": "split", "near": 1.08},
+    "The Understudy": {"title": "The Understudy", "words": "Tonight, I play the lead", "where": "The Shuttered Theatre", "hue": "8a1f3c", "back": "curtain", "cut": "shut", "near": 1.05},
     "butcher": {"title": "The Butcher", "words": "Nothing goes to waste", "where": "Butcher's Hall", "hue": "c01822", "back": "hooks", "cut": "split"},
     "Sump Warden": {"title": "The Sump Warden", "words": "It all drains down to me", "where": "The Drains", "hue": "5a7a3a", "back": "bubbles", "cut": "flood", "near": 1.1},
     "marrow": {"title": "Marrow", "words": "Last bout of the night", "where": "The Old Gym", "hue": "b8542a", "back": "bars", "cut": "drop", "near": 1.05},
@@ -22,6 +23,7 @@
     "Mother Ash": {"title": "Mother Ash", "words": "Come in and get warm", "where": "Undercity Blocks", "hue": "8a3420", "back": "smoke", "cut": "burn", "near": 1.1},
     "The Gatekeeper": {"title": "The Gatekeeper", "words": "Leave everything at the door", "where": "The Threshold", "hue": "4a5a78", "back": "bars", "cut": "split", "near": 1.1},
     "top": {"title": "Top of the Class", "words": "Pencils down", "where": "The Academy", "hue": "2c6a58", "back": "ranks", "cut": "shut", "near": 1.15},
+    "harbormaster": {"title": "The Harbormaster", "words": "No light, no landing", "where": "The Breakwater", "hue": "1f6a7a", "back": "depth", "cut": "flood", "near": 1.12},
     "moth": {"title": "The Moth", "words": "It only wants the light", "where": "The Long Road", "hue": "8a7a4a", "back": "moths", "cut": "lights", "near": 1.7}
   }
 }

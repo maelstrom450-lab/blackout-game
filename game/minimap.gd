@@ -126,6 +126,13 @@ func _draw() -> void:
 	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
 	draw_set_transform_matrix(Transform2D(TURN, size / 2.0) * Transform2D(0, Vector2(zoom, zoom), 0, Vector2.ZERO) * Transform2D(0, -_centre()))
 	draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("1b232c"))
+	if arena.land:
+		draw_rect(Rect2(-half, -half, half * 2, half * 2), Color("0c2a36"))
+		for piece in arena.land.pieces:
+			if piece.kind != "rock":
+				draw_colored_polygon(piece.shape, Color({"sand": "6e6046", "planks": "6a5038", "deck": "5e4038", "blocks": "464e52"}.get(piece.kind, "566068")))
+		for s in arena.land.solids:
+			draw_colored_polygon(s.shape, Color("9aa6ae"))
 	draw_rect(arena.safe_zone, Color("8b7f6a") if arena.interiors else Color("1f4a39"))
 	for r in arena.safe_too:
 		draw_rect(r, Color("1f4a39"))
@@ -148,7 +155,7 @@ func _draw() -> void:
 		draw_rect(r, Color(str(arena.data.get("pit", "1d4f8a"))).darkened(0.35))
 	for r in arena.solid_ground:
 		draw_rect(r, Color("0a0d11"))
-	if arena.shrine and not Shrines.door(arena).open:
+	if arena.shrine and not arena.land and not Shrines.door(arena).open:
 		draw_rect(arena.shrine.rect, Color("0a0d11"))
 	for g in arena.gates:
 		if not g.open:

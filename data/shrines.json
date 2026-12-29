@@ -32,6 +32,7 @@
     "undercity": {"rank": 11, "at": [31, 33], "to": [0, 1]},
     "exchange3": {"rank": 11, "at": [60, 50], "to": [0, 1]},
     "wing_pressure": {"rank": 12, "at": [6, 42], "to": [-1, 0]},
+    "breakwater": {"rank": 12, "at": [58, 41], "to": [-1, 0]},
     "wing_review": {"rank": 13, "at": [6, 24], "to": [-1, 0]},
     "reactor": {"rank": 14, "at": [30, 1], "to": [0, -1]},
     "burntblocks": {"rank": 15, "at": [63, 62], "to": [0, 1]},

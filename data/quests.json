@@ -14,7 +14,7 @@
     "all_at_once", "home_by_dark",
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "undercity_boss",
-    "reactor_clear", "reactor_find",
+    "reactor_clear", "reactor_find", "somebodys_light",
     "gatekeeper", "first_through", "deep_cut", "short_fuse", "longest_jump", "open_line", "whole_choir", "second_knock",
     "reactor_boss",
     "docks_clear", "docks_find", "docks_boss",
@@ -74,12 +74,13 @@
     },
     "last_act_operator": {
       "giver": "vesper", "name": "The last act", "rank": 3, "only": ["operator"],
+      "paragon_text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. You I will teach two things, darling: Sunder, how to split somebody's armor like a cheap costume, and Curse, the one line nobody in this trade says out loud.",
       "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Sunder, darling: how to split somebody's armor like a cheap costume.",
       "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
-      "reward": {"xp_share": 0.14, "credits": 180, "skill": "sunder"}
+      "reward": {"xp_share": 0.14, "credits": 180, "skill": "sunder", "paragon_also": ["curse"]}
     },
     "last_act_breaker": {
-      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["breaker"],
+      "giver": "vesper", "name": "The last act", "rank": 3, "only": ["breaker"], "paragon_part_of": "last_act_operator",
       "text": "My understudy never got a night on stage. Now he has locked himself in my theatre and plays every night. Go in and close the show: beat him. He changes masks, and he fights differently in each. I will teach you Curse, darling: the one line nobody in this trade says out loud.",
       "goal": {"kind": "kill", "map": "theatre", "count": 1, "tier": "boss"},
       "reward": {"xp_share": 0.14, "credits": 180, "skill": "curse"}
@@ -160,18 +161,19 @@
     },
     "three_bouts_bruiser": {
       "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["bruiser"],
+      "paragon_text": "A bit of everything, are you? Then you get the whole lesson. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Sweep, Flash and Slow.",
       "text": "You fight one enemy at a time, like you're waiting for a bus. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Sweep, so you can hit a whole group at once.",
       "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
-      "reward": {"xp_share": 0.2, "credits": 50, "skill": "sweep"}
+      "reward": {"xp_share": 0.2, "credits": 50, "skill": "sweep", "paragon_also": ["flash", "slow"]}
     },
     "three_bouts_operator": {
-      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["operator"],
+      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["operator"], "paragon_part_of": "three_bouts_bruiser",
       "text": "Good hands, no manners. Keep it that way. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Flash, so you can blind everyone around you.",
       "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
       "reward": {"xp_share": 0.2, "credits": 50, "skill": "flash"}
     },
     "three_bouts_breaker": {
-      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["breaker"],
+      "giver": "orrin", "name": "Three bouts", "rank": 1, "only": ["breaker"], "paragon_part_of": "three_bouts_bruiser",
       "text": "You'd rather not be hit, and that's the right instinct. Go to the Old Gym and win three bouts: Dunn, then Nell, then Marrow. Each of them has one trick. If you lose, you just wake up on the bench and try again. Win all three, and I'll teach you Slow, so your enemies are always late.",
       "goal": {"kind": "bout", "map": "oldgym", "count": 3, "item": "Bouts won", "text": "Win three bouts"},
       "reward": {"xp_share": 0.2, "credits": 50, "skill": "slow"}
@@ -513,6 +515,12 @@
       "text": "Look at that. All the way to the ward. I haven't seen it like this in eleven years. Somebody has to stay and mind the wheels, and my knees won't do that road twice. Tell Bea I'm all right. Tell her the ladder is hers now. And show her the plate that fell off the thing. It isn't an animal. It has a number on it: MOTH, unit seven.",
       "goal": {"kind": "deliver", "map": "longroad", "count": 0, "text": "Tell Bea Wick at the Toll House that Tam is alive"},
       "reward": {"xp_share": 0.05, "credits": 250}
+    },
+    "somebodys_light": {
+      "giver": "wren", "name": "Somebody's light", "rank": 12,
+      "text": "See that dark line, down past the dam? That's the Breakwater. Six kilometers of wall, and we live on it because nobody else wanted it. Our lighthouse has been out for a month. The Harbormaster says no light, no safe way in, unless you pay him for one. So the ships come in by guesswork, and mostly they come in through somebody's kitchen. He broke the lens in three. One piece is in the fishing hut, one at the old gun post, and one is down on the beach. Put it back, light the lamp, and he'll come to put it out himself. And watch the water. When a spot goes white, don't be standing on it. Let him.",
+      "goal": {"kind": "kill", "map": "breakwater", "count": 1, "tier": "boss", "text": "Find three pieces of the lens, light the lighthouse and beat the Harbormaster"},
+      "reward": {"xp_share": 0.2, "credits": 1100, "item": {"family": "boots", "tier": 3, "mods": {"nerve": 5, "reflex": 5}}}
     },
     "road_mail": {
       "giver": "june", "name": "Eleven years late", "rank": 5,

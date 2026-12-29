@@ -141,7 +141,15 @@ static func check(sim: Simulation) -> void:
 			items.append(Item.make_chip(skills[sim.rng.randi_range(0, skills.size() - 1)], 1 + sim.rng.randi_range(0, 1 + floori(tier / 2.0))))
 		if sim.rng.randf() < float(level.special):
 			items.append(Gear.special_of(sim.rng, ActorFactory.outfit_for(a), tier))
-		Gear.place(sim, a.pos, "Contract payment", items)
+		# Straight into the pack, so nobody has to look for it. What does not fit lies at your feet.
+		var left: Array[Item] = []
+		for item in items:
+			if not Item.put(a.pack, item, int(GameData.gear.pack_size)):
+				left.append(item)
+			else:
+				sim._emit("loot", {"actor": a.id, "text": "Contract payment: %s" % item.label()})
+		if left:
+			Gear.place(sim, a.pos, "Contract payment", left)
 
 
 ## Contract or zone modifiers applied to one enemy as it appears.

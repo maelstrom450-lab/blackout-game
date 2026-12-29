@@ -40,6 +40,9 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	for m in _marks:
 		if m.visible:
+			var under: ActorView = main.views.get(m.get_meta("on", 0))
+			if under:
+				m.position = under.position
 			var gem: Node3D = m.get_child(0)
 			gem.rotation.y = now * 1.6
 			gem.position.y = 2.5 + sin(now * 2.2 + m.position.x) * 0.12
@@ -57,6 +60,10 @@ func _place() -> void:
 		_marks[i].visible = i < list.size()
 		if i < list.size():
 			_marks[i].position = GameMain.to_world(list[i].pos)
+			_marks[i].set_meta("on", 0)
+			for a in main.sim.actors:  # over somebody, it goes along with them
+				if a.team == 1 and a.alive and a.pos.distance_to(list[i].pos) < 0.05:
+					_marks[i].set_meta("on", a.id)
 			var color := Color(str(list[i].color))
 			for n in 3:
 				((_marks[i].get_child(n) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(color.lightened(0.25), [1.0, 0.85, 0.13][n])

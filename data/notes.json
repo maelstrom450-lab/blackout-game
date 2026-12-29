@@ -39,6 +39,11 @@
     {"title": "Night of the Blackout", "by": "Shift engineer", "text": ["Orders came by radio: close all three sluices, shut down the lights, leave the building. Nobody would say who gave them.", "The wheels are in the north gatehouse, in the pump room on the south side, and in the middle of the top walkway."]},
     {"title": "A crate label", "by": "No sender", "text": ["CONTENTS: ONE UNIT, MOTH, 7 OF 12. Seeks and removes light sources. Do not feed. Do not stand between unit and light source.", "Somebody has crossed out the last two sentences and written: DO THAT."]}
   ]},
+  "breakwater": {"kind": "Wall log", "color": "a8e8ff", "notes": [
+    {"title": "Rules for new neighbors", "by": "The wall council", "text": ["1. Tie down your roof.", "2. When the water pulls back and a spot goes white, you have about two breaths. Walk. Don't save the laundry.", "3. The sea doesn't care whose side you are on. If somebody bad is standing on the white, leave them there."]},
+    {"title": "Ship's log, last page", "by": "Barge Second Helping", "text": ["No light. The pilot asked for eleven hundred, and we didn't have it.", "We hit the wall at four in the morning. Nobody hurt. A woman handed us soup through what used to be our window.", "We live here now, I suppose."]},
+    {"title": "Notice to all vessels", "by": "The Harbormaster", "text": ["The light is off for your safety. Safe passage may be bought at the lighthouse.", "Under it, in chalk: HE CAN'T SWIM. THE BIG ONES KNOCK HIM FLAT."]}
+  ]},
   "dreamden": {"kind": "House rules", "color": "ff8ad8", "notes": [
     {"title": "Welcome to the Dream Den", "by": "The management", "text": ["Lie down, close your eyes, and get paid for it. Your dream belongs to us.", "If a pod near you starts to flash, it is overloading. Settle it before it blows. If it blows, the sleepers around it wake up, and they are never happy about that.", "A settled pod gives you some of its Charge. That one's on the house."]},
     {"title": "To the bouncers", "by": "The Head Bouncer", "text": ["Nobody goes up to the private floor without the pass, and I have the pass.", "And would somebody finally shut the cable tunnel? You get into it from the Cheap Seats or from the Private Pods. The cables in there go on and off, all by themselves, and a ladder in the middle comes out right behind the locked door."]},
@@ -108,7 +113,7 @@
     {"title": "About the vault", "by": "The last clerk", "text": ["It wears one tag at a time and has three helpers, one of each color. Beat the helper with the same color as its tag. Then hit it as hard as you can, before it changes.", "Beating the wrong one does nothing, and another comes."]}
   ]},
   "wing_quiet": {"kind": "Ticket", "color": "ffe08a", "notes": [
-    {"title": "Safety on board", "by": "The railway", "text": ["Every minute you hear a whistle. A few seconds later the train brakes hard.", "Stand at a yellow rail when it does. Whoever doesn't will fall."]},
+    {"title": "Safety on board", "by": "The railway", "text": ["Every so often you hear a whistle. A few seconds later the train brakes hard.", "Stand at a yellow rail when it does. Whoever doesn't will fall."]},
     {"title": "Service change", "by": "Dispatch", "text": ["Three riders in the front cars never paid. The hand brakes in the rear cars are stuck. The Head Waiter has locked the dining car.", "Until that is settled, nobody goes to the engine."]},
     {"title": "Second Class, seat 14", "by": "A passenger", "text": ["We left on time. I remember the clock.", "It still says the same."]},
     {"title": "Luggage Van", "by": "The guard", "text": ["When the brakes go, the locals fall like everyone else. They need longer to get up."]},

@@ -33,7 +33,7 @@ static func attack(attacker: SimActor, defender: SimActor, defense: int) -> Dict
 	var share := defender.taken_share()
 	out.low *= share
 	out.high *= share
-	out.average = out.average * share + maxf(0.0, attacker.buff_sum("aftershock") * 2.0 * finesse - armor) * float(GameData.routines.aftershock.per_power) * share
+	out.average = out.average * share + maxf(0.0, attacker.buff_sum("aftershock_power") * 2.0 * finesse - armor) * float(GameData.routines.aftershock.per_power) * share
 	# Someone who stands and parries only has Spike.
 	var swings := not attacker.is_player or attacker.fight_back or attacker.attacking
 	out.per_second = out.average * out.hit / 100.0 * attacker.attack_rate() if swings else 0.0

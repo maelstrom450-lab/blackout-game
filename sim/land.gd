@@ -1,0 +1,201 @@
+class_name Land
+extends RefCounted
+## Ground with any outline: curved walls, round platforms, winding tunnels. A map made of land lists pieces to walk on and
+## solid things that stand on them. Pieces may overlap: where two meet, you simply walk across.
+
+const SQUARE := 4.0  # meters, edges are looked up by the square they run through
+
+static var _made: Dictionary = {}
+
+var pieces: Array[Dictionary] = []  # {kind, shape, box, line, width}
+var solids: Array[Dictionary] = []  # the same. "tall" ones block sight too
+var edges: Array[PackedVector2Array] = []  # pairs of points: where walking ends
+var open: Array[Vector2i] = []  # cells of the path grid
+var _near: Dictionary = {}  # square to the edges around it
+var _walls: Array[PackedVector2Array] = []  # edges nobody sees through
+
+
+## The land of a plan. Its measures are in tiles from the corner of the map, like everything else in a plan.
+static func of(id: String, def: Dictionary, half: float) -> Land:
+	if not _made.has(id):
+		_made[id] = Land.new()
+		(_made[id] as Land)._read(def, half)
+	return _made[id]
+
+
+func _read(def: Dictionary, half: float) -> void:
+	for part: Array in [["pieces", pieces], ["solids", solids]]:
+		for p: Dictionary in def.get(part[0], []):
+			var one := p.duplicate()
+			one.shape = _shape(one, half)
+			one.box = _box(one.shape)
+			(part[1] as Array[Dictionary]).append(one)
+	for i in pieces.size():
+		_outline(pieces[i].shape, i, false)
+	for i in solids.size():
+		_outline(solids[i].shape, i, true)
+		if solids[i].get("tall", false):
+			var s: PackedVector2Array = solids[i].shape
+			for n in s.size():
+				_walls.append(PackedVector2Array([s[n], s[(n + 1) % s.size()]]))
+	var lists := {}
+	for i in edges.size():
+		var r := Rect2(edges[i][0], Vector2.ZERO).expand(edges[i][1]).grow(2.0)
+		for x in range(floori(r.position.x / SQUARE), floori(r.end.x / SQUARE) + 1):
+			for y in range(floori(r.position.y / SQUARE), floori(r.end.y / SQUARE) + 1):
+				(lists.get_or_add(Vector2i(x, y), []) as Array).append(i)
+	for square: Vector2i in lists:
+		_near[square] = PackedInt32Array(lists[square])
+	var seen := {}
+	for p in pieces:
+		var box: Rect2 = p.box
+		for x in range(floori(box.position.x), ceili(box.end.x)):
+			for y in range(floori(box.position.y), ceili(box.end.y)):
+				var c := Vector2i(x, y)
+				if not seen.has(c):
+					seen[c] = true
+					var at := Vector2(c) + Vector2(0.5, 0.5)
+					if on(at) and gap(at) >= 0.45:
+						open.append(c)
+
+
+## A piece is a polygon, a circle, or a line with a width. "bend" rounds off a line or a polygon.
+static func _shape(p: Dictionary, half: float) -> PackedVector2Array:
+	var at := func(t: Array) -> Vector2: return Vector2(t[0], t[1]) * Arena.CELL - Vector2(half, half)
+	if p.has("circle"):
+		var out := PackedVector2Array()
+		var middle: Vector2 = at.call(p.circle)
+		var reach := float(p.circle[2]) * Arena.CELL
+		var sides := clampi(roundi(reach * 5.0), 8, 48)
+		for i in sides:
+			out.append(middle + Vector2.from_angle(TAU * i / sides) * reach)
+		return out
+	var points := PackedVector2Array((p.get("line", p.get("poly", [])) as Array).map(at))
+	if p.has("poly"):
+		return _bent(points, true) if p.get("bend", false) else points
+	if p.get("bend", true):
+		points = _bent(points, false)
+	p.path = points
+	var strips := Geometry2D.offset_polyline(points, float(p.width) * Arena.CELL / 2.0, Geometry2D.JOIN_ROUND, Geometry2D.END_ROUND if p.get("round", false) else Geometry2D.END_BUTT)
+	return strips[0]
+
+
+## A smooth curve through all the points.
+static func _bent(points: PackedVector2Array, closed: bool) -> PackedVector2Array:
+	var n := points.size()
+	var out := PackedVector2Array()
+	for i in n if closed else n - 1:
+		var a := points[posmod(i - 1, n) if closed else maxi(0, i - 1)]
+		var b := points[i]
+		var c := points[(i + 1) % n]
+		var d := points[posmod(i + 2, n) if closed else mini(n - 1, i + 2)]
+		var steps := maxi(2, roundi(b.distance_to(c) / 1.6))
+		for k in steps:
+			out.append(b.cubic_interpolate(c, a, d, float(k) / steps))
+	if not closed:
+		out.append(points[n - 1])
+	return out
+
+
+static func _box(shape: PackedVector2Array) -> Rect2:
+	var r := Rect2(shape[0], Vector2.ZERO)
+	for v in shape:
+		r = r.expand(v)
+	return r
+
+
+## Only what lies at the rim counts: not where one piece runs into another, and of a solid only what stands on ground.
+func _outline(shape: PackedVector2Array, own: int, solid: bool) -> void:
+	var loop := shape.duplicate()
+	loop.append(shape[0])
+	var parts: Array[PackedVector2Array] = [loop]
+	if not solid:
+		for i in pieces.size():
+			if i != own and (pieces[i].box as Rect2).intersects(_box(shape)):
+				var left: Array[PackedVector2Array] = []
+				for part in parts:
+					left.append_array(Geometry2D.clip_polyline_with_polygon(part, pieces[i].shape))
+				parts = left
+	for part in parts:
+		for n in part.size() - 1:
+			if part[n].distance_squared_to(part[n + 1]) > 0.0001:
+				edges.append(PackedVector2Array([part[n], part[n + 1]]))
+
+
+## Whether there is ground here with nothing standing on it.
+func on(at: Vector2) -> bool:
+	return pieces.any(func(p: Dictionary) -> bool: return (p.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, p.shape)) \
+		and not solids.any(func(s: Dictionary) -> bool: return (s.box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, s.shape))
+
+
+func _around(at: Vector2) -> PackedInt32Array:
+	return _near.get(Vector2i((at / SQUARE).floor()), PackedInt32Array())
+
+
+## How far it is to the nearest edge, up to 2 meters.
+func gap(at: Vector2) -> float:
+	var best := 2.0
+	for i in _around(at):
+		best = minf(best, Geometry2D.get_closest_point_to_segment(at, edges[i][0], edges[i][1]).distance_to(at))
+	return best
+
+
+## Keeps a body on the ground. Along an edge it slides, whatever way that edge runs.
+func hold(at: Vector2, radius: float) -> Vector2:
+	if not on(at):
+		var nearest := Vector2.INF
+		var list := _around(at)
+		for i in (range(edges.size()) if list.is_empty() else Array(list)):
+			var c := Geometry2D.get_closest_point_to_segment(at, edges[i][0], edges[i][1])
+			if c.distance_squared_to(at) < nearest.distance_squared_to(at):
+				nearest = c
+		if nearest == Vector2.INF:
+			return at
+		var inward := (nearest - at).normalized() if nearest.distance_squared_to(at) > 0.000001 else Vector2.ZERO
+		at = nearest + inward * radius
+	for again in 3:
+		var moved := false
+		for i in _around(at):
+			var c := Geometry2D.get_closest_point_to_segment(at, edges[i][0], edges[i][1])
+			var away := at - c
+			if away.length_squared() < radius * radius - 0.0001 and away.length_squared() > 0.000001:
+				at = c + away.normalized() * radius
+				moved = true
+		if not moved:
+			break
+	return at
+
+
+## A straight way from one point to another with room for a body.
+func clear(a: Vector2, b: Vector2, pad: float) -> bool:
+	if not on(a) or not on(b):
+		return false
+	var way := Rect2(a, Vector2.ZERO).expand(b).grow(pad)
+	for e in edges:
+		if way.intersects(Rect2(e[0], Vector2.ZERO).expand(e[1]).grow(0.01)):
+			var c := Geometry2D.get_closest_points_between_segments(a, b, e[0], e[1])
+			if c[0].distance_to(c[1]) < pad - 0.03:  # someone sliding along an edge is not in its way
+				return false
+	return true
+
+
+func blocks(a: Vector2, b: Vector2) -> bool:
+	return _walls.any(func(w: PackedVector2Array) -> bool: return Geometry2D.segment_intersects_segment(a, b, w[0], w[1]) != null)
+
+
+## What kind of ground this is. The piece that comes last in the plan lies on top.
+func kind_at(at: Vector2) -> String:
+	for i in range(pieces.size() - 1, -1, -1):
+		if (pieces[i].box as Rect2).has_point(at) and Geometry2D.is_point_in_polygon(at, pieces[i].shape):
+			return pieces[i].kind
+	return ""
+
+
+## The nearest point where the ground ends.
+func shore(at: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for e in edges:
+		var c := Geometry2D.get_closest_point_to_segment(at, e[0], e[1])
+		if c.distance_squared_to(at) < best.distance_squared_to(at):
+			best = c
+	return best

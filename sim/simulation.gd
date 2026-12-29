@@ -615,7 +615,7 @@ func _update(a: SimActor) -> void:
 		Spells.pause(self, a)
 		Spells.step(self, a)
 	_update_attack(a)
-	if active and a.buff_sum("arc_field") > 0:
+	if active and a.buff_sum("arc_power") > 0:
 		Signature.pulse(self, a)
 
 
@@ -652,7 +652,7 @@ func _speed_share(a: SimActor, t: SimActor) -> float:
 	if a.mind == SimActor.Mind.WANDER:
 		return GameData.num("wander_speed_share")
 	if a.mind == SimActor.Mind.ERRAND:
-		return maxf(0.3, 1.0 - a.buff_sum("slow") / 150.0) * (float(GameData.errands.showroom.creeps) if a.habit in ["model", "display"] else 1.0)
+		return maxf(0.3, 1.0 - a.buff_sum("slowed") / 150.0) * (float(GameData.errands.showroom.creeps) if a.habit in ["model", "display"] else 1.0)
 	if a.habit == "limp":
 		return float(Fighters.habits(a).corner.speed)
 	var share := a.move_share() * (float(GameData.routines.sneak.speed) if a.sneaking else 1.0) * (float(GameData.errands.coldsite.noon.slowed) if a.cooldowns.has("hot") else 1.0)
@@ -948,7 +948,7 @@ func _weapon_attack(a: SimActor, t: SimActor, attack: int, multiplier: float, la
 			info.base *= info.crit_by
 		_roll_damage(t, info)
 		Gear.wear_from_hit(self, a, t, info, true)
-		if a.buff_sum("aftershock") > 0 and t.hp > 0.0:
+		if a.buff_sum("aftershock_power") > 0 and t.hp > 0.0:
 			Signature.echo(a, t, info)
 	elif t.stun_ticks == 0 and position < int(GameData.num("back_penalty")):
 		info.parried = true
@@ -1455,6 +1455,15 @@ func hex_blocked(a: SimActor, t: SimActor, routine: String) -> String:
 	return blocked_reason(a, t, GameData.routines[routine].range)
 
 
+## As in the original: an enemy renews Slow or Curse in its last quarter (not yet from Grid Marshal up, whose monsters aren't rebuilt), and saves its Charge when the odds are poor or Immunity would leave nothing of it.
+func _worth_hexing(e: SimActor, t: SimActor, hex: String) -> bool:
+	var on := t.find_buff(hex)
+	var def: Dictionary = GameData.routines[hex]
+	if on and (e.enemy_rank >= int(GameData.num("hex_renew_below")) or on.ticks_left > GameData.ticks(float(def.duration) + on.power * float(def.get("duration_per", 0.0))) / 4.0):
+		return false
+	return Rules.blast_power(e.cast_power(hex), t.skill_total("immunity")) > 1 and not Rules.gives_up(hex, e.skill_total(hex), t.skill_total("resistance"))
+
+
 ## Players cast at once. Enemies wind up, and stunning them in time spoils it.
 func _start_hex(e: SimActor, t: SimActor, routine: String) -> void:
 	var def: Dictionary = GameData.routines[routine]
@@ -1626,6 +1635,7 @@ func _update_wind_up(a: SimActor) -> void:
 func _land_slam(a: SimActor) -> void:
 	var def: Dictionary = GameData.routines.slam
 	Fighters.space_out(a, "slam")
+	a.attack_progress = minf(a.attack_progress, 0.4)
 	_emit("slam", {"actor": a.id, "radius": def.radius})
 	for o in actors.duplicate():
 		if o.alive and o.team != a.team and o.pos.distance_to(a.pos) <= float(def.radius) and arena.sees(a.pos, o.pos):
@@ -1839,7 +1849,7 @@ func _chase(e: SimActor) -> void:
 	if (e.wards or e.heals_below > 0.0) and _ward(e):
 		return
 	for hex: String in ["slow", "curse"]:
-		if in_sight and e.knows(hex) and t.find_buff(hex) == null and not Rules.gives_up(hex, e.skill_total(hex), t.skill_total("resistance")) and hex_blocked(e, t, hex) == "" and not _someone_casts(e, t, hex):
+		if in_sight and e.knows(hex) and _worth_hexing(e, t, hex) and hex_blocked(e, t, hex) == "" and not _someone_casts(e, t, hex):
 			_start_hex(e, t, hex)
 			return
 	_maybe_call(e, t)

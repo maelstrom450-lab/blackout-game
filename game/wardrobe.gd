@@ -491,6 +491,31 @@ func _named(a: SimActor, color: Color) -> void:
 			for i in 7:
 				var turn := i * TAU / 7.0
 				s.bar(Vector3(cos(turn) * 0.22, 0, -0.25 + sin(turn) * 0.22), Vector3(cos(turn) * 0.46, 0, -0.25 + sin(turn) * 0.46), 0.03, Color("ffd060"), "metal", 0.8)
+		"harbormaster":  # a peaked cap, a coat to the ground, a beard like old rope, and the anchor of the first ship he sank
+			w = 1.4
+			_frame(Color("1f3444"), Color("20262e"), 1.4, 1.1)
+			_arm(1.0, "sleeve", Color("1f3444"), Color("5fe0e8"), 1.5)
+			_arm(-1.0, "chrome", Color("8a6a3a"), Color("5fe0e8"), 1.5)
+			_head("short", Color("c8c8bc"))
+			_eyes(Color("7ff0f0"), 2.4)
+			s.on("head").tube([[-0.13, 0.04, 0.035, 0.0, -0.1], [-0.03, 0.085, 0.07, 0.0, -0.075], [0.06, 0.11, 0.1, 0.0, -0.05]], Color("8c9088"), "leather")
+			for i in 7:  # strands like old rope
+				var x := (i - 3) * 0.03
+				s.bar(Vector3(x * 1.1, 0.05 - absf(x) * 0.3, -0.155 + absf(x) * 0.5), Vector3(x * 1.3, -0.2 + absf(x) * 0.9, -0.15), 0.022, Color("a4a89e") if i % 2 else Color("7a7e76"), "leather", 0.0, 0.01)
+			s.bar(Vector3(-0.06, 0.065, -0.155), Vector3(0.06, 0.065, -0.155), 0.02, Color("a4a89e"), "leather")
+			s.tube([[0.26, 0.135, 0.15], [0.31, 0.14, 0.155]], Color("c8a040"), "metal", 0.3).tube([[0.31, 0.14, 0.155], [0.4, 0.21, 0.215, 0.0, 0.01], [0.43, 0.17, 0.18, 0.0, 0.01]], Color("e8e4d8"), "cloth")
+			s.block(Vector3(0.22, 0.03, 0.12), Vector3(0, 0.27, -0.19), Color("14181e"), "chrome", 0.0, Vector3(14, 0, 0))
+			s.block(Vector3(0.07, 0.07, 0.02), Vector3(0, 0.36, -0.2), Color("5fe0e8"), "metal", 2.0)
+			_skirt(Color("1f3444"), 0.62, 0.0, Color("c8a040"))
+			_collar(Color("182a38"), Color("c8a040"))
+			_belt(LEATHER, Color("c8a040"), 3)
+			for side: float in [-1.0, 1.0]:
+				_pad(side, Color("c8a040"), 1.05, Color("5fe0e8"))
+				for i in 3:
+					s.on("torso").ball(Vector3.ONE * 0.026, Vector3(side * 0.09, 0.14 + i * 0.13, -0.225), Color("e8c050"), "metal", 0.3)
+			s.on("main", Vector3.ZERO).bar(Vector3(0, 0, 0.3), Vector3(0, 0, -1.05), 0.045, STEEL, "metal").hoop(0.1, 0.025, Vector3(0, 0, 0.4), STEEL, "metal", 0.0, Vector3(90, 0, 0), 10).bar(Vector3(-0.24, 0, 0.14), Vector3(0.24, 0, 0.14), 0.035, STEEL, "metal")
+			for side: float in [-1.0, 1.0]:
+				s.bar(Vector3(0, 0, -1.05), Vector3(side * 0.28, 0, -0.93), 0.05, STEEL, "metal").bar(Vector3(side * 0.28, 0, -0.93), Vector3(side * 0.4, 0, -0.68), 0.05, STEEL, "metal", 0.0, 0.015)
 		"hattie":  # two truck headlights on the shoulders, and she knows where to point them
 			w = 1.3
 			_frame(Color("6a3424"), Color("2a2c34"), 1.3, 1.05)

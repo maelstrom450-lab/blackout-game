@@ -126,12 +126,20 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 			if a.combat_ticks > 0:
 				sim._reject(a, "Not while fighting")
 				return
+			if chased(sim, a):
+				sim._reject(a, "Not with somebody after you")
+				return
 			if not Gear.fits(a, Item.make(rules().stores[what.n].part)):
 				sim._reject(a, "Your pack is full")
 				return
 	a.attacking = false
 	var time := GameData.ticks(rules()[what.do])
 	sim.place.tasks[a.id] = {"do": what.do, "n": what.n, "left": time, "of": time, "hp": a.hp}
+
+
+## Whether anyone here is coming for you. Running past them all and grabbing the goods is no way to shop.
+static func chased(sim: Simulation, a: SimActor) -> bool:
+	return sim.actors.any(func(e: SimActor) -> bool: return e.team == 1 and e.alive and e.mind == SimActor.Mind.CHASE and e.target_id == a.id and e.pos.distance_to(a.pos) < 16.0)
 
 
 ## Walking off, fighting back or getting hit all stop the work.

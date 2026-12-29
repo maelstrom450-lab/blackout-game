@@ -28,7 +28,7 @@ static func begin(sim: Simulation) -> void:
 		"tags":
 			sim.place.merge({"tag": 0, "open": [0, 0, 0], "help": [0, 0, 0], "help_at": [0, 0, 0]}, true)
 		"brakes":
-			sim.place.merge({"brake": 0, "next": sim.tick + GameData.ticks(num(sim, "every"))}, true)
+			sim.place.merge({"brake": 0, "next": sim.tick + _until_whistle(sim, false)}, true)
 		"review":
 			sim.place.merge({"shine": Site.rules(sim.arena).shine.duplicate(), "voice": -1}, true)
 
@@ -78,7 +78,7 @@ static func calm(sim: Simulation, boss: SimActor) -> void:
 			_new_tag(sim, boss, 0)
 		"brakes":
 			sim.place.brake = 0
-			sim.place.next = sim.tick + GameData.ticks(num(sim, "every"))
+			sim.place.next = sim.tick + _until_whistle(sim, false)
 		"review":
 			_seat(sim, boss)
 
@@ -494,6 +494,12 @@ static func at_rail(sim: Simulation, at: Vector2) -> bool:
 	return sim.arena.marks.rail.any(func(r: Dictionary) -> bool: return r.pos.distance_to(at) <= num(sim, "reach"))
 
 
+## How long until the next whistle. Nobody can count along, because it is never the same.
+static func _until_whistle(sim: Simulation, duel_on: bool) -> int:
+	var range_of: Array = GameData.errands.coldsite.brakes["boss_every" if duel_on else "every"]
+	return GameData.ticks(sim.rng.randf_range(range_of[0], range_of[1]) - num(sim, "warns"))
+
+
 ## First the whistle, then the brakes. Whoever holds a rail stays on their feet, everyone else goes down, enemies too.
 static func _brakes(sim: Simulation) -> void:
 	var p := Site.fighter(sim)
@@ -505,7 +511,7 @@ static func _brakes(sim: Simulation) -> void:
 	if sim.tick < int(sim.place.brake):
 		return
 	sim.place.brake = 0
-	sim.place.next = sim.tick + GameData.ticks(num(sim, "boss_every" if p else "every"))
+	sim.place.next = sim.tick + _until_whistle(sim, p != null)
 	Site.say(sim, "", Vector2.INF, "slam")
 	for a in sim.actors.duplicate():
 		if not a.alive or sim.arena.is_safe(a.pos):

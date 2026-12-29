@@ -17,11 +17,13 @@ static func _fill(parent: Node3D, arena: Arena) -> void:
 	var h := arena.half
 	var slab := 0.01 if arena.data.has("plan") else 0.2
 	var looks: Dictionary = arena.data.get("surface", {})
-	for part in Subway.around(Rect2(-h, -h, h * 2, h * 2), Subway.trench(arena)):
+	if arena.land:
+		CoastView.ground(parent, arena)
+	for part in ([] as Array[Rect2] if arena.land else Subway.around(Rect2(-h, -h, h * 2, h * 2), Subway.trench(arena))):
 		var ground := box(parent, part, -slab, slab, floor_color)
 		if looks.has("floor"):
 			ground.material_override = Surface.make(looks.floor, floor_color, looks.get("size", 1.0), looks.get("wet", 0.0), looks.get("grime", 0.5))
-	for r in arena.solid_ground:
+	for r in ([] as Array[Rect2] if arena.land else arena.solid_ground):
 		(box(parent, r, 0.0, 0.02, Color("020305")).material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	for r in arena.low:
 		if not Scenery.low(parent, r, arena, wall_color):
