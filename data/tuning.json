@@ -27,7 +27,7 @@
   "crit_multiplier": 1.25, "crit_per_nerve": 0.02, "crit_precision_divisor": 50.0,
   "advantage_from": 12, "advantage_step": 4, "advantage_above": [1, 2, 4, 6, 9, 12, 16, 20], "advantage_below": [0, 0, 0, -1, -2, -4, -8, -16],
   "speed_base": 150.0, "attributes_per_speed": 8.0, "reflex_per_attack_speed": 4.0, "speed_per_swing": 80.0, "move_speed_extra": 20.0, "enemy_speed": -15.0, "signal_per_cooldown": 6.0,
-  "buff_last_part": 60, "cast_skills": ["blast", "purge", "barrier", "drone", "plating", "sharpen", "overclock", "quicken", "slow", "curse", "toxin", "arc_field"], "enemy_cast_from": 4, "enemy_cast_per_rank": 0.005,
+  "buff_last_part": 60, "spell_cap_share": 0.667, "cast_skills": ["blast", "purge", "barrier", "drone", "plating", "sharpen", "overclock", "quicken", "slow", "curse", "toxin", "arc_field"], "enemy_cast_from": 4, "enemy_cast_per_rank": 0.005,
   "damage_xp_share": 0.25, "again_share": 0.1, "luck_needed": 100, "luck_chance": 0.5, "luck_health": 0.5, "luck_landmark": 10, "luck_quest": 10, "luck_wing": 20,
   "paces": [
     {"name": "Careful", "speed": -15, "drain": 0.0, "rest": 1.5, "notice": 0.8},

@@ -91,7 +91,7 @@ func setup(a: SimActor, is_local: bool) -> void:
 	add_child(_bar)
 	_back = _bar_quad(Vector2(1.28, 0.2), Color("0b0e12"), 1)
 	_fill = _bar_quad(Vector2(1.2, 0.12), Color("5fd07a") if a.team == 0 else Color("ff5a3c"), 2)
-	if is_local:  # yours is drawn on the screen, over everything in the world (see Nameplates)
+	if a.is_player:  # a player's is drawn on the screen, over everything in the world (see Nameplates)
 		_back.layers = 0
 		_fill.layers = 0
 	if a.team == 1:

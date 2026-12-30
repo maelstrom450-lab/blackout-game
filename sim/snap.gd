@@ -6,7 +6,7 @@ static var KINDS: Array[Script] = [SimActor, Item, Buff]
 const OBJECT := "~o"
 const TYPED := "~t"
 ## What is rebuilt, belongs to one computer, or is handled on its own.
-const SKIP: Array[String] = ["_cache", "arena", "by_id", "commands", "events", "record_events", "rng", "route", "leaving", "handed", "speaker"]
+const SKIP: Array[String] = ["_cache", "arena", "by_id", "commands", "events", "record_events", "rng", "route", "leaving", "handed", "news", "speaker"]
 
 static var _fields: Dictionary = {}  # script to the names of its variables
 

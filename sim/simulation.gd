@@ -39,6 +39,8 @@ var shared := false  # several players, some in other areas: see World
 var came_from := ""
 var item_id := 0  # the next item made here, when shared
 var leaving: Array[Dictionary] = []  # shared: who walks out after this tick, {id, map, to_start}
+var grid := {"woken": [], "needed": 0, "crowd": 0}  # the one surge of all the Dims, wherever you are: see Surge
+var news: Array[Array] = []  # shared: what the Grid did here this tick, for the other areas
 var handed: Array[Dictionary] = []  # shared: quests handed in this tick, {group, quest, by}
 var route := Callable()  # takes orders elsewhere when this is only a copy, or one area of many
 var speaker := 0  # whose doing it is right now, so messages find the right player
@@ -322,6 +324,8 @@ func _change(op: Array) -> void:
 			_line_up([a] as Array[SimActor], "", true)
 		"group":
 			find(op[1]).group = op[2]
+		"grid":
+			Surge.hear(self, op[1])
 		"paid":
 			Quests.pay(self, find(op[1]), op[2], op[3])
 
@@ -335,15 +339,30 @@ func group_of(p: SimActor, reach := INF) -> Array[SimActor]:
 	return out
 
 
+## Seconds until these come back, where the area has no time of its own. Bosses, Cold Sites and the Threshold take longer.
+func _usual_wait(s: Dictionary) -> Array:
+	return GameData.world.respawn_slow if s.tier == "boss" or arena.data.has("wing") or arena.data.has("keeper") else GameData.world.respawn
+
+
+## Someone a quest is about, who comes back sooner than the rest.
+func _is_quest_foe(s: Dictionary) -> bool:
+	return (s.tier == "boss" or s.has("wanted")) and not contract and Quests.back_after(arena.map_id) > 0.0
+
+
 ## Fills every spawn that has none of its enemies and whose time has come.
 func _check_groups() -> void:
 	for i in range(groups.size() - 1, -1, -1):
 		var ids: Array = groups[i].ids
 		if not ids.any(func(id: int) -> bool: return by_id.has(id)):
-			var back: Array = arena.spawns[groups[i].spawn].get("back", arena.data.get("respawn", [GameData.world.respawn_low, GameData.world.respawn_high]))
+			var back: Array = arena.spawns[groups[i].spawn].get("back", arena.data.get("respawn", _usual_wait(arena.spawns[groups[i].spawn])))
 			if arena.spawns[groups[i].spawn].has("seals"):
 				Gates.open_all(self, arena.spawns[groups[i].spawn].seals)
-			cleared["%s %d" % [arena.map_id, groups[i].spawn]] = 1 << 60 if contract else tick + GameData.ticks(rng.randf_range(back[0], back[1]))
+			var id := "%s %d" % [arena.map_id, groups[i].spawn]
+			cleared[id] = 1 << 60 if contract else tick + GameData.ticks(rng.randf_range(back[0], back[1]))
+			if _is_quest_foe(arena.spawns[groups[i].spawn]):
+				if int(cleared.get(id + " full", 0)) <= tick:
+					cleared[id + " full"] = cleared[id]
+				cleared[id] = mini(cleared[id], tick + GameData.ticks(Quests.back_after(arena.map_id)))
 			groups.remove_at(i)
 	for n in arena.spawns.size():
 		if groups.any(func(g: Dictionary) -> bool: return g.spawn == n) or n in place.get("absent", []) or int(cleared.get("%s %d" % [arena.map_id, n], 0)) > tick:
@@ -364,7 +383,11 @@ func _check_groups() -> void:
 				ActorFactory.give_look(find(id), s.look)
 			if s.tier == "boss" and arena.data.has("keeper"):
 				ActorFactory.make_keeper(find(id), arena.data.keeper)
-		if cleared.erase("%s %d" % [arena.map_id, n]) and s.tier == "boss":
+		var again := cleared.erase("%s %d" % [arena.map_id, n])
+		if _is_quest_foe(s):
+			for id: int in groups[-1].ids:
+				find(id).early = int(cleared.get("%s %d full" % [arena.map_id, n], 0)) > tick
+		if again and (s.tier == "boss" or s.has("wanted")):
 			Gates.relock(self)
 		if s.get("holds", "vault") != "vault":
 			Vault.crown(self, find(groups[-1].ids[0]), s.holds)
@@ -1259,7 +1282,7 @@ func _cast_buff(a: SimActor, routine: String, target: SimActor) -> void:
 		_reject(a, "Not enough Charge for " + GameData.stat_name(routine))
 		return
 	var power := a.cast_power(routine)
-	if _takes(target, routine, power, a.mend_as_regen) and Spells.fizzles(self, a, routine):
+	if _takes(a, target, routine, power) and Spells.fizzles(self, a, routine):
 		a.charge -= cost
 	elif _apply_core(a, target, routine, power):  # only on the one you chose
 		a.charge -= cost
@@ -1274,11 +1297,11 @@ func _cast_buff(a: SimActor, routine: String, target: SimActor) -> void:
 
 
 ## Whether there is any point in casting this on someone, so a pointless cast costs nothing.
-func _takes(target: SimActor, routine: String, power: int, slowly: bool) -> bool:
+func _takes(source: SimActor, target: SimActor, routine: String, power: int) -> bool:
 	var old := target.find_buff(routine)
 	if routine == "mend":
-		return slowly or (old == null and target.hp < target.health_max)
-	return old == null or old.power <= mini(power, target.attribute_sum()) or old.ticks_left <= GameData.ticks(GameData.num("buff_last_part"))
+		return source.mend_as_regen or (old == null and target.hp < target.health_max)
+	return old == null or old.power <= mini(power, target.spell_cap(source == target)) or old.ticks_left <= GameData.ticks(GameData.num("buff_last_part"))
 
 
 func _apply_core(source: SimActor, target: SimActor, routine: String, power: int) -> bool:
@@ -1373,7 +1396,7 @@ func apply_mend(source: SimActor, target: SimActor, power: int) -> bool:
 	var def: Dictionary = GameData.routines.mend
 	if source.is_player and (source != target or source.mend_as_regen):
 		power = floori(power * source.cast_share() + 0.0001)
-	var used := mini(power, target.attribute_sum())
+	var used := mini(power, target.spell_cap(source == target))
 	var share: float = 1.0 - def.sickness_step * target.sickness
 	var extra := source.path_mod("mend_power", 1.0)
 	var amount: float = def.regen_per_power * used * share * extra
@@ -1394,13 +1417,13 @@ func apply_mend(source: SimActor, target: SimActor, power: int) -> bool:
 		target.sickness_ticks = GameData.ticks(def.sickness_time)
 		target.hp = minf(target.health_max, target.hp + amount)
 	_emit("mend", {"target_name": target.display_name, "amount": amount, "power": used, "share": share,
-		"caster": source.id, "for": target.id, "over_time": source.mend_as_regen, "duration": def.duration, "per_power": def.regen_per_power if source.mend_as_regen else def.heal_per_power})
+		"caster": source.id, "for": target.id, "asked": power, "over_time": source.mend_as_regen, "duration": def.duration, "per_power": def.regen_per_power if source.mend_as_regen else def.heal_per_power})
 	return true
 
 
 ## Returns false when a stronger buff of the same kind is already on the target.
 func apply_buff(source: SimActor, target: SimActor, routine: String, power: int, ghost := false) -> bool:
-	var limit := target.attribute_sum()
+	var limit := target.spell_cap(source == target and not ghost)
 	var used := mini(power, limit)
 	var old := target.find_buff(routine)
 	if old:
@@ -1418,11 +1441,12 @@ func apply_buff(source: SimActor, target: SimActor, routine: String, power: int,
 
 ## A Barrier of a fixed strength, on anyone. False if theirs is stronger.
 func raise_barrier(source: SimActor, target: SimActor, power: int) -> bool:
-	var full := mini(power, target.attribute_sum()) * float(GameData.routines.barrier.seconds_per_power)
+	var used := mini(power, target.spell_cap(false))
+	var full := used * float(GameData.routines.barrier.seconds_per_power)
 	if target.barrier > full:
 		return false
 	target.barrier = full
-	_emit("barrier", {"caster": target.id, "name": target.display_name, "armor": target.barrier_armor(), "seconds": target.barrier})
+	_emit("barrier", {"caster": target.id, "name": target.display_name, "armor": target.barrier_armor(), "seconds": target.barrier, "power": used, "asked": power, "for": target.id})
 	return true
 
 

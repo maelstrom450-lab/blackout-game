@@ -76,6 +76,7 @@ static func would_lose(a: SimActor) -> int:
 
 ## A new Private with every basic skill. As in the original, only the name, the credits and what is in storage stay: what you wear and carry is gone, and so is everything you found or finished.
 static func _start_over(sim: Simulation, a: SimActor) -> void:
+	Surge.forget(sim, a)
 	var fresh := ActorFactory.player("paragon")
 	fresh.id = a.id
 	fresh.display_name = "Paragon" if a.display_name == a.class_title() else a.display_name

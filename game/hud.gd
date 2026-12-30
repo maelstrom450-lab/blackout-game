@@ -79,6 +79,9 @@ var service: ServiceWindow
 var quest_log: QuestLog
 var todo := TodoPanel.new()
 var _shake_button: Button
+var _health_button: Button
+var names: Nameplates
+var _pages: Dictionary = {}  # the menu and its submenus, by title
 var zone_map: ZoneMap
 var group_window: GroupWindow
 var identify_window: IdentifyWindow
@@ -91,7 +94,7 @@ var _mates: Array[ProgressBar] = []
 
 
 func _ready() -> void:
-	var names := Nameplates.new()
+	names = Nameplates.new()
 	names.main = main
 	add_child(names)
 	_guides = Control.new()
@@ -200,6 +203,7 @@ func _ready() -> void:
 	_set_lock(file.get_value(HudWindow.SECTION, "locked", false) == true)
 	_set_details(file.get_value("view", "details", false) == true, false)
 	_set_shake(file.get_value("view", "shake", false) == true, false)
+	_set_health(str(file.get_value("view", "health", "bar")), false)
 
 
 func _popups() -> Array[HudWindow]:
@@ -522,6 +526,17 @@ func _build_target() -> void:
 	_target.custom_minimum_size.x = 390
 
 
+## What stands over the heads of you and your friends.
+func _set_health(what: String, keep := true) -> void:
+	names.health = what if Nameplates.HEALTH.has(what) else "bar"
+	_health_button.text = "Health above heads: " + Nameplates.HEALTH[names.health]
+	if keep:
+		var file := ConfigFile.new()
+		file.load(Sounds.settings)
+		file.set_value("view", "health", names.health)
+		file.save(Sounds.settings)
+
+
 func _set_shake(on: bool, keep := true) -> void:
 	main.shakes = on
 	_shake_button.text = "Screen shake: %s" % ("on" if on else "off")
@@ -670,61 +685,100 @@ func _build_pause() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var box := Ui.plate(center)
-	box.add_theme_constant_override("separation", 4)
+	box.custom_minimum_size.x = 270
 	_pause_title = Ui.label(box, "Paused", 20)
 	_pause_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var pairs := GridContainer.new()
-	pairs.columns = 2
-	pairs.add_theme_constant_override("h_separation", 4)
-	pairs.add_theme_constant_override("v_separation", 4)
-	var choices: Array[Button] = [Ui.button(box, "Resume", toggle_menu)]
-	box.add_child(pairs)
-	for entry: Array in [["Play together", func() -> void:
-			toggle_menu()
-			toggle_group()], ["Field guide", func() -> void:
-			toggle_menu()
-			toggle_guide()], ["Save", main.save], ["Switch character", main.leave]]:
-		choices.append(Ui.button(pairs, entry[0], entry[1]))
-	choices.append(Ui.button(pairs, "Patch notes", func() -> void:
-		toggle_menu()
-		_toggle_popup(patch_notes)))
-	choices.append(Ui.button(pairs, "Save and quit", main.quit))
-	choices.append(Ui.button(box, "Send feedback", func() -> void:
-		toggle_menu()
-		toggle_feedback()))
-	Ui.label(box, "Screen", 13, Ui.DIM)
-	var screen := pairs.duplicate() as GridContainer
-	for old in screen.get_children():
-		old.free()
-	box.add_child(screen)
-	_lock_button = Ui.button(screen, "", func() -> void:
+	var first := _page(box, "")
+	_choice(first, "Resume", toggle_menu)
+	_gap(first)
+	_choice(first, "Play together", _closing(toggle_group))
+	_choice(first, "Field guide", _closing(toggle_guide))
+	_choice(first, "Patch notes", _closing(func() -> void: _toggle_popup(patch_notes)))
+	_choice(first, "Send feedback", _closing(toggle_feedback))
+	_gap(first)
+	for title: String in ["Screen", "Windows", "Sound", "Keys"]:
+		_choice(first, title + "  >", show_page.bind(title))
+	_gap(first)
+	_choice(first, "Save", main.save)
+	_choice(first, "Switch character", main.leave)
+	_choice(first, "Save and quit", main.quit)
+	var screen := _page(box, "Screen")
+	_dress_choice(Screen.button(screen))
+	_dress_choice(Graphics.button(screen, main))
+	_shake_button = _choice(screen, "", func() -> void: _set_shake(not main.shakes))
+	_shake_button.tooltip_text = "On: the picture shakes when a heavy blow lands or a door is kicked in."
+	_health_button = _choice(screen, "", func() -> void:
+		var kinds := Nameplates.HEALTH.keys()
+		_set_health(kinds[(kinds.find(names.health) + 1) % kinds.size()]))
+	_health_button.tooltip_text = "What stands over you and your friends: the life bar, the percentage, both or none."
+	var places := _page(box, "Windows")
+	_lock_button = _choice(places, "", func() -> void:
 		_set_lock(not HudWindow.locked)
 		windows.stats.save_all())
-	choices.append(_lock_button)
-	choices.append(Ui.button(screen, "Put windows back", reset_windows))
-	choices.append(Ui.button(box, "Show or hide windows", _offer_windows))
-	choices.append(Ui.button(box, "What Hide UI hides", choose_hidden))
-	choices.append(Ui.button(box, "Move the spell warnings", func() -> void:
-		toggle_menu()
-		spell_alarm.place()))
-	_details_button = Ui.button(box, "", func() -> void: _set_details(not details))
+	_choice(places, "Show or hide windows", _offer_windows)
+	_choice(places, "Put windows back", reset_windows)
+	_choice(places, "What Hide UI hides", choose_hidden)
+	_choice(places, "Move the spell warnings", _closing(func() -> void: spell_alarm.place()))
+	_details_button = _choice(places, "", func() -> void: _set_details(not details))
 	_details_button.tooltip_text = "Short: what matters in a fight.\nAll: every number behind it, on the target and on gear, and your friends' damage too."
-	choices.append(_details_button)
-	_shake_button = Ui.button(box, "", func() -> void: _set_shake(not main.shakes))
-	_shake_button.tooltip_text = "On: the picture shakes when a heavy blow lands or a door is kicked in."
-	choices.append(_shake_button)
-	choices.append(Screen.button(box))
-	choices.append(Graphics.button(box, main))
-	Ui.label(box, "Sound", 13, Ui.DIM)
-	choices.append(Sounds.mute_button(box))
-	Sounds.volume_sliders(box)
-	for b in choices:
-		b.custom_minimum_size = Vector2(190, 31)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 14)
-	var help := Ui.label(box, HELP, 12, Ui.DIM)
+	var sound := _page(box, "Sound")
+	_dress_choice(Sounds.mute_button(sound))
+	Sounds.volume_sliders(sound)
+	var help := Ui.label(_page(box, "Keys"), HELP, 14)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.custom_minimum_size.x = 384
+	help.custom_minimum_size.x = 380
+	for title: String in _pages:
+		if title:
+			_gap(_pages[title])
+			_choice(_pages[title], "<  Back", show_page.bind(""))
+	show_page("")
+
+
+func _page(box: Control, title: String) -> VBoxContainer:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 5)
+	box.add_child(page)
+	_pages[title] = page
+	return page
+
+
+func _choice(page: Control, text: String, action: Callable) -> Button:
+	return _dress_choice(Ui.button(page, text, action))
+
+
+func _dress_choice(b: Button) -> Button:
+	b.custom_minimum_size = Vector2(250, 34)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 15)
+	return b
+
+
+func _gap(page: Control) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 8
+	page.add_child(gap)
+
+
+## For what opens a window of its own: the menu makes way first.
+func _closing(action: Callable) -> Callable:
+	return func() -> void:
+		toggle_menu()
+		action.call()
+
+
+## A submenu by its title, or the menu itself with "".
+func show_page(title: String) -> void:
+	for one: String in _pages:
+		_pages[one].visible = one == title
+	_pause_title.text = title if title else "Paused" if main.net == null or main.net.mode == Net.Mode.ALONE else "Menu (the game goes on)"
+
+
+## Esc goes back one step. False when no submenu is open.
+func page_back() -> bool:
+	if not main.paused or _pages[""].visible:
+		return false
+	show_page("")
+	return true
 
 
 ## The windows that are always there can be closed. Here they come back.
@@ -796,7 +850,7 @@ func choose_hidden() -> void:
 func toggle_menu() -> void:
 	main.paused = not main.paused
 	_pause.visible = main.paused
-	_pause_title.text = "Paused" if main.net.mode == Net.Mode.ALONE else "Menu (the game goes on)"
+	show_page("")
 
 
 func _open_menu(slot: int) -> void:

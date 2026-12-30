@@ -106,9 +106,8 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			var parts: Array[String] = []
 			for key: String in e.mods:
 				parts.append(mod_text(key, e.mods[key]))
-			var limited := ", limited from %d" % e.asked if e.asked > e.power else ""
-			return ["%s on %s: %s" % [GameData.stat_name(e.routine), e.target_name, ", ".join(parts)],
-				"Power %d%s\nLimit: target's base attributes add up to %d" % [e.power, limited, e.limit], "info"]
+			return ["%s on %s: %s%s" % [GameData.stat_name(e.routine), e.target_name, ", ".join(parts), _too_strong(e, player_id)],
+				"Power %d\nThe most %s can take is %d" % [e.power, "you" if e["for"] == player_id else e.target_name, e.limit], "info"]
 		"weaken":
 			var parts: Array[String] = []
 			for key: String in e.mods:
@@ -134,9 +133,9 @@ static func describe(e: Dictionary, player_id: int) -> Array:
 			return ["%s calls for help, and %d come%s" % [e.name, e.count, "s" if e.count == 1 else ""], "", "enemy"]
 		"mend":
 			var math := "%.3f x power %d%s = %.1f" % [e.per_power, e.power, " x %.2f from healing sickness" % e.share if e.share < 1.0 else "", e.amount]
-			return ["Mend on %s: %.1f health%s" % [e.target_name, e.amount, " over %d s" % e.duration if e.over_time else ""], math, "good"]
+			return ["Mend on %s: %.1f health%s%s" % [e.target_name, e.amount, " over %d s" % e.duration if e.over_time else "", _too_strong(e, player_id)], math, "good"]
 		"barrier":
-			return ["Barrier up: +%d armor value, %d min" % [e.armor, ceili(e.seconds / 60.0)], "A quarter of its power. It fades over time, and faster the harder you are hit", "info"]
+			return ["Barrier up: +%d armor value, %d min%s" % [e.armor, ceili(e.seconds / 60.0), _too_strong(e, player_id)], "A quarter of its power. It fades over time, and faster the harder you are hit", "info"]
 		"buff_end":
 			return ["%s fades from %s" % [GameData.stat_name(e.routine), e.target], "", "info"]
 		"death":
@@ -229,3 +228,10 @@ static func xp(tenths: int) -> String:
 		out = "," + whole.right(3) + out
 		whole = whole.left(-3)
 	return whole + out
+
+
+## When a spell was more than its target can take.
+static func _too_strong(e: Dictionary, player_id: int) -> String:
+	if int(e.get("asked", 0)) <= int(e.get("power", 0)):
+		return ""
+	return ". Too strong for %s: %d of %d gets through" % ["you" if e["for"] == player_id else e.get("target_name", e.get("name", "them")), e.power, e.asked]

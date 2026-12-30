@@ -12,6 +12,8 @@ static func begin(sim: Simulation) -> void:
 	sim.place.thief = 0
 	if not sim.actors.any(func(p: SimActor) -> bool: return p.is_player and Quests.wants(p, sim.arena.map_id, "thief")):
 		return
+	for s in sim.arena.shutters:
+		sim.arena.raise_shutter(s)
 	var rules := Errands.rules("thief")
 	var e := ActorFactory.enemy(rules.tier, int(rules.rank))
 	ActorFactory.give_look(e, "thief")

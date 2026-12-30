@@ -205,6 +205,9 @@ func _show_depot(delta: float) -> void:
 				if _shutters[i].position.y == 0.0:
 					main.sounds.play("slam")
 					main._shake = maxf(main._shake, 0.3)
+		elif _shutters[i].visible:  # up again, for the next chase
+			_shutters[i].visible = false
+			_shutters[i].position.y = 5.0
 	for i in _levers.size():
 		(_levers[i].material_override as StandardMaterial3D).emission = Color("5dff9a") if Thief.lever_shutter(arena, arena.marks.lever[i]).down else Color("ffb13c")
 	var letters: Array = main.sim.place.letters

@@ -246,7 +246,7 @@ static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 		"bell":
 			return Bell.notes(sim)
 		"bouts":
-			return Bouts.notes(sim)
+			return Bouts.notes(sim, a)
 		"butcher":
 			return Butcher.notes(sim, a)
 		"cleanroom":

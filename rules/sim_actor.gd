@@ -152,6 +152,7 @@ var gate_key := ""  # the locked door this one has the key to
 var act := 0  # how many of its acts a boss has begun
 var called := false  # has already shouted for help
 var refill := false  # one of a supply that never ends: pays half and drops nothing
+var early := false  # a boss back sooner than usual, for the next one with the quest: drops and pays like an ordinary enemy
 
 var _cache: Dictionary = {}
 
@@ -226,6 +227,12 @@ func attribute_sum() -> int:
 	for a: String in attributes:
 		sum += int(attributes[a])
 	return sum
+
+
+## How strong a spell can be on you. Your own only has to stay within your attributes. From others and from Ghosts you can take less,
+## as in the original, but by all five attributes instead of two. A drone takes whatever its owner may.
+func spell_cap(own: bool) -> int:
+	return attribute_sum() if own or not is_player else floori(attribute_sum() * GameData.num("spell_cap_share"))
 
 
 func skill_total(skill: String) -> int:

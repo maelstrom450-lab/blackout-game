@@ -268,7 +268,7 @@ func _draw() -> void:
 		if _known(pile.pos):
 			draw_circle(pile.pos, 0.6 * big, Color("ffd966"))
 	for a in main.sim.actors:
-		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sees(a) and (a.team == 0 or _known(a.pos)):
+		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sees(a) and (a.team == 0 or main.on_screen(a) and _known(a.pos)):
 			draw_circle(a.pos, 0.8 * big, Color("63d69a") if a.team == 0 else Color("ff6a4d"))
 	for s in Notes.spots(main.sim):
 		if not Notes.has(p, arena.map_id, s.note) and p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):

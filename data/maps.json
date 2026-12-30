@@ -1,11 +1,15 @@
 {
   "home": "station",
-  "respawn_low": 300, "respawn_high": 900,
+  "respawn": [300, 360], "respawn_slow": [300, 900],
   "use_reach": 2.5, "early_ranks": 1,
   "relays": {"count": 5, "stays_lit": 900, "xp_share": 0.08, "credits_per_rank": 60, "apart": 9.0},
   "caches": {"count": 3, "refill": 900, "apart": 10.0, "need_base": 6, "need_per_rank": 2.0, "chance_even": 0.6, "chance_per_point": 0.03, "endurance": 20},
   "vaults": {"refill": 2700, "ghost_chance": 0.5, "xp_share": 0.06, "credits_per_rank": 80, "holder_health": 1.25,
     "holders": ["Old Marrow", "Sister Vane", "Mister Ash", "Corrigan", "Hollow Bess", "Tick", "Nine Coats", "The Bursar", "Lull", "Patch", "Auntie Rust", "Quill", "Brother Low", "Sable", "Dunmore", "The Tenant"]},
+  "quest_back": {
+    "150": ["archive", "baths", "crypt", "drains", "dreamden", "drivein", "farm", "foundry", "glasshouse", "mile19", "motel", "oldgym", "scrapyard", "spincycle", "substation", "theatre", "tickethall"],
+    "300": ["breakwater", "cornices", "dam", "docks", "reactor", "sealedlot", "spire", "thegrow", "unbuilt", "undercity", "vault"]
+  },
   "glowcaps": {"refill": 300},
   "landmarks": {"xp_share": 0.04, "least": 10, "most": 247500, "credits_per_rank": 15, "reach": 2.5, "apart": 12.0},
   "maps": {
@@ -140,7 +144,7 @@
       "by_letter": {"g": {"style": "melee"}, "b": {"style": "melee"}, "e": {"style": "melee"}, "f": {"style": "melee", "folk": "family", "statue": "waiting"}}
     },
     "thegrow": {
-      "name": "The Grow", "text": "The farm that fed the Mile for thirty years. The lamps never went out, and neither did the growers.", "ranks": [9, 11], "least_rank": 8, "inside": true, "way_out": "bargainmile", "errand": "grow", "lit": true, "sun": 0.5, "plan": "thegrow", "look": "grow", "respawn": [900, 1080],
+      "name": "The Grow", "text": "The farm that fed the Mile for thirty years. The lamps never went out, and neither did the growers.", "ranks": [9, 11], "least_rank": 8, "inside": true, "way_out": "bargainmile", "errand": "grow", "lit": true, "sun": 0.5, "plan": "thegrow", "look": "grow", "respawn": [240, 300],
       "floor": "4a3c2c", "wall": "4a3c2c", "light": "e8d8ff", "surface": {"floor": "grass", "size": 1.0, "wet": 0.4, "grime": 0.7, "wall": "concrete", "cap": "5a4a38"},
       "landmarks": ["The first lamp"], "beacon_shares": [0.03], "boss": "The Head Grower", "boss_group": {"look": "head grower", "style": "melee", "back": [960, 1200]},
       "by_letter": {"m": {"style": "melee"}, "v": {"style": "melee"}, "c": {"style": "melee"}, "r": {"style": "melee"}, "k": {"style": "melee"}, "h": {"style": "melee"}, "t": {"style": "melee"}, "b": {"style": "melee"}, "g": {"style": "melee"}, "n": {"style": "melee"}}
@@ -499,7 +503,7 @@
     },
     "tickethall": {
       "name": "Ticket Hall", "text": "The last train left years ago. People are still in line.", "ranks": [0, 0], "inside": true, "errand": "bell", "lit": true, "sun": 0.4, "plan": "tickethall", "landmarks": ["The last ticket sold"], "beacon_shares": [0.04], "look": "tickets", "floor": "5d5648", "wall": "6f6552", "light": "ffe0a8", "surface": {"floor": "tiles", "wet": 0.2, "grime": 0.7, "wall": "bricks", "cap": "8c8068", "lamps": ["ffd08a"], "litter": [["paper", "d8ccb0", 4]]},
-      "named": {"B": {"name": "The Inspector", "look": "inspector", "style": "melee"}, "b": {"style": "melee"}, "a": {"style": "melee"}},
+      "named": {"B": {"name": "The Inspector", "look": "inspector", "style": "melee", "wanted": true}, "b": {"style": "melee"}, "a": {"style": "melee"}},
       "locks": {"1": {"kind": "bell", "mark": "bell", "shut": "Serve everyone in line first", "opened": "Nobody left in line. The door to the back unlocks"}}
     },
     "oldgym": {

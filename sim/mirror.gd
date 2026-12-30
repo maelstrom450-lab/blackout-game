@@ -51,6 +51,7 @@ func advance() -> bool:
 				sim.step()
 				sim.leaving.clear()
 				sim.handed.clear()
+				sim.news.clear()
 				if m[3] and m[3] != Snap.check(sim) and sim.tick - _asked > Simulation.TICKS_PER_SECOND * 2:
 					_asked = sim.tick
 					resyncs += 1

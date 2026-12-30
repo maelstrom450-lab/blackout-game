@@ -230,8 +230,9 @@ static func place(sim: Simulation, at: Vector2, label: String, items: Array[Item
 static func drop_from(sim: Simulation, e: SimActor) -> void:
 	var rules: Dictionary = GameData.gear.loot
 	var items: Array[Item] = []
-	var tough := e.tier in ["elite", "boss"] or e.variant != ""
-	if not e.worn.is_empty() and sim.rng.randf() < float(rules.worn_drop.get("elite" if e.variant and e.tier != "boss" else e.tier, 0.0)):
+	var kind := "elite" if e.early else e.tier
+	var tough := kind in ["elite", "boss"] or e.variant != ""
+	if not e.worn.is_empty() and sim.rng.randf() < float(rules.worn_drop.get("elite" if e.variant and kind != "boss" else kind, 0.0)):
 		var item: Item = (e.worn.values()[sim.rng.randi_range(0, e.worn.size() - 1)] as Item).copy()
 		if sim.rng.randf() < float(rules.worn_damaged):
 			item.stage = sim.rng.randi_range(1, int(rules.worn_stage_max))
@@ -240,10 +241,10 @@ static func drop_from(sim: Simulation, e: SimActor) -> void:
 		items.append(item)
 	@warning_ignore("integer_division")
 	var tier := clampi(e.enemy_rank / int(rules.ranks_per_tier), 0, GameData.gear.tiers.size() - 1)
-	var good := float(GameData.enemies.tiers.get(e.tier, {}).get("good_loot", 0.0))
+	var good := float(GameData.enemies.tiers.get(kind, {}).get("good_loot", 0.0))
 	for n in floori(good) + (1 if sim.rng.randf() < fmod(good, 1.0) else 0):
 		items.append(roll_good(sim.rng, tier))
-	if e.tier == "boss" and sim.rng.randf() < float(rules.boss_special):
+	if kind == "boss" and sim.rng.randf() < float(rules.boss_special):
 		var wore := e.worn.values().map(func(i: Item) -> String: return i.family).filter(can_be_special)
 		if wore:
 			items.append(special_of(sim.rng, wore, tier))
@@ -274,7 +275,7 @@ static func pay_for(sim: Simulation, e: SimActor, by: SimActor, mates: Array[Sim
 	var rules: Dictionary = GameData.gear.loot
 	@warning_ignore("integer_division")
 	var tier := clampi(e.enemy_rank / int(rules.ranks_per_tier), 0, GameData.gear.tiers.size() - 1)
-	var times := float(rules.credits_boss if e.tier == "boss" else rules.credits_guard if Surge.is_guard(sim, e) or e.refill else rules.credits_times)
+	var times := float(rules.credits_boss if e.tier == "boss" and not e.early else rules.credits_guard if Surge.is_guard(sim, e) or e.refill else rules.credits_times)
 	hand_out(sim, by, mates, maxi(1, roundi(sim.rng.randi_range(int(rules.credits_low[tier]), int(rules.credits_high[tier])) * times * Contracts.mod(sim, "credits", 1.0))))
 
 

@@ -15,7 +15,7 @@ static func begin(sim: Simulation) -> void:
 	e.facing = Vector2.DOWN
 	sim.add(e, sim.arena.marks.hunter[0].pos)
 	sim.place.merge({"hunter": e.id, "mode": Mode.WALK, "alert": 0.0, "prey": 0, "seen_at": e.pos, "lost": 0, "wait": 0,
-		"route": 0, "next": 3, "way": 1, "lamp": 0, "still": {}, "hidden": {}, "caught": 0})
+		"route": 0, "next": 3, "way": 1, "lamp": 0, "still": {}, "hidden": {}, "caught": 0, "again": 0})
 
 
 # --- The lamp -------------------------------------------------------------------
@@ -102,9 +102,12 @@ static func step(sim: Simulation) -> void:
 	if e == null:
 		return
 	_update_hiding(sim, e)
+	if sim.place.lamp == -1 and sim.tick >= int(sim.place.again):
+		sim.place.lamp = 0
 	for p in Errands.players(sim):
 		if sim.place.lamp == p.id and sim.arena.is_safe(p.pos):
 			sim.place.lamp = -1
+			sim.place.again = sim.tick + GameData.ticks(Quests.back_after(sim.arena.map_id))
 			sim.place.route = 0
 			sim.place.next = 0
 			for mate in sim.group_of(p):

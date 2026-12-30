@@ -17,6 +17,7 @@ var events: Array[Dictionary] = []  # what the player on this computer sees
 var host_id := 0
 var entrances := false
 var rng := RandomNumberGenerator.new()
+var _crowd := 0  # how many of you the surge counts on
 var _orders: Dictionary = {}  # player to how many this tick
 var _opened := 1  # areas so far, so ids never meet
 var _next_player := 900_000_001
@@ -35,6 +36,7 @@ func _init(sim: Simulation, player_id: int) -> void:
 	sim.shared = true
 	entrances = sim.entrances
 	sim.item_id = 1_000_000_000
+	_crowd = sim.grid.crowd
 	sims[sim.arena.map_id] = sim
 	at[player_id] = sim.arena.map_id
 	sim.find(player_id).group = 0
@@ -98,6 +100,7 @@ func _put(party: Array[SimActor], player_id: int, map: String, from: String, to_
 	for a in party:
 		a.explored.erase(Contracts.MAP if contract else "")
 		sim.adopt(a)
+	sim.grid = (sims.values()[0] as Simulation).grid.duplicate(true)
 	sim.travel(map, to_start)
 	if contract:
 		Contracts.begin(sim, contract)
@@ -179,6 +182,7 @@ func step() -> void:
 		sim.step()
 		_tell(map, ["tick", sim.tick, orders, Snap.check(sim) if tick % Simulation.TICKS_PER_SECOND == 0 else 0])
 	_take_events()
+	_spread_grid()
 	for map: String in sims.keys():
 		var sim: Simulation = sims[map]
 		var leaving := sim.leaving.duplicate()
@@ -195,6 +199,36 @@ func step() -> void:
 				_move(l.id, l.map, l.to_start, l.get("contract", {}))
 	_take_events()
 	send_states()
+
+
+## There is one surge for all the Dims, so every area hears what the others did this tick, and how many of you are in there.
+func _spread_grid() -> void:
+	var surge := []
+	for map: String in sims:
+		for news: Array in sims[map].news:
+			if news[0] == "surged" and surge.is_empty():
+				surge = [map, news]
+	for map: String in sims:
+		for news: Array in sims[map].news:
+			for other: String in sims:
+				if other != map and news[0] != "surged" and not (news[0] == "woke" and surge):
+					_do(other, ["grid", news.duplicate(true)])
+	for map: String in sims:
+		sims[map].news.clear()
+		if surge and map != surge[0]:
+			_do(map, ["grid", surge[1].duplicate(true)])
+	if tick % Simulation.TICKS_PER_SECOND != 0:
+		return
+	var crowd := 0
+	for id: int in at:
+		var hero := actor(id)
+		crowd += 1 if GameData.maps[at[id]].get("errand", "") == "surge" and hero and hero.alive else 0
+	if crowd == 0 or crowd == _crowd:
+		return
+	_crowd = crowd
+	var needed := maxi(Surge.roll(rng, crowd), Surge.awake(sims.values()[0]) + 1)
+	for map: String in sims:
+		_do(map, ["grid", ["crowd", crowd, needed]])
 
 
 ## The whole area, for whoever just came in or lost step.

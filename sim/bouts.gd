@@ -13,7 +13,7 @@ static func won_key(sim: Simulation, n: int) -> String:
 
 
 static func begin(sim: Simulation) -> void:
-	sim.place.merge({"bout": -1, "ids": [], "lost": 0}, true)
+	sim.place.merge({"bout": -1, "ids": [], "lost": 0, "again": [0, 0, 0]}, true)
 	for n in fighters().size():
 		var won := sim.actors.any(func(p: SimActor) -> bool: return p.is_player and p.opened.has(won_key(sim, n)))
 		for e in sim.actors:
@@ -37,6 +37,15 @@ static func arrive(sim: Simulation, p: SimActor) -> void:
 			p.quests[id] = range(fighters().size()).filter(func(n: int) -> bool: return p.opened.has(won_key(sim, n))).size()
 
 
+## The next fighter this one has yet to beat, in order, or -1.
+static func next_for(sim: Simulation, a: SimActor) -> int:
+	if Quests.wants(a, sim.arena.map_id, "bout"):
+		for n in fighters().size():
+			if not a.opened.has(won_key(sim, n)):
+				return n
+	return -1
+
+
 static func _open_next(sim: Simulation, n: int) -> void:
 	for g in sim.arena.gates:
 		if g.key == str(n + 1):
@@ -53,6 +62,8 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 	for n in sim.place.ids.size():
 		var e := fighter(sim, n)
 		if e.habit == "waits" and a.pos.distance_to(e.pos) <= GameData.use_reach + 1.0:
+			if Quests.wants(a, sim.arena.map_id, "bout") and next_for(sim, a) != n:
+				return {}
 			return {"bout": n, "text": "Fight %s" % e.display_name if Quests.wants(a, sim.arena.map_id, "bout") else "%s only fights people Orrin sends" % e.display_name}
 	return {}
 
@@ -72,14 +83,14 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 	sim._emit("bell", {"actor": e.id, "text": "Bout %d: %s. %s" % [what.bout + 1, e.display_name, fighters()[what.bout].hint]})
 
 
-static func notes(sim: Simulation) -> Array[String]:
+static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	var n := int(sim.place.bout)
 	if n >= 0:
 		return [fighters()[n].hint]
-	for i in sim.place.ids.size():
-		if fighter(sim, i).habit == "waits":
-			return ["Next bout: %s, in %s" % [fighter(sim, i).display_name, fighters()[i].room]]
-	return []
+	var i := next_for(sim, a)
+	if i < 0:
+		return []
+	return ["Next bout: %s, in %s" % [fighter(sim, i).display_name, fighters()[i].room]] if fighter(sim, i).habit == "waits" else ["%s is catching their breath. They fight you soon" % fighter(sim, i).display_name]
 
 
 # --- Every tick --------------------------------------------------------------------
@@ -89,6 +100,11 @@ static func step(sim: Simulation) -> void:
 	if e and e.mind != SimActor.Mind.CHASE:
 		_stop(sim, e, "waits")
 		sim._emit("info", {"text": "%s waits for you to come back" % e.display_name})
+	if sim.tick % 20 == 0:
+		for i in sim.place.ids.size():
+			var f := fighter(sim, i)
+			if f.habit == "done" and sim.tick >= int(sim.place.again[i]) and Errands.players(sim).any(func(p: SimActor) -> bool: return next_for(sim, p) == i):
+				Fighters.rest_up(f, "waits")
 
 
 static func think(sim: Simulation, e: SimActor) -> void:
@@ -126,10 +142,12 @@ static func spared(sim: Simulation, t: SimActor, by: SimActor) -> bool:
 		t.hp = t.health_max
 		return true
 	_stop(sim, e, "done")
+	sim.place.again[n] = sim.tick + GameData.ticks(Quests.back_after(sim.arena.map_id))
 	for p in Errands.players(sim):
-		p.opened[won_key(sim, n)] = true
 		sim._reward(p, e)
-		Quests.on_errand(sim, p, "bout")
+		if not p.opened.has(won_key(sim, n)):
+			p.opened[won_key(sim, n)] = true
+			Quests.on_errand(sim, p, "bout")
 	by.kills += 1
 	Gear.drop_from(sim, e)
 	_open_next(sim, n)

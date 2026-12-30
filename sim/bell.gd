@@ -62,6 +62,8 @@ static func step(sim: Simulation) -> void:
 			_next_in_line(sim)
 		return
 	if sim.place.foes.is_empty():
+		if sim.place.rung >= lines().size() and not Gates.is_open(sim.arena, "1"):  # the Inspector is back, and so is the line
+			sim.place.rung = 0
 		return
 	sim.place.foes = sim.place.foes.filter(func(id: int) -> bool: return sim.find(id) != null and sim.find(id).alive)
 	if sim.place.foes.is_empty() and sim.place.rung >= lines().size():

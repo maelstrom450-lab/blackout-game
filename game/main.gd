@@ -814,7 +814,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("clear_target") and not paused and hud.close_popup():
 		return
 	if event.is_action_pressed("clear_target") and (paused or (selected_id == 0 and looking.is_empty())):
-		hud.toggle_menu()
+		if not hud.page_back():
+			hud.toggle_menu()
 		return
 	if hud.asking >= 0 and event is InputEventKey and event.is_pressed() and not event.is_echo():
 		if not event.physical_keycode in [KEY_CTRL, KEY_ALT, KEY_SHIFT, KEY_META]:
@@ -972,6 +973,10 @@ func sees(a: SimActor) -> bool:
 		_sight[a.id] = _look_for(a)
 	return _sight[a.id]
 
+
+## Whether somebody stands inside the picture. In a lit area you see along a whole hall, far past its edge.
+func on_screen(a: SimActor) -> bool:
+	return get_viewport().get_visible_rect().has_point(camera.unproject_position(to_world(a.pos) + Vector3.UP))
 
 func _look_for(a: SimActor) -> bool:
 	var p := player()

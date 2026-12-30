@@ -4,9 +4,11 @@ extends Control
 ## Whoever belongs here is a Label3D in the group "names" that the camera itself does not draw.
 
 const GROUP := "names"
+const HEALTH := {"bar": "life bar", "percent": "percentage", "both": "both", "none": "none"}
 const DARK := Color(0.01, 0.015, 0.02, 0.92)
 
 var main: GameMain
+var health := "bar"  # what stands over the heads of players, one of HEALTH
 
 
 ## Hands a label over to be drawn here.
@@ -38,12 +40,22 @@ func _draw() -> void:
 		all.append([at, l])
 	# Whoever stands nearest to you on the screen keeps the best spot. The others make room above.
 	all.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y > b[0].y)
-	# Your own life bar comes before all of them: they keep off its spot, and it is drawn last.
-	var me: ActorView = main.views.get(main.player_id)
-	var bar := me.bar_on(main.camera) if me else Rect2()
+	# The health of players comes before all of them: they keep off its spot, and it is drawn last, yours at the very end.
 	var taken: Array[Rect2] = []
-	if bar.has_area():
-		taken.append(bar.grow(2))
+	var heads: Array[Array] = []
+	for a: SimActor in (main.sim.actors if main.sim else []):
+		var view: ActorView = main.views.get(a.id) if a.is_player and health != "none" else null
+		var bar := view.bar_on(main.camera) if view else Rect2()
+		if bar.has_area() and screen.intersects(bar):
+			var percent := "%d%%" % ceili(100.0 * clampf(a.hp / a.health_max, 0.0, 1.0)) if health != "bar" else ""
+			var size_now := roundi(15.0 * share)
+			var plate := Vector2(font.get_string_size(percent, HORIZONTAL_ALIGNMENT_LEFT, -1, size_now).x + 8.0, size_now + 4.0)
+			var number := Rect2(bar.get_center() - plate / 2.0, plate) if percent else Rect2()
+			if health == "both":
+				number.position.y = bar.position.y - plate.y - 1.0
+			heads.append([a, bar if health != "percent" else Rect2(), number, percent, size_now])
+			taken.append((bar.merge(number) if health == "both" else number if percent else bar).grow(2))
+	heads.sort_custom(func(x: Array, y: Array) -> bool: return x[0].id != main.player_id and y[0].id == main.player_id)
 	for entry: Array in all:
 		var l: Label3D = entry[1]
 		var big := l.font_size >= 100  # the mark over someone with work for you
@@ -69,8 +81,14 @@ func _draw() -> void:
 			var from := box.position + Vector2(0, tall * i + points - 1.0)
 			draw_string_outline(font, from, lines[i], HORIZONTAL_ALIGNMENT_CENTER, wide, points, 5, Color(DARK, l.modulate.a))
 			draw_string(font, from, lines[i], HORIZONTAL_ALIGNMENT_CENTER, wide, points, ink)
-	if bar.has_area():
-		draw_rect(bar.grow(1), Color("0b0e12"))
-		var inside := bar.grow(-maxf(1.0, bar.size.y * 0.2))
-		inside.size.x *= clampf(main.player().hp / main.player().health_max, 0.0, 1.0)
-		draw_rect(inside, Color("5fd07a"))
+	for head: Array in heads:
+		var bar: Rect2 = head[1]
+		if bar.has_area():
+			draw_rect(bar.grow(1), Color("0b0e12"))
+			var inside := bar.grow(-maxf(1.0, bar.size.y * 0.2))
+			inside.size.x *= clampf(head[0].hp / head[0].health_max, 0.0, 1.0)
+			draw_rect(inside, Color("5fd07a"))
+		if head[3]:
+			var number: Rect2 = head[2]
+			draw_rect(number, Color("0b0e12"))
+			draw_string(font, number.position + Vector2(0, int(head[4])), head[3], HORIZONTAL_ALIGNMENT_CENTER, number.size.x, head[4], Color("7dff9a"))

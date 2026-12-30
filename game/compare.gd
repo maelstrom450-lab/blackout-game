@@ -101,8 +101,8 @@ static func item_text(main: GameMain, item: Item, slot: String) -> String:
 		lines.append(item.does())
 		if item.is_ghost():
 			lines.append("%d of %d uses in this stack. A stronger spell on you stays, and then nothing is used up" % [item.count, Item.stack_size()])
-			if p.attribute_sum() < item.amount():
-				lines.append(Ui.ink("Your attributes add up to %d, so on you it only reaches strength %d" % [p.attribute_sum(), p.attribute_sum()], Ui.DIM))
+			if p.spell_cap(false) < item.amount():
+				lines.append(Ui.ink("Too strong for you: only %d of it gets through. Higher attributes let more through" % p.spell_cap(false), Ui.DIM))
 	if Heist.BOXES.has(item.family):
 		for s: Dictionary in Heist.parts(item.family):
 			var part: Dictionary = GameData.gear.families[s.part]

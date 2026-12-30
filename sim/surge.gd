@@ -2,6 +2,8 @@ class_name Surge
 extends RefCounted
 ## All of the Dims, from the Dim Blocks up to the Overlook. Sleeping nodes have guards. Waking one brings fresh ones for those you beat, and then it is quiet.
 ## When enough are awake the whole Grid surges: everyone is paid for their own best five, whoever woke the last one gets a bonus, and it all starts over.
+## There is one surge for all six areas. `place` holds the nodes and guards of the area you are in and starts over when you walk in;
+## the simulation's `grid` holds what is awake anywhere, and goes where you go. With friends in several areas, World keeps them the same.
 
 
 static func rules() -> Dictionary:
@@ -41,17 +43,31 @@ static func begin(sim: Simulation) -> void:
 	sim.place.nodes = []  # {by, ids, rest}: who holds it, its guards, and the tick it can wake again
 	sim.place.last = -1  # the tick of the last surge
 	sim.place.shaken = {}  # who was given up on, and until when no node wakes for them
-	sim.place.crowd = 1
-	sim.place.needed = _roll_needed(sim, 1)
+	if int(sim.grid.needed) == 0:
+		sim.grid.crowd = 1
+		sim.grid.needed = _roll_needed(sim, 1)
 	var all := spots(sim.arena)
 	for i in all.size():
 		sim.place.nodes.append({"by": 0, "ids": [], "rest": 0})
-		_guard(sim, i, all[i])
+		for one: Dictionary in sim.grid.woken:
+			if one.map == sim.arena.map_id and int(one.node) == i:
+				sim.place.nodes[i].by = one.by
+		if sim.place.nodes[i].by == 0:
+			_guard(sim, i, all[i])
+
+
+## What is awake in the areas you are not in.
+static func elsewhere(sim: Simulation, by := 0) -> Array:
+	return sim.grid.woken.filter(func(one: Dictionary) -> bool: return (one.map != sim.arena.map_id or not sim.place.has("nodes")) and (by == 0 or one.by == by))
 
 
 static func _roll_needed(sim: Simulation, crowd: int) -> int:
+	return roll(sim.rng, crowd)
+
+
+static func roll(rng: RandomNumberGenerator, crowd: int) -> int:
 	var each: Array = rules().needed_each
-	return int(rules().needed_base) + crowd * sim.rng.randi_range(int(each[0]), int(each[1]))
+	return int(rules().needed_base) + crowd * rng.randi_range(int(each[0]), int(each[1]))
 
 
 ## Fills up a node's guards. The node's rank is the most any of them can have. Each one rolls for itself, with equal odds for that rank,
@@ -71,7 +87,7 @@ static func _guard(sim: Simulation, i: int, spot: Dictionary, at_once := 9) -> A
 
 
 static func awake(sim: Simulation, by := 0) -> int:
-	return sim.place.nodes.filter(func(n: Dictionary) -> bool: return n.by != 0 and (by == 0 or n.by == by)).size()
+	return sim.place.get("nodes", []).filter(func(n: Dictionary) -> bool: return n.by != 0 and (by == 0 or n.by == by)).size() + elsewhere(sim, by).size()
 
 
 ## XP for the usual node of a district, a share of the rank it is meant for.
@@ -80,10 +96,11 @@ static func value(top: int) -> int:
 	return roundi((GameData.rank_xp[rank + 1] - GameData.rank_xp[rank]) * float(rules().node_share[str(top)]))
 
 
-## Someone's best five nodes, highest first.
+## Someone's best five nodes in all of the Dims, highest first.
 static func best(sim: Simulation, a: SimActor) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var all := spots(sim.arena)
+	out.assign(elsewhere(sim, a.id))
+	var all := spots(sim.arena) if sim.place.has("nodes") else ([] as Array[Dictionary])
 	for i in all.size():
 		if sim.place.nodes[i].by == a.id:
 			out.append(all[i])
@@ -107,9 +124,9 @@ static func step(sim: Simulation) -> void:
 	if sim.tick % Simulation.TICKS_PER_SECOND != 0:
 		return
 	var here := Errands.players(sim)
-	if here.size() != int(sim.place.crowd) and here:
-		sim.place.crowd = here.size()
-		sim.place.needed = maxi(_roll_needed(sim, here.size()), awake(sim) + 1)
+	if not sim.shared and here.size() != int(sim.grid.crowd) and here:  # with friends, World counts everyone in the Dims
+		sim.grid.crowd = here.size()
+		sim.grid.needed = maxi(_roll_needed(sim, here.size()), awake(sim) + 1)
 	var all := spots(sim.arena)
 	for i in all.size():
 		var node: Dictionary = sim.place.nodes[i]
@@ -137,7 +154,7 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 		var wait := int(sim.place.shaken.get(a.id, 0)) - sim.tick
 		if wait > 0:
 			return {"text": "They only just gave up on you. Wait %d s" % ceili(wait / float(Simulation.TICKS_PER_SECOND))}
-		var last := awake(sim) + 1 >= int(sim.place.needed)
+		var last := awake(sim) + 1 >= int(sim.grid.needed)
 		return {"node": i, "text": "Wake node %d: %s XP at the surge%s" % [all[i].number, LogFormat.xp(int(all[i].xp) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i]) * 10) if last else ""]}
 	return {}
 
@@ -147,7 +164,7 @@ static func state_text(sim: Simulation, a: SimActor, i: int) -> String:
 	var spot := spots(sim.arena)[i]
 	var by: int = sim.place.nodes[i].by
 	var owner := sim.find(by)
-	var out := "Awake: %d of %d nodes, %d to go. " % [awake(sim), sim.place.needed, maxi(0, int(sim.place.needed) - awake(sim))]
+	var out := "Awake: %d of %d nodes, %d to go. " % [awake(sim), sim.grid.needed, maxi(0, int(sim.grid.needed) - awake(sim))]
 	if by == a.id:
 		var counts := awake(sim, a.id) <= int(rules().best) or int(spot.xp) > int(best(sim, a)[-1].xp)
 		out += "This one is yours, node %d: %s XP%s" % [spot.number, LogFormat.xp(int(spot.xp) * 10), "" if counts else ", but only your best %d count" % int(rules().best)]
@@ -204,11 +221,15 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 		return
 	var spot := spots(sim.arena)[what.node]
 	sim.place.nodes[what.node].by = a.id
+	var one := {"map": sim.arena.map_id, "node": what.node, "by": a.id, "rank": spot.rank, "number": spot.number, "xp": spot.xp}
+	sim.grid.woken.append(one)
+	if sim.shared:
+		sim.news.append(["woke", one])
 	var fresh := _guard(sim, what.node, spot)
 	for id: int in sim.place.nodes[what.node].ids:
 		sim._notice(sim.find(id), a)
-	sim._emit("node", {"actor": a.id, "node": what.node, "text": "%s node %d, worth %s XP: %d of %d" % ["You wake" if sim.place.crowd == 1 else a.display_name + " wakes", spot.number, LogFormat.xp(int(spot.xp) * 10), awake(sim), sim.place.needed]})
-	if awake(sim) >= int(sim.place.needed):
+	sim._emit("node", {"actor": a.id, "node": what.node, "text": "%s node %d, worth %s XP: %d of %d" % ["You wake" if sim.grid.crowd < 2 else a.display_name + " wakes", spot.number, LogFormat.xp(int(spot.xp) * 10), awake(sim), sim.grid.needed]})
+	if awake(sim) >= int(sim.grid.needed):
 		for id in fresh:
 			sim.find(id).alive = false
 		_surge(sim, a, spot)
@@ -216,19 +237,33 @@ static func use(sim: Simulation, a: SimActor, what: Dictionary) -> void:
 
 ## Whoever is in the group of the one who set it off gets a small part of that bonus, unless the ranks are too far apart to share.
 static func mate_bonus(p: SimActor, last: SimActor, spot: Dictionary) -> int:
-	return 0 if absi(p.rank() - last.rank()) > int(GameData.num("group_ranks_apart")) else roundi(solving(spot) * float(rules().mate_share))
+	return _share(p, last.rank(), int(spot.xp))
+
+
+static func _share(p: SimActor, last_rank: int, last_xp: int) -> int:
+	return 0 if absi(p.rank() - last_rank) > int(GameData.num("group_ranks_apart")) else roundi(last_xp * int(rules().last_node) * float(rules().mate_share))
 
 
 static func _surge(sim: Simulation, last: SimActor, spot: Dictionary) -> void:
-	sim._emit("surge", {"actor": last.id, "text": "The Grid surges"})
-	for p in Errands.players(sim):
+	var needed := _roll_needed(sim, sim.grid.crowd)
+	if sim.shared:
+		sim.news.append(["surged", last.id, last.rank(), last.group, spot.xp, needed])
+	surged(sim, last.id, last.rank(), last.group, int(spot.xp), needed)
+
+
+## The surge, for everyone in this area. Whoever set it off may be in another one.
+static func surged(sim: Simulation, last_id: int, last_rank: int, last_group: int, last_xp: int, needed: int) -> void:
+	var here := Errands.players(sim)
+	if here:
+		sim._emit("surge", {"actor": last_id if sim.by_id.has(last_id) else here[0].id, "text": "The Grid surges"})
+	for p in here:
 		var mine := best(sim, p)
-		var with_last: bool = p != last and p.group != 0 and p.group == last.group
+		var with_last: bool = p.id != last_id and p.group != 0 and p.group == last_group
 		if mine.is_empty() and not with_last:
 			continue
 		p.opened[AmpShop.OPEN] = true
-		Quests.on_errand(sim, p, "surge")
-		var bonus := solving(spot) if p == last else mate_bonus(p, last, spot) if with_last else 0
+		Quests.on_errand(sim, p, "surge", sim.grid.woken.filter(func(one: Dictionary) -> bool: return one.by == p.id).map(func(one: Dictionary) -> String: return one.map))
+		var bonus := solving({"xp": last_xp}) if p.id == last_id else _share(p, last_rank, last_xp) if with_last else 0
 		if mine.is_empty() and bonus == 0:
 			continue
 		var total := worth(sim, p)
@@ -238,9 +273,13 @@ static func _surge(sim: Simulation, last: SimActor, spot: Dictionary) -> void:
 		p.amps += amps
 		var xp := roundi((total + bonus) * p.perk("xp"))
 		sim._emit("quest", {"actor": p.id, "text": "Surge: +%s XP, +%d Amps" % [LogFormat.xp(xp * 10), amps],
-			"detail": "\n".join(["Your best %d nodes: %d XP" % [mine.size(), total] if mine else "", ("For setting it off: %d XP" if p == last else "Your group set it off: %d XP") % bonus if bonus else ""].filter(func(s: String) -> bool: return s != ""))})
+			"detail": "\n".join(["Your best %d nodes: %d XP" % [mine.size(), total] if mine else "", ("For setting it off: %d XP" if p.id == last_id else "Your group set it off: %d XP") % bonus if bonus else ""].filter(func(s: String) -> bool: return s != ""))})
 		sim._grant_xp(p, xp * 10)
 	# Everything goes dark. Guards who strayed from their node are gone.
+	sim.grid.woken.clear()
+	sim.grid.needed = needed
+	if not sim.place.has("nodes"):
+		return
 	var all := spots(sim.arena)
 	for i in all.size():
 		var node: Dictionary = sim.place.nodes[i]
@@ -251,7 +290,34 @@ static func _surge(sim: Simulation, last: SimActor, spot: Dictionary) -> void:
 			if e and e.pos.distance_to(all[i].pos) > float(rules().strays):
 				e.alive = false
 	sim.place.last = sim.tick
-	sim.place.needed = _roll_needed(sim, sim.place.crowd)
+
+
+## News from another area, or from World: a node woke, it surged, someone started over, or more or fewer are in the Dims.
+static func hear(sim: Simulation, news: Array) -> void:
+	match news[0]:
+		"woke":
+			sim.grid.woken.append(news[1])
+		"surged":
+			surged(sim, news[1], news[2], news[3], news[4], news[5])
+		"forget":
+			_forget(sim, news[1])
+		"crowd":
+			sim.grid.crowd = news[1]
+			sim.grid.needed = news[2]
+
+
+## Someone starts over as a Paragon: what they woke goes back to sleep, so nobody is paid for a life they left behind.
+static func forget(sim: Simulation, a: SimActor) -> void:
+	_forget(sim, a.id)
+	if sim.shared:
+		sim.news.append(["forget", a.id])
+
+
+static func _forget(sim: Simulation, id: int) -> void:
+	sim.grid.woken = sim.grid.woken.filter(func(one: Dictionary) -> bool: return one.by != id)
+	for node: Dictionary in sim.place.get("nodes", []):
+		if node.by == id:
+			node.by = 0
 
 
 ## Amps for a guard, split with the group nearby.
@@ -268,7 +334,7 @@ static func is_guard(sim: Simulation, t: SimActor) -> bool:
 
 static func notes(sim: Simulation, a: SimActor) -> Array[String]:
 	var total := worth(sim, a)
-	var out: Array[String] = ["Nodes awake: %d of %d" % [awake(sim), sim.place.needed]]
+	var out: Array[String] = ["Nodes awake: %d of %d" % [awake(sim), sim.grid.needed]]
 	if total:
 		var mine := best(sim, a).size()
 		out.append("Your best %d: %s XP" % [mine, LogFormat.xp(total * 10)] if mine > 1 else "Your node: %s XP" % LogFormat.xp(total * 10))

@@ -42,6 +42,7 @@
     {"name": "Together", "text": [
       ["Group up", "P opens the group window: host, invite a friend, join. Enter lets you talk to them."],
       ["What you share", "Kill XP is split evenly, first kills pay everyone in full. Quests are taken and handed in for the whole group."],
+      ["Spells can be too strong", "A friend's spell or a Ghost only works as strongly as you can take. Higher attributes let more of it through."],
       ["Stay close in rank", "More than three ranks apart, the lower one gets a limited share."],
       ["Buffs and healing", "Click a friend, then cast. Plating, Sharpen, Overclock and Mend work on others, and an Operator's or Breaker's are much stronger than a Bruiser's own."],
       ["Cold Sites", "Work on the three jobs together. The boss is for one person at a time."]

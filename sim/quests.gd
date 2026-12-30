@@ -318,11 +318,19 @@ static func wants(a: SimActor, map: String, kind: String) -> bool:
 	return a.quests.keys().any(func(id: String) -> bool: return quest(id).goal.kind == kind and quest(id).goal.map == map and not is_ready(a, id))
 
 
+## Seconds until what a quest here asks for is back, so nobody has to empty the area first. 0 where nothing is.
+static func back_after(map: String) -> float:
+	for seconds: String in GameData.world.quest_back:
+		if map in GameData.world.quest_back[seconds]:
+			return float(seconds)
+	return 0.0
+
+
 ## One more of what a place's own job asks for.
-static func on_errand(sim: Simulation, a: SimActor, kind: String) -> void:
+static func on_errand(sim: Simulation, a: SimActor, kind: String, also: Array = []) -> void:
 	for id: String in a.quests:
 		var g: Dictionary = quest(id).goal
-		if g.kind == kind and g.map == sim.arena.map_id and not is_ready(a, id):
+		if g.kind == kind and (g.map == sim.arena.map_id or g.map in also) and not is_ready(a, id):
 			a.quests[id] = int(a.quests[id]) + 1
 			sim._emit("quest", {"actor": a.id, "text": "%s: %d / %d%s" % [g.get("item", quest(id).name), a.quests[id], g.count, ", ready to hand in" if is_ready(a, id) else ""], "detail": goal_text(id)})
 

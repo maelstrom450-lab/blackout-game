@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261230215809,
+                         "day":  "2026-12-30",
+                         "notes":  "New\n• The map only shows what you have found yourself, and where your quest leads."
+                     },
+                     {
                          "number":  20261230214700,
                          "day":  "2026-12-30",
                          "notes":  "New\n• Dematerializers in the Dims. The one near town always runs. Switch on the others where they stand, and you can beam straight to them.\n• The Vaults in the Dims look like vaults now.\n• Skills explain themselves in one short sentence now. The target window is shorter too.\n\nAreas\n• All six Dims are rebuilt: war-torn halls side by side, one for each rank, with a single gap to the next. The only safe ground is the corner where you arrive.\n\nBalance\n• Healing sickness wears off sooner.\n• Guards in the Dims chase you anywhere in their own hall, but never into the next one. When they lose you, they spread out again.\n• The last class is marked as a difficult quest and recommended later.\n\nFixes\n• Directions in the Cold Sites now match your map.\n• Quest enemies are easier to see: the light over them is gone.\n• Spin Cycle: machines and furniture are the right size now, there are far fewer of them, and one oversized room is gone.\n• Walls slope down at doorways, and nothing sticks out over the low ones.\n• Groups of enemies no longer get stuck on each other on their way back."

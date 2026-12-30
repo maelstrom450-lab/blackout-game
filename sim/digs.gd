@@ -55,7 +55,7 @@ static func step(sim: Simulation) -> void:
 
 static func _finish(sim: Simulation, a: SimActor, pile: Dictionary) -> void:
 	var rules := Errands.rules("dig")
-	sim.caches[pile.key] = sim.tick + GameData.ticks(rules.refill)
+	sim.caches[pile.key] = sim.tick + GameData.ticks(Quests.back_after(sim.arena.map_id) if pile.kind == "good" else float(rules.refill))
 	match str(pile.kind):
 		"hound":
 			var h: Dictionary = rules.hound
