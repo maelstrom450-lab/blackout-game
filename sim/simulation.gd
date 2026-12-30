@@ -509,7 +509,10 @@ func _apply(c: SimCommand) -> void:
 		SimCommand.Type.DEBUG_BUILD:
 			_set_origin(a, a.origin, clampi(c.rank, 0, 24))
 		SimCommand.Type.DEBUG_CREDITS:
-			a.credits += maxi(0, c.amount)
+			if c.key == "amps":
+				a.amps += maxi(0, c.amount)
+			else:
+				a.credits += maxi(0, c.amount)
 		SimCommand.Type.DEBUG_GEAR:
 			_test_set(a, c.rank)
 		SimCommand.Type.DEBUG_CLEAR:

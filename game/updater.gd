@@ -79,8 +79,10 @@ static func releases(from: Dictionary) -> Array:
 ## What the new version brings. Someone who skipped a few reads about all of them.
 func notes() -> String:
 	var missed := releases(news).filter(func(r: Dictionary) -> bool: return r.number > float(_mine.get("number", 0)))
-	if missed.size() < 2:
+	if missed.is_empty():
 		return str(news.get("notes", "")).left(4000)
+	if missed.size() == 1:  # the newest one may have come without notes
+		return (missed[0].notes as String).left(4000)
 	return "\n\n".join(missed.map(func(r: Dictionary) -> String: return PatchNotes.day_name(r.day) + "\n" + r.notes)).left(12000)
 
 

@@ -39,6 +39,7 @@ func _ready() -> void:
 			give.rank = n
 			main.sim.send(give)).tooltip_text = "Puts on the best plain gear you can use" if n < 0 else "Puts on a set of this tier and raises your attributes and weapon skill to match"
 	Ui.button(row, "+100,000 credits", func() -> void: main.command(SimCommand.Type.DEBUG_CREDITS, "", 0, 100000))
+	Ui.button(row, "+10,000 Amps", func() -> void: main.command(SimCommand.Type.DEBUG_CREDITS, "amps", 0, 10000))
 	row = Ui.row(c)
 	for amount: int in [100, 10000, 1000000]:
 		Ui.button(row, "+%s XP" % LogFormat.xp(amount * 10), func() -> void: main.command(SimCommand.Type.DEBUG_GRANT_XP, "", 0, amount))
