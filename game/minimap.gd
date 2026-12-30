@@ -6,6 +6,7 @@ const SCALE := 3.4  # pixels for a meter, to start with
 const CLOSEST := 9.0
 const FARTHEST := 1.4
 const BIGGEST := 14.0  # how close the whole map (M) goes
+const HALL_SEEN := 12  # squares, about what you see a few steps in
 const FRIEND := Color("4dffa6")
 const COMPASS := {"N": Vector2(-1, 0), "E": Vector2(0, -1), "S": Vector2(1, 0), "W": Vector2(0, 1)}  # north is the top left of the screen
 const TURN := PI / 2.0  # so north is at the top of the map
@@ -21,6 +22,9 @@ var _fog_of: Array = []
 var _ground := Node2D.new()
 var keys := VBoxContainer.new()  # closer and farther
 var _ground_of: Array = []
+var _lead := {}  # where your quests lead next
+var _halls := {}  # rank of a hall to the squares of it you have seen
+var _halls_of: Array = []
 
 
 func _init() -> void:
@@ -193,6 +197,7 @@ func _draw_ground() -> void:
 
 func _draw() -> void:
 	var p := main.player()
+	_lead = Quests.lead(main.sim, p)
 	var arena := main.sim.arena
 	var zoom := _zoom()
 	var big := 1.0 if whole else maxf(1.0, SCALE / zoom)  # zoomed out, people and exits stay big enough to see
@@ -248,19 +253,22 @@ func _draw() -> void:
 			for i in 3:
 				draw_rect(Rect2(s.pos + Vector2(-1.0, -0.9 + i * 0.7), Vector2(0.8 + i * 0.6, 0.45)), StairsView.SHUT if Stairs.shut(main.sim, p, s) else StairsView.LIGHT)
 	for l in arena.landmarks:
-		if p.found.has(l.key):
+		if p.found.has(l.key) and _known(l.pos):
 			draw_circle(l.pos, 0.7, Color("6fe0ff"))
-	if arena.shrine and p.shrines.has(arena.map_id):
+	if arena.shrine and p.shrines.has(arena.map_id) and _known(arena.shrine.pos):
 		draw_circle(arena.shrine.pos, 1.1, ShrineView.RED)
 		draw_circle(arena.shrine.pos, 0.6, ShrineView.FLAME)
 	for e in arena.exits:
-		draw_circle(e.pos, 1.1 * big, Color("9d82ff"))
+		if _known(e.pos):
+			draw_circle(e.pos, 1.1 * big, Color("9d82ff"))
 	for n in arena.npcs:
-		draw_circle(n.pos, 0.8 * big, Color(str(n.color)))
+		if _known(n.pos):
+			draw_circle(n.pos, 0.8 * big, Color(str(n.color)))
 	for pile in main.sim.loot:
-		draw_circle(pile.pos, 0.6 * big, Color("ffd966"))
+		if _known(pile.pos):
+			draw_circle(pile.pos, 0.6 * big, Color("ffd966"))
 	for a in main.sim.actors:
-		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sees(a):
+		if a.id != p.id and not a.is_player and a.look != "target dummy" and main.sees(a) and (a.team == 0 or _known(a.pos)):
 			draw_circle(a.pos, 0.8 * big, Color("63d69a") if a.team == 0 else Color("ff6a4d"))
 	for s in Notes.spots(main.sim):
 		if not Notes.has(p, arena.map_id, s.note) and p.explored.get(arena.map_id, {}).has(Explore.square(arena, s.pos)):
@@ -275,20 +283,22 @@ func _draw() -> void:
 	if whole:
 		_written.clear()
 		for n in arena.npcs:
-			_name(n.pos, n.name, zoom, Color(str(n.color)).lightened(0.4))
+			if _known(n.pos):
+				_name(n.pos, n.name, zoom, Color(str(n.color)).lightened(0.4))
 		for d in arena.districts:
-			_name(d.get("at", d.rect.get_center()), "%s, %s" % [d.name, GameData.rank_names[d.rank]], zoom, Color("c8d4ff"))
+			if _been_in(d.rank):
+				_name(d.get("at", d.rect.get_center()), "%s, %s" % [d.name, GameData.rank_names[d.rank]], zoom, Color("c8d4ff"))
 		for e in arena.exits:
-			_name(e.pos, e.get("name", GameData.maps[e.to].name), zoom, Color("cbbcff"))
+			if _known(e.pos):
+				_name(e.pos, e.get("name", GameData.maps[e.to].name), zoom, Color("cbbcff"))
 		for a in _friends(p):
 			_name(a.pos, a.display_name, zoom, FRIEND)
 	else:
 		for a in _friends(p):
 			_point(a.pos, zoom, FRIEND, false)
 	# An arrow at the edge, or a ring around the spot, shows where your quests lead next.
-	var next := Quests.lead(main.sim, p)
-	if next:
-		_point(next.pos, zoom, Color("ffd23f"))
+	if _lead:
+		_point(_lead.pos, zoom, Color("ffd23f"))
 	for spot in Strikes.last_spots(main.sim, p):
 		_point(spot, zoom, Color("ff8a5c"))
 	if Remains.here(main.sim, p):
@@ -297,6 +307,37 @@ func _draw() -> void:
 	for letter: String in COMPASS:
 		var at := size / 2.0 + (COMPASS[letter] as Vector2).rotated(TURN) * size * 0.5 - Vector2(4, -4)
 		draw_string(ThemeDB.fallback_font, at.clamp(Vector2(6, 14), size - Vector2(14, 6)), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("9aa3ad"))
+
+
+## Whether you may know what stands there: you have seen the spot or the one beside it, or your quest leads there. In town
+## and wherever else nothing is dark, everything shows.
+func _known(at: Vector2) -> bool:
+	var arena := main.sim.arena
+	if not arena.data.has("ranks") or _lead and (_lead.pos as Vector2).distance_to(at) < 1.0:
+		return true
+	var seen: Dictionary = main.player().explored.get(arena.map_id, {})
+	for x in [0, -1, 1]:
+		for y in [0, -1, 1]:
+			var spot := at + Vector2(x, y) * Explore.SQUARE
+			if maxf(absf(spot.x), absf(spot.y)) < arena.half and seen.has(Explore.square(arena, spot)):
+				return true
+	return false
+
+
+## Whether you have seen a bit of the hall of this rank, more than a look through its gap.
+func _been_in(rank: int) -> bool:
+	var arena := main.sim.arena
+	var seen: Dictionary = main.player().explored.get(arena.map_id, {})
+	var now := [arena.map_id, main.player_id, seen.size()]
+	if now != _halls_of:
+		_halls_of = now
+		_halls.clear()
+		var wide := ceili(arena.half * 2 / Explore.SQUARE)
+		for id: int in seen:
+			@warning_ignore("integer_division")
+			var hall := arena.hall_at((Vector2(id % wide, id / wide) + Vector2(0.5, 0.5)) * Explore.SQUARE - Vector2(arena.half, arena.half))
+			_halls[hall] = int(_halls.get(hall, 0)) + 1
+	return int(_halls.get(rank, 0)) >= HALL_SEEN
 
 
 ## Everything you have not seen, as one picture with a dot for each square. Only made again when you see more.
