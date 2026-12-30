@@ -11,9 +11,10 @@ func _ready() -> void:
 	var c := VBoxContainer.new()
 	add_child(c)
 	var top := Ui.row(c)
-	Ui.label(top, "Test console (F1)", 14).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Ui.label(top, "Test console", 14).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Ui.button(top, "Close", hide)
 	grab_by(top)
+	Ui.label(c, "A character that uses this can only play alone from then on", 13, Ui.DIM)
 	var row := Ui.row(c)
 	var count := Ui.options(row, ["1", "2", "3", "4", "5"])
 	tier_pick = Ui.options(row, GameData.enemies.tiers.keys().map(func(t: String) -> String: return GameData.enemies.tiers[t].name))
@@ -29,7 +30,7 @@ func _ready() -> void:
 		var build := SimCommand.make(SimCommand.Type.DEBUG_BUILD, main.player_id)
 		build.rank = rank.selected
 		main.sim.send(build))
-	Ui.button(row, "Teach routines", func() -> void: main.command(SimCommand.Type.DEBUG_TEACH))
+	Ui.button(row, "Teach every skill", func() -> void: main.command(SimCommand.Type.DEBUG_TEACH))
 	row = Ui.row(c)
 	Ui.label(row, "Full gear set:", 13)
 	for n in range(-1, GameData.gear.tiers.size()):
@@ -44,6 +45,9 @@ func _ready() -> void:
 	row = Ui.row(c)
 	for origin: String in GameData.origins:
 		Ui.button(row, "New " + GameData.origins[origin].name, func() -> void: main.command(SimCommand.Type.DEBUG_SET_ORIGIN, origin))
+	row = Ui.row(c)
+	for path: String in GameData.paths:
+		Ui.button(row, "New " + GameData.paths[path].name, func() -> void: main.command(SimCommand.Type.DEBUG_SET_ORIGIN, path))
 	row = Ui.row(c)
 	var families: Array = GameData.gear.families.keys().slice(1)
 	var family := Ui.options(row, families.map(func(f: String) -> String: return GameData.gear.families[f].name))

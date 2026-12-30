@@ -7,9 +7,10 @@
     "academy": {"weak": "ratling", "regular": "riot", "elite": "riot"},
     "thegrow": {"weak": "grower", "regular": "grower", "elite": "grower", "boss": "green_king"},
     "exchange3": {"weak": "greenling", "regular": "lizard_knight", "elite": "greenling"},
-    "reactor": {"weak": "gargoyle", "regular": "gargoyle_knight", "elite": "gargoyle_knight"}
+    "reactor": {"weak": "gargoyle", "regular": "gargoyle_knight", "elite": "gargoyle_knight"},
+    "stadium": {"regular": "steward"}
   },
-  "gates": {"archive": 76, "wing_noon": 76, "thegrow": 110, "exchange3": 107, "reactor": 161},
+  "gates": {"archive": 76, "wing_noon": 76, "thegrow": 110, "exchange3": 107, "reactor": 161, "stadium": 149},
   "families": {
     "spellcaster": {
       "6": {"xp": 207353, "health": 173, "charge": 119, "hit": 40, "weapon": 12, "armor": 18, "resistance": 22, "immunity": 0, "stats": [18, 26, 26, 18, 18], "hexes": {"slow": 22, "curse": 22}, "knows": {"recovery": 20, "focus": 20, "finesse": 26}, "casts": {"plating": 17, "sharpen": 17, "overclock": 17, "barrier": 17, "mend": 17}},
@@ -87,6 +88,10 @@
       "13": {"xp": 5672554, "health": 552, "charge": 264, "hit": 127, "weapon": 70, "armor": 70, "resistance": 68, "immunity": 0, "stats": [36, 36, 36, 73, 72], "knows": {"recovery": 30}, "casts": {}},
       "14": {"xp": 6974966, "health": 693, "charge": 330, "hit": 142, "weapon": 64, "armor": 46, "resistance": 76, "immunity": 40, "stats": [60, 60, 60, 73, 73], "knows": {"recovery": 30, "focus": 30}, "casts": {"plating": 43, "sharpen": 43, "overclock": 43, "barrier": 43, "mend": 43}},
       "15": {"xp": 10388618, "health": 754, "charge": 358, "hit": 149, "weapon": 64, "armor": 46, "resistance": 80, "immunity": 65, "stats": [62, 62, 62, 77, 77], "knows": {"recovery": 50, "focus": 50}, "casts": {"plating": 45, "sharpen": 45, "overclock": 45, "barrier": 45, "mend": 45}}
+    },
+    "steward": {
+      "17": {"xp": 21422158, "health": 999, "charge": 599, "hit": 173, "weapon": 80, "armor": 36, "resistance": 103, "immunity": 0, "stats": [90, 90, 90, 89, 89], "knows": {"recovery": 77, "focus": 77}, "casts": {"plating": 61, "sharpen": 61, "overclock": 61, "barrier": 61}},
+      "18": {"xp": 30393119, "health": 999, "charge": 730, "hit": 179, "weapon": 80, "armor": 36, "resistance": 114, "immunity": 0, "stats": [100, 99, 98, 98, 98], "knows": {"recovery": 95, "focus": 95}, "casts": {"plating": 68, "sharpen": 68, "overclock": 68, "barrier": 68}}
     }
   }
 }

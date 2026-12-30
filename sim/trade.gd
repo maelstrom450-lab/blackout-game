@@ -66,7 +66,8 @@ static func _haggle(a: SimActor) -> float:
 
 static func buy_price(item: Item, a: SimActor, arena: Arena = null) -> int:
 	var markup := float(arena.data.trader.markup) if arena and arena.data.has("trader") else float(GameData.gear.shop.sell_multiplier)
-	return maxi(1, ceili(item.price() * lerpf(markup, 1.0, _haggle(a))))
+	var dear := float(GameData.gear.shop.ghost_markup) if item.is_ghost() else 1.0  # only what the Medium asks, not what a found one brings
+	return maxi(1, ceili(item.price() * lerpf(markup, 1.0, _haggle(a)) * dear))
 
 
 ## Gels and cells drop so often that shops pay only a fifth of what they pay for anything else.

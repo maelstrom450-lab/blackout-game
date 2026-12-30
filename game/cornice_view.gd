@@ -2,7 +2,6 @@ class_name CorniceView
 extends Node3D
 ## The Cornices: ledges around the tops of towers, ropes and planks between them, and the city a long way down.
 
-const STONE := Color("7c858c")
 ## How each tower looks: ledge, facade, color of its windows, roof.
 const TOWERS := {
 	"lift": [Color("7f8890"), Color("39434e"), Color("ffcf8a"), Color("5a646c")], "loft": [Color("8c7f70"), Color("4c3f38"), Color("ffb46a"), Color("7a5a44")],

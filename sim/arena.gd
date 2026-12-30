@@ -685,22 +685,3 @@ static func _push_out(p: Vector2, radius: float, r: Rect2) -> Vector2:
 	if d.length_squared() < radius * radius:
 		return closest + d.normalized() * radius
 	return p
-
-
-## An open cell beside low cover that shields from a threat and still allows a shot at it.
-func find_cover(from: Vector2, threat: Vector2, reach: float, taken: Array[Vector2]) -> Vector2:
-	var best := Vector2.INF
-	var best_distance := INF
-	var search := int(GameData.num("cover_search"))
-	var c := cell(from)
-	for x in range(-search, search + 1):
-		for y in range(-search, search + 1):
-			var o := c + Vector2i(x, y)
-			var p := center(o)
-			var dist := p.distance_to(from)
-			if dist >= best_distance or not is_open(o) or p.distance_to(threat) > reach * 0.9:
-				continue
-			if has_cover(threat, p) and sees(p, threat) and not taken.has(p):
-				best = p
-				best_distance = dist
-	return best

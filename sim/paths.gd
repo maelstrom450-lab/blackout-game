@@ -68,15 +68,6 @@ static func lacking(a: SimActor, id: String) -> String:
 	return " and ".join(short)
 
 
-static func open_to(a: SimActor) -> Array[String]:
-	var out: Array[String] = []
-	for id: String in GameData.paths:
-		if GameData.paths[id].origin == a.origin:
-			out.append(id)
-	out.append("paragon")
-	return out
-
-
 ## How many things someone would lose by becoming a Paragon: worn, carried or waiting at the door of the last lab.
 static func would_lose(a: SimActor) -> int:
 	var out := a.worn.size() + a.spare.size() + a.pack.size()
@@ -88,7 +79,7 @@ static func _start_over(sim: Simulation, a: SimActor) -> void:
 	var fresh := ActorFactory.player("paragon")
 	fresh.id = a.id
 	fresh.display_name = "Paragon" if a.display_name == a.class_title() else a.display_name
-	for key: String in ["credits", "face", "offer_seed", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
+	for key: String in ["credits", "tested", "face", "offer_seed", "mend_as_regen", "fight_back", "pos", "prev_pos"]:
 		fresh.set(key, a.get(key))
 	fresh.storage = a.storage
 	sim.actors[sim.actors.find(a)] = fresh

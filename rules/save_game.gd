@@ -11,7 +11,7 @@ static var folder := "user://characters"
 static func pack_actor(a: SimActor) -> Dictionary:
 	var d := {"version": VERSION, "origin": a.origin, "arch": a.arch, "signature": a.signature, "name": a.display_name, "face": a.face.duplicate(), "skills": a.skills.duplicate(), "attributes": a.attributes.duplicate(),
 		"hp": a.hp, "charge": a.charge, "endurance": a.endurance, "mend_as_regen": a.mend_as_regen, "drone_stance": a.drone_stance, "drone_quiet": a.drone_quiet, "drone_pull": a.drone_pull, "fight_back": a.fight_back, "known_kinds": a.known_kinds.keys(), "found": a.found.keys(), "shrines": a.shrines.keys(), "strikes": a.strikes.duplicate(true), "keys": a.keys.keys(), "opened": a.opened.keys(), "wings": a.wings.keys(), "perks": a.perks.duplicate(), "explored": _squares(a), "quests": a.quests.duplicate(), "tracked": a.tracked, "body": a.body.duplicate(), "quests_done": a.quests_done.duplicate(),
-		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "second": a.second, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
+		"storage": a.storage.map(func(i: Item) -> Dictionary: return i.to_dict()), "worn": {}, "spare": {}, "second": a.second, "apart": true, "tested": a.tested, "pack": a.pack.map(func(i: Item) -> Dictionary: return i.to_dict()), "buffs": []}
 	for key in NUMBERS:
 		d[key] = a.get(key)
 	for slot: String in a.worn:
@@ -44,6 +44,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	if GameData.paths.has(arch):
 		a.arch = arch
 	a.signature = d.get("signature", "")
+	a.tested = d.get("tested", false) == true
 	for key in NUMBERS:
 		a.set(key, int(d.get(key, a.get(key))))
 	for s: String in d.skills:
@@ -127,6 +128,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 	a.worn = _items(d.worn)
 	a.spare = _items(d.spare)
 	a.second = d.get("second", false)
+	if not d.has("apart"):
+		a.second = _own_sets(a.worn, a.spare, a.second)
 	a.pack.clear()
 	for i: Dictionary in d.pack:
 		if Item.known(i):
@@ -141,6 +144,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			if Item.known(i):
 				waiting.append(Item.from_dict(i))
 		a.left = {"worn": _items(d.left.worn), "spare": _items(d.left.spare), "second": d.left.get("second", false), "pack": waiting}
+		if not d.has("apart"):
+			a.left.second = _own_sets(a.left.worn, a.left.spare, a.left.second)
 		Locker.give_back(a)
 	for saved: Dictionary in d.get("buffs", []):
 		if GameData.routines.has(saved.routine):
@@ -371,6 +376,24 @@ static func _gone(d: Dictionary) -> int:
 	return sum
 
 
+## Set 2 used to borrow what it had nothing of its own for. Those pieces belong to set 1, so that is the one put on.
+static func _own_sets(worn: Dictionary, spare: Dictionary, second: bool) -> bool:
+	if second:
+		for slot: String in spare.keys():
+			var old: Item = spare[slot]
+			spare.erase(slot)
+			if worn.has(slot):
+				spare[slot] = worn[slot]
+			worn[slot] = old
+		if worn.has("off") and worn.has("main") and (worn.main as Item).def().has("two_handed"):
+			spare.off = worn.off
+			worn.erase("off")
+	if spare.has("implant") and not worn.has("implant"):
+		worn.implant = spare.implant
+		spare.erase("implant")
+	return false
+
+
 static func _items(from: Dictionary) -> Dictionary:
 	var out := {}
 	for slot: String in from:
@@ -380,33 +403,53 @@ static func _items(from: Dictionary) -> Dictionary:
 
 
 ## Writes to a second file first and keeps the previous save, so a crash can't lose both.
+## A character from before the seal moves to the folder "before_seal" once its sealed file is safe.
 static func write(id: String, data: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var path := "%s/%s.json" % [folder, id]
+	var path := "%s/%s%s" % [folder, id, ".save" if Seal.has_key() else ".json"]
 	var file := FileAccess.open(path + ".new", FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
+	if Seal.has_key():
+		file.store_buffer(Seal.close(JSON.stringify(data)))
+	else:
+		file.store_string(JSON.stringify(data, "\t"))
+	var bad := file.get_error() != OK
 	file.close()
-	if file.get_error() != OK or not _parse(path + ".new").has("actor"):
+	if bad or not _parse(path + ".new").has("actor"):
 		return false
 	if FileAccess.file_exists(path):
 		DirAccess.rename_absolute(path, path + ".old")
-	return DirAccess.rename_absolute(path + ".new", path) == OK
+	if DirAccess.rename_absolute(path + ".new", path) != OK:
+		return false
+	if Seal.has_key():
+		for end: String in [".json", ".json.old"]:
+			if FileAccess.file_exists("%s/%s%s" % [folder, id, end]):
+				DirAccess.make_dir_recursive_absolute(folder + "/before_seal")
+				DirAccess.rename_absolute("%s/%s%s" % [folder, id, end], "%s/before_seal/%s%s" % [folder, id, end])
+	return true
 
 
 ## The save, or the one before it if this one can't be read. Empty if neither can.
 static func read(id: String) -> Dictionary:
-	var path := "%s/%s.json" % [folder, id]
-	var data := _parse(path)
-	return data if data.has("actor") else _parse(path + ".old")
+	for end: String in [".save", ".save.old", ".json", ".json.old"]:
+		var data := _parse("%s/%s%s" % [folder, id, end])
+		if data.has("actor"):
+			return data
+	return {}
 
 
 static func _parse(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
+	var bytes := FileAccess.get_file_as_bytes(path)
+	var text := ""
+	if bytes.slice(0, 4).get_string_from_ascii() == Seal.HEAD:
+		text = Seal.open(bytes)
+	elif Seal.TAKES_PLAIN or not Seal.has_key():
+		text = bytes.get_string_from_utf8()
 	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK:
+	if text == "" or json.parse(text) != OK:
 		return {}
 	return json.data if json.data is Dictionary else {}
 
@@ -430,7 +473,7 @@ static func list() -> Array[Dictionary]:
 ## Takes a character off the list. The files move to a "deleted" folder, in case it was a mistake.
 static func remove(id: String) -> void:
 	DirAccess.make_dir_recursive_absolute(folder + "/deleted")
-	for end: String in [".json", ".json.old"]:
+	for end: String in [".save", ".save.old", ".json", ".json.old"]:
 		var file := id + end
 		if FileAccess.file_exists("%s/%s" % [folder, file]):
 			DirAccess.rename_absolute("%s/%s" % [folder, file], "%s/deleted/%s" % [folder, file])

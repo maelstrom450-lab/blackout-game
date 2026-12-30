@@ -245,6 +245,12 @@ static func gates(parent: Node3D, arena: Arena) -> Array[Node3D]:
 			if g.open:
 				node.position.y = -2.2
 			continue
+		if arena.lock(g.key).has("drives"):
+			SuburbView.roadblock(node, r)
+			if g.open:
+				node.position.z = -40.0
+				node.visible = false
+			continue
 		if arena.lock(g.key).has("lifts"):
 			Scenery.wreck(node, r)
 			if g.open:

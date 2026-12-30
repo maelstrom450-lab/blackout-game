@@ -45,7 +45,6 @@ static var _sized: HudWindow
 var _handle: Control
 var _width := 0.0
 var _title: Label
-var _mark: TextureRect
 var _brief: Label
 var _arrow: Button
 var _grip: Control
@@ -187,20 +186,6 @@ func _room(parent: Control) -> Control:
 
 func set_title(text: String) -> void:
 	_title.text = text
-
-
-## A small picture in front of the title.
-func set_mark(picture: Texture2D, color: Color, behind := false) -> void:
-	if _mark == null:
-		_mark = TextureRect.new()
-		_mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_title.add_sibling(_mark)
-		if not behind:
-			_title.get_parent().move_child(_mark, _title.get_index())
-	_mark.visible = picture != null
-	_mark.texture = picture
-	_mark.modulate = color
 
 
 func fold() -> void:

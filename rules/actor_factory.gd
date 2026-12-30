@@ -161,6 +161,8 @@ static func enemy(tier: String, rank: int, gunner := false, rng: RandomNumberGen
 			family = "blade"
 			if rng and not gunner:
 				family = pick(GameData.enemies.weapons, rng)
+				if family == "greatblade" and tier != "boss" and MonsterTemplate.role_of(sheet, tier) == "caster":
+					family = "knife"  # who lives by Slow and Curse never learned to swing a big sword
 		if family == "shield" and (gunner or a.weapon_data().has("two_handed")):
 			continue
 		_dress(a, suited(weaver, family) if gunner else family)

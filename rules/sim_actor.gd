@@ -44,7 +44,8 @@ var health_max := 50  # base, rank and gear together
 var charge_max := 50
 var endurance_max := 100
 var worn: Dictionary = {}  # slot to Item
-var spare: Dictionary = {}  # what the other set of gear wears instead. A slot missing here is shared by both sets
+var spare: Dictionary = {}  # the other set of gear, complete in itself
+var tested := false  # the test console was used on them, so they only play alone
 var second := false  # wearing the second set
 var pack: Array[Item] = []
 var storage: Array[Item] = []
@@ -271,10 +272,6 @@ func resting_total(skill: String) -> int:
 
 func knows(skill: String) -> bool:
 	return skills.has(skill)
-
-
-func is_caster() -> bool:
-	return origin != "" and GameData.origins[origin].dedicated_caster
 
 
 ## How hard a stat is to raise, and how far it goes. Every class has its own table.

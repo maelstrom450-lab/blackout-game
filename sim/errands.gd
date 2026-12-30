@@ -192,6 +192,9 @@ static func use(sim: Simulation, a: SimActor) -> void:
 	if what.get("do", "") == "stairs":
 		Stairs.take(sim, a, what.n)
 		return
+	if a.combat_ticks > 0 and kind(sim) in ["chores", "dig", "thief"]:
+		sim._reject(a, "Not while fighting")
+		return
 	match kind(sim):
 		"surge":
 			Surge.use(sim, a, what)

@@ -30,11 +30,3 @@ static func sheet(npc: Dictionary) -> SimActor:
 		a.display_name = npc.name
 		_made[npc.key] = a
 	return _made[npc.key]
-
-
-## What someone has in their hands and on their body.
-static func gear_text(a: SimActor) -> String:
-	var out: Array[String] = []
-	for slot: String in a.worn:
-		out.append((a.worn[slot] as Item).title())
-	return ", ".join(out) if out else "nothing"

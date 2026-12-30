@@ -60,7 +60,7 @@ static func use(sim: Simulation, a: SimActor) -> void:
 	else:
 		a.keys.erase(key_name(sim.arena, g.key))
 		sim.unlocked[g.id] = true
-		sim._emit("info", {"sound": "door", "text": "The door is open"})
+		sim._emit("info", {"sound": "door", "text": sim.arena.lock(g.key).get("opened", "The door is open")})
 
 
 ## Shortcuts stay open for good. Locked doors stay open until the boss behind them has died and come back.

@@ -27,7 +27,7 @@
     "curse": {"name": "Curse", "group": "caster", "links": ["nerve", "signal", "signal"], "text": "The enemy you target loses some of every attribute, so they hit, parry and resist worse. Their Resistance can halve it"},
     "warcry": {"name": "Warcry", "group": "melee", "links": ["nerve", "muscle", "muscle"], "text": "Stuns everyone close by for a moment and lowers all their attributes. Their Resistance can shake it off"},
     "flash": {"name": "Flash", "group": "guns", "links": ["nerve", "signal", "reflex"], "text": "Blinds everyone close by, so they hit, parry and notice worse. Their Resistance can shake it off"},
-    "sunder": {"name": "Sunder", "group": "melee", "links": ["nerve", "reflex", "reflex"], "text": "A hit that cracks an enemy's armor, for you and your friends"},
+    "sunder": {"name": "Sunder", "group": "melee", "links": ["nerve", "reflex", "reflex"], "text": "A hit that cracks an enemy's armor for you and your friends, unless they resist it"},
     "purge": {"name": "Dispel", "group": "caster", "links": ["nerve", "wits", "signal"], "text": "Takes up to three bad effects off you or the friend you have selected, and keeps those same ones off for a while"},
     "rend": {"name": "Rend", "group": "melee", "links": ["muscle", "muscle", "reflex"], "text": "A hit that leaves the enemy bleeding for a while"},
     "rally": {"name": "Rally", "group": "melee", "links": ["nerve", "muscle", "muscle"], "text": "Raises weapon and armor value for you and everyone near you"},

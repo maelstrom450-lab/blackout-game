@@ -388,6 +388,23 @@ static func _new_skills(a: SimActor, reward: Dictionary) -> Array[String]:
 	return out
 
 
+## For testing: every skill the quests would teach this character, without their pay. The quests stay open and can still be done.
+## A Paragon still picks two of the arch classes' moves in their quests.
+static func teach_all(a: SimActor) -> Array:
+	var out: Array = []
+	for id: String in GameData.quests:
+		var q := quest(id)
+		if q.has("only") and not a.origin in q.only and a.origin != "paragon" or q.has("paths") and not a.arch in q.paths:
+			continue
+		if a.origin == "paragon" and q.has("no_paragon") or Paths.is_pick(a, Paths.lesson(q)):
+			continue
+		for s in _new_skills(a, q.reward):
+			a.skills[s] = int(GameData.quest_rules.new_skill)
+			out.append(s)
+	a.touch()
+	return out
+
+
 ## What a reward teaches besides its main skill.
 static func also(reward: Dictionary) -> Array:
 	return reward.get("also", [])

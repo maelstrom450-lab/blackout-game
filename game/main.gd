@@ -15,6 +15,8 @@ var sim: Simulation
 const GREET_AGAIN := 120000  # ms before the same person greets you again
 
 var net := Net.new()
+var graphics := Graphics.new()
+var mailbox := Mailbox.new()
 var _greeted: Dictionary = {}  # townspeople to when they last greeted you
 var _greetings := 0
 var pending_lobby := 0  # an invitation accepted before picking a character
@@ -62,6 +64,7 @@ var _place: PlaceView
 var _site: SiteView
 var _intro: BossIntro
 var _way_signs: Dictionary = {}  # where a way out leads, to the signs over it that tell its ranks
+var _signs_in := 0.0  # until those and the quest marks are looked at again
 var _marks: Dictionary = {}  # quest giver to the mark over them
 var _save_in := SAVE_EVERY
 var _threats: Dictionary = {}  # enemy to [level, when to look again]
@@ -98,8 +101,12 @@ func _ready() -> void:
 	camera.make_current()
 	sounds.main = self
 	add_child(sounds)
+	graphics.too_slow.connect(func() -> void: net.say("Running slowly? Esc, then Graphics, has a low setting"))
+	add_child(graphics)
 	net.main = self
 	add_child(net)
+	add_child(mailbox)
+	mailbox.arrived.connect(func() -> void: net.say("Your feedback has arrived. Thank you!"))
 	if auto_origin != "":
 		begin({"origin": auto_origin, "map": auto_map}, "")
 	else:
@@ -158,6 +165,7 @@ func _show_world() -> void:
 	add_child(_world)
 	_marks.clear()
 	_way_signs.clear()
+	_signs_in = 0.0
 	for e in sim.arena.exits:
 		var to := Descent.behind(player(), e)
 		if Threat.advice(to) != "":
@@ -228,6 +236,10 @@ func _show_relays() -> void:
 		var ripe := Glowcaps.is_ripe(sim, Glowcaps.all(sim.arena)[i])
 		_caps[i].scale = _caps[i].scale.lerp(Vector3.ONE * (1.0 if ripe else 0.2), 0.1)
 	for i in _gate_boxes.size():
+		if sim.arena.lock(sim.arena.gates[i].key).has("drives"):  # what blocks a road drives off
+			_gate_boxes[i].position.z = lerpf(_gate_boxes[i].position.z, -40.0 if sim.arena.gates[i].open else 0.0, 0.015)
+			_gate_boxes[i].visible = _gate_boxes[i].position.z > -36.0
+			continue
 		if sim.arena.lock(sim.arena.gates[i].key).has("lifts"):
 			_gate_boxes[i].position.y = lerpf(_gate_boxes[i].position.y, 7.0 if sim.arena.gates[i].open else 0.0, 0.02)
 			_gate_boxes[i].visible = _gate_boxes[i].position.y < 6.5
@@ -264,8 +276,18 @@ func leave() -> void:
 	get_tree().reload_current_scene()
 
 
-## The X of the window, Alt+F4 and Quit all come here.
+## The X of the window, Alt+F4 and Quit all come here. In a game it asks for feedback first; a second time it just goes.
 func quit() -> void:
+	if _closing:
+		return
+	if sim == null or hud.farewell.visible:
+		close_game()
+		return
+	save()
+	hud.farewell.ask()
+
+
+func close_game() -> void:
 	if _closing:
 		return
 	_closing = true
@@ -279,6 +301,7 @@ func quit() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		quit()
+
 
 func _bind_keys() -> void:
 	var keys: Dictionary = GameData.controls.keys.duplicate()
@@ -390,6 +413,8 @@ func _process(delta: float) -> void:
 		_reset_bar()
 	if selected_id != 0 and target() == null:
 		selected_id = 0
+	if selected_id == 0 and looking.is_empty() and player().attacking:  # you hit back at the next one, so that is your target now
+		selected_id = player().target_id
 	if looking and looking.pos.distance_to(player().pos) > LOOK_DISTANCE:
 		looking = {}
 	_look_ring.visible = not looking.is_empty()
@@ -399,15 +424,23 @@ func _process(delta: float) -> void:
 	_sync_views(_accumulator / Simulation.DT, delta)
 	hud.cast_bar.show_cast(player(), action_name(player().spell) if player().spell else "", _accumulator / Simulation.DT)
 	_show_relays()
+	_signs_in -= delta
+	if _signs_in <= 0.0:
+		_signs_in = 0.1  # both take a while to work out, and nobody sees a tenth of a second
+		_refresh_signs()
+	_place_camera(1.0 - exp(-10.0 * delta))
+	_shake = maxf(0.0, _shake - delta * 1.6) if shakes else 0.0
+	camera.h_offset = randf_range(-1, 1) * _shake * _shake * 1.4
+	camera.v_offset = randf_range(-1, 1) * _shake * _shake * 1.4
+
+
+## What waits at each person, and how dangerous each way out is.
+func _refresh_signs() -> void:
 	for to: String in _way_signs:
 		for s: Node3D in _way_signs[to]:
 			s.set("modulate", Threat.COLORS[Threat.of_place(player().rank(), to)])
 	for key: String in _marks:
 		(_marks[key] as Label3D).text = Quests.mark(player(), key)
-	_place_camera(1.0 - exp(-10.0 * delta))
-	_shake = maxf(0.0, _shake - delta * 1.6) if shakes else 0.0
-	camera.h_offset = randf_range(-1, 1) * _shake * _shake * 1.4
-	camera.v_offset = randf_range(-1, 1) * _shake * _shake * 1.4
 
 
 func _predict_player(delta: float) -> void:
@@ -854,6 +887,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			hud.toggle_quests()
 		elif event.is_action("toggle_group"):
 			hud.toggle_group()
+		elif event.is_action("toggle_feedback"):
+			hud.toggle_feedback()
 		elif event.is_action("toggle_guide"):
 			hud.toggle_guide()
 		elif event.is_action("toggle_journal"):
@@ -868,12 +903,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			next_pace()
 		elif event.is_action("fight_back"):
 			switch_ground()
-		elif event.is_action("toggle_console"):
-			if net.mode == Net.Mode.ALONE:
-				hud.console_panel.visible = not hud.console_panel.visible
-				hud.console_panel.to_front()
-			else:
-				hud.add_event({"type": "info", "text": "The test console only works when you play alone"})
+
+
+## Opened by a word in the chat line. Only for playing alone.
+func toggle_console() -> void:
+	if net.mode == Net.Mode.ALONE:
+		hud.console_panel.visible = not hud.console_panel.visible
+		hud.console_panel.to_front()
+	else:
+		hud.add_event({"type": "info", "text": "That only works when you play alone"})
 
 
 func next_pace() -> void:
@@ -1273,8 +1311,10 @@ func _draw_event(e: Dictionary) -> void:
 		_place.show_event(e)
 		return
 	if e.type == "habit" and views.has(e.actor):
-		var said: String = {"guard": "Guard up", "opens": "Now!", "open": "Open!", "back": "Backing up!", "limp": "Limping", "rest": "Resting", "blocked": "Blocked!", "walled": "Walk around!", "found": "Found!"}.get(e.habit, "")
+		var said: String = {"guard": "Guard up", "opens": "Now!", "open": "Open!", "back": "Backing up!", "shove": "Shove!", "limp": "Limping", "rest": "Resting", "blocked": "Blocked!", "walled": "Walk around!", "found": "Found!"}.get(e.habit, "")
 		Effects.number(self, (views[e.actor] as ActorView).position + Vector3.UP * 2.7, said, Color("8dffb0") if e.habit in ["opens", "open", "blocked", "found"] else Color("ffd23f"), 60)
+		if e.habit == "shove":
+			(views[e.actor] as ActorView).swing()
 		return
 	if e.type == "wide" and views.has(e.actor):
 		Effects.arc(self, (views[e.actor] as ActorView).position + Vector3.UP * 0.5, sim.find(e.actor).facing if sim.find(e.actor) else Vector2.DOWN, e.radius, e.arc, Color("ff7a4d"))

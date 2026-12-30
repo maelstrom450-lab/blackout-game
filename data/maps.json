@@ -124,7 +124,7 @@
     "spincycle": {
       "name": "Spin Cycle", "text": "A corner laundrette. More money goes through here than shirts.", "ranks": [5, 5], "least_rank": 5, "inside": true, "errand": "chores", "lit": true, "sun": 0.42, "plan": "spincycle", "respawn": [900, 1080], "look": "spincycle",
       "floor": "8aa0a8", "wall": "7f98a0", "light": "d8f4ff", "surface": {"floor": "tiles", "size": 0.8, "wet": 0.7, "grime": 0.4, "wall": "tiles", "cap": "5a6c74"},
-      "landmarks": ["The alley behind the drum"], "beacon_shares": [0.03], "boss": "Mrs. Bleach", "boss_group": {"look": "mrs bleach", "style": "melee"},
+      "landmarks": ["The back alley"], "beacon_shares": [0.03], "boss": "Mrs. Bleach", "boss_group": {"look": "mrs bleach", "style": "melee"},
       "by_letter": {"g": {"style": "melee"}, "s": {"style": "melee"}, "e": {"style": "melee"}}
     },
     "sealedlot": {
@@ -134,9 +134,9 @@
       "by_letter": {"m": {"style": "melee"}, "g": {"style": "melee"}, "k": {"style": "melee", "folk": "kitchen"}, "e": {"style": "melee"}}
     },
     "unbuilt": {
-      "name": "The Unbuilt", "text": "A suburb that was sold, paid for and never finished. The show homes are lit every evening.", "ranks": [15, 15], "least_rank": 14, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.55, "plan": "unbuilt", "respawn": [900, 1080], "look": "unbuilt",
+      "name": "The Unbuilt", "text": "A suburb that was sold, paid for and never finished. The show homes are lit every evening.", "ranks": [15, 15], "least_rank": 14, "inside": true, "way_out": "longroad", "errand": "chores", "lit": true, "sun": 0.55, "plan": "unbuilt", "respawn": [1800, 2100], "look": "unbuilt",
       "floor": "4a5a38", "wall": "b09a80", "light": "c8c0f0", "surface": {"floor": "grass", "size": 1.4, "wet": 0.2, "grime": 0.8, "wall": "concrete", "cap": "8a7a68"},
-      "landmarks": ["The plot nobody bought"], "beacon_shares": [0.03], "boss": "The Developer", "boss_group": {"look": "developer", "style": "melee"},
+      "landmarks": ["The plot nobody bought"], "beacon_shares": [0.03], "locks": {"1": {"drives": true, "shut": "An excavator and two trucks. Nobody at the wheel. There must be a way round through the wood", "opened": "The trucks drive off. The road to the bus stop is open"}}, "boss": "The Developer", "boss_group": {"look": "developer", "style": "melee"},
       "by_letter": {"g": {"style": "melee"}, "b": {"style": "melee"}, "e": {"style": "melee"}, "f": {"style": "melee", "folk": "family", "statue": "waiting"}}
     },
     "thegrow": {
@@ -487,7 +487,7 @@
     },
     "bargainmile": {
       "name": "Bargain Mile", "text": "A dead shopping street, caved in twice. Nine stores, and each one still has something Auntie Fizz wants.", "ranks": [4, 7], "least_rank": 4, "errand": "heist", "closed": true, "plan": "bargainmile", "look": "mall", "respawn": [300, 360],
-      "exits": [{"at": "x1", "to": "thegrow"}],
+      "exits": [{"at": "w1", "to": "thegrow"}],
       "floor": "7c7c88", "wall": "7e7688", "light": "ffdcea", "surface": {"floor": "tiles", "size": 1.2, "wet": 0.55, "grime": 0.35, "wall": "tiles", "wall_size": 0.6, "cap": "8a8294", "lamps": ["ff5aa8", "4fd8ff", "ffb45a"], "lamp_power": 1.6, "litter": [["paper", "d0c4b0", 7], ["scrap", "7a7078", 12], ["rubble", "5c5a62", 14]]},
       "landmarks": ["The last bus out", "Buy one, get one", "Level B, row nine", "Everything must go", "Lost children wait here", "The founder's portrait"], "beacon_xp": [6000, 6500, 7000, 7500, 8000, 10000],
       "signs": [{"at": [12, 22], "text": "PET WORLD", "color": "amber"}, {"at": [24, 22], "text": "SPIN CITY", "color": "cyan"}, {"at": [10, 29], "text": "CORNER 24H", "color": "red"}, {"at": [39, 22], "text": "GREEN THUMB", "color": "green"}, {"at": [51, 22], "text": "HEADCASE", "color": "pink"}, {"at": [41, 29], "text": "DEEP END", "color": "cyan"}, {"at": [64, 22], "text": "NUTS+BOLTS", "color": "amber"}, {"at": [77, 22], "text": "HEEL VETS", "color": "red"}, {"at": [73, 29], "text": "PILLBOX", "color": "violet"}, {"at": [82, 25], "text": "HARLANS", "color": "red", "face": "e"}],

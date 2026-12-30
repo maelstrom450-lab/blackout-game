@@ -22,6 +22,8 @@ const PLACES := {
 
 
 static func dress(parent: Node3D, arena: Arena, place: String) -> void:
+	if not PLACES.has(place):  # Detail dresses the others
+		return
 	var how: Dictionary = PLACES[place]
 	var d := Detail.new()
 	for r in arena.tall:

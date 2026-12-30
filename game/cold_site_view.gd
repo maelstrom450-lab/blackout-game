@@ -398,9 +398,6 @@ func _show_waterline(delta: float) -> void:
 
 # --- Lost and Found -------------------------------------------------------------------------------------------
 
-const TAG_NAMES: Array[String] = ["red", "yellow", "blue"]
-
-
 ## The thing each job is about, in the sites that have no rule of their own for it: a box with a light that goes out.
 func _target(at: Vector2, size: Vector3, body: Color, light: Color) -> void:
 	_block(at, Vector2(size.x, size.z), 0.0, size.y, body)

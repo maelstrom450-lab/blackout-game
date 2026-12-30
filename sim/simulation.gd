@@ -115,6 +115,8 @@ func _step() -> void:
 	for c in batch:
 		speaker = c.actor_id
 		_apply(c)
+		if c.type >= SimCommand.Type.DEBUG_SPAWN and c.type != SimCommand.Type.DEBUG_CLEAR and find(c.actor_id):
+			find(c.actor_id).tested = true
 	speaker = 0
 	for a in actors:
 		a.prev_pos = a.pos
@@ -493,15 +495,17 @@ func _apply(c: SimCommand) -> void:
 		SimCommand.Type.DEBUG_SET_ORIGIN:
 			if GameData.origins.has(c.key):
 				_set_origin(a, c.key)
+			elif GameData.paths.has(c.key):
+				_set_origin(a, GameData.paths[c.key].origin)
+				var fresh := find(a.id)
+				for stat: String in GameData.paths[c.key].needs:
+					fresh.add_base(stat, maxi(0, int(GameData.paths[c.key].needs[stat]) - fresh.stat_base(stat)))
+				Paths.take(fresh, c.key, int(GameData.quest_rules.new_skill))
 		SimCommand.Type.DEBUG_BUFFS:
 			for routine: String in ["overclock", "plating", "sharpen"]:
 				apply_buff(a, a, routine, clampi(c.amount, 0, 1000))
 		SimCommand.Type.DEBUG_TEACH:
-			for routine: String in ["overclock", "sharpen", "mend"]:
-				if not a.knows(routine):
-					a.skills[routine] = 1
-					_emit("info", {"text": "Learned " + GameData.stat_name(routine)})
-			a.touch()
+			_emit("info", {"text": "Learned: %s" % ", ".join(Quests.teach_all(a).map(GameData.stat_name))})
 
 
 ## For testing: a full plain set of one tier, with the attributes and skills it asks for, and any other weapons the class can use in the pack.
@@ -1530,7 +1534,7 @@ func resist_roll(a: SimActor, t: SimActor, routine: String) -> Lands:
 	var def: Dictionary = GameData.tuning.resist
 	if not def.ease.has(routine):
 		return Lands.FULL
-	var shout: bool = GameData.routines[routine].kind == "shout"
+	var shout: bool = GameData.routines[routine].kind in ["shout", "strike"]  # whatever costs endurance instead of Charge
 	var easy := float(def.ease[routine]) + (float(def.shout_edge) if shout and not t.is_player else 0.0)
 	var against := float(def.to_enemy if a.is_player and not t.is_player else def.to_player if t.is_player and not a.is_player else def.to_other)
 	var chance := Rules.land_percent(easy, a.skill_total(routine), t.skill_total("resistance"), against, a.is_player)
@@ -1831,6 +1835,8 @@ func _chase(e: SimActor) -> void:
 	var in_sight := t != null and arena.sees(e.pos, t.pos)
 	e.lost_ticks = 0 if in_sight else e.lost_ticks + 1
 	if t == null or not t.alive or arena.is_safe(t.pos) or _lets_go(e, t):
+		if t and Errands.kind(self) == "surge":
+			Surge.let_go(self, t)
 		_stop_acting(e)
 		if e.habit == "charge":
 			e.habit = ""

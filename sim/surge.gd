@@ -40,6 +40,7 @@ static func _pull(number: int) -> float:
 static func begin(sim: Simulation) -> void:
 	sim.place.nodes = []  # {by, ids, rest}: who holds it, its guards, and the tick it can wake again
 	sim.place.last = -1  # the tick of the last surge
+	sim.place.shaken = {}  # who was given up on, and until when no node wakes for them
 	sim.place.crowd = 1
 	sim.place.needed = _roll_needed(sim, 1)
 	var all := spots(sim.arena)
@@ -133,6 +134,9 @@ static func near(sim: Simulation, a: SimActor) -> Dictionary:
 		var foes := after(sim, a)
 		if foes:
 			return {"text": "Not while you are fighting: %s still after you" % ("someone is" if foes == 1 else "%d are" % foes)}
+		var wait := int(sim.place.shaken.get(a.id, 0)) - sim.tick
+		if wait > 0:
+			return {"text": "They only just gave up on you. Wait %d s" % ceili(wait / float(Simulation.TICKS_PER_SECOND))}
 		var last := awake(sim) + 1 >= int(sim.place.needed)
 		return {"node": i, "text": "Wake node %d: %s XP at the surge%s" % [all[i].number, LogFormat.xp(int(all[i].xp) * 10), ", and %s for setting it off" % LogFormat.xp(solving(all[i]) * 10) if last else ""]}
 	return {}
@@ -163,6 +167,11 @@ static func after(sim: Simulation, a: SimActor) -> int:
 			return false
 		var prey := sim.find(e.target_id)
 		return prey != null and (prey == a or prey.owner_id == a.id)).size()
+
+
+## A guard turned back, from someone or their drone. Otherwise a step into the safe street and out again would free every node close by.
+static func let_go(sim: Simulation, prey: SimActor) -> void:
+	sim.place.shaken[prey.owner_id if prey.owner_id else prey.id] = sim.tick + GameData.ticks(rules().shaken_for)
 
 
 static func too_low(a: SimActor, top: int) -> bool:

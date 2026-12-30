@@ -37,7 +37,7 @@
   "winded_until": 50.0,
   "bracing_per": 6.0, "guard_most": 30.0, "patchwork_every": 5.0, "patchwork_per_power": 0.3,
   "fizzle": {"chance": 5, "drone": 10, "bad_luck": 5, "per_luck": 500, "most": 95},
-  "resist": {"ease": {"slow": 120, "curse": 100, "warcry": 115, "flash": 130, "toxin": 115}, "to_enemy": 8, "to_player": 12, "to_other": 10, "most": 18, "stops_at": 1.5, "gives_up": {"slow": 1.11, "curse": 1.19}, "turn": 1.0, "shout_edge": 25, "refund": 0.5, "enemy_retry": 4.0},
+  "resist": {"ease": {"slow": 120, "curse": 100, "warcry": 115, "flash": 130, "toxin": 115, "sunder": 120}, "to_enemy": 8, "to_player": 12, "to_other": 10, "most": 18, "stops_at": 1.5, "gives_up": {"slow": 1.11, "curse": 1.19}, "turn": 1.0, "shout_edge": 25, "refund": 0.5, "enemy_retry": 4.0},
   "threat_odds": [5.0, 2.2, 1.25, 0.8],
   "turn_margin": 0.3, "wander_radius": 4.0, "wander_pause_min": 1.0, "wander_pause_max": 4.0, "wander_speed_share": 0.4,
   "spawn_min_distance": 15.0, "wave_delay": 4.0

@@ -96,5 +96,5 @@
     {"name": "Keys", "list": "keys"}
   ],
   "keys": [["W A S D", "Move"], ["Click, click again", "Look at someone, then fight them"], ["Tab", "Next target"], ["C", "Attributes, skills and worn gear"], ["I", "Pack"], ["L", "Quests"], ["M", "Map of this place. The mouse wheel zooms, and you can drag it"], ["P", "Play together"], ["J", "Journal: notes you have read"], ["Enter", "Say something, to everyone in your game"], ["H", "This guide"],
-    ["T", "Pace: careful, steady, fast"], ["Y", "Fight back, or stand your ground"], ["N", "Sound"], ["F11", "Full screen"], ["Esc", "Let go of the target, then the menu"], ["Right-click a key button", "Choose what that key does"]]
+    ["T", "Pace: careful, steady, fast"], ["Y", "Fight back, or stand your ground"], ["N", "Sound"], ["F11", "Full screen"], ["F2", "Send feedback, with a picture"], ["Esc", "Let go of the target, then the menu"], ["Right-click a key button", "Choose what that key does"]]
 }

@@ -10,6 +10,7 @@ const MENU := [["menu_skills", "Skills", "toggle_character", "Attributes, skills
 	["menu_journal", "Journal", "toggle_journal", "Notes you have read"], ["menu_group", "Group", "toggle_group", "Play together"], ["menu_guide", "Guide", "toggle_guide", "Field guide"], ["menu_hide", "Hide UI", "toggle_ui", "Hide or show the windows you choose. Right-click to choose which"], ["menu_menu", "Menu", "clear_target", "Save, sound, settings, quit"]]
 
 const DOCK_HIGH := 127.0  # the pieces at the bottom are equally high
+const TOOLS := "f06ce60e20b43fe9870873b89adfab7c90856667580274a99c47e8a89da97151"  # the word that opens the test console, scrambled so that reading the code does not tell it
 const ASK_KEY := "ask key"
 const PICK := "pick "  # in front of the kind of supply a button should use
 ## What the Hide UI button can hide. The menu bar always stays, so the button does too.
@@ -23,6 +24,7 @@ var main: GameMain
 var stats: StatsPanel
 var gear: GearPanel
 var console_panel: ConsolePanel
+var farewell: Farewell
 var key_buttons: Array[KeyTile] = []
 var asking := -1  # the button you are choosing a key for
 var windows: Dictionary = {}  # name to HudWindow, for those that are always there
@@ -84,6 +86,7 @@ var guide_window: GuideWindow
 var journal: Journal
 var armory: ArmoryWindow
 var patch_notes: PatchNotes
+var feedback: FeedbackWindow
 var _mates: Array[ProgressBar] = []
 
 
@@ -131,6 +134,9 @@ func _ready() -> void:
 	add_child(gear)
 	gear.build(_window("pack", "Pack", 0), stats.worn)
 	windows.pack.resize_with(gear.scroll, Vector2(5 * 36 + 10, 34), Vector2(15 * 36 + 10, 430))
+	farewell = Farewell.new()
+	farewell.main = main
+	add_child(farewell)
 	console_panel = ConsolePanel.new()
 	console_panel.main = main
 	console_panel.visible = false
@@ -142,6 +148,7 @@ func _ready() -> void:
 	journal = Journal.new()
 	armory = ArmoryWindow.new()
 	patch_notes = PatchNotes.new()
+	feedback = FeedbackWindow.new()
 	for w: HudWindow in _popups():
 		w.set("main", main)
 		add_child(w)
@@ -196,7 +203,7 @@ func _ready() -> void:
 
 
 func _popups() -> Array[HudWindow]:
-	return [quest_log, zone_map, group_window, guide_window, journal, armory, patch_notes]
+	return [quest_log, zone_map, group_window, guide_window, journal, armory, patch_notes, feedback]
 
 
 ## Adds a window and returns where its content goes.
@@ -225,7 +232,7 @@ func _default_layout() -> void:
 		"map": [Vector2(1, 0), edge], "goals": [Vector2(1, 0), Vector2.ZERO, "map", "under"], "log": [Vector2(1, 0), Vector2.ZERO, "goals", "under"],
 		"bar": [Vector2(0.5, 1), Vector2(-13, edge.y)], "me": [Vector2(1, 1), Vector2.ZERO, "bar", "left"], "menu": [Vector2(0, 1), Vector2.ZERO, "bar", "right"],
 		"target": [Vector2(0.5, 0), Vector2(0, edge.y)], "mates": [Vector2(0, 0), Vector2(beside, edge.y)], "pack": [Vector2(1, 1), Vector2(328, 160)],
-		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)], "drone": [Vector2(0, 1), Vector2(beside, 160)]}
+		"service": [Vector2(0, 0), Vector2(beside, 8)], "armory": [Vector2(0, 0), Vector2(beside, 58)], "notes": [Vector2(0, 0), Vector2(beside, 58)], "feedback": [Vector2(0, 0), Vector2(beside, 58)], "identify": [Vector2(1, 0), Vector2(328, 154)], "console": [Vector2(1, 0), Vector2(328, 6)], "alarm": [Vector2(0.5, 1), Vector2(-40, 252)], "drone": [Vector2(0, 1), Vector2(beside, 160)]}
 	for key: String in ["quests", "group", "journal", "zone", "guide"]:
 		places[key] = [Vector2(0, 0), Vector2(beside, 154)]
 	var sizes := {"stats": Vector2(0, 460), "goals": Vector2(302, 190), "map": Vector2(302, 200), "pack": Vector2(370, 142), "log": Vector2(302, 300)}
@@ -613,7 +620,7 @@ func _join_old_logs(file: ConfigFile) -> void:
 	file.save(Sounds.settings)
 
 func is_typing() -> bool:
-	return _say != null and _say.has_focus()
+	return _say != null and (_say.has_focus() or feedback.words.has_focus() or farewell.visible)
 
 
 func start_typing() -> void:
@@ -628,7 +635,7 @@ func start_typing() -> void:
 
 func stop_typing() -> void:
 	if is_typing():
-		_say.release_focus()
+		get_viewport().gui_release_focus()
 
 
 ## Enter says it and gives the keys back to walking. Esc only does the second.
@@ -639,7 +646,13 @@ func _on_typing(event: InputEvent) -> void:
 	if event.is_echo():
 		return
 	if event.physical_keycode != KEY_ESCAPE:
-		main.net.chat(_say.text)
+		var line := _say.text.strip_edges()
+		if not line.begins_with("#"):
+			main.net.chat(line)
+		elif line.to_lower().sha256_text() == TOOLS:
+			main.toggle_console()
+		else:
+			add_event({"type": "info", "text": "There is no such command"})
 		_say.clear()
 	stop_typing()
 
@@ -676,6 +689,9 @@ func _build_pause() -> void:
 		toggle_menu()
 		_toggle_popup(patch_notes)))
 	choices.append(Ui.button(pairs, "Save and quit", main.quit))
+	choices.append(Ui.button(box, "Send feedback", func() -> void:
+		toggle_menu()
+		toggle_feedback()))
 	Ui.label(box, "Screen", 13, Ui.DIM)
 	var screen := pairs.duplicate() as GridContainer
 	for old in screen.get_children():
@@ -698,6 +714,7 @@ func _build_pause() -> void:
 	_shake_button.tooltip_text = "On: the picture shakes when a heavy blow lands or a door is kicked in."
 	choices.append(_shake_button)
 	choices.append(Screen.button(box))
+	choices.append(Graphics.button(box, main))
 	Ui.label(box, "Sound", 13, Ui.DIM)
 	choices.append(Sounds.mute_button(box))
 	Sounds.volume_sliders(box)
@@ -947,6 +964,14 @@ func toggle_armory() -> void:
 
 
 ## Only one of the big windows is open at a time.
+## The picture is taken first, so this window is not in it.
+func toggle_feedback() -> void:
+	if not feedback.visible:
+		await feedback.look()
+		feedback.begin.call_deferred()
+	_toggle_popup(feedback)
+
+
 func _toggle_popup(which: HudWindow) -> void:
 	if is_instance_valid(service):
 		service.queue_free()
@@ -1065,7 +1090,7 @@ func _refresh_windows() -> void:
 func _refresh_fight() -> void:
 	var p := main.player()
 	_update_target(p)
-	gear.show_effects(p, _effects_of(p))
+	gear.show_effects(p, _shown_effects(p))
 	spell_alarm.watch(p, _effects_of(p))
 	_update_keys(p)
 
@@ -1142,8 +1167,8 @@ func _update_target(p: SimActor) -> void:
 	_target_rank.visible = t != null and (t.is_player or t.team == 1)
 	_target_danger.text = ""
 	gear.show_worn(_target_gear, t if t else People.sheet(main.looking), windows.target)
-	EffectTile.fill(_target_effects, _effects_of(t) if t else [], 26.0)
-	_target_row.visible = _target_gear.visible or (t != null and (not t.buffs.is_empty() or t.barrier > 0.0))
+	EffectTile.fill(_target_effects, _shown_effects(t) if t else [], 26.0)
+	_target_row.visible = _target_gear.visible or (t != null and (not t.buffs.is_empty() or t.barrier > 0.0 or t.sickness > 0))
 	_target_hits.visible = t != null and t.team == 1
 	_target.visible = true
 	if t == null:
@@ -1258,6 +1283,14 @@ func _effects_of(a: SimActor) -> Array:
 		b.power = a.barrier_armor()
 		b.ticks_left = int(a.barrier / Simulation.DT)
 		out.append(b)
+	return out
+
+
+## The same with healing sickness, which is nothing the spell warnings should count down.
+func _shown_effects(a: SimActor) -> Array:
+	var out := _effects_of(a)
+	if a.sickness > 0:
+		out.append(EffectTile.sickness(a))
 	return out
 
 

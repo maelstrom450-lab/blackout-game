@@ -70,7 +70,7 @@ static func equip(sim: Simulation, a: SimActor, item_id: int, slot := "") -> voi
 		off.append("main")
 	var removed: Array[Item] = []
 	for s in off:
-		if a.worn.has(s) and not _shared(a, s):
+		if a.worn.has(s):
 			removed.append(a.worn[s])
 	if room(a) + 1 < removed.size():
 		sim._reject(a, "Your pack is full")
@@ -79,8 +79,6 @@ static func equip(sim: Simulation, a: SimActor, item_id: int, slot := "") -> voi
 	for s in off:
 		if a.worn.has(s):
 			a.worn[s].on = false
-			if _shared(a, s):
-				a.spare[s] = a.worn[s]
 			a.worn.erase(s)
 	for i in removed.size():
 		a.pack.insert(mini(index + i, a.pack.size()), removed[i])
@@ -92,13 +90,6 @@ static func equip(sim: Simulation, a: SimActor, item_id: int, slot := "") -> voi
 static func unequip(sim: Simulation, a: SimActor, slot: String) -> void:
 	if not a.worn.has(slot):
 		return
-	if _shared(a, slot):
-		a.worn[slot].on = false
-		a.spare[slot] = a.worn[slot]
-		a.worn.erase(slot)
-		a.touch()
-		sim._emit("info", {"text": "%s stays in set 1" % a.spare[slot].title()})
-		return
 	if room(a) < 1:
 		sim._reject(a, "Your pack is full")
 		return
@@ -108,30 +99,21 @@ static func unequip(sim: Simulation, a: SimActor, slot: String) -> void:
 	a.touch()
 
 
-## In the second set, a piece the first set wears too. Whatever replaces it is for the second set only.
-static func _shared(a: SimActor, slot: String) -> bool:
-	return a.second and not a.spare.has(slot)
-
-
-## Changes every piece the other set has something else for. The rest stays on, so nobody ends up without armor.
+## Two outfits that share nothing, so a set nobody has filled yet is empty. Only the implant stays where it is: it is in your body.
 static func swap_set(sim: Simulation, a: SimActor) -> void:
-	var other := a.spare
-	a.spare = {}
-	for slot: String in other:
-		if a.worn.has(slot):
-			a.spare[slot] = a.worn[slot]
-		a.worn[slot] = other[slot]
-	if a.worn.has("off") and a.worn.has("main") and a.main_item().def().has("two_handed"):
-		a.spare.off = a.worn.off
-		a.worn.erase("off")
-	for item: Item in a.spare.values():
+	var off := a.worn
+	a.worn = a.spare
+	a.spare = off
+	if off.has("implant") and not a.worn.has("implant"):
+		a.worn.implant = off.implant
+		off.erase("implant")
+	for item: Item in off.values():
 		item.on = false
 	a.second = not a.second
 	a.touch()
-	var text := "Set %d on: %s" % [2 if a.second else 1, a.weapon_name()]
-	if other.is_empty():
-		text = "Set %d on, the same as the other so far. In set 2, whatever you put on is for that set only" % [2 if a.second else 1]
-	sim._emit("info", {"sound": "loot", "text": text})
+	var which := 2 if a.second else 1
+	var bare := a.worn.keys().all(func(s: String) -> bool: return s == "implant")
+	sim._emit("info", {"sound": "loot", "text": "Set %d is empty. Put on what it should wear" % which if bare else "Set %d on: %s" % [which, a.weapon_name()]})
 
 
 ## Uses one supply by id, or the best kind for a pool when only the kind is given.

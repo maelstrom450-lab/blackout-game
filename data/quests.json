@@ -256,49 +256,49 @@
       "giver": "orrin", "name": "One good cut", "rank": 10, "only": ["bruiser", "operator"],
       "text": "You swing plenty. Now learn where to swing. Beat fifteen enemies in the Undercity Blocks, and I'll teach you Precision, for more critical hits.",
       "goal": {"kind": "kill", "map": "undercity", "count": 15},
-      "reward": {"xp_share": 0.2, "credits": 600, "skill": "precision"}
+      "reward": {"xp": 200000, "credits": 600, "skill": "precision"}
     },
     "longest_jump": {
       "giver": "orrin", "name": "The longest jump", "rank": 14, "only": ["operator"], "paths": ["blademaster"],
       "text": "All that steel, and you still walk up to people. I can teach you Breach: one leap, and you land in the middle of them. The reactor's crew wear jump springs in their boots. Bring me five pairs, and leave the crew where you found them.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Jump spring", "chance": 0.5},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "breach"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "breach"}
     },
     "open_line": {
       "giver": "teodor", "name": "Open line", "rank": 14, "only": ["breaker"], "paths": ["stormcaller"],
       "text": "You throw lightning at people one at a time. How tiring. There is a way to let it out and leave it out: Arc Field. The reactor's crew carry arc coils that show how it is done. Bring me five. Do not lick them.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Arc coil", "chance": 0.5},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "arc_field"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "arc_field"}
     },
     "whole_choir": {
       "giver": "orrin", "name": "The whole choir", "rank": 14, "only": ["paragon"],
       "text": "You have a bit of everybody in you. Time all of them shouted at once. The reactor's crew call each other over the turbines with throat mikes. Bring me five, and I'll teach you Warcry.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Throat mike", "chance": 0.5},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "warcry"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "warcry"}
     },
     "first_through": {
       "giver": "orrin", "name": "First through the door", "rank": 13, "only": ["paragon"],
       "text": "Bruisers don't walk into a fight. They arrive. You can learn that too, if you stop thinking about the door. Go into the Undercity Blocks and be the first one through, fifteen times. Then I'll teach you Rush.",
       "goal": {"kind": "kill", "map": "undercity", "count": 15},
-      "reward": {"xp_share": 0.2, "credits": 900, "move": "rush"}
+      "reward": {"xp": 200000, "credits": 900, "move": "rush"}
     },
     "deep_cut": {
       "giver": "orrin", "name": "The deep cut", "rank": 13, "only": ["paragon"],
       "text": "A clean hit is over when it lands. A mean one keeps going. Practice on twenty in the Undercity Blocks, and come back with your blade dirty. Then I'll teach you Rend.",
       "goal": {"kind": "kill", "map": "undercity", "count": 20},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "rend"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "rend"}
     },
     "short_fuse": {
       "giver": "teodor", "name": "Short fuse", "rank": 13, "only": ["paragon"],
       "text": "Your nerves are slower than your hands. I can fix that, and it only tingles for a week. The reactor's crew run on pacer chips. Bring me five, and you'll learn Quicken.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Pacer chip", "chance": 0.5},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "quicken"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "quicken"}
     },
     "second_knock": {
       "giver": "orrin", "name": "The second knock", "rank": 14, "only": ["paragon"],
       "text": "Hit something hard enough and it gets hit again, a moment after you have let go. Most people never notice. Beat twenty in the Reactor Ring, and pay attention. After that I can teach you Aftershock.",
       "goal": {"kind": "kill", "map": "reactor", "count": 20},
-      "reward": {"xp_share": 0.2, "credits": 900, "skill": "aftershock"}
+      "reward": {"xp": 200000, "credits": 900, "skill": "aftershock"}
     },
     "gatekeeper": {
       "giver": "q", "name": "The Gatekeeper", "rank": 13, "unpromoted": true, "after_wing": "wing_review",
@@ -335,11 +335,11 @@
     "archive_clear": {
       "giver": "q",
       "name": "Quiet, please",
-      "text": "The guards in the archive attack anyone who comes in to read. Beat twelve of them.",
+      "text": "The guards in the archive attack anyone who comes in to read. Beat twenty-one of them.",
       "rank": 6,
       "after": "foundry_boss",
-      "goal": {"kind": "kill", "map": "archive", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 420}
+      "goal": {"kind": "kill", "map": "archive", "count": 21},
+      "reward": {"xp_share": 0.12, "credits": 420}
       },
     "archive_find": {
       "giver": "m",
@@ -361,11 +361,11 @@
     "undercity_clear": {
       "giver": "q",
       "name": "Street sweeping",
-      "text": "Families used to live in the Undercity Blocks. Beat twelve of whoever moved in, so they can come back.",
+      "text": "Families used to live in the Undercity Blocks. Beat twenty-two of whoever moved in, so they can come back.",
       "rank": 9,
       "after": "archive_boss",
-      "goal": {"kind": "kill", "map": "undercity", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 600}
+      "goal": {"kind": "kill", "map": "undercity", "count": 22},
+      "reward": {"xp_share": 0.12, "credits": 600}
       },
     "undercity_find": {
       "giver": "m",
@@ -387,11 +387,11 @@
     "reactor_clear": {
       "giver": "q",
       "name": "Shift change",
-      "text": "Somebody is running the reactor again, and they aren't doing it for us. Beat twelve of them.",
+      "text": "Somebody is running the reactor again, and they aren't doing it for us. Beat nineteen of them.",
       "rank": 12,
       "after": "undercity_boss",
-      "goal": {"kind": "kill", "map": "reactor", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 780}
+      "goal": {"kind": "kill", "map": "reactor", "count": 19},
+      "reward": {"xp_share": 0.12, "credits": 780}
       },
     "reactor_find": {
       "giver": "m",
@@ -413,11 +413,11 @@
     "docks_clear": {
       "giver": "q",
       "name": "No more cargo",
-      "text": "Nothing should be leaving on the lift at the Skyhook Docks, but somebody is loading it. Beat twelve of them.",
+      "text": "Nothing should be leaving on the lift at the Skyhook Docks, but somebody is loading it. Beat thirty-one of them.",
       "rank": 15,
       "after": "reactor_boss",
-      "goal": {"kind": "kill", "map": "docks", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 960}
+      "goal": {"kind": "kill", "map": "docks", "count": 31},
+      "reward": {"xp_share": 0.12, "credits": 960}
       },
     "docks_find": {
       "giver": "m",
@@ -439,11 +439,11 @@
     "vault_clear": {
       "giver": "q",
       "name": "Open doors",
-      "text": "The Quiet Vault was sealed from the inside, so somebody is still in there. Beat twelve of whoever it is.",
+      "text": "The Quiet Vault was sealed from the inside, so somebody is still in there. Beat twenty-one of whoever it is.",
       "rank": 18,
       "after": "docks_boss",
-      "goal": {"kind": "kill", "map": "vault", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 1140}
+      "goal": {"kind": "kill", "map": "vault", "count": 21},
+      "reward": {"xp_share": 0.12, "credits": 1140}
       },
     "vault_find": {
       "giver": "m",
@@ -465,11 +465,11 @@
     "spire_clear": {
       "giver": "q",
       "name": "Static",
-      "text": "There is a signal coming from the Spire, and the people there do what it says. Beat twelve of them.",
+      "text": "There is a signal coming from the Spire, and the people there do what it says. Beat twenty-six of them.",
       "rank": 21,
       "after": "vault_boss",
-      "goal": {"kind": "kill", "map": "spire", "count": 12},
-      "reward": {"xp_share": 0.2, "credits": 1320}
+      "goal": {"kind": "kill", "map": "spire", "count": 26},
+      "reward": {"xp_share": 0.12, "credits": 1320}
       },
     "spire_find": {
       "giver": "m",

@@ -3,7 +3,8 @@ extends RefCounted
 ## Learned moves that need more than a plain buff or strike.
 
 
-## A weapon hit that lowers armor value for a while, so it helps everyone who fights the target.
+## A weapon hit that lowers armor value for a while, so it helps everyone who fights the target. As in the original, Resistance
+## decides whether the armor cracks, even if the blow itself is parried.
 static func sunder(sim: Simulation, a: SimActor, t: SimActor) -> void:
 	var reason := "Sunder needs an enemy target" if t.team == a.team else sim.blocked_reason(a, t, a.reach())
 	if reason != "":
@@ -12,9 +13,8 @@ static func sunder(sim: Simulation, a: SimActor, t: SimActor) -> void:
 	if not sim._pay_move(a, "sunder"):
 		return
 	sim._emit("swing", {"actor": a.id, "arc": 60.0, "radius": a.reach(), "finisher": true, "move": "sunder"})
-	var before := t.hp
 	sim._weapon_attack(a, t, a.skill_total("sunder"), GameData.routines.sunder.damage, "Sunder")
-	if t.alive and t.hp < before:
+	if t.alive:
 		sim._weaken(a, t, "sunder")
 
 

@@ -63,7 +63,13 @@ func build(pack: VBoxContainer, worn: VBoxContainer) -> void:
 	beside.add_child(side)
 	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(effects)
-	_swap = Ui.button(side, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
+	var both := Ui.row(side, 2)  # one row, or the effects above run out of room
+	_swap = Ui.button(both, "Swap set", func() -> void: main.command(SimCommand.Type.SWAP_SET))
+	_swap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var again := Ui.button(both, "Rebuff", func() -> void: main.command(SimCommand.Type.REFRESH_BUFFS))
+	again.tooltip_text = "Cast all your buffs again, one after another"
+	for b: Button in [_swap, again]:
+		b.add_theme_font_size_override("font_size", 11)
 	_swap.clip_text = true  # a 2 is wider than a 1, and the window would grow with it
 
 
@@ -101,12 +107,12 @@ func _slot(parent: Control, slot: String) -> ItemSlot:
 ## The pieces the other set wears instead of what you have on.
 func _other_set(p: SimActor) -> String:
 	if p.spare.is_empty():
-		return "Both sets are the same so far. Swap to set 2 and put on what it should wear:\nthose pieces are for set 2 only, and what they replace stays in set 1."
+		return "It is empty. The two sets share nothing: swap, then put on what it should wear.\nOnly your implant stays in for both."
 	var lines: Array[String] = ["It wears:"]
 	for slot: String in BODY:
 		if slot != "" and p.spare.has(slot):
 			lines.append("%s: %s" % [GameData.gear.slot_names[slot], (p.spare[slot] as Item).title()])
-	lines.append("Everything else stays on in both sets.")
+	lines.append("Only your implant stays in for both.")
 	return "\n".join(lines)
 
 
@@ -179,7 +185,7 @@ func refresh() -> void:
 		pack_slots[i].show_item(item, item != null and p.cannot_use(item) == "", item != null and Compare.is_better(p, item))
 	for slot: String in worn_slots:
 		(worn_slots[slot] as ItemSlot).show_item(p.worn.get(slot), true, false)
-	_swap.text = "Set %d  -  swap" % [2 if p.second else 1]
+	_swap.text = "Set %d" % [2 if p.second else 1]
 	_swap.tooltip_text = "Changes all your gear to set %d (X).\n%s" % [1 if p.second else 2, _other_set(p)]
 	_money.text = "%s credits%s    %d / %d" % [LogFormat.xp(p.credits * 10), "    %s Amps" % LogFormat.xp(p.amps * 10) if p.amps else "", p.pack.size(), pack_slots.size()]
 	if _hover:

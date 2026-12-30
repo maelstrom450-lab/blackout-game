@@ -17,6 +17,9 @@ var world: World
 var mirror: Mirror
 var peer: MultiplayerPeer
 var steam := SteamLink.new()
+var feedback := Feedback.new()
+var _open: Array[int] = []  # connections, also of those who are not in the game
+var _barred: Array[String] = []  # who was removed since the game was opened
 var roster: Array = []
 var text := ""  # what is going on, for the group window
 var lag := 0.0  # seconds from an order to seeing it
@@ -30,6 +33,7 @@ static var _version := ""
 
 func _ready() -> void:
 	steam.net = self
+	feedback.net = self
 	add_child(steam)
 
 
@@ -41,10 +45,15 @@ static func version() -> String:
 			var files := Array(DirAccess.get_files_at(folder))
 			files.sort()
 			for file: String in files:
-				if file.get_extension() == "json" and file != "controls.json":
+				if file.get_extension() == "json" and not file in ["controls.json", "seal.json"]:
 					all += FileAccess.get_file_as_string(folder.path_join(file)).replace("\r", "").md5_text()
 		_version = all.md5_text()
 	return _version
+
+
+## The number of this release, as in updates.json.
+static func number() -> String:
+	return str(Updater.read(FileAccess.get_file_as_string("res://updates.json")).get("version", ""))
 
 
 ## The few letters friends can compare to see whether they have the same game.
@@ -52,7 +61,7 @@ static func version_name() -> String:
 	var day := ""
 	if FileAccess.file_exists("res://data/build.json"):
 		day = str(GameData.read("build").day) + ", "
-	return "Version %s%s" % [day, version().left(6)]
+	return "Version %s (%s%s)" % [number(), day, version().left(6)]
 
 
 func is_joining() -> bool:
@@ -97,6 +106,9 @@ func _spread(who: int, called: String, words: String) -> void:
 func host(made: MultiplayerPeer = null) -> bool:
 	if mode != Mode.ALONE or is_joining():
 		return false
+	if alone_only(main.player()):
+		say(alone_only(main.player()))
+		return false
 	if made == null:
 		var plain := ENetMultiplayerPeer.new()
 		if plain.create_server(PORT, World.MOST_PLAYERS - 1) != OK:
@@ -123,6 +135,9 @@ func join(address: String) -> void:
 func join_with(made: MultiplayerPeer) -> void:
 	if mode != Mode.ALONE or is_joining():
 		return
+	if alone_only(main.player()):
+		say(alone_only(main.player()))
+		return
 	_use(made)
 	_joining = PATIENCE
 	_greeted = false
@@ -132,16 +147,21 @@ func join_with(made: MultiplayerPeer) -> void:
 func _use(made: MultiplayerPeer) -> void:
 	peer = made
 	peer.peer_disconnected.connect(_on_left)
+	peer.peer_connected.connect(_on_came)
+	_open.clear()
+	_barred.clear()
 
 
 ## Closes the connection. A guest carries on alone from where they are.
 func close(why := "") -> void:
 	if peer:
 		peer.peer_disconnected.disconnect(_on_left)
+		peer.peer_connected.disconnect(_on_came)
 		peer.close()
 		peer = null
 	steam.leave_lobby()
 	_joining = 0.0
+	feedback.forget_all()
 	_players.clear()
 	roster.clear()
 	if mode == Mode.GUEST:
@@ -181,7 +201,12 @@ func goodbye() -> void:
 		await get_tree().process_frame
 
 
+func _on_came(id: int) -> void:
+	_open.append(id)
+
+
 func _on_left(id: int) -> void:
+	_open.erase(id)
 	if mode == Mode.HOST:
 		if _players.has(id):
 			var who := world.actor(_players[id])
@@ -190,10 +215,35 @@ func _on_left(id: int) -> void:
 		_lost.call_deferred()
 
 
-func _gone(id: int, who: SimActor) -> void:
-	say("%s left the game" % who.display_name)
+func _gone(id: int, who: SimActor, why := "%s left the game") -> void:
+	say(why % who.display_name)
 	world.quit(_players[id])
+	feedback.forget(id)
 	_players.erase(id)
+
+
+## Takes someone out of your game, and they don't get back in until you open it anew. Their character is theirs and stays as it is.
+func remove(who: int) -> void:
+	var id: Variant = _players.find_key(who)
+	if mode != Mode.HOST or id == null:
+		return
+	if _whence(id):
+		_barred.append(_whence(id))
+	_send(id, ["out"])
+	_gone(id, world.actor(who), "%s was removed from the game")
+	# They hang up themselves once they have saved. Whoever does not is cut off.
+	var line := peer
+	await get_tree().create_timer(1.5).timeout
+	if peer == line and peer != null and id in _open:
+		peer.disconnect_peer(id)
+
+
+## The same person again, whatever number their new connection has.
+func _whence(id: int) -> String:
+	if peer is ENetMultiplayerPeer:
+		var line := (peer as ENetMultiplayerPeer).get_peer(id)
+		return line.get_remote_address() if line else ""
+	return str(peer.call("get_steam_id_for_peer_id", id)) if peer.has_method("get_steam_id_for_peer_id") else ""
 
 
 func _lost(why := "The host is gone. You carry on by yourself, with everything you have") -> void:
@@ -227,6 +277,8 @@ func poll(delta: float) -> void:
 		elif _joining <= 0.0 or state == MultiplayerPeer.CONNECTION_DISCONNECTED:
 			close("Couldn't reach your friend's game")
 			return
+	if mode != Mode.ALONE:
+		feedback.poll(delta, _players.keys() if mode == Mode.HOST else [1])
 	_next_ping -= delta
 	if mode == Mode.GUEST and _next_ping <= 0.0:
 		_next_ping = 1.0
@@ -249,7 +301,10 @@ func _send(to: int, m: Array) -> void:
 
 
 func _hear(from: int, m: Array) -> void:
-	if mode == Mode.HOST:
+	if str(m[0]).begins_with("fb_"):
+		if _players.has(from) or (mode == Mode.GUEST and from == 1):
+			feedback.hear(from, m)
+	elif mode == Mode.HOST:
 		_hear_guest(from, m)
 	elif from == 1:
 		_hear_host(m)
@@ -260,14 +315,18 @@ func _hear_guest(from: int, m: Array) -> void:
 		var why := ""
 		if not m[1] is String or m[1] != version():
 			why = "Your friend has a different version of the game. You both need the same one"
+		elif _whence(from) in _barred:
+			why = "The host has removed you from that game"
 		elif world.at.size() >= World.MOST_PLAYERS:
 			why = "That game is full"
 		elif not _fits(m[2]):
 			why = "Your character couldn't be read"
+		var hero: SimActor = SaveGame.unpack_actor(m[2]) if why == "" else null
+		if hero:
+			why = alone_only(hero)
 		if why:
 			_send(from, ["no", why])
 			return
-		var hero := SaveGame.unpack_actor(m[2])
 		_players[from] = world.join(hero)
 		_send(from, ["welcome", hero.id])
 		say("%s joins you" % hero.display_name)
@@ -297,6 +356,14 @@ func _hear_guest(from: int, m: Array) -> void:
 			_send(from, ["pong", m[1]])
 
 
+## Why this character may not play with others, or "".
+static func alone_only(a: SimActor) -> String:
+	if a.tested:
+		return "This character used the test console, so they only play alone"
+	var odd := Legit.odd(a)
+	return "This character doesn't add up (%s), so they only play alone. If that is wrong, tell us with F2" % odd if odd else ""
+
+
 ## Enough of a character to be read.
 static func _fits(d: Variant) -> bool:
 	return d is Dictionary and d.get("origin") is String and GameData.origins.has(d.origin) and d.get("name") is String and d.name.length() <= 24 \
@@ -310,6 +377,8 @@ func _hear_host(m: Array) -> void:
 			close.call_deferred(m[1])
 		"bye":
 			_lost.call_deferred("Your friend closed their game. Your character is saved, and you carry on by yourself")
+		"out":
+			_lost.call_deferred("The host has removed you from their game. Your character is saved, and you carry on by yourself")
 		"welcome":
 			mirror = Mirror.new()
 			mirror.player_id = m[1]

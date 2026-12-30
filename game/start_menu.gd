@@ -18,6 +18,7 @@ var _touched := false  # someone who has picked a face keeps it when they change
 var _rows: VBoxContainer
 var _updater := Updater.new()
 var _on_title := false
+var _draft := ""  # feedback begun and left
 var _filling: ProgressBar  # how far the download is
 const SHOWS := {"bruiser": "warcry", "operator": "overclock", "breaker": "barrier"}
 
@@ -90,6 +91,10 @@ func show_title() -> void:
 	var saves := SaveGame.list()
 	var page := _page(420)
 	_on_title = true
+	var test := Ui.label(page, "TEST VERSION " + Net.number(), 20, GOLD)
+	test.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var means := Ui.label(page, "Expect bugs, and things that still change. Tell us what you think!", 13, Ui.DIM)
+	means.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if _updater.state == Updater.State.FOUND:
 		var update := _big(page, "Update the game", show_update)
 		update.add_theme_color_override("font_color", GOLD)
@@ -110,15 +115,16 @@ func show_title() -> void:
 	var sound := Sounds.mute_button(page)
 	sound.custom_minimum_size.y = 46
 	sound.add_theme_font_size_override("font_size", 18)
-	var screen := Screen.button(page)
-	screen.custom_minimum_size.y = 46
-	screen.add_theme_font_size_override("font_size", 18)
+	for b: Button in [Screen.button(page), Graphics.button(page, main)]:
+		b.custom_minimum_size.y = 46
+		b.add_theme_font_size_override("font_size", 18)
 	var extras := Ui.row(page, 10)
 	for entry: Array in [["Patch notes", show_patch_notes], ["Watch the opening", func() -> void: Opening.play(main)]]:
 		var b := _big(extras, entry[0], entry[1])
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if entry[0] == "Patch notes" and PatchNotes.has_new():
 			b.add_theme_color_override("font_color", GOLD)
+	_big(page, "Send feedback", show_feedback)
 	_big(page, "Quit", func() -> void: get_tree().quit())
 	var credit := Ui.label(page, "Combat rules and numbers from The Last Gate, built on the Mercenaries of Astonia engine by Daniel Brockhaus. Free to play, never for sale.", 13)
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -134,6 +140,42 @@ func show_patch_notes() -> void:
 	Ui.label(page, "Patch notes", 28, GOLD)
 	PatchNotes.fill(PatchNotes.scroller(page, 460))
 	_big(page, "Back", show_title)
+
+
+## The same note as in the game, without a picture: there is nothing to see yet.
+func show_feedback() -> void:
+	var page := _page(560)
+	Ui.label(page, "Feedback", 28, GOLD)
+	var words := TextEdit.new()
+	words.text = _draft
+	words.placeholder_text = "What is wrong, or what would you like?"
+	words.custom_minimum_size.y = 180
+	words.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	words.add_theme_font_size_override("font_size", 15)
+	page.add_child(words)
+	var state := _wrapped(page, "It goes to the makers of the game over the internet, with the version and your last character's name. To add a picture, send it while you play: F2, or Esc and Send feedback.", 14, Ui.DIM)
+	var foot := Ui.row(page, 10)
+	_big(foot, "Back", show_title)
+	var send := _big(foot, "Send", func() -> void:
+		var saves := SaveGame.list()
+		var who: String = saves[0].data.actor.name if saves else "Someone"
+		if not Feedback.write({"id": Feedback.new_id(), "name": who.left(24), "words": words.text.strip_edges(), "facts": "%s, %s\nFrom the title screen" % [Net.version_name(), Time.get_datetime_string_from_system(false, true)], "picture": PackedByteArray()}):
+			state.text = "It couldn't be saved. Is the disk full?"
+			return
+		_draft = ""
+		main.mailbox.look_again()
+		var thanks := _page(420)
+		Ui.label(thanks, "Thank you!", 28, GOLD)
+		_big(thanks, "Back", show_title))
+	send.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var check := func() -> void:
+		_draft = words.text
+		var over := words.text.length() - Feedback.LONGEST
+		send.disabled = over > 0 or words.text.strip_edges() == ""
+		send.text = "Send" if over <= 0 else "%d letters too many" % over
+	words.text_changed.connect(check)
+	check.call()
+	words.grab_focus()
 
 
 ## What the newer version brings, and the download itself.

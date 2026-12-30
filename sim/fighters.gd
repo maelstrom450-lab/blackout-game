@@ -57,7 +57,7 @@ static func act(sim: Simulation, e: SimActor, t: SimActor) -> bool:
 		return true
 	if def.has("charge") and def.charge.has("room") and _make_room(sim, e, t, def.charge):
 		return true
-	if def.has("charge") and not e.cooldowns.has("charge") and sim.arena.sees(e.pos, t.pos) and e.pos.distance_to(t.pos) >= float(def.charge.nearest) and e.pos.distance_to(t.pos) <= float(def.charge.far):
+	if def.has("charge") and not e.cooldowns.has("charge") and sim.arena.sees(e.pos, t.pos) and (e.habit == "shove" or e.pos.distance_to(t.pos) >= float(def.charge.nearest)) and e.pos.distance_to(t.pos) <= float(def.charge.far):
 		e.habit = ""
 		e.cast_routine = "charge"
 		e.cast_left = GameData.ticks(def.charge.wind_up)
@@ -70,7 +70,7 @@ static func act(sim: Simulation, e: SimActor, t: SimActor) -> bool:
 
 # --- The charge -------------------------------------------------------------------
 
-## With someone right in front of it, it backs off to get a run-up. Stay on it and it gives up for a while.
+## With someone right in front of it, it backs off to get a run-up. Whoever stays on it is shoved away, and the run comes anyway.
 static func _make_room(sim: Simulation, e: SimActor, t: SimActor, def: Dictionary) -> bool:
 	if e.cooldowns.has("charge") or e.pos.distance_to(t.pos) >= float(def.room) or not sim.arena.sees(e.pos, t.pos):
 		e.cooldowns.erase("backing")
@@ -80,7 +80,8 @@ static func _make_room(sim: Simulation, e: SimActor, t: SimActor, def: Dictionar
 		if e.habit == "back" or not sim.arena.walkable(e.pos, away, true):
 			e.habit = ""
 			if e.pos.distance_to(t.pos) < float(def.nearest):
-				e.cooldowns.charge = GameData.ticks(def.gives_up)
+				_shove(sim, e, t, float(def.shoves))
+				e.habit = "shove"  # it takes the run even if a wall kept you close
 			return false
 		e.habit = "back"
 		e.cooldowns.backing = GameData.ticks(def.backs_for)
@@ -91,6 +92,15 @@ static func _make_room(sim: Simulation, e: SimActor, t: SimActor, def: Dictionar
 	else:
 		e.cooldowns.erase("backing")
 	return true
+
+
+static func _shove(sim: Simulation, e: SimActor, t: SimActor, far: float) -> void:
+	var way := (t.pos - e.pos).normalized() if t.pos != e.pos else e.facing
+	e.facing = way
+	t.path.clear()
+	for part in 8:  # in small steps, so nobody is pushed through a corner
+		t.pos = sim.arena.resolve(t.pos + way * far / 8.0, GameData.num("actor_radius"), t.team == 1)
+	sim._emit("habit", {"actor": e.id, "habit": "shove", "text": "%s shoves %s back and lines up a run. Step aside" % [e.display_name, t.display_name]})
 
 
 ## Straight ahead until something stops it. Step aside and see what is behind you.

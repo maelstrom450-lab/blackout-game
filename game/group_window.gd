@@ -61,6 +61,7 @@ func refresh() -> void:
 func _alone(net: Net, friends: Array[Dictionary]) -> void:
 	_note("Up to %d can play together, each with their own character. Everyone keeps their own XP, gear and quests, saved on their own computer." % World.MOST_PLAYERS)
 	if net.steam.online:
+		_note("Over Steam, only your Steam friends can join. Steam calls the game Spacewar.")
 		_wide("Open my game on Steam", net.steam.host)
 		for f in friends:
 			if f.lobby:
@@ -95,6 +96,15 @@ func _together(net: Net, friends: Array[Dictionary]) -> void:
 		who.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if r.id == me.id:
 			continue
+		if net.mode == Net.Mode.HOST:
+			var out := Ui.button(row, "Remove", func() -> void: pass)
+			out.tooltip_text = "Takes them out of your game. They can't come back until you open it again."
+			out.pressed.connect(func() -> void:
+				if out.text == "Remove":
+					out.text = "Sure?"
+					out.add_theme_color_override("font_color", Ui.BAD)
+				else:
+					net.remove(r.id))
 		if not together:
 			Ui.button(row, "Invite to group", func() -> void: net.group("invite", r.id))
 		else:

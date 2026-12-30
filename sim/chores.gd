@@ -25,7 +25,7 @@ static func _due(sim: Simulation) -> bool:
 
 
 static func begin(sim: Simulation) -> void:
-	sim.place.merge({"step": 0, "did": [], "absent": [], "fell": 0, "dressed": [], "walls": []}, true)
+	sim.place.merge({"step": 0, "did": [], "absent": [], "fell": 0, "dressed": [], "walls": [], "turning": false}, true)
 	Errands.keep_away(sim, [boss_spawn(sim.arena)])
 	Tide.begin(sim)
 	if _due(sim):
@@ -41,6 +41,7 @@ static func is_done(sim: Simulation) -> bool:
 ## Long after the boss has fallen, the place is back as it was.
 static func step(sim: Simulation) -> void:
 	Tide.step(sim)
+	Turntable.step(sim)
 	for w: Dictionary in sim.place.walls.duplicate():
 		if sim.tick >= int(w.until):
 			drop_wall(sim, w)

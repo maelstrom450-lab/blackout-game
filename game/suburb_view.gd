@@ -19,6 +19,8 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 	for i in arena.land.pieces.size():
 		if arena.land.pieces[i].kind == "grass":
 			CoastView.slab(parent, arena.land.pieces[i], ["grass", Color("4c7a3e") if i % 2 else Color("477438"), 1.1, 0.0004 * i, 0.5], -0.5)
+		elif arena.land.pieces[i].kind == "dirt":  # forest floor and mud
+			CoastView.slab(parent, arena.land.pieces[i], ["grass", Color("5e4c34"), 1.0, 0.012 + 0.0008 * i, 0.3], -0.5)
 	var plan: Dictionary = GameData.plans[arena.map_id].land
 	var d := Detail.new()
 	var white := StandardMaterial3D.new()
@@ -30,6 +32,8 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 			_ribbon(parent, CaveView._path(arena, plan.roads[i]), part[0] * (1.25 if i == 0 else 1.0), part[1] + 0.0006 * i, mat)
 		for i in plan.ends.size():
 			_disc(parent, _at(arena, plan.ends[i]), float(plan.ends[i][2]) * Arena.CELL * 0.42 + part[0] - 2.6, part[1] + 0.004, mat)
+	for i in plan.paths.size():
+		_ribbon(parent, CaveView._path(arena, plan.paths[i]), 1.5, 0.045 + 0.002 * i, Surface.make("concrete", Color("7a6240"), 1.0, 0.2, 0.9))
 	for i in plan.roads.size():
 		for spot in CoastView._along(CaveView._path(arena, plan.roads[i]), 5.0, 3.0):
 			var side: Vector2 = (spot.way as Vector2).orthogonal() * 0.09
@@ -51,12 +55,16 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 				_office(parent, d, arena, s)
 			"pit":
 				_pit(parent, d, s)
+			"pipes", "mixer":
+				_site_thing(d, s)
 	for i in plan.plots.size():
 		_plot(parent, d, arena, plan.plots[i], i)
-	var sign_at := CoastView.drawn(arena, 95, 475)
+	var sign_at := CoastView.drawn(arena, 95, 452)
 	d.box(CoastView._v(sign_at, 1.5), Vector3(5.2, 1.7, 0.14), Color("f0ead8")).rod(CoastView._v(sign_at + Vector2(-2.2, 0), 0.6), 0.08, 1.2, Color("8a6a44")).rod(CoastView._v(sign_at + Vector2(2.2, 0), 0.6), 0.08, 1.2, Color("8a6a44"))
 	RoomBuilder._sign(parent, sign_at + Vector2(0, 0.3), "EVERYBODY LIVES HERE", Color("3a7a4a"), 1.55)
 	_tufts(parent, arena)
+	_wood(parent, d, arena, plan.trees)
+	RoomBuilder._sign(parent, CoastView.drawn(arena, 455, 176), "PRIVATE. NO GROWN-UPS", Color("d8c08a"), 2.4)
 	d.build(parent, true)
 
 
@@ -85,7 +93,7 @@ static func _disc(parent: Node3D, at: Vector2, reach: float, y: float, mat: Mate
 ## White fences where a lawn ends, with gaps where the money did.
 static func _rim(d: Detail, arena: Arena) -> void:
 	var n := 0
-	for r: Array in CaveView.rims(arena):
+	for r: Array in CaveView.rims(arena, ["rock", "dirt"]):  # nobody fences a wood or a building site
 		var way: Vector2 = ((r[1] as Vector2) - r[0]).normalized()
 		var out: Vector2 = (r[2] + r[3]).normalized()
 		var long: float = (r[0] as Vector2).distance_to(r[1])
@@ -109,6 +117,63 @@ static func _tufts(parent: Node3D, arena: Arena) -> void:
 		if arena.land.gap(at) < 1.5:
 			spots.append(Rect2(at - Vector2(0.5, 0.5), Vector2.ONE))
 	RoadView._grass(parent, spots, 5.0, Color("5c8a44"))
+
+
+## The wood between the two streets. Whatever would stand between you and the path stays low.
+static func _wood(parent: Node3D, d: Detail, arena: Arena, trees: Array) -> void:
+	for i in trees.size():
+		var at := _at(arena, trees[i])
+		var r := float(trees[i][2]) * Arena.CELL
+		if arena.land.on(at) or range(12).any(func(k: int) -> bool: return arena.land.on(at + Vector2.from_angle(TAU * k / 12.0) * (r * 0.75))):
+			continue
+		var green := Color("2f5a34").lerp(Color("4a6e34"), fposmod(i * 0.37, 1.0))
+		var hides := range(1, 6).any(func(k: int) -> bool: return arena.land.on(at - Vector2(k, k) * 1.2))
+		if hides:
+			for k in 3:
+				d.box(CoastView._v(at + Vector2.from_angle(i + k * 2.1) * r * 0.35, 0.2), Vector3(r * 0.9, 0.7 + 0.15 * k, r * 0.9), green.lightened(0.05 * k), i + k * 0.7)
+			continue
+		var high := 2.2 + fposmod(i * 0.71, 1.0) * 1.6
+		d.rod(CoastView._v(at, high * 0.35), 0.2, high * 0.8, Color("5a4430"))
+		for k in 4:
+			d.box(CoastView._v(at, high * 0.62 + k * 0.62), Vector3.ONE * (r * (1.5 - k * 0.32)) * Vector3(1, 0, 1) + Vector3(0, 0.66, 0), green.lightened(0.05 * k), i * 0.9 + k * 0.5)
+	var hut := CoastView.drawn(arena, 455, 182)  # the tree house that came down, with its ladder
+	d.box(CoastView._v(hut, 0.7), Vector3(3.2, 1.5, 2.2), Color("8a6440"), 0.3, 0.16).box(CoastView._v(hut, 1.6), Vector3(3.7, 0.16, 2.8), Color("5a3e2a"), 0.3, 0.16).box(CoastView._v(hut + Vector2(0.3, 1.2), 0.7), Vector3(0.8, 0.7, 0.1), Color("241a14"), 0.3, 0.16)
+
+
+static func _site_thing(d: Detail, s: Dictionary) -> void:
+	var c := (s.box as Rect2).get_center()
+	var turn := -deg_to_rad(float(s.turn))
+	var size := Vector2(s.size[0], s.size[1]) * Arena.CELL
+	if s.kind == "pipes":
+		for k in 3:
+			d.box(CoastView._v(c, 0.3 + (0.55 if k == 2 else 0.0)) + Vector3(0, 0, [-0.42, 0.42, 0.0][k]).rotated(Vector3.UP, turn), Vector3(size.x, 0.6, 0.6), Color("9aa0a0").darkened(0.06 * k), turn).box(CoastView._v(c, 0.3 + (0.55 if k == 2 else 0.0)) + Vector3(0, 0, [-0.42, 0.42, 0.0][k]).rotated(Vector3.UP, turn), Vector3(size.x + 0.05, 0.36, 0.36), Color("2a2c2c"), turn)
+		return
+	d.box(CoastView._v(c, 0.6), Vector3(size.x, 0.3, size.y * 0.7), Color("e0a03c"), turn).rod(CoastView._v(c, 1.35), 0.95, 1.2, Color("d8903c")).rod(CoastView._v(c, 2.0), 0.6, 0.3, Color("8a8c8c"))
+	for side: float in [-1.0, 1.0]:
+		d.box(CoastView._v(c, 0.4) + Vector3(0.9 * side, 0, 0.9).rotated(Vector3.UP, turn), Vector3(0.7, 0.7, 0.2), Color("1c1e20"), turn)
+
+
+## An excavator between two trucks, nose to tail across the street, with barriers in front.
+static func roadblock(node: Node3D, r: Rect2) -> void:
+	var d := Detail.new()
+	var c := r.get_center()
+	var yellow := Color("e0a03c")
+	for k in 3:
+		var at := Vector2(c.x, r.position.y + (k + 0.5) * r.size.y / 3.0)
+		var long := r.size.y / 3.0 - 0.5
+		var base := CoastView._v(at, 0.0)
+		for z: float in [-long * 0.32, long * 0.32]:
+			for x: float in [-1.15, 1.15]:
+				d.box(base + Vector3(x, 0.45, z), Vector3(0.4, 0.9, 1.0 if k != 1 else long * 0.62), Color("16181a"))
+		if k == 1:
+			d.box(base + Vector3(0, 1.2, 0), Vector3(2.4, 0.7, long * 0.6), yellow).box(base + Vector3(-0.5, 2.0, 0.4), Vector3(1.2, 1.0, 1.5), Color("2a3a44")).box(base + Vector3(-0.5, 2.55, 0.4), Vector3(1.3, 0.12, 1.6), yellow)
+			d.box(base + Vector3(0.6, 2.1, -1.4), Vector3(0.4, 0.4, 2.8), yellow.darkened(0.1), 0.0, 0.45).box(base + Vector3(0.6, 1.0, -2.7), Vector3(1.0, 0.9, 0.7), Color("5a5f62"))
+		else:
+			d.box(base + Vector3(0, 1.4, 0.7), Vector3(2.4, 1.3, long * 0.66), Color("a8a498") if k else yellow).box(base + Vector3(0, 2.1, 0.7), Vector3(2.0, 0.3, long * 0.6), Color("5e4c34"))
+			d.box(base + Vector3(0, 1.3, -long * 0.37), Vector3(2.3, 1.5, long * 0.24), Color("c8642c") if k else Color("d8d0c0")).box(base + Vector3(0, 1.7, -long * 0.37), Vector3(2.36, 0.5, long * 0.16), Color("22303a"))
+		for side: float in [-1.0, 1.0]:
+			d.box(base + Vector3(side * (r.size.x / 2.0 - 0.3), 0.7, 0), Vector3(0.1, 0.3, long * 0.7), Color("f0f0e8")).lit(base + Vector3(side * (r.size.x / 2.0 - 0.3), 1.0, 0), Vector3(0.2, 0.2, 0.2), Color("ffae3c"), 2.2)
+	d.build(node, true)
 
 
 # --- Buildings ---------------------------------------------------------------------------

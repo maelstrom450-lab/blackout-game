@@ -5,6 +5,7 @@ extends Control
 const BAD := Color("ff6a5a")
 const GOOD := Color("4fb0e0")
 const ENDING := Color("ffb15e")
+const SICK := "heal_sickness"  # no spell, but what Mends in a row cost you
 
 var _what := ""
 var _bad := false
@@ -26,9 +27,22 @@ func _init(on_board: bool) -> void:
 
 
 static func worst_first(effects: Array) -> Array:
-	var list := effects.filter(func(b: Buff) -> bool: return b.is_bad())
-	list.append_array(effects.filter(func(b: Buff) -> bool: return not b.is_bad()))
+	var list := effects.filter(func(b: Buff) -> bool: return _is_bad(b))
+	list.append_array(effects.filter(func(b: Buff) -> bool: return not _is_bad(b)))
 	return list
+
+
+static func _is_bad(b: Buff) -> bool:
+	return b.routine == SICK or b.is_bad()
+
+
+## Every Mend that heals at once makes the next one weaker for a while. As an effect like the others, its power is how many % less you get.
+static func sickness(a: SimActor) -> Buff:
+	var b := Buff.new()
+	b.routine = SICK
+	b.power = roundi(a.sickness * float(GameData.routines.mend.sickness_step) * 100)
+	b.ticks_left = a.sickness_ticks
+	return b
 
 
 ## Shows a list of effects, the bad ones first, reusing the tiles that are there.
@@ -56,12 +70,18 @@ func show_effect(b: Buff) -> void:
 		_longest = b.ticks_left
 	_share = b.ticks_left / float(maxi(1, _longest))
 	_what = b.routine
-	_bad = b.is_bad()
+	_bad = _is_bad(b)
 	_stacks = b.stacks
 	_time = time
 	_power = b.power
 	_soon = seconds < 60
 	var lines: Array[String] = ["%s%s" % [GameData.stat_name(b.routine), ": +%d armor value" % b.power if b.routine == "barrier" else ", power %d" % b.power if b.power else ""], "%s left" % time]
+	if b.routine == SICK:
+		var mend: Dictionary = GameData.routines.mend
+		var step := roundi(float(mend.sickness_step) * 100)
+		lines = ["Healing sickness: Mend heals %d%% less" % b.power, "%s left, then all of it is gone" % time,
+			"Every Mend that heals at once adds %d%%, up to %d%%, and starts the time again." % [step, step * int(mend.sickness_max)],
+			"Mend over time is weaker too, but adds nothing."]
 	for key: String in b.mods:
 		lines.append(LogFormat.mod_text(key, b.mods[key]))
 	if b.heal_per_second != 0.0:

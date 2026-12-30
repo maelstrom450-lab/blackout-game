@@ -117,9 +117,11 @@ func _grid(a: SimActor, stats: Array) -> void:
 	for n in stats.size():
 		var s: String = stats[n]
 		var theirs := a.stat_total(s)
-		var known := not GameData.skills.has(s) or p.knows(s)
-		var yours := p.stat_total(s) if known else 0
-		_cell(grid, ("    " if n % 2 else "") + GameData.stat_name(s), Color.WHITE, 126, false)
+		# Enemies have one skill for every weapon. It goes by the name of what they hold.
+		var called := "two_hand" if s == "blades" and a.origin == "" and a.worn.has("main") and a.main_item().def().has("two_handed") else s
+		var known := not GameData.skills.has(called) or p.knows(called)
+		var yours := p.stat_total(called) if known else 0
+		_cell(grid, ("    " if n % 2 else "") + GameData.stat_name(called), Color.WHITE, 126, false)
 		_cell(grid, str(a.stat_base(s)), Ui.DIM, 38)
 		_cell(grid, str(theirs), Color.WHITE, 40)
 		_cell(grid, "" if a == p else str(yours) if known else "-", Ui.GOOD if yours > theirs else Ui.BAD if yours < theirs else MINE, 40)

@@ -71,8 +71,15 @@ static func fill(list: VBoxContainer) -> void:
 	var lines := {}
 	for i in range(releases.size() - 1, -1, -1):
 		var own: Array[String] = []
+		var heading := ""
 		for line: String in (releases[i].notes as String).split("\n", false):
+			if is_heading(line):
+				heading = line  # only shown with something under it
+				continue
 			if not told.has(line):
+				if heading:
+					own.append(heading)
+					heading = ""
 				own.append(line)
 			told[line] = true
 		lines[i] = own
@@ -88,7 +95,7 @@ static func fill(list: VBoxContainer) -> void:
 			Ui.label(list, own_title, 16, Ui.GOLD if fresh else Color("8fc4e8"))
 		title = own_title
 		for line: String in lines[i]:
-			var l := Ui.label(list, line, 14, Color("d6dee5"))
+			var l := Ui.label(list, line, 15 if is_heading(line) else 14, Color("8fc4e8") if is_heading(line) else Color("d6dee5"))
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = WIDE
 	if not releases.is_empty() and releases[0].number > seen:
@@ -96,6 +103,11 @@ static func fill(list: VBoxContainer) -> void:
 		file.load(Sounds.settings)
 		file.set_value("view", "notes_seen", float(releases[0].number))
 		file.save(Sounds.settings)
+
+
+## New, Areas, Balance, Fixes: a line that is not a point in a list.
+static func is_heading(line: String) -> bool:
+	return not line.begins_with("•") and not line.begins_with(" ")
 
 
 ## "2026-12-27" as "December 27, 2026".

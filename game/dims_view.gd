@@ -293,6 +293,40 @@ static func _solid(d: Detail, s: Dictionary) -> void:
 			for side: float in [-1.0, 1.0]:  # bent steel where the middle was torn out
 				put.call(0.5 * side, 1.1, side * (size.y / 2.0 - 0.3), Vector3(0.14, 1.3, 0.14), Color("8a5a44"), 0.0, side * 0.3)
 				put.call(side * (size.x / 2.0 + 0.02), 0.4, 0, Vector3(0.04, 0.1, size.y - 0.6), look[7].darkened(0.3))
+		"partition":  # a screen of cloth in a frame, with somebody's notes still on it
+			put.call(0, 0.72, 0, Vector3(size.x, 1.36, size.y * 0.35), [Color("6a7c8c"), Color("8a7a68"), Color("6c8472")][n % 3])
+			put.call(0, 1.43, 0, Vector3(size.x + 0.08, 0.08, size.y * 0.5), Color("c4ccd0"))
+			for k in int(size.x / 2.6):
+				var x := (k + 0.5) * 2.6 - size.x / 2.0
+				put.call(x + 1.25, 0.7, 0, Vector3(0.1, 1.4, size.y * 0.42), Color("c4ccd0"))
+				for side: float in [-1.0, 1.0]:
+					put.call(x + 0.3 * side, 0.95 + 0.1 * ((k + n) % 3), side * size.y * 0.19, Vector3(0.34, 0.4, 0.03), [Color("f0e8c8"), Color("f0d060"), Color("e8a0a0")][(k + n) % 3])
+		"fallen":  # a pillar that came down and broke once
+			for k in 2:
+				var x := (k - 0.5) * size.x * 0.51
+				put.call(x, 0.62, 0.12 * (k * 2 - 1), Vector3(size.x * 0.48, 1.2, size.y * 0.7), Color("a8b4bc"), 0.05 * (k * 2 - 1))
+				put.call(x, 0.62, 0.12 * (k * 2 - 1), Vector3(size.x * 0.47, 0.8, size.y * 0.96), Color("94a2ac"), 0.05 * (k * 2 - 1))
+			for k in 6:
+				put.call(sin(n + k * 2.0) * 0.9, 0.16, cos(k * 2.3) * size.y * 0.4, Vector3(0.4, 0.3, 0.36), Color("8a969e"), k * 0.9)
+			put.call(size.x / 2.0, 0.62, 0.12, Vector3(0.3, 1.34, size.y), Color("c8d4d8"))
+		"planter":  # tipped over, and still growing
+			put.call(0, 0.35, 0, Vector3(size.x, 0.7, size.y), Color("5c6c78"))
+			put.call(0, 0.72, 0, Vector3(size.x - 0.3, 0.08, size.y - 0.3), Color("3a2c20"))
+			for k in 7:
+				put.call((k - 3) * size.x * 0.13, 1.0, 0.3 * sin(k * 2.0), Vector3(0.4, 0.7 + 0.2 * (k % 3), 0.4), Color("4f8a50").lightened(0.06 * (k % 3)), k)
+		"unit":  # cooling machines
+			put.call(0, 0.6, 0, Vector3(size.x, 1.2, size.y), Color("8a94a0"))
+			for k in 5:
+				put.call(0, 0.3 + k * 0.18, size.y / 2.0 + 0.02, Vector3(size.x - 0.4, 0.06, 0.05), Color("3a424c"))
+			put.call(0, 1.24, 0, Vector3(size.x * 0.5, 0.1, size.y * 0.6), Color("4a5460"))
+		"mast":  # antennas lying across the roof
+			for side: float in [-1.0, 1.0]:
+				put.call(0, 0.3, side * size.y * 0.4, Vector3(size.x, 0.12, 0.12), Color("c04a40"))
+				put.call(0, 1.1, side * size.y * 0.2, Vector3(size.x, 0.1, 0.1), Color("e8e0d8"))
+			for k in int(size.x / 1.3):
+				var x := (k + 0.5) * 1.3 - size.x / 2.0
+				put.call(x, 0.7, 0, Vector3(0.08, 0.9, size.y * 0.8), Color("c04a40") if k % 4 < 2 else Color("e8e0d8"), 0.5 if k % 2 else -0.5)
+			glow.call(size.x / 2.0, 0.9, 0, Vector3(0.3, 0.3, 0.3), Color("ff4a4a"), 2.2)
 		"pillar":
 			d.rod(CoastView._v(c, 1.0), r * 0.82, 2.0, Color("b0bcc4")).rod(CoastView._v(c, 0.14), r, 0.28, Color("7c8a94")).rod(CoastView._v(c, 2.04), r * 0.95, 0.12, Color("d8e4e8"))
 			for i in 8:

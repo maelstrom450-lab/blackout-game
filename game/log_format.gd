@@ -217,20 +217,6 @@ static func mod_text(key: String, amount: int) -> String:
 	return "-%d speed" % amount if key == "slowed" else "%+d %s" % [amount, mod_name(key)]
 
 
-## The same in a few letters, for the effects window.
-static func mod_short(key: String, amount: int) -> String:
-	match key:
-		"haste":
-			return "+%d speed" % amount
-		"slowed":
-			return "-%d speed" % amount
-		"guard":
-			return "-%d%% hurt" % amount
-		"aftershock_power", "arc_power":
-			return ""
-	return "%+d %s" % [amount, {"attributes": "all", "armor_value": "armor", "weapon_value": "weapon", "light_radius": "m"}.get(key, mod_name(key))]
-
-
 static func mod_name(key: String) -> String:
 	return {"attributes": "to all attributes", "armor_value": "armor value", "weapon_value": "weapon value", "to_hit": "to hit", "to_parry": "parry",
 		"light_radius": "m of light"}.get(key, GameData.bonus_name(key))

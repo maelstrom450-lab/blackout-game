@@ -87,6 +87,7 @@ func add(text: String, detail: String, color: Color, kind: String) -> void:
 	var entry := VBoxContainer.new()
 	entry.add_theme_constant_override("separation", 0)
 	entry.set_meta("kind", kind)
+	entry.set_meta("text", text if detail == "" else "%s   [%s]" % [text, detail.replace("\n", "; ")])
 	entry.visible = shows(kind)
 	list.add_child(entry)
 	var b := Ui.button(entry, text, func() -> void: pass)
@@ -110,6 +111,11 @@ func add(text: String, detail: String, color: Color, kind: String) -> void:
 		var old: Node = same[0]
 		list.remove_child(old)
 		old.queue_free()
+
+
+## The newest lines with their numbers, for a feedback note. What people said is theirs.
+func last(count: int) -> Array:
+	return list.get_children().filter(func(c: Node) -> bool: return c.get_meta("kind") != "Talk").slice(-count).map(func(c: Node) -> String: return c.get_meta("text"))
 
 
 func to_end() -> void:
