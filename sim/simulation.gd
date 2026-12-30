@@ -177,6 +177,9 @@ func travel_blocked(a: SimActor, map: String) -> String:
 			return "Locked. Needs %s" % GameData.stat_name(way.needs)
 		return "" if map == GameData.home_map else map_locked(a, map)
 	var guide := arena.near(arena.npcs, a.pos)
+	if not guide.is_empty() and guide.role == "beam":
+		var why := Beam.blocked(a, arena.map_id, map)
+		return why if why else map_locked(a, map)
 	var floor_there := int(GameData.maps[map].get("lift", 0))
 	if not guide.is_empty() and guide.role == "lift" and floor_there and map != arena.map_id:
 		return map_locked(a, map)
@@ -468,7 +471,10 @@ func _apply(c: SimCommand) -> void:
 			if refusal != "":
 				_reject(a, refusal)
 			else:
-				_go(a, c.key)
+				var guide := arena.near(arena.npcs, a.pos)
+				_go(a, c.key, guide.get("role", "") == "beam" and Beam.maps().has(c.key))
+		SimCommand.Type.BEAM:
+			Beam.switch_on(self, a)
 		SimCommand.Type.DEBUG_ITEM:
 			if GameData.gear.families.has(c.key) and Gear.room(a) > 0:
 				var item := Item.make(c.key, c.rank)
@@ -1769,7 +1775,7 @@ func _notices(e: SimActor, p: SimActor) -> bool:
 	reach *= float(p.pace_now().notice)
 	if e.facing.dot(to.normalized()) < 0.0:
 		reach *= GameData.num("notice_rear_share")
-	return to.length() <= reach and not arena.is_safe(p.pos) and arena.sees(e.pos, p.pos)
+	return to.length() <= reach and not arena.is_safe(p.pos) and arena.sees(e.pos, p.pos) and not (Errands.kind(self) == "surge" and Surge.is_away(self, e, p))
 
 
 func _think(e: SimActor) -> void:
@@ -1817,14 +1823,13 @@ func _patrol_stop(e: SimActor) -> Vector2:
 
 
 ## Whoever you pull stays on you, however far you run, until it hasn't seen you for 30 seconds, as in the original. It gives up
-## much sooner where it can't follow. Only the guards of a pent stay near their node.
+## much sooner where it can't follow. The guards of the Dims never follow anyone into the hall of another rank.
 func _lets_go(e: SimActor, t: SimActor) -> bool:
-	var guards := Errands.kind(self) == "surge"
-	if guards and e.pos.distance_to(e.home) > GameData.num("pent_leash"):
+	if Errands.kind(self) == "surge" and Surge.is_away(self, e, t):
 		return true
 	if e.lost_ticks <= GameData.ticks(GameData.num("lose_reach_time")):
 		return false
-	return guards or e.lost_ticks > GameData.ticks(GameData.num("lose_sight_time")) or e.path.is_empty() or e.path[-1].distance_to(t.pos) > 3.0
+	return e.lost_ticks > GameData.ticks(GameData.num("lose_sight_time")) or e.path.is_empty() or e.path[-1].distance_to(t.pos) > 3.0
 
 
 func _chase(e: SimActor) -> void:
@@ -1842,7 +1847,7 @@ func _chase(e: SimActor) -> void:
 			e.habit = ""
 		e.mind = SimActor.Mind.RETURN
 		e.ignore_ticks = GameData.ticks(GameData.num("return_ignore_time"))
-		e.path = arena.find_path(e.pos, e.home)
+		e.path = arena.find_path(e.pos, Surge.stroll(self, e, t.pos) if t and Errands.kind(self) == "surge" else e.home)
 		_emit("give_up", {"actor": e.id, "name": e.display_name})
 		return
 	var held := e.attacking  # it already has one of the places around you
@@ -1989,6 +1994,8 @@ func _crowding(e: SimActor, t: SimActor) -> float:
 func _follow_path(e: SimActor) -> void:
 	while e.path and e.pos.distance_to(e.path[0]) < 0.25:
 		e.path.pop_front()
+	if e.mind != SimActor.Mind.CHASE and e.path.size() > 1 and e.pos.distance_to(e.path[0]) < 1.5 and arena.walkable(e.pos, e.path[1], true):
+		e.path.pop_front()  # a group on one path would push each other off this very point forever
 	e.move_dir = (e.path[0] - e.pos).normalized() if e.path else Vector2.ZERO
 
 

@@ -687,7 +687,7 @@ func nearby() -> Dictionary:
 			return {"kind": "loot", "text": "Take loot"}
 	var npc := sim.arena.near(sim.arena.npcs, p.pos)
 	if not npc.is_empty():
-		return {"kind": "npc", "npc": npc, "text": ({"transit": "Read the ", "loom": "Use ", "lift": "Take the ", "amps": "Open ", "light": "Read the "}.get(npc.role, "Talk to ") as String) + str(npc.name)}
+		return {"kind": "npc", "npc": npc, "text": ({"transit": "Read the ", "beam": "Use the ", "loom": "Use ", "lift": "Take the ", "amps": "Open ", "light": "Read the "}.get(npc.role, "Talk to ") as String) + str(npc.name)}
 	var job := Errands.near(sim, p)
 	if not job.is_empty():
 		return {"kind": "errand", "text": job.text}
@@ -718,7 +718,7 @@ func nearby() -> Dictionary:
 		if Threat.advice(to) != "":
 			out.text += "\n" + Threat.place_words(p.rank(), to)
 			if Threat.gate(to):
-				out.text += "\n" + Threat.gate_words(to, p.skill_total("resistance"))
+				out.text += "\n" + Threat.gate_words(to)
 			out.color = Threat.COLORS[Threat.of_place(p.rank(), to)]
 		return out
 	var closed := sim.arena.near(sim.arena.shut, p.pos)

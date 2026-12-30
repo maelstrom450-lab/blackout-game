@@ -13,7 +13,7 @@
   "places": {
     "crypt": {"rank": 3, "at": [6, 4], "to": [0, -1]},
     "foundry": {"rank": 4, "at": [15, 32], "to": [0, 1]},
-    "dimblocks": {"rank": 5, "at": [76, 58], "to": [1, 0]},
+    "dimblocks": {"rank": 5, "at": [10, 43], "to": [-1, 0]},
     "wing_1": {"rank": 5, "at": [7, 13], "to": [0, -1]},
     "wing_2": {"rank": 6, "at": [33, 12], "to": [0, -1]},
     "bargainmile": {"rank": 6, "at": [32, 7], "to": [-1, 0]},
@@ -23,7 +23,7 @@
     "wing_army": {"rank": 8, "at": [27, 61], "to": [0, 1]},
     "wing_noon": {"rank": 9, "at": [81, 16], "to": [0, -1]},
     "wing_shift": {"rank": 9, "at": [71, 12], "to": [0, -1]},
-    "canalblocks": {"rank": 9, "at": [47, 49], "to": [-1, 0]},
+    "canalblocks": {"rank": 9, "at": [82, 57], "to": [1, 0]},
     "dam": {"rank": 9, "at": [5, 41], "to": [-1, 0]},
     "academy": {"rank": 10, "at": [76, 48], "to": [0, -1]},
     "wing_waterline": {"rank": 10, "at": [83, 13], "to": [1, 0]},
@@ -38,7 +38,7 @@
     "unbuilt": {"rank": 15, "at": [105, 79], "to": [1, 0]},
     "docks": {"rank": 16, "at": [32, 1], "to": [0, -1]},
     "vault": {"rank": 19, "at": [32, 1], "to": [0, -1]},
-    "starport": {"rank": 21, "at": [16, 91], "to": [-1, 0]},
+    "starport": {"rank": 21, "at": [14, 57], "to": [0, 1]},
     "spire": {"rank": 23, "at": [34, 1], "to": [0, -1]}
   }
 }

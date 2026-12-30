@@ -708,7 +708,7 @@ func _build_pause() -> void:
 		toggle_menu()
 		spell_alarm.place()))
 	_details_button = Ui.button(box, "", func() -> void: _set_details(not details))
-	_details_button.tooltip_text = "Short: what matters in a fight.\nAll: every number behind it, on the target and when you hover over gear and skills, and your friends' damage too."
+	_details_button.tooltip_text = "Short: what matters in a fight.\nAll: every number behind it, on the target and on gear, and your friends' damage too."
 	choices.append(_details_button)
 	_shake_button = Ui.button(box, "", func() -> void: _set_shake(not main.shakes))
 	_shake_button.tooltip_text = "On: the picture shakes when a heavy blow lands or a door is kicked in."
@@ -885,6 +885,8 @@ func _open(npc: Dictionary, role: String) -> void:
 	match role:
 		"transit":
 			service = TransitWindow.new()
+		"beam":
+			service = BeamWindow.new()
 		"loom":
 			service = LoomWindow.new()
 		"lift":
@@ -1139,7 +1141,7 @@ func _person_text(p: SimActor, npc: Dictionary) -> String:
 			lines.append("Is waiting to hear from you.")
 		"!":
 			lines.append("Has work for you.")
-	lines.append("Press F or click again up close to %s." % ("use it" if npc.role in ["transit", "loom", "amps", "lift"] else "talk"))
+	lines.append("Press F or click again up close to %s." % ("use it" if npc.role in ["transit", "beam", "loom", "amps", "lift"] else "talk"))
 	if p.can_use("identify"):
 		lines.append("The Identify button shows who they really are.")
 	return "\n".join(lines)
@@ -1228,15 +1230,6 @@ func _target_notes(p: SimActor, t: SimActor) -> Array[String]:
 	var notes: Array[String] = []
 	if p.rank() == 0 and not (main.engaged or main.after_us(t)):
 		notes.append("Click it again to fight")
-	var casts: Array[String] = []
-	var need := 0
-	for hex: String in ["slow", "curse"]:
-		if t.knows(hex):
-			casts.append(GameData.stat_name(hex))
-			need = maxi(need, Rules.gate(hex, t.skill_total(hex)))
-	if casts:
-		var have := p.skill_total("resistance")
-		notes.append("You resist its " + " and ".join(casts) if have >= need else "Casts %s, Resistance %d stops it" % [" and ".join(casts), need])
 	var angle := main.sim.position_penalty(p, t)
 	if angle:
 		notes.append("%s it: +%d to hit" % ["Behind" if angle >= int(GameData.num("back_penalty")) else "Beside", angle])

@@ -421,10 +421,10 @@ static func _person(parent: Node3D, n: Dictionary) -> void:
 	var color := Color(str(n.color))
 	if n.role == "transit":
 		Ward.transit_map(parent, n.pos, color)
+	elif n.role == "beam":
+		Ruins.dematerializer(parent, n.pos, color)
 	elif n.role == "amps":
-		box(parent, Rect2(n.pos - Vector2(2.0, 1.4), Vector2(4.0, 1.6)), 0.0, 2.4, Color("39424c"))
-		_glow(box(parent, Rect2(n.pos + Vector2(-1.3, 0.2), Vector2(2.6, 0.12)), 0.2, 1.9, Color("8a6d2c")), color, 0.35)
-		_glow(box(parent, Rect2(n.pos + Vector2(-0.3, 0.32), Vector2(0.6, 0.12)), 0.85, 0.6, Color("c9a13c")), color, 1.2)
+		VaultDoor.make(parent, n.pos, color)
 	elif n.role == "lift":
 		ExchangeView.lift(parent, n.pos, color)
 	elif n.role == "light":
@@ -433,7 +433,7 @@ static func _person(parent: Node3D, n: Dictionary) -> void:
 		Scenery.loom(parent, n.pos, Color("39434d") if Loom.is_off() else color)
 	else:
 		Scenery.person(parent, n.pos, n.key, color)
-	_sign(parent, n.pos, n.name, color.lightened(0.4), 2.3)
+	_sign(parent, n.pos, n.name, color.lightened(0.4), 3.5 if n.role == "amps" else 2.8 if n.role == "beam" else 2.3)
 
 
 static func box(parent: Node3D, r: Rect2, bottom: float, height: float, color: Color) -> MeshInstance3D:

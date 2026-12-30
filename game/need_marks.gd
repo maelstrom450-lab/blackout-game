@@ -1,6 +1,6 @@
 class_name NeedMarks
 extends Node3D
-## A turning diamond, a ring and a faint shaft of light over everything here that your job still needs. Gone once it is done.
+## A turning diamond, a ring and over things a faint shaft of light, for everything here that your job still needs. Gone once it is done.
 
 const NEAR := 30.0
 
@@ -64,6 +64,7 @@ func _place() -> void:
 			for a in main.sim.actors:  # over somebody, it goes along with them
 				if a.team == 1 and a.alive and a.pos.distance_to(list[i].pos) < 0.05:
 					_marks[i].set_meta("on", a.id)
+			_marks[i].get_child(2).visible = _marks[i].get_meta("on") == 0  # in the light an enemy is hard to see
 			var color := Color(str(list[i].color))
 			for n in 3:
 				((_marks[i].get_child(n) as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(color.lightened(0.25), [1.0, 0.85, 0.13][n])

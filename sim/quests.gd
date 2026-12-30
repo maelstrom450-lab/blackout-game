@@ -104,10 +104,19 @@ static func path(a: SimActor) -> Array[String]:
 	return out
 
 
+## The rank we recommend a quest at. A difficult one is on offer long before that.
+static func advised(a: SimActor, id: String) -> int:
+	return maxi(rank_for(a, id), int(quest(id).get("advised", 0)))
+
+
+static func is_difficult(id: String) -> bool:
+	return quest(id).has("advised")
+
+
 ## The first on that list you could be doing now.
 static func recommended(a: SimActor) -> String:
 	for id in path(a):
-		if a.quests.has(id) or is_open(a, id):
+		if a.rank() >= advised(a, id) and (a.quests.has(id) or is_open(a, id)):
 			return id
 	return ""
 

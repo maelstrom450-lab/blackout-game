@@ -47,6 +47,7 @@ static func ground(parent: Node3D, arena: Arena) -> void:
 	for s in arena.land.solids:
 		_solid(d, s)
 	_along_walls(d, arena)
+	Ruins.craters(d, arena)
 	for part in arena.districts:
 		_lamps(parent, arena, part)
 	match arena.map_id:
@@ -75,30 +76,21 @@ static func _below(parent: Node3D, d: Detail, arena: Arena) -> void:
 	if arena.map_id == "overlook":  # the rest of the city, a long way down
 		under.position.y = -17.0
 		under.material_override = Atmosphere._material("void", {"tint": Color("d0a878"), "city": 1.6})
-		var c := CoastView.drawn(arena, 560, 560)  # the glass lift in the middle of the ramp, dead since the blackout
-		d.rod(CoastView._v(c, -4.0), 5.6, 8.0, Color("4a4438")).rod(CoastView._v(c, 0.1), 5.9, 0.3, Color("d0b878")).rod(CoastView._v(c, 0.3), 4.8, 0.16, Color("7ab0c0"))
-		for i in 8:
-			d.lit(CoastView._v(c + Vector2.from_angle(TAU * i / 8.0) * 5.3, 0.34), Vector3(0.3, 0.2, 0.3), Color("ffd890"), 2.0)
 		return
 	under.position.y = -0.9
 	under.material_override = Surface.make("concrete", {"fallentower": Color("2a2c30"), "stadium": Color("343a42"), "starport": Color("3e4650")}[arena.map_id], 2.4, 0.4, 0.6)
 	if arena.map_id == "fallentower":  # beams, glass and paper that spilled out of the broken ends
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 9
-		for p in arena.land.pieces:
-			if p.get("safe", false) or p.kind == "rock":
+		for i in 260:
+			var e := arena.land.edges[rng.randi() % arena.land.rims]
+			var at := e[0].lerp(e[1], rng.randf()) + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.2, 6.0)
+			if arena.land.on(at) or arena.land.gap(at) < 1.7:
 				continue
-			var turn := deg_to_rad(float(p.turn))
-			var mid := _at(arena, p.mid)
-			for side: float in [-1.0, 1.0]:
-				for i in 34:
-					var at := mid + Vector2(side * rng.randf_range(38.0, 47.0), rng.randf_range(-27.0, 27.0)).rotated(turn)
-					if arena.land.on(at) or arena.land.shore(at).distance_to(at) < 1.6:
-						continue
-					match i % 3:
-						0: d.box(CoastView._v(at, -0.6), Vector3(rng.randf_range(2.0, 5.0), 0.24, 0.3), Color("6a4a3c"), rng.randf() * TAU, rng.randf_range(-0.12, 0.12))
-						1: d.box(CoastView._v(at, -0.7), Vector3(rng.randf_range(0.8, 2.0), 0.4, rng.randf_range(0.8, 1.6)), Color("5a626a"), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))
-						_: d.box(CoastView._v(at, -0.78), Vector3(0.9, 0.05, 0.7), Color("9fc8d8"), rng.randf() * TAU, 0.1)
+			match i % 3:
+				0: d.box(CoastView._v(at, -0.6), Vector3(rng.randf_range(2.0, 5.0), 0.24, 0.3), Color("6a4a3c"), rng.randf() * TAU, rng.randf_range(-0.12, 0.12))
+				1: d.box(CoastView._v(at, -0.7), Vector3(rng.randf_range(0.8, 2.0), 0.4, rng.randf_range(0.8, 1.6)), Color("5a626a"), rng.randf() * TAU, rng.randf_range(-0.3, 0.3))
+				_: d.box(CoastView._v(at, -0.78), Vector3(0.9, 0.05, 0.7), Color("9fc8d8"), rng.randf() * TAU, 0.1)
 
 
 # --- Edges ---------------------------------------------------------------------------------
@@ -113,28 +105,27 @@ static func _where(arena: Arena, at: Vector2) -> int:
 	return -1
 
 
-## High behind you and low in front. Streets have a rail instead of a wall.
+## Walls and how tall they are: high behind you and low in front. Streets have a rail instead of a wall.
+static func _pieces(arena: Arena) -> Array[Dictionary]:
+	var out := WallRun.pieces(arena, func(n: Vector2, at: Vector2) -> float: return _tall(arena, n, _where(arena, at)), 1.2)
+	for p in out:
+		p.rank = _where(arena, (p.a + p.b) / 2.0 - p.n * 0.15)
+	return out
+
+
+static func _tall(arena: Arena, n: Vector2, rank: int) -> float:
+	return minf(0.4, HallsView.high(n)) if rank < 1 else minf(1.1, HallsView.high(n)) if arena.map_id == "overlook" else HallsView.high(n)
+
+
 static func _walls(parent: Node3D, arena: Arena) -> void:
 	var strips := {}
-	for r: Array in CaveView.rims(arena):
-		var way: Vector2 = (r[2] + r[3]).normalized()
-		var rank := _where(arena, (r[0] + r[1]) / 2.0 - way * 0.15)
+	for p in _pieces(arena):
+		var rank: int = p.rank
 		if rank < 0:
 			continue
 		if not strips.has(rank):
 			strips[rank] = [RoadView._strips(), RoadView._strips()]
-		var tall := HallsView.high(way) if rank else minf(0.4, HallsView.high(way))
-		if arena.map_id == "overlook" and rank:
-			tall = minf(tall, 1.1)
-		var ends: Array = []
-		for k in 2:
-			var at: Vector2 = r[k]
-			var out: Vector2 = r[k + 2]
-			ends.append([CoastView._v(at, -0.1), CoastView._v(at, tall), CoastView._v(at + out * 0.4, tall), CoastView._v(at + out * 0.4, -0.9)])
-		var side: SurfaceTool = strips[rank][0]
-		CaveView.quad(side, ends[0][0], ends[1][0], ends[1][1], ends[0][1], Vector3(-way.x, 0, -way.y))
-		CaveView.quad(strips[rank][1], ends[0][1], ends[1][1], ends[1][2], ends[0][2], Vector3.UP)
-		CaveView.quad(side, ends[0][2], ends[1][2], ends[1][3], ends[0][3], Vector3(way.x, 0, way.y))
+		WallRun.build(strips[rank][0], strips[rank][1], p)
 	for rank: int in strips:
 		var look: Array = LOOKS.get(rank, ["", STREET, 1.0, 0.0, Color("4c5658"), Color("7c8a8c")])
 		RoadView._lay(parent, strips[rank][0], Surface.make("concrete" if rank in [0, 17, 18, 22, 23] else "panels", look[4], 0.9, 0.1, 0.5)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -159,9 +150,7 @@ static func _street(parent: Node3D, d: Detail, arena: Arena) -> void:
 				var long := part[i].distance_to(part[i + 1])
 				if long > 0.05:
 					d.lit(CoastView._v((part[i] + part[i + 1]) / 2.0, 0.055), Vector3(long + 0.05, 0.05, 0.14), GREEN, 1.3, CoastView._turn((part[i + 1] - part[i]) / long))
-		if not p.has("spur"):
-			for spot in CoastView._along(p.path, 15.0, 5.0):
-				RoomBuilder._lamp(parent, spot.at, Color("b9ffe9"), 10.0, 2.2, false)
+		RoomBuilder._lamp(parent, (p.box as Rect2).get_center(), Color("b9ffe9"), 11.0, 3.0, false)
 
 
 ## Lamps over a district, spread evenly.
@@ -186,25 +175,24 @@ static func _along_walls(d: Detail, arena: Arena) -> void:
 		busy.append(arena.shrine.door)
 	var n := 0
 	var since := 9.0  # meters of wall since the last thing, as curved walls are many short pieces
-	for r: Array in CaveView.rims(arena):
-		var out: Vector2 = (r[2] + r[3]).normalized()
-		var a: Vector2 = r[0]
-		var b: Vector2 = r[1]
+	for p in _pieces(arena):
+		var out: Vector2 = p.n
+		var a: Vector2 = p.a
+		var b: Vector2 = p.b
 		var long := a.distance_to(b)
-		var rank := _where(arena, (a + b) / 2.0 - out * 0.3)
+		var rank: int = p.rank
 		if out.x + out.y > -0.5 or rank < 1:
 			continue
 		var way := (b - a) / long
 		var turn := CoastView._turn(way)
-		var top := minf(HallsView.high(out), 1.1 if arena.map_id == "overlook" else 9.0)
-		d.lit(CoastView._v((a + b) / 2.0 - out * 0.03, top - 0.12), Vector3(long, 0.05, 0.05), LOOKS[rank][7], 1.3, turn)
+		WallRun.strip(d, p, LOOKS[rank][7], 1.3)
 		var along := 0.0
 		while along + (3.1 - since) <= long:
 			along += maxf(0.0, 3.1 - since)
 			since = 0.0
 			var at := a + way * along - out * 0.24
 			n += 1
-			if along > 0.6 and long - along < 0.6 and long > 3.0 or busy.any(func(o: Vector2) -> bool: return o.distance_to(at) < 2.6):
+			if along > 0.6 and long - along < 0.6 and long > 3.0 or not WallRun.holds(p, along, 0.8) or busy.any(func(o: Vector2) -> bool: return o.distance_to(at) < 2.6):
 				continue
 			_fixture(d, rank, n, at, -out, way, turn)
 		since += long - along
@@ -286,6 +274,10 @@ static func _solid(d: Detail, s: Dictionary) -> void:
 	var glow := func(x: float, y: float, z: float, part: Vector3, color: Color, power := 1.6) -> void:
 		d.lit(CoastView._v(c, y) + Vector3(x, 0, z).rotated(Vector3.UP, turn), part, color, power, turn)
 	match str(s.kind):
+		"rubble":
+			Ruins.heap(d, c, r, n)
+		"wreck":
+			Ruins.wreck(d, c, turn, n)
 		"bulkhead":  # its size: 2.4 meters thick, and long the other way
 			var look: Array = LOOKS[int(s.rank)]
 			put.call(0, 0.7, 0, Vector3(size.x, 1.4, size.y), look[4])
@@ -534,7 +526,7 @@ static func _solid(d: Detail, s: Dictionary) -> void:
 
 ## White lines on the grass, two goals, and rows painted on the stands.
 static func _pitch(d: Detail, arena: Arena) -> void:
-	var c := CoastView.drawn(arena, 620, 430)
+	var c := CoastView.drawn(arena, 430, 360)
 	var white := Color("d8e0d0")
 	for i in 60:
 		var a := TAU * (i + 0.5) / 60.0
@@ -543,20 +535,20 @@ static func _pitch(d: Detail, arena: Arena) -> void:
 	for z: float in [-1.0, 1.0]:
 		_paint(d, arena, c + Vector2(0, z * 11.0), c + Vector2(0, z * 36.0), white)
 	for side: float in [-1.0, 1.0]:
-		var goal := c + Vector2(side * 50.5, 0)
+		var goal := c + Vector2(side * 48.0, 0)
 		_paint(d, arena, goal + Vector2(-side * 9.0, -8.0), goal + Vector2(-side * 9.0, 8.0), white)
 		for z: float in [-8.0, 8.0]:
 			_paint(d, arena, goal + Vector2(-side * 9.0, z), goal + Vector2(side * 9.0, z), white)
 	for ring: float in [-7.4, -3.7, 3.7, 7.4]:
-		for i in 82:
-			var a := deg_to_rad(-121.0 + 242.0 * (i + 0.5) / 82.0)
-			var at := c + Vector2(cos(a) * (83.6 + ring), sin(a) * (64.4 + ring))
-			var way := Vector2(-sin(a) * (83.6 + ring), cos(a) * (64.4 + ring))
-			if not arena.land.is_safe(at):
-				d.box(CoastView._v(at, 0.012), Vector3(way.length() * deg_to_rad(242.0 / 82.0) * 0.9, 0.02, 0.24), Color("8c949e"), CoastView._turn(way.normalized()))
+		for i in 110:
+			var a := TAU * (i + 0.5) / 110.0
+			var at := c + Vector2(cos(a) * (69.0 + ring), sin(a) * (55.0 + ring))
+			var way := Vector2(-sin(a) * (69.0 + ring), cos(a) * (55.0 + ring))
+			if arena.land.on(at) and arena.land.gap(at) > 1.6 and not arena.land.is_safe(at):
+				d.box(CoastView._v(at, 0.012), Vector3(way.length() * TAU / 110.0 * 0.9, 0.02, 0.24), Color("8c949e"), CoastView._turn(way.normalized()))
 	for i in 6:  # floodlights behind the stands, half of them still on
-		var a := deg_to_rad(-110.0 + 44.0 * i)
-		var at := c + Vector2(cos(a) * 99.0, sin(a) * 80.0)
+		var a := deg_to_rad(-150.0 + 60.0 * i)
+		var at := c + Vector2(cos(a) * 88.0, sin(a) * 74.0)
 		d.box(CoastView._v(at, 1.6), Vector3(0.6, 5.0, 0.6), Color("5a626c")).box(CoastView._v(at, 4.3), Vector3(3.4, 1.4, 0.4), DARK, CoastView._turn(Vector2.from_angle(a + PI / 2.0)))
 		for k in 6:
 			@warning_ignore("integer_division")
@@ -592,7 +584,7 @@ static func _shuttles(parent: Node3D, d: Detail, arena: Arena) -> void:
 		var turn := CoastView._turn(ahead)
 		d.box(CoastView._v(c + ahead * 0.6, 1.5), Vector3(11.0, 1.1, 2.3), Color("d0d8de"), turn).box(CoastView._v(c + ahead * 6.4, 1.45), Vector3(1.8, 0.7, 1.7), Color("243a50"), turn)
 		d.lit(CoastView._v(c + ahead * 7.32, 1.45), Vector3(0.05, 0.3, 1.4), Color("9ae4ff"), 1.5, turn)
-		d.box(CoastView._v(c - ahead * 5.6, 2.4), Vector3(3.0, 1.8, 0.3), [Color("c84a3a"), Color("3a6ab0"), Color("d8a030"), Color("4a8a5a"), Color("7a4a9a")][i], turn)
+		d.box(CoastView._v(c - ahead * 5.6, 2.4), Vector3(3.0, 1.8, 0.3), [Color("c84a3a"), Color("3a6ab0"), Color("d8a030"), Color("4a8a5a"), Color("7a4a9a")][i % 5], turn)
 		for side: float in [-1.0, 1.0]:
 			var tail := c - ahead * 9.4 + ahead.orthogonal() * side * 1.6
 			d.box(CoastView._v(tail, 0.8), Vector3(1.0, 1.1, 1.4), DARK, turn).lit(CoastView._v(tail - ahead * 0.54, 0.8), Vector3(0.06, 0.7, 1.0), Color("ff9a4a"), 1.6, turn)

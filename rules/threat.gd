@@ -66,9 +66,9 @@ static func gate(map: String) -> int:
 	return int(GameData.breeds.gates.get(map, 0))
 
 
-static func gate_words(map: String, resistance: int) -> String:
+static func gate_words(map: String) -> String:
 	var need := gate(map)
-	return "" if need == 0 else "Casters here. Resistance %d stops them, you have %d" % [need, resistance]
+	return "" if need == 0 else "Recommend %d Resistance" % need
 
 
 ## What a place is for someone of this rank, on the same scale as an enemy.

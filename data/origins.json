@@ -38,7 +38,7 @@
     "build": {"two_hand": 0.33, "tactics": 0.03, "finesse": 0.02, "bracing": 0.03, "blast": 0.08, "barrier": 0.07, "mastery": 0.08, "sweep": 0.03, "muscle": 0.11, "reflex": 0.07, "nerve": 0.04, "signal": 0.04, "health": 0.06, "plating": 0.03, "sharpen": 0.03, "resistance": 0.02, "immunity": 0.02}
   },
   "breaker": {
-    "skill_text": {"blades": "Your chance to parry, your chance to hit, and which weapons you can use. Each point more than your enemy is 1.25% on both. With a knife it grows from Wits and Reflex. Standing your ground adds 10 to your parry"}, "standing_parry": 10,
+    "skill_text": {"blades": "Hit and parry with one-handed weapons. A knife uses Wits and Reflex"}, "standing_parry": 10,
     "name": "Breaker", "path": "stormcaller", "dedicated_caster": true, "rank_health": 5, "rank_charge": 15, "cast_share": 1.05, "blast_cost_share": 0.4,
     "text": "Stands still, parries, and heals while enemies wear themselves out. Spike, which breaks into heads from across the street, or a Drone does the killing: raise one of them, not both. Has the strongest buffs, and can cast them on friends.",
     "aptitudes": {"muscle": "poor", "reflex": "poor", "nerve": "fair", "wits": "main", "signal": "main", "health": "poor", "charge": "main",

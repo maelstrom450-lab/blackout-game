@@ -8,12 +8,12 @@
     "lights_on", "fair_price", "roar", "bright_idea", "heavy_air", "one_surge",
     "foundry_boss", "dirty_laundry", "sweet_dreams", "long_road", "feature", "road_mail", "night_work", "nine_shops",
     "static", "archive_clear", "archive_find", "clean_hands", "thick_skin", "slow_water",
-    "no_vacancy", "lost_bags", "cracks", "bad_words", "last_class",
+    "no_vacancy", "lost_bags", "cracks", "bad_words",
     "windfall", "straw_men", "high_beams", "last_cup",
     "archive_boss",
     "all_at_once", "home_by_dark", "nine_crops",
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
-    "undercity_boss",
+    "last_class", "undercity_boss",
     "reactor_clear", "reactor_find", "somebodys_light", "landing_lights",
     "gatekeeper", "first_through", "deep_cut", "short_fuse", "going_once", "longest_jump", "open_line", "whole_choir", "second_knock",
     "reactor_boss", "never_built",
@@ -104,7 +104,7 @@
       "reward": {"xp_share": 0.15, "credits": 250, "item": {"family": "dreamer_collar", "tier": 0, "mods": {}}}
     },
     "last_class": {
-      "giver": "orrin", "name": "The last class", "rank": 7,
+      "giver": "orrin", "name": "The last class", "rank": 7, "advised": 10,
       "text": "I taught at the Academy, before the city closed it. The ones who failed came back and moved in. They call themselves the Washouts. In the basement there's a crate of prototypes we never handed out: Deadman Tags. Hang one around your neck and your body keeps mending, even in the middle of a fight. The basement door only opens for graduates, so enroll at the desk and pass three of my four courses, in any order. Take friends. It's no place to go alone at your rank.",
       "goal": {"kind": "tag", "map": "academy", "count": 1, "item": "Deadman Tag", "text": "Graduate, and take a Deadman Tag from the basement"},
       "reward": {"xp_share": 0.2, "credits": 500}

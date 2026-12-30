@@ -18,6 +18,9 @@ var no_magic := Rect2()  # walking in here takes your buffs and your drone
 var low: Array[Rect2] = []
 var tall: Array[Rect2] = []
 var crates: Array[Rect2] = []  # also in low
+var rubble: Array[Rect2] = []  # heaps of what came down, also in low
+var wrecks: Array[Rect2] = []  # dead cars, also in low
+var craters: Array[Dictionary] = []  # {pos, reach}: for looks only, you walk right through
 var trains: Array[Rect2] = []  # also in tall
 var water: Array[Rect2] = []  # for looks only
 var pits: Array[Rect2] = []  # block walking, but not sight or shots
@@ -107,7 +110,7 @@ static func _layout(id: String) -> Dictionary:
 	return _made[id]
 
 
-## Reads a text map: # wall, = low cover, x crates, T train, ~ shallow water, @ entrance, letters for enemies, people and exits.
+## Reads a text map: # wall, = low cover, x crates, r rubble, c wrecked cars, T train, ~ shallow water, @ entrance, letters for enemies, people and exits.
 func _read_rows(layout: Dictionary) -> void:
 	var rows: Array = layout.rows
 	var red := Shrines.here(map_id)
@@ -121,6 +124,10 @@ func _read_rows(layout: Dictionary) -> void:
 	var solid := {"#": tall, "=": low, "x": crates, "T": trains, "~": water}
 	if data.has("plan"):
 		solid.merge({"o": pits} if layout.has("land") else {"o": pits, " ": solid_ground})
+		if layout.has("craters"):
+			solid.merge({"r": rubble, "c": wrecks})
+			for c: Array in layout.craters:
+				craters.append({"pos": Vector2(c[0], c[1]) * CELL - Vector2(half, half), "reach": float(c[2]) * CELL})
 		if layout.has("land"):
 			land = Land.of(map_id, layout.land, half)
 			enemy_land = Land.for_enemies(map_id, layout.land, half)
@@ -143,7 +150,7 @@ func _read_rows(layout: Dictionary) -> void:
 		solid[" "] = solid_ground
 	for mark: String in solid:
 		_merge(rows, mark, solid[mark])
-	low.append_array(crates)
+	low.append_array(crates + rubble + wrecks)
 	tall.append_array(trains)
 	tall.append_array(buildings)
 	for y in (0 if data.has("plan") else rows.size()):
@@ -602,6 +609,19 @@ func has_cover(attacker: Vector2, target: Vector2) -> bool:
 
 func is_safe(p: Vector2) -> bool:
 	return safe_zone.has_point(p) or inside(safe_too, p) or calm.has_point(p) or (enemy_land != null and land.is_safe(p))
+
+
+## The rank of the hall of the Dims this is in, or 0 in the gaps between them.
+func hall_at(p: Vector2) -> int:
+	if enemy_land:
+		for piece in land.pieces:
+			if piece.has("rank") and not piece.has("gap") and (piece.box as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, piece.shape):
+				return int(piece.rank)
+		return 0
+	for d in districts:
+		if d.rect.has_point(p):
+			return d.rank
+	return 0
 
 
 func cell(p: Vector2) -> Vector2i:

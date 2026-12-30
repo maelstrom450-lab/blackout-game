@@ -318,27 +318,18 @@ func _update_preview(p: SimActor) -> void:
 
 
 func _preview_text(p: SimActor) -> String:
-	var about: String = str(GameData.skills[hover_stat].get("text", "")) if GameData.skills.has(hover_stat) else {"health": "Damage you can take", "charge": "Spent on spells and special attacks"}.get(hover_stat, "Every skill grows from three attributes. Add those three up: each full 5 is 1 point more in the skill. It also decides which gear you can wear")
+	var about: String = str(GameData.skills[hover_stat].get("text", "")) if GameData.skills.has(hover_stat) else {"health": "Damage you can take", "charge": "Spent on spells and special attacks"}.get(hover_stat, "Raises the skills that use it, and decides which gear you can wear")
 	if GameData.skills.has(hover_stat):
 		about = SkillText.about(p, hover_stat)
 	var lines: Array[String] = [Ui.ink(GameData.stat_name(hover_stat), Ui.GOLD), about]
 	if GameData.skills.has(hover_stat) and p.knows(hover_stat):
-		for line: String in [SkillText.now(p, hover_stat), SkillText.price(p, hover_stat)]:
-			if line:
-				lines.append(Ui.ink(line, Color("8fc4e8")))
+		var price := SkillText.price(p, hover_stat)
+		if price:
+			lines.append(Ui.ink(price, Color("8fc4e8")))
 	if GameData.skills.has(hover_stat):
-		var sum := " + ".join(p.links(hover_stat).map(func(l: String) -> String: return "%s %d" % [GameData.stat_name(l), p.attribute_total(l)]))
-		var from_stats := p.linked_share(hover_stat)
-		lines.append("From attributes: %s, divided by 5 = %d" % [sum, from_stats])
-		if p.knows(hover_stat):
-			var other := p.skill_total(hover_stat) - p.stat_base(hover_stat) - from_stats
-			lines.append("Total %d = %d of your points + %d from attributes%s" % [p.skill_total(hover_stat), p.stat_base(hover_stat), from_stats, " %s %d from gear and effects" % ["+" if other > 0 else "-", absi(other)] if other else ""])
+		lines.append(Ui.ink("Grows from " + ", ".join(p.links(hover_stat).map(func(l: String) -> String: return GameData.stat_name(l))), Ui.DIM))
 	if not (hover_stat in POOLS or p.attributes.has(hover_stat) or p.knows(hover_stat)):
 		lines.append("You have not learned this yet.")
 		return "\n".join(lines)
-	lines.append("Cap %d. + adds a point, - takes a planned one back.\nShift+click: 10 at a time. Ctrl+click: 90, or all you can pay for." % p.stat_cap(hover_stat))
-	var after := _planned.copy()
-	if after.stat_base(hover_stat) < after.stat_cap(hover_stat):
-		after.add_base(hover_stat, 1)
-	lines.append_array(Compare.fight(main, p, after))
+	lines.append("Cap %d. Shift+click adds 10, Ctrl+click 90." % p.stat_cap(hover_stat))
 	return "\n".join(lines)

@@ -2,7 +2,7 @@ class_name SaveGame
 extends RefCounted
 ## Turns a character into plain data and back, and keeps one file per character.
 
-const VERSION := 17
+const VERSION := 18
 const NUMBERS: Array[String] = ["base_health", "base_charge", "credits", "amps", "xp_total", "xp_free", "deaths", "kills", "offer_seed", "contracts_done", "depth_best", "luck", "pace"]
 
 static var folder := "user://characters"
@@ -35,6 +35,10 @@ static func _squares(a: SimActor) -> Dictionary:
 	return out
 
 
+static func _is_dim(map: String) -> bool:
+	return GameData.maps.get(map, {}).get("errand", "") == "surge"
+
+
 ## Unknown items or skills are skipped, so an older save still loads after data changes.
 static func unpack_actor(d: Dictionary) -> SimActor:
 	var a := ActorFactory.player(d.origin)
@@ -55,10 +59,7 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			a.attributes[s] = int(d.attributes[s])
 	if d.get("body", {}):
 		a.body = {"map": d.body.map, "x": d.body.x, "y": d.body.y, "total": int(d.body.total), "free": int(d.body.free)}
-		if d.body.map == "dimblocks" and int(d.version) < 17:  # a street and a library were added in the south
-			a.body.x -= 32.0
-			a.body.y -= 32.0
-		elif d.body.map in ["burntblocks", "liveblocks"]:  # both are gone, so nobody could walk back to it
+		if d.body.map in ["burntblocks", "liveblocks"] or int(d.version) < 18 and _is_dim(d.body.map):  # gone, or built anew, so nobody could walk back to it
 			a.xp_total += a.body.total
 			a.xp_free += a.body.free
 			a.body = {}
@@ -93,8 +94,8 @@ static func unpack_actor(d: Dictionary) -> SimActor:
 			continue  # these grew an edge for their red door, so the squares lie differently
 		if int(d.version) < 16 and map in GameData.shrines.retired and GameData.maps.has(map) and GameData.maps[map].has("generate"):
 			continue  # and these lost that edge again
-		if int(d.version) < 17 and map == "dimblocks" or not GameData.maps.has(map) and map in ["burntblocks", "liveblocks"]:
-			continue  # one grew, the others made room for new places
+		if int(d.version) < 18 and _is_dim(map) or not GameData.maps.has(map) and map in ["burntblocks", "liveblocks"]:
+			continue  # built anew, or gone
 		a.explored[map] = {}
 		for square: float in d.explored[map]:
 			a.explored[map][int(square)] = true

@@ -233,7 +233,7 @@
       "named": {"c": {"look": "burner"}, "e": {"look": "burner"}, "g": {"look": "burner"}, "H": {"look": "burner"}, "h": {"name": "Hauler", "look": "hauler"}},
       "site": {"gate": "1", "room": [15, 2, 14, 11], "porch": [21, 13, 2, 1], "door": [21, 17], "hall": [2, 27, 12, 12], "first_win": 19500, "score": "Lines lost",
         "rule": "Burst a blue coolant valve, and drones nearby leave you to clean it up", "warning": "The stains in there heal it. Stand between it and them",
-        "jobs": ["Etching Floor, in the west: drain the acid tanks", "Loading Dock, in the east: get the Hauler to hit the main pipe", "Dead Servers, in the southwest: pull drones into the air intake"],
+        "jobs": ["Etching Floor, in the north: drain the acid tanks", "Loading Dock, in the south: get the Hauler to hit the main pipe", "Dead Servers, in the northwest: pull drones into the air intake"],
         "lost": ["The Etching Floor is written off", "The Loading Dock is written off", "The Dead Servers are written off"],
         "ready": "All three lines are lost. The door to the Sterilizer is open"}
     },
@@ -245,7 +245,7 @@
       "locks": {"1": {"mark": "override", "shut": "Locked until your client rating is three: finish all three demonstrations"}},
       "site": {"gate": "1", "room": [15, 2, 13, 11], "porch": [20, 13, 3, 1], "door": [21, 17], "first_win": 28000, "score": "Client rating",
         "rule": "Display Models only move while nobody looks at them. Keep them in front of you", "warning": "He heals at his display stands. Get in his way",
-        "jobs": ["The Boardroom, in the west: kick the dummy, beat all six defenders", "The Night Suite, in the northwest: start the show, survive three blackouts", "The Control Room, in the east: start the show, find and beat the Demonstrator"],
+        "jobs": ["The Boardroom, in the north: kick the dummy, beat all six defenders", "The Night Suite, in the northeast: start the show, survive three blackouts", "The Control Room, in the south: start the show, find and beat the Demonstrator"],
         "lost": ["The Boardroom demonstration is over", "The Night Suite demonstration is over", "The crowd demonstration is over"],
         "ready": "Client rating three. Take the elevator to the Closer, alone"}
     },
@@ -257,7 +257,7 @@
       "locks": {"1": {"mark": "personnel", "shut": "Locked. You need the Security job: beat the original Pike"}, "2": {"mark": "override", "shut": "Locked until you hold all three jobs"}},
       "site": {"gate": "2", "room": [13, 1, 18, 8], "porch": [21, 9, 2, 1], "door": [21, 12], "first_win": 38500, "score": "Jobs taken",
         "rule": "Everyone else is a copy and comes back. Click somebody to check", "warning": "It gets up again three times. Save something for the last round",
-        "jobs": ["Accounts, in the west: beat the Dolores who wears a scarf", "Security, in the east: beat the Pike who says No entry without a badge", "Management, in the north: beat the Aldous who hides behind a shield"],
+        "jobs": ["Accounts, in the north: beat the Dolores who wears a scarf", "Security, in the south: beat the Pike who says No entry without a badge", "Management, in the east: beat the Aldous who hides behind a shield"],
         "lost": ["You are Accounts now. The other Doloreses are glad to be rid of it", "You are Security now. Doors open for you", "You are Management now. People have to listen"],
         "ready": "You hold all three jobs. The door to Your Replacement is open"}
     },
@@ -274,7 +274,7 @@
           {"mark": "radio", "count": 3, "color": "ff8a3c", "halls": [[2, 47, 18, 12], [2, 30, 11, 14], [2, 14, 22, 12]], "do": "Switch off the transmitter", "got": "The transmitter goes quiet"},
           {"mark": "tape", "count": 3, "color": "4fd0ff", "halls": [[56, 42, 22, 11], [60, 56, 18, 11], [69, 26, 9, 12]], "beat": {"tier": "elite", "look": "archivist", "name": "Archivist"}, "got": "You have the archivist's tape"},
           {"mark": "choir", "count": 1, "color": "ff5a9c", "halls": [[32, 1, 17, 8], [32, 11, 17, 7], [53, 9, 18, 12]], "beat": {"tier": "elite", "look": "choirmaster", "name": "The Choirmaster"}, "got": "The Choirmaster is silent"}],
-        "jobs": ["Recording Studios, in the west: switch off the transmitters", "Tape Archive, in the east: beat the archivists and take their tapes", "The Booth, in the north: beat the Choirmaster"],
+        "jobs": ["Recording Studios, in the north: switch off the transmitters", "Tape Archive, in the south: beat the archivists and take their tapes", "The Booth, in the east: beat the Choirmaster"],
         "lost": ["The Recording Studios are off the air", "The Tape Archive is empty", "The Booth is silent"],
         "ready": "It can't hear the city anymore. The door to the Listener is open"}
     },
@@ -290,7 +290,7 @@
           {"mark": "lamp", "count": 3, "color": "ffd23f", "halls": [[18, 48, 18, 14], [2, 46, 12, 16], [2, 26, 20, 16]], "beat": {"tier": "elite", "look": "lamp sergeant", "name": "Lamp Sergeant"}, "got": "A yellow lamp goes out"},
           {"mark": "cell", "count": 3, "color": "4fd0ff", "halls": [[51, 50, 12, 12], [66, 46, 16, 20], [62, 30, 20, 12]], "do": "Pull the power cell. The suits beside it wake up", "got": "You pull the power cell"},
           {"mark": "drill", "count": 1, "color": "ff5a9c", "halls": [[65, 5, 17, 22]], "beat": {"tier": "elite", "look": "drill master", "name": "The Drill Master"}, "got": "The Drill Master is dismissed"}],
-        "jobs": ["Assembly Line, in the west: beat the sergeants with yellow lamps", "Power Rooms, in the east: pull the power cells. Each one wakes two suits", "Parade Ground, in the northeast: beat the Drill Master"],
+        "jobs": ["Assembly Line, in the north: beat the sergeants with yellow lamps", "Power Rooms, in the south: pull the power cells. Each one wakes two suits", "Parade Ground, in the southeast: beat the Drill Master"],
         "lost": ["The Assembly Line stands still", "The Power Rooms are dark", "The Parade Ground is empty"],
         "ready": "Nobody is left to give orders but him. The door to the Commandant is open"}
     },
@@ -306,9 +306,9 @@
         "tasks": [
           {"mark": "shutter", "count": 3, "color": "ff8a3c", "halls": [[26, 24, 40, 34]], "do": "Close the roof shutter. The shade it makes stays", "got": "The roof shutter closes, and there is shade"},
           {"mark": "pump", "count": 1, "color": "4fd0ff", "halls": [[1, 28, 9, 19], [12, 36, 10, 12], [2, 51, 22, 14]], "beat": {"tier": "elite", "look": "pump keeper", "name": "The Pump Keeper"}, "got": "The water runs again",
-            "then": {"mark": "wheel", "do": "Turn the water back on", "now": "The Pump Keeper is beaten. Turn the water back on", "line": "Pump House, in the west: turn the water back on at the wheel"}},
+            "then": {"mark": "wheel", "do": "Turn the water back on", "now": "The Pump Keeper is beaten. Turn the water back on", "line": "Pump House, in the north: turn the water back on at the wheel"}},
           {"mark": "lens", "count": 3, "color": "ffd23f", "halls": [[70, 34, 20, 14], [68, 51, 22, 14], [72, 16, 18, 14]], "beat": {"tier": "elite", "look": "surveyor", "name": "Burnt Surveyor"}, "got": "You have the surveyor's lens"}],
-        "jobs": ["Glass Field, in the middle: close the roof shutters", "Pump House, in the west: beat the Pump Keeper", "Survey Camps, in the east: beat the surveyors and take their lenses"],
+        "jobs": ["Glass Field, in the middle: close the roof shutters", "Pump House, in the north: beat the Pump Keeper", "Survey Camps, in the south: beat the surveyors and take their lenses"],
         "lost": ["The Glass Field lies in the shade", "The Pump House is running", "The Survey Camps have lost their lenses"],
         "ready": "The sun has nobody left to look after it but him. The door to Foreman Noon is open"}
     },
@@ -327,7 +327,7 @@
           {"mark": "dayboss", "count": 3, "color": "ff9a2c", "halls": [[12, 50, 15, 14], [4, 30, 23, 16], [4, 12, 18, 14]], "beat": {"tier": "elite", "look": "day foreman", "name": "Day Foreman"}, "got": "A day foreman clocks out"},
           {"mark": "nightboss", "count": 3, "color": "9a6cff", "halls": [[58, 50, 15, 14], [58, 30, 23, 16], [63, 12, 18, 14]], "beat": {"tier": "elite", "look": "night foreman", "name": "Night Foreman"}, "got": "A night foreman clocks out"},
           {"mark": "clock", "count": 3, "color": "4fd0ff", "halls": [[30, 22, 25, 14]], "do": "Stop the clock", "got": "The clock stops"}],
-        "jobs": ["Day Wing, in the west: turn the lights on and beat the day foremen", "Night Wing, in the east: turn the lights off and beat the night foremen", "Clock Room, in the north: stop the clocks"],
+        "jobs": ["Day Wing, in the north: turn the lights on and beat the day foremen", "Night Wing, in the south: turn the lights off and beat the night foremen", "Clock Room, in the east: stop the clocks"],
         "lost": ["The Day Wing goes home", "The Night Wing goes home", "Time stands still"],
         "ready": "Nobody is on the clock but him. The door to the Shift Manager is open"}
     },
@@ -340,11 +340,11 @@
       "site": {"law": "waterline", "deep": [[24, 46, 14, 16], [54, 46, 14, 16]], "rule": "Under water your air runs down, and the blue air bells fill it up. A valve stands at the far end of the water it drains. The Server Room and the Engine Hall stay flooded", "warning": "When the water rises, fight beside an air bell",
         "gate": "1", "room": [34, 67, 24, 12], "porch": [44, 64, 4, 3], "door": [45, 61], "first_win": 135000, "score": "Jobs done",
         "tasks": [
-          {"marks": ["valve1", "valve2", "valve3"], "count": 3, "color": "ff8a3c", "halls": [[44, 40, 4, 24], [8, 8, 16, 14], [68, 8, 16, 14]], "do": "Open the valve and drain this water for good", "got": "The water runs out", "each": ["The Middle Lock and the long hall run dry", "The west runs dry. Only the Server Room stays flooded", "The east runs dry. Only the Engine Hall stays flooded"]},
+          {"marks": ["valve1", "valve2", "valve3"], "count": 3, "color": "ff8a3c", "halls": [[44, 40, 4, 24], [8, 8, 16, 14], [68, 8, 16, 14]], "do": "Open the valve and drain this water for good", "got": "The water runs out", "each": ["The Middle Lock and the long hall run dry", "The north runs dry. Only the Server Room stays flooded", "The south runs dry. Only the Engine Hall stays flooded"]},
           {"mark": "box", "count": 1, "color": "ffd23f", "halls": [[4, 26, 26, 14], [4, 44, 16, 16], [24, 46, 14, 16]], "do": "Pick up the black box", "taken": "You have the black box. Bring it to the shelf at the entrance", "got": "The black box is safe",
             "carry": {"to": "shelf", "put": "Put the black box on the shelf", "line": "Bring the black box back to the shelf at the entrance"}},
           {"mark": "diver", "count": 1, "color": "ff5a9c", "halls": [[54, 46, 14, 16], [62, 26, 26, 14], [72, 44, 16, 16]], "beat": {"tier": "elite", "look": "chief diver", "name": "The Chief Diver"}, "got": "The Chief Diver goes under"}],
-        "jobs": ["The far ends of the Locks, in the west and east, and of the long hall, in the south: open the valves", "Drowned Office, in the west: get the black box and bring it to the entrance", "Engine Hall, in the east: beat the Chief Diver"],
+        "jobs": ["The far ends of the Locks, in the north and south, and of the long hall, in the west: open the valves", "Drowned Office, in the north: get the black box and bring it to the entrance", "Engine Hall, in the south: beat the Chief Diver"],
         "lost": ["The Locks have run dry", "The Drowned Office has given up its secret", "The Engine Hall is quiet"],
         "ready": "Only the pressure is left. The door to Old Pressure is open"}
     },
@@ -361,8 +361,8 @@
           {"mark": "clerk", "count": 3, "color": "ff8a3c", "halls": [[4, 46, 20, 16], [4, 26, 18, 16], [4, 8, 18, 14]], "beat": {"tier": "elite", "look": "claims clerk", "name": "Claims Clerk"}, "got": "You have the clerk's claim book"},
           {"mark": "locker", "count": 3, "color": "4fd0ff", "halls": [[60, 46, 20, 16], [62, 26, 18, 16], [62, 8, 18, 14]], "do": "Open the locker", "got": "The locker is open, and there is nothing in it"},
           {"mark": "head", "count": 1, "color": "ff5a9c", "halls": [[28, 4, 28, 14]], "beat": {"tier": "elite", "look": "head of claims", "name": "The Head of Claims"}, "got": "The Head of Claims has closed"}],
-        "jobs": ["Umbrella Hall and the rooms behind it, in the west: beat the claims clerks", "Winter Coats and the rooms behind it, in the east: open the lockers", "Office of the Head of Claims, in the north: beat the Head of Claims"],
-        "lost": ["Nobody in the west takes claims anymore", "The lockers in the east are empty", "The office is closed"],
+        "jobs": ["Umbrella Hall and the rooms behind it, in the north: beat the claims clerks", "Winter Coats and the rooms behind it, in the south: open the lockers", "Office of the Head of Claims, in the east: beat the Head of Claims"],
+        "lost": ["Nobody in the north takes claims anymore", "The lockers in the south are empty", "The office is closed"],
         "ready": "Only one thing is left that nobody came for. The door to the Unclaimed is open"}
     },
     "wing_quiet": {
@@ -377,7 +377,7 @@
           {"mark": "passenger", "count": 3, "color": "ff8a3c", "halls": [[14, 41, 15, 9], [2, 25, 15, 9], [20, 25, 15, 9]], "beat": {"tier": "elite", "look": "fare dodger", "name": "Fare Dodger"}, "got": "You have the ticket they never paid for"},
           {"mark": "brake", "count": 3, "color": "4fd0ff", "halls": [[67, 41, 15, 9], [79, 25, 15, 9], [61, 25, 15, 9]], "do": "Release the hand brake", "got": "The hand brake lets go"},
           {"mark": "waiter", "count": 1, "color": "ff5a9c", "halls": [[14, 7, 21, 11]], "beat": {"tier": "elite", "look": "head waiter", "name": "The Head Waiter"}, "got": "The Head Waiter has stopped serving"}],
-        "jobs": ["The front cars, in the west: beat the fare dodgers", "The rear cars, in the east: release the hand brakes", "Dining Car, in the northwest: beat the Head Waiter"],
+        "jobs": ["The front cars, in the north: beat the fare dodgers", "The rear cars, in the south: release the hand brakes", "Dining Car, in the northeast: beat the Head Waiter"],
         "lost": ["The front cars have paid", "The rear cars roll freely", "The Dining Car is closed"],
         "ready": "Nobody is between you and the engine but him. The door to the Conductor is open"}
     },
@@ -394,7 +394,7 @@
           {"mark": "press", "count": 3, "color": "ff8a3c", "halls": [[22, 56, 22, 16], [49, 56, 18, 16], [71, 54, 16, 18]], "do": "Shut down the press", "got": "The press stops halfway"},
           {"mark": "dummy", "count": 3, "color": "4fd0ff", "halls": [[6, 32, 20, 18], [6, 14, 20, 14], [30, 8, 18, 18]], "do": "Take the test record off the dummy", "got": "You have the test record"},
           {"mark": "inspector", "count": 1, "color": "ff5a9c", "halls": [[69, 12, 17, 16], [62, 32, 24, 18]], "beat": {"tier": "elite", "look": "line inspector", "name": "The Line Inspector"}, "got": "The Line Inspector has failed"}],
-        "jobs": ["The three press halls, in the south: shut down the presses", "Crash Lab, Drop Tower and Firing Range, in the northwest: take the test records", "Final Approval, in the northeast: beat the Line Inspector"],
+        "jobs": ["The three press halls, in the west: shut down the presses", "Crash Lab, Drop Tower and Firing Range, in the northeast: take the test records", "Final Approval, in the southeast: beat the Line Inspector"],
         "lost": ["The presses are silent", "The tests never happened", "Nobody approves anything now"],
         "ready": "One thing in here passed every test. The door to Zero Defects is open"}
     },
@@ -405,14 +405,14 @@
       "landmarks": ["Your file", "The chair nobody sits in", "Minutes of the last meeting"],
       "locks": {"1": {"mark": "override", "shut": "Locked until all three jobs are done"}},
       "by_letter": {"d": {"folk": "day", "style": "melee"}, "n": {"folk": "night", "style": "melee"}},
-      "site": {"law": "review", "rule": "West: enemies near a transmitter take half damage. Middle: the light switch decides who moves. East: mind your air", "warning": "Three of them, one at a time, and no break in between",
+      "site": {"law": "review", "rule": "North: enemies near a transmitter take half damage. Middle: the light switch decides who moves. South: mind your air", "warning": "Three of them, one at a time, and no break in between",
         "gate": "1", "room": [32, 6, 26, 22], "porch": [43, 28, 4, 4], "door": [44, 33], "first_win": 293000, "score": "Jobs done",
         "halls": [[32, 32, 26, 16]], "shine": [true],
         "tasks": [
           {"mark": "radio", "count": 3, "color": "ff8a3c", "halls": [[6, 52, 22, 14], [6, 34, 22, 14], [6, 14, 22, 16]], "do": "Switch off the transmitter", "got": "The transmitter goes quiet"},
           {"mark": "auditor", "count": 3, "color": "ffd23f", "halls": [[32, 32, 26, 16]], "beat": {"tier": "elite", "look": "night auditor", "name": "Night Auditor"}, "got": "The auditor has nothing more to say"},
           {"mark": "records", "count": 1, "color": "4fd0ff", "halls": [[62, 14, 22, 16], [62, 34, 22, 14], [62, 52, 22, 14]], "do": "Take the first record", "got": "You have the first record. Your name is on it"}],
-        "jobs": ["Press Office and the rooms behind it, in the west: switch off the transmitters", "Night Accounting, in the middle: beat the auditors", "Old Records, in the east, under water: take the first record at the far end"],
+        "jobs": ["Press Office and the rooms behind it, in the north: switch off the transmitters", "Night Accounting, in the middle: beat the auditors", "Old Records, in the south, under water: take the first record at the far end"],
         "lost": ["Nobody hears the announcement", "The books are closed", "The first record is yours"],
         "ready": "They will see you now. The door to the Board is open"}
     },
@@ -430,26 +430,26 @@
     "vault": {"name": "The Quiet Vault", "landmarks": ["Tally marks"], "beacon_first": 2, "ranks": [18, 21], "generate": {"seed": 67, "size": 34, "boss": "Warden of Nothing"}, "text": "Sealed from the inside.", "look": "vault", "floor": "463c50", "wall": "5c4a70", "light": "d0a0ff", "surface": {"floor": "tiles", "size": 1.5, "wet": 0.4, "grime": 0.25, "wall": "concrete", "cap": "7a6490", "lamps": ["c08aff", "ffd070"], "litter": [["paper", "b8a878", 10]]}},
     "spire": {"name": "Signal Spire", "landmarks": ["View of the city"], "beacon_first": 2, "ranks": [21, 24], "generate": {"seed": 71, "size": 36, "boss": "The First Dark"}, "text": "Where the lights went out first.", "look": "spire", "floor": "50383c", "wall": "704850", "light": "ff90a0", "surface": {"floor": "plate", "grime": 0.4, "wall": "panels", "cap": "8c6068", "lamps": ["ff5a6c", "ffb0a0"], "litter": [["scrap", "5a4a50", 9]]}},
     "dimblocks": {
-      "name": "The Dim Blocks", "text": "Five dark districts without power. Wake enough nodes and the Grid surges: good pay, and a hard fight.", "ranks": [2, 6], "least_rank": 2, "errand": "surge", "plan": "dimblocks", "look": "blocks", "floor": "46474c", "wall": "565560", "light": "c8d4ff", "surface": {"floor": "paving", "wet": 0.5, "wall": "bricks", "cap": "6e6e7a", "lamps": ["9fb4ff"], "lamp_power": 1.2, "litter": [["paper", "b8b4a8", 9], ["rubble", "5a5a5e", 12]]},
-      "safe_tiles": [[2, 31, 76, 4], [38, 2, 4, 64], [2, 64, 76, 4]],
+      "name": "The Dim Blocks", "text": "Five dark districts without power, and only one safe corner. Wake enough nodes and the Grid surges: good pay, and a hard fight.", "ranks": [2, 6], "least_rank": 2, "errand": "surge", "plan": "dimblocks", "look": "blocks", "floor": "46474c", "wall": "565560", "light": "c8d4ff", "surface": {"floor": "paving", "wet": 0.5, "wall": "bricks", "cap": "6e6e7a", "lamps": ["9fb4ff"], "lamp_power": 1.2, "litter": [["paper", "b8b4a8", 9], ["rubble", "5a5a5e", 12]]},
+      "safe_tiles": [[10, 3, 10, 9]],
       "districts": [
-        {"name": "Corner shops", "rank": 2, "at": [2, 2, 36, 29], "kind": "tiles", "floor": "5a5246", "wall": "7a5a4c", "lamps": ["ffb870", "ff8fa0"]}, {"name": "Print works", "rank": 3, "at": [2, 35, 36, 29], "kind": "concrete", "floor": "3e5250", "wall": "4c6866", "lamps": ["8fe8dc"]},
-        {"name": "School", "rank": 4, "at": [42, 2, 36, 29], "kind": "planks", "floor": "7c5c38", "wall": "7c7452", "lamps": ["ffe8a8"]}, {"name": "Bank", "rank": 5, "at": [42, 35, 36, 29], "kind": "tiles", "floor": "6e6256", "wall": "8e8070", "lamps": ["ffe0a0"]},
-        {"name": "Public library", "rank": 6, "at": [20, 68, 40, 28], "kind": "planks", "floor": "5c4c3c", "wall": "6a5a48", "lamps": ["ffdca0", "9fe0b0"]}
+        {"name": "Corner shops", "rank": 2, "at": [10, 3, 38, 32], "sign": [14.5, 9.5], "kind": "tiles", "floor": "5a5246", "wall": "7a5a4c", "lamps": ["ffb870", "ff8fa0"]}, {"name": "Print works", "rank": 3, "at": [51, 3, 38, 32], "sign": [50.5, 25], "kind": "concrete", "floor": "3e5250", "wall": "4c6866", "lamps": ["8fe8dc"]},
+        {"name": "School", "rank": 4, "at": [51, 38, 38, 32], "sign": [77, 36.5], "kind": "planks", "floor": "7c5c38", "wall": "7c7452", "lamps": ["ffe8a8"]}, {"name": "Bank", "rank": 5, "at": [10, 38, 38, 32], "sign": [49.5, 48], "kind": "tiles", "floor": "6e6256", "wall": "8e8070", "lamps": ["ffe0a0"]},
+        {"name": "Public library", "rank": 6, "at": [10, 73, 45, 27], "sign": [30, 71.5], "kind": "planks", "floor": "5c4c3c", "wall": "6a5a48", "lamps": ["ffdca0", "9fe0b0"]}
       ],
       "landmarks": ["The last open shop", "Unread headlines", "Top of the class", "The night deposit", "Quiet, please"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}},
       "exits": [{"at": "w1", "to": "canalblocks"}]
     },
     "canalblocks": {
       "name": "The Canal Blocks", "text": "Like the Dim Blocks, but for higher ranks, with a flooded canal through the middle. Bigger groups, better pay.", "ranks": [7, 10], "least_rank": 6, "errand": "surge", "plan": "canalblocks", "folk": "dimblocks", "look": "canal", "pit": "17405e", "floor": "43484c", "wall": "525a62", "light": "b8d8ff", "surface": {"floor": "paving", "wet": 0.8, "wall": "bricks", "cap": "6a7680", "lamps": ["7fc0ff", "ffb45a"], "lamp_power": 1.3, "litter": [["leaves", "6a7a50", 8], ["paper", "a8a89c", 14]]},
-      "safe_tiles": [[2, 28, 76, 2], [2, 34, 76, 2], [12, 28, 3, 8], [39, 28, 3, 8], [66, 28, 3, 8]],
+      "safe_tiles": [[8, 10, 10, 9]],
       "districts": [
-        {"name": "Laundry", "rank": 7, "at": [2, 2, 34, 26], "kind": "tiles", "floor": "47535a"}, {"name": "Tram barn", "rank": 8, "at": [38, 2, 40, 26], "kind": "plate", "floor": "4a4741"},
-        {"name": "Brewery", "rank": 9, "at": [2, 36, 42, 28], "kind": "concrete", "floor": "50443a"}, {"name": "Grand Hotel", "rank": 10, "at": [46, 36, 32, 28], "kind": "tiles", "floor": "54363e", "wall": "744450", "lamps": ["ffc078"]}
+        {"name": "Laundry", "rank": 7, "at": [8, 10, 37, 29], "sign": [12.5, 16.5], "kind": "tiles", "floor": "47535a"}, {"name": "Tram barn", "rank": 8, "at": [47, 10, 37, 29], "sign": [45.5, 31], "kind": "plate", "floor": "4a4741"},
+        {"name": "Brewery", "rank": 9, "at": [47, 49, 37, 29], "sign": [75, 44], "kind": "concrete", "floor": "50443a"}, {"name": "Grand Hotel", "rank": 10, "at": [8, 49, 37, 29], "sign": [45.5, 56], "kind": "tiles", "floor": "54363e", "wall": "744450", "lamps": ["ffc078"]}
       ],
       "landmarks": ["The last warm dryer", "Route nine, out of service", "A very good year", "Ring for service"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}},
       "exits": [{"at": "w1", "to": "fallentower"}]
     },
     "fallentower": {
@@ -459,7 +459,7 @@
         {"name": "Lobby", "rank": 11}, {"name": "Call floors", "rank": 12}, {"name": "Trading floor", "rank": 13}, {"name": "Server floors", "rank": 14}, {"name": "Executive floors", "rank": 15}, {"name": "The crown", "rank": 16}
       ],
       "landmarks": ["Please sign in", "Your call is important to us", "The last closing bell", "Uptime, 9,411 days", "The corner office", "The red light on top"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}},
       "exits": [{"at": "w1", "to": "stadium"}]
     },
     "stadium": {
@@ -467,7 +467,7 @@
       "floor": "565c64", "wall": "6c7480", "light": "d8e4ff", "surface": {"floor": "concrete", "wall": "concrete", "cap": "98a4b0"},
       "districts": [{"name": "The stands", "rank": 17}, {"name": "The camp on the field", "rank": 18}],
       "landmarks": ["Row 88, seat 9", "The penalty spot"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}},
       "exits": [{"at": "w1", "to": "starport"}]
     },
     "starport": {
@@ -475,7 +475,7 @@
       "floor": "646c78", "wall": "8a94a2", "light": "b8d0ff", "surface": {"floor": "tiles", "wall": "panels", "cap": "b4c0cc"},
       "districts": [{"name": "Arrivals", "rank": 19}, {"name": "Customs", "rank": 20}, {"name": "Launch gates", "rank": 21}],
       "landmarks": ["Nobody waiting with a sign", "Anything to declare", "Final boarding call"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}},
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}},
       "exits": [{"at": "w1", "to": "overlook"}]
     },
     "overlook": {
@@ -483,7 +483,7 @@
       "floor": "646870", "wall": "a89c84", "light": "ffe0c0", "surface": {"floor": "paving", "wall": "panels", "cap": "d8c8a0"},
       "districts": [{"name": "The ground ramp", "rank": 22}, {"name": "The gardens", "rank": 23}, {"name": "The penthouse", "rank": 24}],
       "landmarks": ["Residents only", "Please keep off the grass", "The best view of the dark"],
-      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}}
+      "npcs": {"vault": {"at": "n1", "name": "The Vault", "role": "amps", "color": "ffc94a"}, "beam": {"at": "n2", "name": "Dematerializer", "role": "beam", "color": "7ff0ff"}}
     },
     "bargainmile": {
       "name": "Bargain Mile", "text": "A dead shopping street, caved in twice. Nine stores, and each one still has something Auntie Fizz wants.", "ranks": [4, 7], "least_rank": 4, "errand": "heist", "closed": true, "plan": "bargainmile", "look": "mall", "respawn": [300, 360],

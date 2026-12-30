@@ -327,7 +327,7 @@ static func notes(sim: Simulation, p: SimActor) -> Array[String]:
 		return out
 	if Site.count(sim, p) < Site.JOBS:
 		if Site.has(sim, p, 0) and not sim.place.cut:
-			out.append("Optional: cut the vat budget in the northwest. Copies return more slowly")
+			out.append("Optional: cut the vat budget in the northeast. Copies return more slowly")
 		if Site.has(sim, p, 2) and not sim.place.met:
 			out.append("Optional: call a meeting at an intercom. Copies nearby have to leave")
 		if int(sim.place.meeting) > sim.tick:

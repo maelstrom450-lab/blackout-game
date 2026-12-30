@@ -44,7 +44,7 @@ func refresh() -> void:
 		_ranks.texture = RankMark.icon(int(marks[0]), int(marks[1]))
 		_ranks.modulate = Color.WHITE if arena.data.has("contract") else Threat.COLORS[Threat.of_place(p.rank(), arena.map_id)]
 	if Threat.gate(arena.map_id) and not arena.data.has("contract"):
-		parts.append(Threat.gate_words(arena.map_id, p.skill_total("resistance")))
+		parts.append(Threat.gate_words(arena.map_id))
 	if Explore.has_power(main.sim):
 		parts.append("power is on")
 	elif arena.relays:

@@ -49,7 +49,7 @@ static func kit(arena: Arena, at: Vector2) -> Dictionary:
 ## The color of a wall, which a district can have for itself.
 static func wall_color(arena: Arena, at: Vector2, usual: Color) -> Color:
 	for d in arena.districts:
-		if d.rect.has_point(at) and d.wall != "":
+		if d.rect.has_point(at) and d.get("wall", "") != "":
 			return Color(str(d.wall))
 	return usual
 

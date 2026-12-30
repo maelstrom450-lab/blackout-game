@@ -137,7 +137,7 @@ func _show_order(p: SimActor) -> void:
 	for id in path:
 		if p.quests_done.has(id) and not _finished:
 			continue
-		var rank := Quests.rank_for(p, id)
+		var rank := Quests.advised(p, id)
 		if rank != at:
 			at = rank
 			var shade := Ui.GOLD if at <= p.rank() else Ui.DIM
@@ -174,6 +174,8 @@ func _row(p: SimActor, id: String, next := false) -> Control:
 	if id == _pick:
 		b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
 		b.add_theme_stylebox_override("hover", b.get_theme_stylebox("pressed"))
+	if Quests.is_difficult(id) and not finished:
+		Ui.label(row, "Difficult", 12, Ui.BAD)
 	var state := "done" if finished else "ready" if Quests.is_ready(p, id) else "%d/%d" % [p.quests[id], q.goal.count] if active and int(q.goal.count) > 0 else "NEXT" if next else ""
 	var l := Ui.label(row, state, 13, DONE if state in ["done", "ready"] else PICKED if next else DOING)
 	l.custom_minimum_size.x = 44
@@ -206,6 +208,8 @@ func _show_info(p: SimActor) -> void:
 	var ready := Quests.is_ready(p, id)
 	var open := Quests.is_open(p, id)
 	_say(q.name, 18, Ui.GOLD)
+	if Quests.is_difficult(id):
+		_say("Difficult quest. Recommended from %s" % GameData.rank_names[Quests.advised(p, id)], 13, Ui.BAD)
 	if active or open:
 		var buttons := Ui.row(_info, 6)
 		QuestWindow.track_button(buttons, p, id, main)

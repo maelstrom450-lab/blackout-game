@@ -127,7 +127,7 @@
   ]},
   "wing_claims": {"kind": "Claim form", "color": "ffd08a", "notes": [
     {"title": "Lost and Found, how it works", "by": "The Head of Claims", "text": ["Everything here has a tag: red, yellow or blue. When one of a color goes down, all the others of that color lose their nerve, and every hit on them counts for half again as much.", "It lasts ten seconds. Don't mix."]},
-    {"title": "Sorting Hall, open cases", "by": "Second desk", "text": ["Three clerks in the west have the claim books. Three lockers in the east haven't been opened since the Blackout. And the Head of Claims has to sign.", "All three, and the vault opens."]},
+    {"title": "Sorting Hall, open cases", "by": "Second desk", "text": ["Three clerks in the north have the claim books. Three lockers in the south haven't been opened since the Blackout. And the Head of Claims has to sign.", "All three, and the vault opens."]},
     {"title": "Umbrella Hall, inventory", "by": "A clerk", "text": ["Four thousand and twelve umbrellas.", "It hasn't rained down here once."]},
     {"title": "Lost Luggage, note on a case", "by": "Unknown", "text": ["If found, please return to me.", "I am in here."]},
     {"title": "Pending Claims, oldest", "by": "Unsigned", "text": ["Item: one city. Last seen: 2:14 in the morning.", "Status: we are looking into it."]},
@@ -165,8 +165,8 @@
     {"title": "About the showpiece", "by": "Its engineer", "text": ["It passed everything, because every test came from the front.", "It is slow to turn, and after its big swing it is open for a moment. Go around it."]}
   ]},
   "wing_review": {"kind": "Minutes", "color": "ffe8b8", "notes": [
-    {"title": "Welcome, visitor", "by": "Reception", "text": ["Every site you went through reported to this house. Each wing keeps a copy of what it learned.", "West: the transmitters. Middle: the light switch. East: the water. You know how these work."]},
-    {"title": "The Atrium, today", "by": "Reception", "text": ["Three transmitters in the west, three auditors in the middle, one record in the east.", "Then the Board will see you."]},
+    {"title": "Welcome, visitor", "by": "Reception", "text": ["Every site you went through reported to this house. Each wing keeps a copy of what it learned.", "North: the transmitters. Middle: the light switch. South: the water. You know how these work."]},
+    {"title": "The Atrium, today", "by": "Reception", "text": ["Three transmitters in the north, three auditors in the middle, one record in the south.", "Then the Board will see you."]},
     {"title": "Press Office", "by": "A spokesperson", "text": ["Whoever stands near a transmitter believes every word, and hardly feels a thing. Switch it off first, then fight."]},
     {"title": "Public Relations", "by": "A spokesperson", "text": ["There was no blackout. There was a planned pause. Please use the right words."]},
     {"title": "The Announcement, draft 9", "by": "The Chair", "text": ["We are sorry that you feel it is dark."]},

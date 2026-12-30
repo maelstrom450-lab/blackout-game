@@ -174,6 +174,23 @@ static func let_go(sim: Simulation, prey: SimActor) -> void:
 	sim.place.shaken[prey.owner_id if prey.owner_id else prey.id] = sim.tick + GameData.ticks(rules().shaken_for)
 
 
+## Whether someone is in the hall of another rank than this guard's. The gaps in between belong to both.
+static func is_away(sim: Simulation, e: SimActor, prey: SimActor) -> bool:
+	var hall := sim.arena.hall_at(prey.pos)
+	return hall != 0 and hall != sim.arena.hall_at(e.home)
+
+
+## Where a guard goes after giving up: to some other corner of its hall, well away from whoever it lost, so they never pile up at a gap.
+## From there it wanders back to its own node.
+static func stroll(sim: Simulation, e: SimActor, from: Vector2) -> Vector2:
+	var all: Array = sim.arena.marks.get("R%d" % sim.arena.hall_at(e.home), []).map(func(m: Dictionary) -> Vector2: return m.pos)
+	var far := all.filter(func(at: Vector2) -> bool: return at.distance_to(from) > float(rules().stroll_from) and at.distance_to(e.pos) > 6.0 and at.distance_to(e.pos) < float(rules().stroll_to))
+	if far.is_empty():
+		return e.home
+	var spread := GameData.num("wander_radius")
+	return far[sim.rng.randi_range(0, far.size() - 1)] + Vector2(sim.rng.randf_range(-spread, spread), sim.rng.randf_range(-spread, spread))
+
+
 static func too_low(a: SimActor, top: int) -> bool:
 	return a.rank() > top + int(rules().ranks_above)
 

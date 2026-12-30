@@ -1,9 +1,14 @@
 {
-	"releases": [
-		{
-			"number": 20261229233055,
-			"day": "2026-12-29",
-			"notes": "The story so far\n• Three classes to start with, six arch classes, and the Paragon for those who beat the Gatekeeper.\n• A walled town with shops, a smith, quests and contracts, and areas for every rank from Private to Sovereign.\n• The Dims: dark districts to wake up again, one for each rank from Lance Corporal.\n• Cold Sites, each with its own rules and a boss you face alone.\n• Co-op for up to four over Steam.\n• The game updates itself and keeps your characters."
-		}
-	]
+    "releases":  [
+                     {
+                         "number":  20261230192912,
+                         "day":  "2026-12-30",
+                         "notes":  "New\n• Send us feedback any time: press F2, use the Esc menu or title screen, or when you quit.\n• You now have two fully separate gear sets. Set 2 starts empty.\n• Healing sickness now shows with your other effects.\n• A low graphics setting for slower computers, in the Esc menu and on the title screen.\n• A Rebuff button in the Equipment window.\n• Hosts can remove a player from their game.\n• Characters are now protected. Your old ones are converted when you play them.\n\nAreas\n• The Cornices, The Unbuilt, Spin Cycle and The Fallen Tower have been rebuilt.\n• Hallways in 14 areas have been redesigned.\n\nBalance\n• Enemies from Major up are tougher. Come prepared.\n• Surges pay more up to First Lieutenant, and less from Captain up.\n• Later kill quests have new goals and rewards.\n• Ghosts cost more at the Medium.\n\nFixes\n• The Leading Man now waits for you at his screen.\n• Quest objects can no longer be used in the middle of a fight.\n• Bosses no longer skip their charge when you stand close.\n• Various bug fixes in combat, quests and maps."
+                     },
+                     {
+                         "number":  20261229233055,
+                         "day":  "2026-12-29",
+                         "notes":  "The story so far\n• Three classes to start with, six arch classes, and the Paragon for those who beat the Gatekeeper.\n• A walled town with shops, a smith, quests and contracts, and areas for every rank from Private to Sovereign.\n• The Dims: dark districts to wake up again, one for each rank from Lance Corporal.\n• Cold Sites, each with its own rules and a boss you face alone.\n• Co-op for up to four over Steam.\n• The game updates itself and keeps your characters."
+                     }
+                 ]
 }

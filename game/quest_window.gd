@@ -69,6 +69,8 @@ static func entry(parent: Node, p: SimActor, id: String, main: GameMain, at_give
 	var top := Ui.row(box)
 	var ready := Quests.is_ready(p, id)
 	Ui.label(top, q.name, 15, Color("ffd27a") if ready else Color.WHITE).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if Quests.is_difficult(id):
+		Ui.label(top, "Difficult, from %s" % GameData.rank_names[Quests.advised(p, id)], 13, Ui.BAD)
 	if ready and at_giver:
 		Ui.button(top, "Hand in", func() -> void: main.command(SimCommand.Type.QUEST_FINISH, id))
 	elif p.quests.has(id):

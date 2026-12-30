@@ -179,7 +179,7 @@ func gap(at: Vector2) -> float:
 
 ## Keeps a body on the ground. Along an edge it slides, whatever way that edge runs.
 func hold(at: Vector2, radius: float) -> Vector2:
-	if not on(at):
+	if not on(at) and not on(at + Vector2(0.0037, 0.0013)):  # the engine misjudges a rare point that lines up with a corner, so ask twice
 		var nearest := Vector2.INF
 		var list := _around(at)
 		for i in (range(edges.size()) if list.is_empty() else Array(list)):

@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Draws a low wall in the map's style. Returns false when the map has none, so a plain box is used.
 static func low(parent: Node3D, r: Rect2, arena: Arena, color: Color) -> bool:
+	if r in arena.rubble or r in arena.wrecks:
+		return true  # drawn all at once, by Ruins
 	if arena.data.get("look", "") == "den":
 		DenView.low(parent, r, arena)
 		return true
@@ -130,6 +132,7 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 		"archive":
 			_wall_row(parent, arena, 0.5, _books)
 		"blocks", "burnt":
+			Ruins.scatter(parent, arena)
 			_district_signs(parent, arena)
 		"live":
 			_wall_row(parent, arena, 3.2, func(node: Node3D, at: Vector2, along: bool, _height: float) -> void:
@@ -138,6 +141,7 @@ static func dress(parent: Node3D, arena: Arena) -> void:
 			_district_signs(parent, arena)
 		"canal":
 			_canal(parent, arena)
+			Ruins.scatter(parent, arena)
 			_district_signs(parent, arena)
 		"cleanroom":
 			SiteView.dress_cleanroom(parent, arena)
@@ -179,6 +183,9 @@ static func _district(arena: Arena, at: Vector2) -> int:
 
 static func _district_signs(parent: Node3D, arena: Arena) -> void:
 	for d: Dictionary in arena.data.districts:
+		if d.has("sign"):
+			RoomBuilder._sign(parent, Vector2(d.sign[0], d.sign[1]) * Arena.CELL - Vector2(arena.half, arena.half), "%s\n%s" % [d.name, GameData.rank_names[int(d.rank)]], Color("c8d4ff"), 2.8)
+			continue
 		for at in doorways(arena, Rect2i(d.at[0], d.at[1], d.at[2], d.at[3])):
 			RoomBuilder._sign(parent, at, "%s\n%s" % [d.name, GameData.rank_names[int(d.rank)]], Color("c8d4ff"), 2.8)
 
@@ -658,7 +665,7 @@ static func _barrier(parent: Node3D, r: Rect2) -> void:
 ## Repeats something small along every wall face that the camera can see and people can reach.
 static func _wall_row(parent: Node3D, arena: Arena, gap: float, draw: Callable) -> void:
 	for r in arena.tall:
-		if r in arena.trains or arena.is_door(r):
+		if r in arena.trains or arena.is_door(r) or RoomBuilder._hides_room(arena, r):  # nothing stands taller than a low wall
 			continue
 		for along: bool in [true, false]:
 			for i in int((r.size.x if along else r.size.y) / gap):
