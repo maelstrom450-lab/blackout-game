@@ -7,7 +7,7 @@ enum Show { CLASS, READY, ALL }
 ## Every page and the kinds on it, each with the name of its shelf.
 const PAGES := {
 	"For you": {},
-	"Weapons": {"greatblade": "Two-handed weapons", "blade": "One-handed weapons", "knife": "Knives", "lanternbrand": "Lanternbrand"},
+	"Weapons": {"greatblade": "Two-handed weapons", "blade": "One-handed weapons", "knife": "Knives", "staff": "Staves", "lanternbrand": "Lanternbrand"},
 	"Off hand": {"shield": "Shields", "gun": "Jacks"},
 	"Armor": {"vest": "Body", "helmet": "Head", "bracers": "Arms", "cloak": "Back", "boots": "Feet"},
 	"Weave armor": {"coat": "Body", "hood": "Head", "gloves": "Arms", "mantle": "Back", "shoes": "Feet"},
@@ -67,7 +67,7 @@ static func shelves(p: SimActor, page: String, which: Show) -> Array[Dictionary]
 				var def: Dictionary = GameData.gear.families[kind]
 				shelf.note = str(def.get("text", "")) if not def.has("single") else ""
 				shelf.wide = def.has("single")
-				for tier in (1 if def.has("single") else GameData.gear.tiers.size()):
+				for tier in range(Item.lowest(kind), 1 if def.has("single") else GameData.gear.tiers.size()):
 					shelf.entries.append(entry(Item.make(kind, tier)))
 		shelf.entries = shelf.entries.filter(func(e: Dictionary) -> bool: return wanted(p, e.item, which))
 		if shelf.entries:
@@ -266,6 +266,8 @@ static func sources(p: SimActor, e: Dictionary) -> Array[String]:
 		out.append("Quartermaster Ode sells it, about %s credits" % LogFormat.xp(Trade.buy_price(item, p) * 10))
 		if p.cannot_use(item) != "":
 			out[0] += ". Shops show gear one step past what you can wear"
+	if item.family == "staff":
+		return out + ["The Vault in the Dim Blocks sells it for Amps", "No enemy carries one. Once you fight with a staff, vaults and contracts can bring you better ones"]
 	out.append(tough + ", bosses most of all")
 	out.append("Rare finds have extra bonuses, and a name to match")
 	return out

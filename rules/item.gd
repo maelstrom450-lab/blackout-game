@@ -24,10 +24,15 @@ static func make(family_name: String, item_tier := 0) -> Item:
 	i.id = _next_id
 	_next_id += 1
 	i.family = family_name
-	i.tier = clampi(item_tier, 0, GameData.gear.tiers.size() - 1)
+	i.tier = clampi(item_tier, lowest(family_name), GameData.gear.tiers.size() - 1)
 	for mod: String in i.def().get("mods", {}):
 		i.mods[mod] = int(i.def().mods[mod])
 	return i
+
+
+## The first tier a kind of gear comes in. Staves start late.
+static func lowest(family_name: String) -> int:
+	return int(GameData.gear.families[family_name].get("from_tier", 0))
 
 
 func def() -> Dictionary:

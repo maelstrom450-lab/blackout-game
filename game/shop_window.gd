@@ -4,7 +4,7 @@ extends ServiceWindow
 
 ## What stands where, by kind. Each kind has a row of its own, the weakest first.
 const SHELVES := {
-	"Weapons": {"greatblade": "Two-hand", "blade": "One-hand", "knife": "Knife", "gun": "Jack"},
+	"Weapons": {"greatblade": "Two-hand", "blade": "One-hand", "knife": "Knife", "staff": "Staff", "gun": "Jack"},
 	"Armor": {"helmet": "Head", "vest": "Body", "bracers": "Arms", "cloak": "Back", "boots": "Feet", "shield": "Shield"},
 	"Weave armor: less armor, but it helps Barrier and Plating": {"hood": "Head", "coat": "Body", "gloves": "Arms", "mantle": "Back", "shoes": "Feet"},
 	"Ghosts: three uses each, on you or on the friend you have targeted": {"ghost_plating": "Plating", "ghost_sharpen": "Sharpen", "ghost_overclock": "Overclock", "ghost_barrier": "Barrier"},

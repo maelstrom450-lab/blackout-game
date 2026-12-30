@@ -556,13 +556,15 @@ func _test_set(a: SimActor, tier: int) -> void:
 		else:
 			a.storage.append(item)
 	for family: String in families:
+		if tier >= 0 and tier < Item.lowest(family):
+			continue
 		var item := Item.make(family, tier if tier >= 0 else GameData.gear.tiers.size() - 1)
 		if item.need_skill() != "" and not a.knows(item.need_skill()):
 			continue
 		var needs := item.needs() if tier >= 0 else {}
 		for stat: String in needs:
 			a.add_base(stat, maxi(0, mini(int(needs[stat]), a.stat_cap(stat)) - a.stat_base(stat)))
-		while item.tier > 0 and a.cannot_use(item) != "":
+		while item.tier > Item.lowest(family) and a.cannot_use(item) != "":
 			item.tier -= 1
 		var slot := item.slots()[0]
 		if a.worn.has(slot) or (slot == "off" and a.worn.has("main") and a.main_item().def().has("two_handed")):

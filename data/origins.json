@@ -3,16 +3,16 @@
     "name": "Bruiser", "path": "vanguard", "dedicated_caster": false, "rank_health": 15, "rank_charge": 5, "mastery_share": 0.2, "cast_share": 0.75,
     "text": "The toughest fighter up close. Uses a two-handed weapon, or one hand and a shield: raise one of them, not both. Learns to hit whole groups. Nothing for enemies far away.",
     "aptitudes": {"muscle": "main", "reflex": "main", "nerve": "fair", "wits": "poor", "signal": "poor", "health": "main", "charge": "poor",
-      "melee": "main", "finesse": "poor", "defense": "main", "recovery": "main", "rest": "main", "resistance": "fair", "immunity": "fair", "mend": "fair", "utility": "fair", "core": "poor", "guns": "poor", "caster": "poor"},
+      "melee": "main", "tactics": "fair", "finesse": "poor", "defense": "main", "recovery": "main", "rest": "main", "resistance": "fair", "immunity": "fair", "mend": "fair", "utility": "fair", "core": "poor", "guns": "poor", "caster": "poor"},
     "start": {"two_hand": 4, "blades": 4, "finesse": 4, "bracing": 4, "plating": 4, "perception": 4, "lamp": 4},
     "gear": ["greatblade", "vest"], "not_sold": ["weave"], "supplies": {"med_gel": 3},
     "outfit": ["greatblade", "vest", "helmet", "bracers", "cloak", "boots"],
     "outfits": {"shield": ["blade", "shield", "vest", "helmet", "bracers", "cloak", "boots"]},
     "hotbar": ["rush", "sweep", "plating", "mend", "sharpen", "overclock", "", ""],
     "styles": {
-      "shield": {"blades": 0.22, "shielding": 0.04, "bracing": 0.02, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.15, "reflex": 0.09, "nerve": 0.05, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
+      "shield": {"blades": 0.22, "tactics": 0.04, "shielding": 0.04, "bracing": 0.02, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.15, "reflex": 0.09, "nerve": 0.05, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
     },
-    "build": {"two_hand": 0.23, "bracing": 0.02, "finesse": 0.005, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.16, "reflex": 0.10, "nerve": 0.03, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
+    "build": {"two_hand": 0.23, "tactics": 0.04, "bracing": 0.02, "finesse": 0.005, "rest": 0.005, "mastery": 0.07, "sweep": 0.08, "muscle": 0.16, "reflex": 0.10, "nerve": 0.03, "health": 0.08, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.02, "mend": 0.03}
   },
   "operator": {
     "name": "Operator", "path": "blademaster", "dedicated_caster": false, "rank_health": 10, "rank_charge": 10,
@@ -23,7 +23,7 @@
     "gear": ["blade", "shield", "vest"], "supplies": {"med_gel": 2},
     "outfit": ["blade", "shield", "vest", "helmet", "bracers", "cloak", "boots"],
     "hotbar": ["plating", "mend", "flash", "sharpen", "sunder", "toxin", "overclock", ""],
-    "build": {"blades": 0.35, "shielding": 0.05, "bracing": 0.02, "finesse": 0.02, "rest": 0.005, "mastery": 0.08, "muscle": 0.14, "reflex": 0.08, "wits": 0.04, "nerve": 0.05, "health": 0.06, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.05, "sharpen": 0.05, "overclock": 0.04, "mend": 0.02}
+    "build": {"blades": 0.35, "tactics": 0.05, "shielding": 0.05, "bracing": 0.02, "finesse": 0.02, "rest": 0.005, "mastery": 0.08, "muscle": 0.14, "reflex": 0.08, "wits": 0.04, "nerve": 0.05, "health": 0.06, "resistance": 0.02, "immunity": 0.02, "recovery": 0.03, "charge": 0.01, "plating": 0.05, "sharpen": 0.05, "overclock": 0.04, "mend": 0.02}
   },
   "paragon": {
     "name": "Paragon", "dedicated_caster": false, "rank_health": 10, "rank_charge": 10, "cast_share": 0.95, "hidden": true,

@@ -42,7 +42,7 @@ static func _price(kind: String, tier: int) -> int:
 
 ## The best of its kind this person can use, if any.
 static func _gear(out: Array[Dictionary], a: SimActor, family: String, kind: String) -> void:
-	for tier in range(GameData.gear.tiers.size() - 1, -1, -1):
+	for tier in range(GameData.gear.tiers.size() - 1, Item.lowest(family) - 1, -1):
 		var item := Item.make(family, tier)
 		if a.cannot_use(item) == "":
 			out.append({"key": "gear " + family, "kind": kind, "price": _price(kind, tier), "item": item, "text": "Comes with at least one random bonus"})

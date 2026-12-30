@@ -170,6 +170,12 @@ static func icon(on: CanvasItem, family: String, box: Rect2, color: Color) -> vo
 		"hammer":
 			line.call([0.2, 0.82, 0.62, 0.38], 3.0)
 			fill.call([0.5, 0.3, 0.7, 0.12, 0.88, 0.32, 0.68, 0.5])
+		"staff":
+			line.call([0.14, 0.88, 0.66, 0.34], 3.0)
+			line.call([0.54, 0.24, 0.6, 0.4, 0.76, 0.46], 3.0)
+			line.call([0.54, 0.24, 0.66, 0.12], 3.0)
+			line.call([0.76, 0.46, 0.88, 0.34], 3.0)
+			on.draw_circle(at.call(0.76, 0.24), box.size.x * 0.07, color)
 		"shield":
 			fill.call([0.22, 0.2, 0.78, 0.2, 0.78, 0.52, 0.5, 0.84, 0.22, 0.52])
 		"gun":

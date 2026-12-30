@@ -40,7 +40,7 @@ static func now(p: SimActor, skill: String) -> String:
 		"recall":
 			return "You leave after %d s, and can use it again at once" % int(def.duration)
 	match skill:
-		"blades", "two_hand":
+		"blades", "two_hand", "staff":
 			return "You hit with %d and parry with %d" % [p.attack_total(), p.parry_total()] if p.weapon_skill() == skill else ""
 		"shielding":
 			return "+%d parry" % p.shield_bonus() if p.shield_bonus() else "No shield in your hand"

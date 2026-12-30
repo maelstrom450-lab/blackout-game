@@ -92,7 +92,7 @@ static func stock(a: SimActor, arena: Arena = null) -> Array[Item]:
 		var single: bool = GameData.gear.families[family].has("single")
 		if GameData.gear.families[family].get("needs", "") in GameData.origins[a.origin].get("not_sold", []):
 			continue
-		for tier in range(0, (0 if single else most if supply else best) + 1):
+		for tier in range(Item.lowest(family), (0 if single else most if supply else best) + 1):
 			var item := Item.make(family, tier)
 			if item.need_skill() != "" and not a.knows(item.need_skill()):
 				break

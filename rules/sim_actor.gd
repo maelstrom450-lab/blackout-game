@@ -241,7 +241,7 @@ func skill_total(skill: String) -> int:
 	# Everyone shakes off and shrugs off a little, through the attributes behind it.
 	if not skills.has(skill) and not skill in ["resistance", "immunity"]:
 		return 0
-	var bonus := "blades" if skill == "two_hand" else skill  # gear and effects call both kinds Weapon Skill
+	var bonus := "blades" if skill in ["two_hand", "staff"] else skill  # gear and effects call every kind Weapon Skill
 	var total := int(skills.get(skill, 0)) + linked_share(skill) + int(item_sum(bonus)) + buff_sum(bonus)
 	_cache[skill] = total
 	return total

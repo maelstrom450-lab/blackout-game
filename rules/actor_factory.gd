@@ -112,7 +112,10 @@ static func outfit(origin: String, style := "") -> Array:
 
 ## What this character has use for: a Bruiser with a one-hander wants shields, not two-handers.
 static func outfit_for(a: SimActor) -> Array:
-	return outfit(a.origin, "shield" if a.weapon_skill() == "blades" else "")
+	var out := outfit(a.origin, "shield" if a.weapon_skill() == "blades" else "").duplicate()
+	if a.worn.has("main") and a.main_item().family == "staff":
+		out[0] = "staff"
+	return out
 
 
 ## The same piece in the kind of armor this class wears: a Breaker gets weave instead of plate.
@@ -128,7 +131,7 @@ static func _dress(a: SimActor, family: String) -> Item:
 	var item := Item.make(family, GameData.gear.tiers.size() - 1)
 	if item.def().has("single"):
 		item.tier = 0
-	while item.tier > 0 and a.cannot_use(item) != "":
+	while item.tier > Item.lowest(family) and a.cannot_use(item) != "":
 		item.tier -= 1
 	a.worn[item.slots()[0]] = item
 	return item

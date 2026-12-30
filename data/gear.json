@@ -26,12 +26,15 @@
     "blade": {"reflex": [8, 12, 16, 20, 25, 32], "muscle": [8, 16, 23, 31, 42, 56]},
     "two_hand": {"reflex": [10, 12, 17, 26, 36, 50], "muscle": [10, 17, 24, 36, 51, 75]},
     "knife": {"reflex": [1, 12, 16, 24, 27, 30], "muscle": [1, 8, 10, 14, 16, 18]},
-    "gun": {"signal": [1, 16, 25, 38, 55, 74]}
+    "gun": {"signal": [1, 16, 25, 38, 55, 74]},
+    "staff": {"signal": [60, 60, 60, 60, 75, 90], "wits": [45, 45, 45, 45, 60, 75]}
   },
   "families": {
     "fists": {"name": "Fists", "slot": "none", "range": 1.8, "weapon": [3], "arc": 60, "crit": 1, "cleave": 0.0},
     "knife": {"name": "Knife", "slot": "main", "needs": "knife", "range": 1.9, "weapon": [6, 12, 18, 24, 30, 36], "skill_need": [1, 15, 30, 45, 52, 60], "gives": {"parry": [1, 2, 3, 4, 5, 6]}, "arc": 70, "crit": 3, "cleave": 0.75, "price": 0.5, "links": ["wits", "wits", "reflex"], "text": "Best for parrying. Wits make you better with it, and it needs Reflex and a little Muscle",
       "looks": [{"name": "Shiv", "shape": "blade", "long": 0.55, "wide": 0.08}, {"name": "Stiletto", "shape": "blade", "long": 0.75, "wide": 0.07}, {"name": "Kukri", "shape": "blade", "long": 0.75, "wide": 0.17}, {"name": "Tanto", "shape": "blade", "long": 0.8, "wide": 0.12}, {"name": "Kris", "shape": "blade", "long": 0.9, "wide": 0.14}, {"name": "Whisper", "shape": "blade", "long": 1.0, "wide": 0.09}]},
+    "staff": {"name": "Staff", "slot": "main", "needs": "staff", "skill": "staff", "from_tier": 3, "range": 2.1, "weapon": [24, 24, 24, 24, 30, 36], "skill_need": [45, 45, 45, 45, 52, 60], "gives": {"signal": [4, 4, 4, 4, 5, 6]}, "arc": 90, "crit": 2, "cleave": 0.75, "price": 1.0, "text": "For casters who have outgrown the knife. It has a skill of its own, Staff, which Signal and Wits make better. One hand, so you can wear a jack as well",
+      "looks": [{"name": "Antenna", "shape": "staff"}, {"name": "Antenna", "shape": "staff"}, {"name": "Antenna", "shape": "staff"}, {"name": "Antenna", "shape": "staff"}, {"name": "Livewire", "shape": "staff"}, {"name": "Conductor", "shape": "staff"}]},
     "blade": {"name": "One-hander", "slot": "main", "needs": "blade", "range": 2.1, "weapon": [8, 16, 24, 32, 40, 48], "skill_need": [1, 13, 25, 36, 48, 60], "gives": {"nerve": [1, 2, 3, 4, 5, 6]}, "arc": 110, "crit": 2, "cleave": 0.75, "price": 1.0, "text": "One hand, so you can hold a shield as well",
       "looks": [{"name": "Machete", "shape": "blade", "long": 1.15, "wide": 0.2}, {"name": "Hatchet", "shape": "axe", "long": 1.0, "wide": 0.34}, {"name": "Falchion", "shape": "blade", "long": 1.3, "wide": 0.26}, {"name": "War Pick", "shape": "hammer", "long": 1.15, "wide": 0.28}, {"name": "Saber", "shape": "blade", "long": 1.5, "wide": 0.14}, {"name": "Voidblade", "shape": "blade", "long": 1.55, "wide": 0.24}]},
     "lanternbrand": {"name": "Lanternbrand", "slot": "main", "skill": "two_hand", "two_handed": true, "fixed": true, "unbreakable": true, "range": 2.4, "weapon": [15], "skill_need": [1, 1, 1, 1, 1, 1], "arc": 150, "crit": 2, "cleave": 0.75, "price": 0.1, "single": true, "text": "A two-handed sword with a fire caged in its guard. It sends Spike without a jack, and leaves no hand for a shield. It never wears out and never breaks. Nothing can be added to it: only the shrines make it stronger. Gains 3 weapon value for every shrine you find, and in time hit, parry, attributes, spell power and critical hits. Shrines lie behind red doors that only a Paragon can open"},
@@ -120,13 +123,13 @@
   "shop": {
     "sell_multiplier": 2.0, "buy_multiplier": 0.5, "supply_share": 0.2, "supplies": ["med_gel", "charge_cell"], "resale_max": 40, "gear_tier_max": 5,
     "ghosts": ["ghost_plating", "ghost_sharpen", "ghost_overclock", "ghost_barrier"], "ghost_tier_max": 1, "ghost_markup": 1.6,
-    "stock": ["greatblade", "blade", "knife", "shield", "gun", "vest", "helmet", "bracers", "cloak", "boots", "coat", "hood", "gloves", "mantle", "shoes", "med_gel", "charge_cell", "vial"]
+    "stock": ["greatblade", "blade", "knife", "staff", "shield", "gun", "vest", "helmet", "bracers", "cloak", "boots", "coat", "hood", "gloves", "mantle", "shoes", "med_gel", "charge_cell", "vial"]
   },
   "amp_shop": {
     "an_hour": [2000, 2800, 7500, 9000, 11000, 13500],
     "hours": {"supply": 0.05, "credits": 0.2, "chip": 0.25, "armor": 0.5, "weapon": 0.75},
     "implant": 16000, "supply_count": 3, "credits_worth": 4,
-    "weapons": {"bruiser": ["greatblade", "blade"], "operator": ["blade"], "breaker": ["knife", "gun"], "paragon": ["greatblade", "blade", "knife", "gun"]}
+    "weapons": {"bruiser": ["greatblade", "blade"], "operator": ["blade", "staff"], "breaker": ["knife", "staff", "gun"], "paragon": ["greatblade", "blade", "knife", "gun"]}
   },
   "storage": {"pages": 8, "page_size": 40},
   "loom": {

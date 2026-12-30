@@ -15,7 +15,7 @@
     "undercity_clear", "undercity_find", "look_at_me", "one_good_cut",
     "last_class", "undercity_boss",
     "reactor_clear", "reactor_find", "somebodys_light", "landing_lights",
-    "gatekeeper", "first_through", "deep_cut", "short_fuse", "going_once", "longest_jump", "open_line", "whole_choir", "second_knock",
+    "gatekeeper", "first_through", "deep_cut", "short_fuse", "going_once", "longest_jump", "open_line", "long_arm", "whole_choir", "second_knock",
     "reactor_boss", "never_built",
     "docks_clear", "docks_find", "docks_boss",
     "vault_clear", "vault_find", "vault_boss",
@@ -229,7 +229,7 @@
       "reward": {"xp_share": 0.08, "credits": 350, "skill": "immunity"}
     },
     "heavy_air": {
-      "giver": "teodor", "name": "Heavy air", "rank": 4, "only": ["breaker"],
+      "giver": "teodor", "name": "Heavy air", "rank": 4,
       "text": "Some of the foundry's crew carry field emitters that drag at your legs until you can hardly move. I would like to know how they work. Bring me five. While I take them apart, I will teach you Tactics: how to read a fight before it starts.",
       "goal": {"kind": "collect", "map": "foundry", "count": 5, "item": "Field emitter", "chance": 0.5},
       "reward": {"xp_share": 0.08, "credits": 220, "skill": "tactics"}
@@ -269,6 +269,12 @@
       "text": "You throw lightning at people one at a time. How tiring. There is a way to let it out and leave it out: Arc Field. The reactor's crew carry arc coils that show how it is done. Bring me five. Do not lick them.",
       "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Arc coil", "chance": 0.5},
       "reward": {"xp": 200000, "credits": 900, "skill": "arc_field"}
+    },
+    "long_arm": {
+      "giver": "teodor", "name": "The long arm", "rank": 13, "only": ["operator", "breaker"], "paths": ["saboteur", "stormcaller", "dronemaster"], "no_paragon": true,
+      "text": "You have the head for this now, and you still poke at people with a kitchen tool. A staff listens to your Signal, not your muscles. The reactor's crew use tuning rods to keep the core quiet. Bring me five, and I will teach you to fight with one.",
+      "goal": {"kind": "collect", "map": "reactor", "count": 5, "item": "Tuning rod", "chance": 0.5},
+      "reward": {"xp": 200000, "credits": 900, "skill": "staff"}
     },
     "whole_choir": {
       "giver": "orrin", "name": "The whole choir", "rank": 14, "only": ["paragon"],

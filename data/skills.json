@@ -2,6 +2,7 @@
   "attributes": ["nerve", "muscle", "reflex", "signal", "wits"],
   "skills": {
     "blades": {"name": "One-Hand", "group": "melee", "links": ["nerve", "reflex", "muscle"], "text": "Hit and parry with one-handed weapons"},
+    "staff": {"name": "Staff", "group": "melee", "links": ["signal", "signal", "wits"], "text": "Hit and parry with a staff"},
     "two_hand": {"name": "Two-Hand", "group": "melee", "links": ["muscle", "muscle", "reflex"], "text": "Hit and parry with two-handed weapons"},
     "sweep": {"name": "Sweep", "group": "melee", "links": ["reflex", "muscle", "muscle"], "text": "One swing at everyone around you"},
     "shielding": {"name": "Shield", "group": "melee", "links": ["nerve", "wits", "muscle"], "text": "Helps you parry with a shield"},

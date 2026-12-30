@@ -5,7 +5,7 @@ extends VBoxContainer
 const POOLS := ["health", "charge"]
 ## The skills list, by what they are for. Every skill is in here once.
 const GROUPS := {
-	"Weapons": ["blades", "two_hand", "shielding", "dual_wield", "tactics", "finesse", "precision"],
+	"Weapons": ["blades", "two_hand", "staff", "shielding", "dual_wield", "tactics", "finesse", "precision"],
 	"Attacks and shouts": ["sweep", "rend", "sunder", "breach", "aftershock", "toxin", "warcry", "flash", "taunt", "rally"],
 	"Defense": ["mastery", "bracing", "barrier", "resistance", "immunity"],
 	"Spells": ["blast", "overclock", "plating", "sharpen", "quicken", "mend", "purge", "slow", "curse", "arc_field", "drone", "patchwork", "lamp"],

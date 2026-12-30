@@ -154,7 +154,7 @@ static func arch_lines(origin: String, id: String) -> Array:
 		var way := source(after, s)
 		if source(before, s) == "As a %s" % GameData.paths[id].name:
 			out.append([GameData.stat_name(s), GameData.skills[s].text, Color("ffd27a")])
-		elif way.begins_with("From") and source(before, s).begins_with("As a %s, at" % GameData.paths[id].name):
+		elif way.begins_with("From") and source(before, s).contains(", at ") and source(before, s).contains(GameData.paths[id].name):
 			out.append([GameData.stat_name(s), "%s. %s" % [way, GameData.skills[s].text], Color("ffd27a")])
 	return out
 
@@ -170,7 +170,8 @@ static func source(p: SimActor, skill: String) -> String:
 		if (not q.has("only") or p.origin in q.only or p.origin == "paragon" and not q.has("no_paragon")) and (Paths.lesson(q) == skill or skill in Quests.also(q.reward)):
 			if q.has("paths") and not p.arch in q.paths and not Paths.is_pick(p, skill):
 				if p.arch == "":
-					return "As a %s, at %s" % [GameData.paths[q.paths[0]].name, GameData.rank_names[int(q.rank)]]
+					var open: Array = q.paths.filter(func(id_: String) -> bool: return GameData.paths[id_].origin == p.origin).map(func(id_: String) -> String: return GameData.paths[id_].name)
+					return "As a %s, at %s" % [" or ".join(open), GameData.rank_names[int(q.rank)]]
 				continue
 			return "From %s, for %s, at %s" % [Quests.giver(id).name, q.name, GameData.rank_names[Quests.rank_for(p, id)]]
 	for id: String in GameData.paths:

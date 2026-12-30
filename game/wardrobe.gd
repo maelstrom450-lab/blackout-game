@@ -1817,6 +1817,9 @@ static func _has(a: SimActor, slot: String, family: String) -> bool:
 ## The hand is at zero and the weapon points ahead.
 func _weapon(bone: String, item: Item) -> void:
 	var look := item.look() if item.look() else {"shape": "blade", "long": 1.4, "wide": 0.24}
+	if look.shape == "staff":
+		_staff(bone, item)
+		return
 	var long := float(look.long) * 0.92
 	var wide := float(look.wide)
 	var tint := _tint(item)
@@ -1840,6 +1843,36 @@ func _weapon(bone: String, item: Item) -> void:
 		_axe_head(-long + wide * 0.4, wide, tint, -1.0, lit)
 	else:
 		s.bar(Vector3(0, 0, -long + wide * 0.4), Vector3(0, wide * 0.35, -long + wide * 0.4), 0.04, tint.darkened(0.3), "metal", 0.0, 0.005)
+
+
+## A caster's staff, held in one hand a third of the way up. Each tier has a head of its own: a mast, a coil, a fork around a spark.
+func _staff(bone: String, item: Item) -> void:
+	var tint := _tint(item)
+	var iron := tint.lerp(DARK, 0.65)
+	var lit := 0.9 + item.tier * 0.35
+	var top := -0.8
+	plan.shaft = true
+	s.on(bone, Vector3.ZERO)
+	s.bar(Vector3(0, 0, 0.55), Vector3(0, 0, top), 0.024, iron, "metal")
+	s.bar(Vector3(0, 0, 0.1), Vector3(0, 0, -0.12), 0.033, LEATHER, "leather")
+	s.ball(Vector3.ONE * 0.04, Vector3(0, 0, 0.55), tint, "metal")
+	match item.tier:
+		4:
+			for i in 5:
+				s.hoop(0.1 - absf(i - 2) * 0.018, 0.012, Vector3(0, 0, top + 0.1 - i * 0.075), tint, "metal", lit if i % 2 == 0 else 0.0, Vector3(90, 0, 0), 12)
+			s.bar(Vector3(0, 0, top), Vector3(0, 0, top - 0.34), 0.016, tint.lightened(0.5), "metal", lit, 0.004)
+		5:
+			for side: float in [-1.0, 1.0]:
+				s.bar(Vector3(0, 0, top), Vector3(0, side * 0.15, top - 0.12), 0.024, iron.lightened(0.12), "metal")
+				s.bar(Vector3(0, side * 0.15, top - 0.1), Vector3(0, side * 0.09, top - 0.44), 0.024, tint, "metal", lit * 0.5, 0.006)
+			s.ball(Vector3.ONE * 0.07, Vector3(0, 0, top - 0.21), tint.lightened(0.4), "metal", lit + 0.6)
+			s.hoop(0.11, 0.009, Vector3(0, 0, top + 0.06), tint, "metal", lit, Vector3(90, 0, 0), 12)
+		_:
+			s.bar(Vector3(0, 0, top), Vector3(0, 0, top - 0.36), 0.014, tint, "metal", 0.0, 0.005)
+			for i in 3:
+				var half := 0.15 - i * 0.04
+				s.bar(Vector3(0, -half, top - 0.05 - i * 0.1), Vector3(0, half, top - 0.05 - i * 0.1), 0.012, tint.lightened(0.2), "metal")
+			s.ball(Vector3.ONE * 0.026, Vector3(0, 0, top - 0.37), tint.lightened(0.4), "metal", lit)
 
 
 ## A tapering blade with a groove of light, a guard and a wrapped grip.
