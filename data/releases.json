@@ -1,6 +1,11 @@
 {
     "releases":  [
                      {
+                         "number":  20261230232055,
+                         "day":  "2026-12-30",
+                         "notes":  "New\n• Staves: one-handed weapons for the Saboteur, Stormcaller and Dronemaster. Once you are promoted, Teodor teaches you how to use them.\n• Operators and Bruisers can learn Tactics too. Ask Teodor."
+                     },
+                     {
                          "number":  20261230223242,
                          "day":  "2026-12-30",
                          "notes":  "New\n• All the Dims share one surge now. What you wake in one counts in the others, and it stays awake when you go to town.\n• Choose what stands above your head: the life bar, the percentage, both or none. It is always on top now.\n• The Esc menu is sorted into submenus.\n• The minimap and the map show only enemies you can see.\n• Quest bosses, and the jobs that lead to them, are back within minutes. Nobody has to leave the area first.\n• Other enemies come back sooner in most areas.\n\nBalance\n• A friend\u0027s spell or a Ghost can be too strong for you. You then get as much of it as you can take, and the game says so."

@@ -203,7 +203,7 @@ static func aim(parent: Node3D, from: Node3D, to: Node3D, seconds: float) -> voi
 
 
 ## A circle that fills up while an enemy winds up a slam. Leave it before it is full.
-static func warning(parent: Node3D, at: Vector3, radius: float, seconds: float) -> void:
+static func warning(parent: Node3D, at: Vector3, radius: float, seconds: float, whose := 0) -> void:
 	for ring: Array in [[1.0, 0.18, false], [0.05, 0.3, true]]:
 		var m := MeshInstance3D.new()
 		var disc := CylinderMesh.new()
@@ -220,6 +220,8 @@ static func warning(parent: Node3D, at: Vector3, radius: float, seconds: float) 
 		m.position = at + Vector3.UP * (0.08 if ring[2] else 0.05)
 		m.scale = Vector3(ring[0], 1, ring[0])
 		parent.add_child(m)
+		if whose:
+			m.add_to_group("mark_%d" % whose)
 		var t := m.create_tween()
 		if ring[2]:
 			t.tween_property(m, "scale", Vector3.ONE, seconds)
@@ -228,8 +230,14 @@ static func warning(parent: Node3D, at: Vector3, radius: float, seconds: float) 
 		t.tween_callback(m.queue_free)
 
 
+## Takes someone's marks off the floor, because the attack won't come.
+static func unmark(parent: Node3D, whose: int) -> void:
+	for m in parent.get_tree().get_nodes_in_group("mark_%d" % whose):
+		m.queue_free()
+
+
 ## The same for a wide swing: the marked fan darkens until the blow lands. Step out of it, or behind.
-static func warning_fan(parent: Node3D, at: Vector3, facing: Vector2, radius: float, degrees: float, seconds: float) -> void:
+static func warning_fan(parent: Node3D, at: Vector3, facing: Vector2, radius: float, degrees: float, seconds: float, whose := 0) -> void:
 	for ring: Array in [[1.0, 0.2, false], [0.05, 0.34, true]]:
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -251,6 +259,8 @@ static func warning_fan(parent: Node3D, at: Vector3, facing: Vector2, radius: fl
 		m.position = at + Vector3.UP * (0.08 if ring[2] else 0.05)
 		m.scale = Vector3(ring[0], 1, ring[0])
 		parent.add_child(m)
+		if whose:
+			m.add_to_group("mark_%d" % whose)
 		var t := m.create_tween()
 		if ring[2]:
 			t.tween_property(m, "scale", Vector3.ONE, seconds)

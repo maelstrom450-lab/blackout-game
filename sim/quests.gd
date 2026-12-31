@@ -405,7 +405,8 @@ static func _new_skills(a: SimActor, reward: Dictionary) -> Array[String]:
 	return out
 
 
-## For testing: every skill the quests would teach this character, without their pay. The quests stay open and can still be done.
+## For testing: every skill the quests would teach this character, without their pay. The quests stay open and can still be done,
+## but for one that teaches a move: it counts as done, since that is what the move asks for.
 ## A Paragon still picks two of the arch classes' moves in their quests.
 static func teach_all(a: SimActor) -> Array:
 	var out: Array = []
@@ -418,6 +419,10 @@ static func teach_all(a: SimActor) -> Array:
 		for s in _new_skills(a, q.reward):
 			a.skills[s] = int(GameData.quest_rules.new_skill)
 			out.append(s)
+		var move: String = q.reward.get("move", "")
+		if move and GameData.routines[move].has("quest") and not a.can_use(move):
+			a.quests_done[id] = 1
+			out.append(move)
 	a.touch()
 	return out
 

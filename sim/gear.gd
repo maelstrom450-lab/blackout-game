@@ -435,7 +435,10 @@ static func take_loot(sim: Simulation, a: SimActor) -> void:
 static func wear_from_hit(sim: Simulation, a: SimActor, t: SimActor, info: Dictionary, with_weapon: bool) -> void:
 	var amount: float = float(info.raw) * float(GameData.gear.wear_per_damage) + float(GameData.gear.wear_flat)
 	if with_weapon and a.is_player and a.worn.has("main"):
-		wear(sim, a, "main", amount)
+		var pair: bool = a.worn.has("off") and (a.worn.off as Item).is_weapon()  # two blades share the wear
+		wear(sim, a, "main", amount / 2.0 if pair else amount)
+		if pair:
+			wear(sim, a, "off", amount / 2.0)
 	amount -= 2.0 * int(info.barrier) * float(GameData.gear.wear_per_damage)
 	if t.is_player and amount > 0.0:
 		for slot: String in t.worn.keys():

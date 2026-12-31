@@ -380,7 +380,7 @@ func base_speed() -> float:
 
 func attack_rate() -> float:
 	var speed := base_speed() + attribute_total("reflex") / GameData.num("reflex_per_attack_speed") + buff_sum("haste") - buff_sum("slowed")
-	return maxf(20.0, speed) / GameData.num("speed_per_swing") * tempo * (path_mod("dual", 1.0) if worn.has("off") and (worn.off as Item).is_weapon() else 1.0)
+	return maxf(20.0, speed) / GameData.num("speed_per_swing") * tempo
 
 
 ## Walking speed as a share of the usual: Reflex, Muscle, pace, Quicken and Slow.
@@ -522,6 +522,8 @@ func mastery(own: int, part: String) -> int:
 ## Damage before armor and Muscle: the weapon, Gear Mastery and Sharpen. Skill decides whether you hit, not how hard.
 func weapon_value() -> int:
 	var own := maxi(int(sheet.weapon), _held_worth()) if sheet else main_item().weapon_value() if worn.has("main") else int(weapon_data().weapon[0])
+	if worn.has("off") and (worn.off as Item).is_weapon():
+		own += floori((worn.off as Item).weapon_value() * GameData.num("off_hand_share"))
 	if weapon_data().has("two_handed"):
 		own = roundi(own * path_mod("two_handed_value", 1.0))
 	return maxi(1, roundi((own + mastery(own, "weapon") + buff_sum("weapon_value")) * perk("weapon")))

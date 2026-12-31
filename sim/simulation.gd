@@ -537,7 +537,7 @@ func _apply(c: SimCommand) -> void:
 			for routine: String in ["overclock", "plating", "sharpen"]:
 				apply_buff(a, a, routine, clampi(c.amount, 0, 1000))
 		SimCommand.Type.DEBUG_TEACH:
-			_emit("info", {"text": "Learned: %s" % ", ".join(Quests.teach_all(a).map(GameData.stat_name))})
+			_emit("info", {"text": "Learned: %s" % ", ".join(Quests.teach_all(a).map(func(s: String) -> String: return GameData.stat_name(s) if GameData.skills.has(s) else GameData.move_name(s)))})
 
 
 ## For testing: a full plain set of one tier, with the attributes and skills it asks for, and any other weapons the class can use in the pack.
@@ -947,14 +947,21 @@ func _swing(a: SimActor, t: SimActor) -> void:
 	for o in struck:
 		_weapon_attack(a, o, a.attack_total(), damage * (1.0 if o == t else float(w.cleave)),
 			"Finisher" if last else (a.weapon_name() if o == t else "Cleave"), o == t and not last)
-		if last and o.alive and not Fighters.guards(o, a):
+		if last and o.alive and not Fighters.guards(o, a) and not o.cast_routine in Fighters.MARKED:  # a third hit comes about every second: no marked attack would ever land
 			_stun(o, GameData.num("finisher_stun"))
 
 
 func _stun(t: SimActor, seconds: float) -> void:
 	t.stun_ticks = maxi(t.stun_ticks, GameData.ticks(seconds))
-	t.cast_routine = ""
+	_drop_cast(t)
 	Spells.stop(t)
+
+
+## Ends what someone was winding up for, and takes its mark off the floor.
+func _drop_cast(a: SimActor) -> void:
+	if a.cast_routine in Fighters.MARKED:
+		_emit("wind_down", {"actor": a.id})
+	a.cast_routine = ""
 
 
 func _weapon_attack(a: SimActor, t: SimActor, attack: int, multiplier: float, label: String, can_crit := false) -> void:
@@ -1171,7 +1178,7 @@ func _stop_acting(a: SimActor) -> void:
 	a.attacking = false
 	a.attack_progress = 0.0
 	a.target_id = 0
-	a.cast_routine = ""
+	_drop_cast(a)
 	Spells.stop(a)
 	a.dash_target = 0
 

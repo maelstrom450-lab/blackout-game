@@ -12,7 +12,7 @@
   },
   "attribute_start": 10, "pool_start": 50,
   "hit_even": 60.0, "hit_per_point": 1.25, "hit_min": 5.0, "hit_max": 95.0,
-  "mastery_share": 0.1, "mastery_most": 2.0, "muscle_damage_share": 0.5, "shield_parry_share": 0.25, "tactics_share": 0.16667, "dual_hit_share": 0.25, "finesse_per": 12.0, "lands": {"hit": 0.25, "shot": 0.625, "pulse": 0.1}, "weapon_roll": 7, "bare_hands": 4, "armor_floor": 0.1, "enemy_armor": 0.85, "boss_armor": 0.85,
+  "mastery_share": 0.1, "mastery_most": 2.0, "muscle_damage_share": 0.5, "shield_parry_share": 0.25, "tactics_share": 0.16667, "dual_hit_share": 0.25, "off_hand_share": 0.5, "finesse_per": 12.0, "lands": {"hit": 0.25, "shot": 0.625, "pulse": 0.1}, "weapon_roll": 7, "bare_hands": 4, "armor_floor": 0.1, "enemy_armor": 0.85, "boss_armor": 0.85,
   "cover_distance": 2.0, "endurance_max": 100, "endurance_scale": 0.1, "endurance_base": 54.0, "endurance_divisor": 1000.0, "endurance_fighting": 0.5,
   "charge_regen_base": 20.0, "safe_charge_regen": 0.10, "regen_scale": 0.02, "regen_base": 40.0, "regen_health_divisor": 2000.0, "regen_walking": 0.25, "regen_fighting": 0.125, "charge_braced": 0.5, "cast_time": 0.6, "move_pause": 0.5, "combat_time": 5.0,
   "side_penalty": 10, "back_penalty": 20, "idle_penalty": 10, "front_arc": 60.0, "back_arc": 120.0, "enemy_turn_rate": 120.0,

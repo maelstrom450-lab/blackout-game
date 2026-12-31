@@ -3,6 +3,8 @@ extends RefCounted
 ## Habits you can learn: a wide swing to step out of, a guard to wait out or walk around, a corner to keep someone from.
 ## The numbers for each are with their look in errands.json.
 
+const MARKED: Array[String] = ["slam", "wide", "dive", "charge"]  # attacks you see on the floor before they land
+
 const NOT_NOW := {"waits": "Say you're ready first", "done": "The bout is over", "exhibit": "You can't fight this one yet. Start the demonstration first", "colleague": "You have their job now, so the copies leave you alone", "suspect": "Accuse this one first, if you are sure", "runner": "Too fast to hit. Get in the way instead", "gave up": "The Runner gave up. Let it go", "display": "This one can't be broken. Just keep it in front of you", "still": "Off duty, and nothing can hurt them. Use this hall's light switch"}
 
 

@@ -1344,7 +1344,7 @@ func _draw_event(e: Dictionary) -> void:
 		Effects.warning(self, (views[e.actor] as ActorView).position, 1.4, e.seconds)
 		return
 	if e.type == "dive":
-		Effects.warning(self, GameMain.to_world(e.pos), e.radius, e.seconds)
+		Effects.warning(self, GameMain.to_world(e.pos), e.radius, e.seconds, e.actor)
 		if views.has(e.actor):
 			(views[e.actor] as ActorView).soar(e.seconds, GameMain.to_world(e.pos))
 		return
@@ -1352,11 +1352,15 @@ func _draw_event(e: Dictionary) -> void:
 		Effects.arc(self, GameMain.to_world(e.pos) + Vector3.UP * 0.2, Vector2.RIGHT, e.radius, 360.0, Color("ffd8a0"))
 		return
 	if e.type == "wind_up" and e.has("arc") and views.has(e.actor):
-		Effects.warning_fan(self, (views[e.actor] as ActorView).position, e.facing, e.radius, e.arc, e.seconds)
+		Effects.warning_fan(self, (views[e.actor] as ActorView).position, e.facing, e.radius, e.arc, e.seconds, e.actor)
 		return
 	if e.type == "wind_up" and views.has(e.actor):
-		Effects.warning(self, (views[e.actor] as ActorView).position, e.radius, e.seconds)
+		Effects.warning(self, (views[e.actor] as ActorView).position, e.radius, e.seconds, e.actor)
 		return
+	if e.type == "wind_down" or e.type == "death":
+		Effects.unmark(self, e.actor)
+		if e.type == "wind_down":
+			return
 	if e.type == "slam" and views.has(e.actor):
 		Effects.arc(self, (views[e.actor] as ActorView).position + Vector3.UP * 0.2, Vector2.RIGHT, e.radius, 360.0, Color("ff7a4d"))
 		(views[e.actor] as ActorView).swing()
